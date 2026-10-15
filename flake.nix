@@ -10,8 +10,9 @@
         let pkgs = nixpkgs.legacyPackages.${system};
         in {
           default = pkgs.mkShell {
-            packages = [ pkgs.jdk25 pkgs.nodejs_24 pkgs.maestro ];
+            packages = [ pkgs.jdk25 pkgs.nodejs_24 pkgs.maestro pkgs.biome ];
             JAVA_HOME = "${pkgs.jdk25}";
+            BIOME_BINARY = "${pkgs.biome}/bin/biome";
           };
         });
     };

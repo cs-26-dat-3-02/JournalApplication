@@ -10,7 +10,7 @@ Docker runs the database, the backend (which also serves the built web version) 
 
 ```
 .
-├── compose.yaml            # db, backend, e2e-web (Playwright)
+├── compose.yaml            # db, backend, pgadmin, e2e-web (Playwright)
 ├── Dockerfile              # builds the web export + backend into one image
 ├── backend/                # Spring Boot app (mvnw)
 │   └── src/main/resources/db/migration/   # Flyway SQL migrations: V1__description.sql, ...
@@ -82,7 +82,7 @@ Playwright's downloaded browsers don't run on NixOS — use the Docker setup in 
 cp .env.example .env
 ```
 
-Change `DB_PORT` / `BACKEND_PORT` in `.env` if 5432 or 8080 is already taken on your machine.
+Change `DB_PORT` / `BACKEND_PORT` / `PGADMIN_PORT` in `.env` if 5432, 8080 or 5050 is already taken on your machine.
 
 ## 3. Run
 
@@ -100,6 +100,14 @@ cd frontend
 npm install
 npm start          # press w for web, i for iOS simulator, a for Android, or scan the QR code with Expo Go
 ```
+
+### pgAdmin (database UI)
+
+```sh
+docker compose --profile tools up -d
+```
+
+Open http://localhost:5050. There's no login, and the `journal` database is already registered under *Servers* with its password. pgAdmin is behind the `tools` profile so it isn't part of a deployment, and it only listens on localhost because it has no login.
 
 Stop everything with `docker compose down`. Add `-v` to also delete the database volume.
 
@@ -146,6 +154,21 @@ npm run test:mobile
 ```
 
 `expo run:*` generates the native `ios/` and `android/` folders. They are gitignored because they can be regenerated from `app.json`.
+
+## 5. Code style
+
+Tabs for indentation and camelCase names everywhere. Both are enforced by tools, and `.editorconfig` makes most editors (IntelliJ, VS Code, Neovim) use tabs automatically.
+
+| | Formatter | Naming / lint | Check | Fix |
+| --- | --- | --- | --- | --- |
+| Java | Spotless (palantir-java-format, converted to tabs) | Checkstyle (`backend/checkstyle.xml`) | `./mvnw verify` | `./mvnw spotless:apply` |
+| TypeScript | Biome | Biome `useNamingConvention` | `npm run lint` | `npm run format` |
+
+`./mvnw verify` fails on formatting or naming violations, so run `spotless:apply` before committing. Naming follows each language's conventions on top of camelCase: classes, types and React components use PascalCase, Java constants use `UPPER_SNAKE_CASE`, and abbreviations are written as words (`userId`, `getUrl`, not `userID`).
+
+**Database names are the exception:** tables and columns stay `snake_case` in the Flyway SQL. PostgreSQL lowercases unquoted identifiers, so `patientId` in SQL silently becomes `patientid`. Spring Boot maps a Java field `patientId` to the column `patient_id` automatically.
+
+On NixOS the Biome binary from npm doesn't run — `nix develop` provides one and points `BIOME_BINARY` at it.
 
 ## Notes
 

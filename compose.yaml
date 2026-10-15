@@ -27,6 +27,30 @@ services:
       db:
         condition: service_healthy
 
+  pgadmin:
+    image: dpage/pgadmin4:9
+    profiles: ["tools"]
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
+    configs:
+      - source: pgadmin-servers
+        target: /pgadmin4/servers.json
+      - source: pgadmin-pgpass
+        target: /pgpass
+        uid: "5050"
+        gid: "0"
+        mode: 0600
+    volumes:
+      - pgadmin-data:/var/lib/pgadmin
+    depends_on:
+      db:
+        condition: service_healthy
+
   e2e-web:
     image: mcr.microsoft.com/playwright:v1.64.1-noble
     profiles: ["test"]
@@ -39,6 +63,27 @@ services:
       - e2e-node-modules:/app/node_modules
     command: sh -c "npm ci && npx playwright test; s=$$?; chown -R $$(stat -c %u:%g .) .expo test-results playwright-report; exit $$s"
 
+configs:
+  pgadmin-servers:
+    content: |
+      {
+        "Servers": {
+          "1": {
+            "Name": "journal",
+            "Group": "Servers",
+            "Host": "db",
+            "Port": 5432,
+            "MaintenanceDB": "journal",
+            "Username": "${DB_USER:-journal}",
+            "PassFile": "/pgpass"
+          }
+        }
+      }
+  pgadmin-pgpass:
+    content: |
+      db:5432:*:${DB_USER:-journal}:${DB_PASSWORD:-journal}
+
 volumes:
   db-data:
   e2e-node-modules:
+  pgadmin-data:
