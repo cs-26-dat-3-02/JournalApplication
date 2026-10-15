@@ -1,0 +1,4 @@
+appId: journal.app
+---
+- launchApp
+- assertVisible: "Open up App.tsx.*"

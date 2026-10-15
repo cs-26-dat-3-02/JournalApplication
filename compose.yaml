@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: journal
+      POSTGRES_USER: ${DB_USER:-journal}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-journal}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/journal
+      DB_USER: ${DB_USER:-journal}
+      DB_PASSWORD: ${DB_PASSWORD:-journal}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  e2e-web:
+    image: mcr.microsoft.com/playwright:v1.64.1-noble
+    profiles: ["test"]
+    working_dir: /app
+    ipc: host
+    environment:
+      CI: "1"
+    volumes:
+      - ./frontend:/app
+      - e2e-node-modules:/app/node_modules
+    command: sh -c "npm ci && npx playwright test; s=$$?; chown -R $$(stat -c %u:%g .) .expo test-results playwright-report; exit $$s"
+
+volumes:
+  db-data:
+  e2e-node-modules:
