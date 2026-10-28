@@ -12,6 +12,7 @@ Docker runs the database, the backend (which also serves the built web version) 
 .
 ├── compose.yaml            # db, backend, pgadmin, e2e-web (Playwright)
 ├── Dockerfile              # builds the web export + backend into one image
+├── docs/                   # guides (database.md: Java ↔ PostgreSQL)
 ├── backend/                # Spring Boot app (mvnw)
 │   └── src/main/resources/db/migration/   # Flyway SQL migrations: V1__description.sql, ...
 └── frontend/               # Expo app
@@ -173,4 +174,4 @@ On NixOS the Biome binary from npm doesn't run — `nix develop` provides one an
 ## Notes
 
 - **Talking to the backend from a phone:** `localhost` on a phone or emulator is the device itself. Use your machine's LAN IP on physical devices and `10.0.2.2` on the Android emulator.
-- **Database changes** are made only through new Flyway files in `backend/src/main/resources/db/migration/`. Hibernate runs with `ddl-auto=validate`, so it checks the schema against the entities instead of changing it.
+- **Database changes** are made only through new Flyway files in `backend/src/main/resources/db/migration/`. Hibernate runs with `ddl-auto=validate`, so it checks the schema against the entities instead of changing it. See [docs/database.md](docs/database.md) for the full guide.

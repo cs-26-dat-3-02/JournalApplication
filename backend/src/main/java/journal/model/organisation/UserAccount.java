@@ -12,9 +12,8 @@ public class UserAccount {
 	}
 
 	public enum State {
-		INVITED,
 		ACTIVE,
-		DEACTIVATED
+		INACTIVE
 	}
 
 	public enum TextSize {
