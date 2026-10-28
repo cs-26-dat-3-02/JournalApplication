@@ -17,7 +17,9 @@
  * 	<Text style={[styles.btnText, styles.btnPrimaryText]}>Gem</Text>
  * </Pressable>
  */
+import React, { JSX } from "react";
 import { StyleSheet } from "react-native";
+
 
 /**
  * Brand colors. Use for props that take a color instead of a style,
@@ -409,6 +411,47 @@ export const styles = StyleSheet.create({
 		fontWeight: "700",
 		color: colors.brown,
 	},
+
+
+	/** Vertical list of editable rows (`.hlist`). Contains `hrow`s. */
+	hlist: {
+		flexDirection: "column",
+		gap: 8,
+	},
+	/** One editable row in `hlist`: two inputs, a toggle and a small button (`.hrow`). */
+	hrow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+	},
+	/** First column in `hrow` (`minmax(0, 1fr)`). */
+	hrowCol1: {
+		flex: 1,
+		minWidth: 0,
+	},
+	/** Second column in `hrow` (`minmax(0, 1.4fr)`). */
+	hrowCol2: {
+		flex: 1.4,
+		minWidth: 0,
+	},
+	/** Third column in `hrow` (`auto`). Sizes to its content. */
+	hrowCol3: {
+		flexGrow: 0,
+		flexShrink: 0,
+	},
+	/** Fourth column in `hrow` (`44px`). */
+	hrowCol4: {
+		width: 44,
+	},
+	/** Add to `input` in the "add new" row (`.hrow.add .input`). */
+	hrowAddInput: {
+		borderStyle: "dashed",
+	},
+	/** Add to `flagtoggle` in the "add new" row (`.hrow.add .flagtoggle`). */
+	hrowAddToggle: {
+		opacity: 0.5,
+	},
+
 
 	// Cards
 
@@ -1135,4 +1178,114 @@ export const styles = StyleSheet.create({
 		textAlign: "center",
 		color: colors.muted,
 	},
+
+
+	// Image markers
+
+	markerPin: {
+		alignItems: "center",
+		justifyContent: "center",
+		width: 30,
+		height: 30,
+		borderRadius: 8,
+	},
+	/** Icon size inside `markerPin`. Pass as `width`/`height` to the SVG icon (24). */
+	markerIcon: {
+		width: 24,
+		height: 24,
+	},
+	/** Add to `markerPin` for a smaller marker (`.marker.sm`). */
+	markerPinSm: {
+		width: 22,
+		height: 22,
+		borderRadius: 6,
+	},
+	/** Icon size inside `markerPinSm` (18). */
+	markerIconSm: {
+		width: 18,
+		height: 18,
+	},
+	/** Add to `markerPin` for the selected marker (`.marker.selected`). Has an orange ring and a shadow. */
+	markerPinSelected: {
+		width: 38,
+		height: 38,
+		borderRadius: 10,
+		boxShadow: "0 0 0 5px rgba(233, 110, 0, 0.3), 0 3px 10px rgba(0, 0, 0, 0.35)",
+	},
+	/** Icon size inside `markerPinSelected` (30). */
+	markerIconSelected: {
+		width: 30,
+		height: 30,
+	},
+
+	// Helpers
+
+	/** Horizontal group with an icon and a label, 6px apart (`.hlabel`). */
+	hlabel: {
+		flexDirection: "row",
+		alignItems: "center",
+		alignSelf: "flex-start",
+		gap: 6,
+	},
+
+	// Hearing view
+
+	/** Vertical list of read-only items (`.hview`). Each item is a `hviewItem`. */
+	hview: {
+		flexDirection: "column",
+		gap: 10,
+	},
+	/** One item in `hview` (`.hview li`). */
+	hviewItem: {},
+	/** Row with the name and an optional chip in `hviewItem`. */
+	hviewTitleRow: {
+		flexDirection: "row",
+		flexWrap: "wrap",
+		alignItems: "center",
+		gap: 8,
+	},
+	/** Bold name in `hviewItem` (`.hview li b`). */
+	hviewStrong: {
+		fontWeight: "600",
+		color: colors.black,
+	},
+	/** Small chip inside `hviewItem` (`.hview li .chip`). */
+	hviewChip: {
+		height: 22,
+		paddingHorizontal: 8,
+	},
+	/** Text in `hviewChip`. */
+	hviewChipText: {
+		fontSize: 11,
+	},
+	/** Secondary line under the main line in `hviewItem`. */
+	hviewSub: {
+		fontSize: 14,
+		color: colors.muted,
+	},
+
+	// Description list additions
+
+	/** Width wrapper for a `dt` that holds an icon + label (`hlabel`). Same width as `dt`. */
+	dtCol: {
+		width: 150,
+	},
+	/** Text for the label inside `dtCol`. Same look as `dt`, without the width. */
+	dtText: {
+		fontSize: 14,
+		fontWeight: "700",
+		color: colors.muted,
+	},
+	/** `View` version of `dd`, for values that contain other views (e.g. `hview`). */
+	ddBlock: {
+		flex: 1,
+	},
+
+	// Card addition
+
+	/** Footer line under a card's content, e.g. "Sidst opdateret". */
+	cardFoot: {
+		marginTop: 16,
+	},
+
 });
