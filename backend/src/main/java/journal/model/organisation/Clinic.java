@@ -1,8 +1,20 @@
 package journal.model.organisation;
 
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Transient;
+import java.util.ArrayList;
 import java.util.List;
 import journal.model.FileReference;
 
+@Entity
 public class Clinic {
 
 	public enum State {
@@ -17,14 +29,72 @@ public class Clinic {
 		TEN_YEARS
 	}
 
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	@Column(nullable = false)
 	private String name;
+
 	private String address;
 	private String phone;
+
+	@Embedded
+	@AttributeOverride(name = "path", column = @Column(name = "logo_path"))
 	private FileReference logo;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
 	private RetentionPeriod retentionPeriod;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
 	private State state;
-	private List<Patient> patients;
-	private List<FootCarePractitioner> employees;
+
+	// TODO: map as @OneToMany(mappedBy = "clinic") once Patient/FootCarePractitioner are entities
+	@Transient
+	private List<Patient> patients = new ArrayList<>();
+
+	@Transient
+	private List<FootCarePractitioner> employees = new ArrayList<>();
+
+	protected Clinic() {}
+
+	public Clinic(String name, String address, String phone, RetentionPeriod retentionPeriod) {
+		this.name = name;
+		this.address = address;
+		this.phone = phone;
+		this.retentionPeriod = retentionPeriod;
+		this.state = State.SETUP;
+	}
+
+	public Long getId() {
+		return id;
+	}
+
+	public String getName() {
+		return name;
+	}
+
+	public String getAddress() {
+		return address;
+	}
+
+	public String getPhone() {
+		return phone;
+	}
+
+	public FileReference getLogo() {
+		return logo;
+	}
+
+	public RetentionPeriod getRetentionPeriod() {
+		return retentionPeriod;
+	}
+
+	public State getState() {
+		return state;
+	}
 
 	public Patient addPatient(String name, String phone, String description) {
 		throw new UnsupportedOperationException("Not implemented");
