@@ -10,6 +10,11 @@ public class AccessControl {
 	private List<UserAccount> accounts;
 
 	public UserAccount logIn(String email, String password) {
+
+	UserAccount user = new UserAccount(email);
+	user.verifyPassword(password);
+	accounts.add(user);
+
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
