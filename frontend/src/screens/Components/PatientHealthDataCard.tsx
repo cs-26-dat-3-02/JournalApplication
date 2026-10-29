@@ -1,21 +1,20 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
 
-import { HealthEntry } from "../../types/organisation"
+import { HealthCategory, HealthEntry } from "../../types/organisation"
 import React from "react";
 
-import { styles, shadows, radius, colors } from "../../../styles"
+import { radius, styles } from "../../../styles"
 import { iconsSvgs } from "../../../svgIcons"
 
 import EditPatientScreen from "../patients/EditPatientScreen"
-import { FlatList } from "react-native/types_generated/Libraries/Animated/AnimatedExports";
-
+import CardTable from "../Components/CardTable"
 
 
 export default function PatientHealthDataCard() {
 
   /* Retrive Health data entries */
-
+  let lastChanged: Date = new Date();
   let healthEntires: HealthEntry[] = [{
     id: 0,
     category: "allergy",
@@ -37,66 +36,71 @@ export default function PatientHealthDataCard() {
     <View style={styles.card}>
       <View style={styles.cardHead}>
 
-        <Text style={styles.h2}>Sundhedsdata</Text>
+        <Text style={styles.h3}>Sundhedsdata</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Rediger" onPress={EditPatientScreen} style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}>
           {iconsSvgs.editPenIcon()}
         </Pressable>
       </View>
       <View style={styles.cardBody}>
-        <View style={styles.dl}>
-          <View style={styles.dlRow}>
-            <MakeListEntryHeader icon={iconsSvgs.caveIcon}>
-              Cave
-            </MakeListEntryHeader>
-            <View style={styles.ddBlock}>
-              {healthEntires.map(e => {
-                if (e.category == "allergy")
-                  return (<MakeListEntry key={e.id} entry={e} />);
-              })}
-            </View>
-          </View>
-          <View style={styles.dlRow}>
-            <MakeListEntryHeader icon={iconsSvgs.diagIcon}>
-              Cave
-            </MakeListEntryHeader>
-            <View style={styles.ddBlock}>
-              {healthEntires.map(e => {
-                if (e.category == "diagnosis")
-                  return (<MakeListEntry key={e.id} entry={e} />);
-              })}
-            </View>
-          </View>
-          <View style={styles.dlRow}>
-            <MakeListEntryHeader icon={iconsSvgs.medicationIcon}>
-              Cave
-            </MakeListEntryHeader>
-            <View style={styles.ddBlock}>
-              {healthEntires.map(e => {
-                if (e.category == "medication")
-                  return (<MakeListEntry key={e.id} entry={e} />);
-              })}
-            </View>
-          </View>
-        </View>
-        {/*
-          <dl style={styles.dl}>
-            <dt><span style={styles.hlabel}>{iconsSvgs.caveIcon()} Cave</span></dt><dd>
-              <ul style={styles.hview}>
-                {healthEntires.map((e, i) => {
-                  if (e.category == "allergy")
-                    return (<li><Text style={styles.hviewStrong}> {e.name} </Text> {AddFlag(e)} <span> {e.description}</span></li>);
-                })}
-              </ul></dd>
-
-          </dl> */}
-
+        <HealthEntryTable entries={healthEntires} />
+      </View>
+      <View style={{ paddingLeft: radius.sm }}>
+        <Text style={styles.hviewSub}>Sidst opdateret {lastChanged.toLocaleString()} </Text>
       </View>
     </View>
   );
 }
 
+function HealthEntryTable({ entries }: { entries: HealthEntry[] }) {
+  let labels: React.JSX.Element[] = new Array(0);
+  let items: React.JSX.Element[] = new Array(0);
 
-function AddFlag(entry: HealthEntry) {
+  labels.push(MakeLabel(iconsSvgs.caveIcon, "Cave"));
+  items.push(MakeItem(entries, "allergy"));
+
+  labels.push(MakeLabel(iconsSvgs.diagIcon, "Kroniske Diagnoser"));
+  items.push(MakeItem(entries, "diagnosis"));
+
+  labels.push(MakeLabel(iconsSvgs.medicationIcon, "Medicin"));
+  items.push(MakeItem(entries, "medication"));
+
+
+  return (<CardTable items={items} labels={labels} />);
+}
+
+function MakeLabel(svg: Function, label: String) {
+  return (
+    <View style={styles.dtCol}>
+      <View style={styles.hlabel}>
+        {svg()}
+        <Text style={styles.dtText}> {label} </Text>
+      </View>
+    </View>);
+}
+
+function MakeItem(entries: HealthEntry[], category: HealthCategory): React.JSX.Element {
+  return (<View>
+    {entries.map((e) => {
+      if (e.category == category) return (
+        <View key={e.name} style={styles.hview}>
+          <View key={e.name} style={styles.hviewItem}>
+            <View style={styles.hviewTitleRow}>
+              <Text style={styles.hviewStrong}>
+                {e.name}
+              </Text>
+              <AddFlag entry={e} />
+
+            </View>
+            <Text style={[styles.text, styles.hviewSub]}>
+              {e.description}
+            </Text>
+          </View>
+        </View>)
+
+    })}
+  </View>);
+}
+function AddFlag({ entry }: { entry: HealthEntry }) {
 
   if (entry.important)
     return (<View style={[styles.chip, styles.chipActive, styles.hviewChip]}>
@@ -119,7 +123,7 @@ function MakeListEntry({ entry }: { entry: HealthEntry }) {
           <Text style={[styles.chip, styles.hviewStrong]}>
             {entry.name}
           </Text>
-          {AddFlag(entry)}
+          <AddFlag entry={entry} />
 
         </View>
         <Text style={[styles.text, styles.hviewSub]}>
