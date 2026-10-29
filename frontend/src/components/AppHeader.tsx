@@ -2,6 +2,7 @@ import { House, Settings } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Role } from "../types/organisation";
 import Logo from "./Logo";
+import { styles, shadows, radius, colors } from "../../styles"
 
 type AppHeaderProps = {
 	clinicName: string;
@@ -30,15 +31,15 @@ export default function AppHeader({
 			<View style={styles.brand}>
 				<Logo />
 				<View>
-					<Text style={styles.clinicName}>{clinicName}</Text>
-					<Text style={styles.appName}>Fodpleje Journal</Text>
+					<Text style={styles.brandTitle}>{clinicName}</Text>
+					<Text style={styles.brandSub}>Fodpleje Journal</Text>
 				</View>
 			</View>
-			<View style={styles.right}>
+			<View style={styles.appbarRight}>
 				<Pressable
 					style={({ hovered }) => [
 						styles.iconBtn,
-						hovered && styles.iconBtnHover,
+						hovered && styles.iconBtnPressed,
 					]}
 					onPress={() => console.log("hjem")}
 				>
@@ -47,7 +48,7 @@ export default function AppHeader({
 				<Pressable
 					style={({ hovered }) => [
 						styles.iconBtn,
-						hovered && styles.iconBtnHover,
+						hovered && styles.iconBtnPressed,
 					]}
 					onPress={() => console.log("indstillinger")}
 				>
@@ -55,8 +56,8 @@ export default function AppHeader({
 				</Pressable>
 				<Pressable
 					style={({ hovered }) => [
-						styles.profile,
-						hovered && styles.iconBtnHover,
+						styles2.profile,
+						hovered && styles.iconBtnPressed,
 					]}
 					onPress={() => console.log("profil")}
 				>
@@ -64,8 +65,8 @@ export default function AppHeader({
 						<Text style={styles.avatarText}>{initials}</Text>
 					</View>
 					<View>
-						<Text style={styles.profileName}>{fullName}</Text>
-						<Text style={styles.profileRole}>{roleLabels[role]}</Text>
+						<Text style={styles.segText}>{fullName}</Text>
+						<Text style={styles2.profileRole}>{roleLabels[role]}</Text>
 					</View>
 				</Pressable>
 			</View>
@@ -73,7 +74,7 @@ export default function AppHeader({
 	);
 }
 
-const styles = StyleSheet.create({
+const styles2 = StyleSheet.create({
 	appbar: {
 		height: 72,
 		backgroundColor: "#ffffff",
