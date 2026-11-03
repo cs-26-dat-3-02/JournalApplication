@@ -16,18 +16,22 @@ public class ProfileAdministration {
 	}
 
 	public void updateProfile(UserAccount user, PersonData data) {
+		// TODO: #30 (profilindstillinger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void changePassword(UserAccount user, String oldPassword, String newPassword) {
+		// TODO: #30 (profilindstillinger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void setPreferences(UserAccount user, Preferences preferences) {
+		// TODO: #30 (profilindstillinger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public Activity getMyActivity(UserAccount user) {
+		// TODO: #30 (profilindstillinger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 }

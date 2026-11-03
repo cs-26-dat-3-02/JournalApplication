@@ -17,27 +17,33 @@ public class SystemAdministration {
 		this.accessControl = accessControl;
 	}
 
-	public Clinic createClinic(ClinicData data, Clinic.RetentionPeriod period, String adminName, String adminEmail) {
+	public Clinic createClinic(ClinicData data, int retentionYears, String adminName, String adminEmail) {
+		// TODO: #31 (systemadministratorindstillinger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void editClinic(Clinic clinic, ClinicData data) {
+		// TODO: #31 (systemadministratorindstillinger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void deactivateClinic(Clinic clinic) {
+		// TODO: #31 (systemadministratorindstillinger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public SystemAdministrator createSystemAdministrator(PersonData data) {
+		// TODO: #31 (systemadministratorindstillinger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void editSystemAdministrator(SystemAdministrator admin, PersonData data) {
+		// TODO: #31 (systemadministratorindstillinger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void deactivateSystemAdministrator(SystemAdministrator admin) {
+		// TODO: #31 (systemadministratorindstillinger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 }
