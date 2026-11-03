@@ -26,7 +26,9 @@ public class AccessControl {
 	}
 
 	public boolean checkAccess(UserAccount user, String function) {
-		// TODO: #21 (accesscontrol)
+		// TODO: #21 (accesscontrol) also check that the patient belongs to the user's clinic, and call it
+		// from every function in journal.function, so no endpoint can return another clinic's data. Throw
+		// Spring Security's AccessDeniedException, which it answers with 403.
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
