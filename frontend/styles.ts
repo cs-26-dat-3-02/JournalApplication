@@ -287,6 +287,17 @@ export const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.ink,
 	},
+	/**Name Text in header */
+	menuProfileName: {
+		fontSize: 14,
+		fontWeight: "600",
+		color: colors.ink,
+	},
+	/**Role Text in header */
+	menuProfileRole: {
+		fontSize: 12,
+		color: colors.muted,
+	},
 
 	// Segmented control
 
