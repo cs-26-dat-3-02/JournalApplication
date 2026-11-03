@@ -23,6 +23,18 @@ public class UserAccount {
 		EXTRA_LARGE
 	}
 
+	public class UserData {
+		String email;
+		Role role;
+		String orgAddress;
+
+		private UserData(String email, Role role) {
+			this.email = email;
+			this.role = role;
+			this.orgAddress = OrgAddress.fromEmail(email);
+		}
+	}
+
 	private String email;
 	private String passwordHash;
 	private Role role;
@@ -33,6 +45,8 @@ public class UserAccount {
 
 	public String getEmail() {return this.email;}
 	public Role getRole() {return this.role;}
+	public State getState() {return this.state;}
+	public UserData getUserData() {return new UserData(this.email, this.role);}
 
 	public boolean verifyPassword(String password) {
 		throw new UnsupportedOperationException("Not implemented");

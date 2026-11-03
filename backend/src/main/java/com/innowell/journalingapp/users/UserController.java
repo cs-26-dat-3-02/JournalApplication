@@ -1,13 +1,23 @@
 package com.innowell.journalingapp.users;
 
-// import java.util.List;
+import java.util.List;
 import com.innowell.journalingapp.config.SecurityConfig;
-import com.innowell.journalingapp.users.LoginResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import journal.model.organisation.OrgAddress;
 import journal.model.organisation.UserAccount;
 import journal.function.AccessControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
 
 
@@ -15,23 +25,47 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/user/")
 class UserController {
 
+	private final SecurityContextRepository contextRepository =
+		new HttpSessionSecurityContextRepository();
+
 	@PostMapping("/login")
-	ResponseEntity<LoginResponse> logIn(@RequestParam String email, @RequestParam String password) {
+	ResponseEntity<UserAccount.UserData> logIn(
+		@RequestParam String email,
+		@RequestParam String password,
+		HttpServletRequest request,
+		HttpServletResponse response
+	) {
 		final UserAccount account = AccessControl.logIn(email, password);
 
 		if (account == null) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+		} else if (account.getState() != UserAccount.State.ACTIVE) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
 
-		// TODO: generate, save and replicate session token
-		// jakarta HttpSession shenanigans
+		UserAccount.UserData userData = account.getUserData();
+		Authentication auth = UsernamePasswordAuthenticationToken.authenticated(
+			userData,
+			null,
+			List.of(new SimpleGrantedAuthority("ROLE_" + account.getRole().name()))
+		);
 
-		return ResponseEntity.ok(new LoginResponse(email, account.getRole()));
+		SecurityContext context = SecurityContextHolder.createEmptyContext();
+		context.setAuthentication(auth);
+		if (request.getSession(false) != null) {
+			request.changeSessionId();
+		}
+		contextRepository.saveContext(context, request, response);
+
+		return ResponseEntity.ok(userData);
 	}
 
 	@PutMapping("/register")
 	@SecurityConfig.IsClinicAdmin
-	ResponseEntity<?> register(@RequestParam String email, @RequestParam String password) {
+	ResponseEntity<UserAccount.UserData> register(
+		@RequestParam String email,
+		@RequestParam String password
+	) {
 		final UserAccount account;
 		try {
 			account = AccessControl.register(email, password);
@@ -40,7 +74,7 @@ class UserController {
 		}
 
 		if (account != null) {
-			return ResponseEntity.ok(new LoginResponse(email, account.getRole()));
+			return ResponseEntity.ok(account.getUserData());
 		} else {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 		}
