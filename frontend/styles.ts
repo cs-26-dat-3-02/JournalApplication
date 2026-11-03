@@ -83,7 +83,7 @@ export const colors = {
 export const radius = {
 	/** Menu items and small elements. */
 	sm: 10,
-	/** Cards, tables, toasts. */
+	/** Cards, tables, status messages. */
 	md: 16,
 	/** Dialog panels. */
 	lg: 22,
@@ -95,7 +95,7 @@ export const radius = {
 export const shadows = {
 	/** Resting cards. */
 	card: "0 1px 2px rgba(41, 41, 36, 0.05), 0 6px 20px rgba(41, 41, 36, 0.06)",
-	/** Things floating above the page: dialogs, menus, toasts. */
+	/** Things floating above the page: dialogs, menus, status messages. */
 	raised: "0 10px 40px rgba(41, 41, 36, 0.18)",
 	/** The selected item in a segmented control. */
 	selected: "0 1px 3px rgba(41, 41, 36, 0.12)",
@@ -1068,10 +1068,10 @@ export const styles = StyleSheet.create({
 		backgroundColor: colors.surfaceSoft,
 	},
 
-	// Toast
+	// Status message
 
 	/** Short dark message at the top confirming an action, e.g. "Notat godkendt". Hide it after a few seconds. */
-	toast: {
+	statusMessage: {
 		position: "absolute",
 		top: 88,
 		alignSelf: "center",
@@ -1086,8 +1086,8 @@ export const styles = StyleSheet.create({
 		backgroundColor: colors.surfaceDark,
 		boxShadow: shadows.raised,
 	},
-	/** Orange circle with a check icon on the left of `toast`. */
-	toastIcon: {
+	/** Orange circle with a check icon on the left of `statusMessage`. */
+	statusMessageIcon: {
 		alignItems: "center",
 		justifyContent: "center",
 		width: 32,
@@ -1095,13 +1095,13 @@ export const styles = StyleSheet.create({
 		borderRadius: radius.pill,
 		backgroundColor: colors.accent,
 	},
-	/** Main line of `toast`. */
-	toastTitle: {
+	/** Main line of `statusMessage`. */
+	statusMessageTitle: {
 		fontWeight: "700",
 		color: colors.textInverse,
 	},
-	/** Secondary line of `toast`. */
-	toastText: {
+	/** Secondary line of `statusMessage`. */
+	statusMessageText: {
 		fontSize: 14,
 		color: colors.textInverse,
 		opacity: 0.85,
