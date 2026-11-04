@@ -1,21 +1,27 @@
 package journal.function;
 
-import java.util.List;
 import journal.model.organisation.UserAccount;
+import journal.repository.UserRepository;
+
 import org.springframework.stereotype.Service;
 
 @Service
 public class AccessControl {
 
-	private List<UserAccount> accounts;
+	private final UserRepository userRepository;
+
+	public AccessControl(UserRepository userRepository) {
+		this.userRepository = userRepository;
+	}
 
 	public UserAccount logIn(String email, String password) {
+		UserAccount user = userRepository.findByEmail(email)
+				.orElseThrow(() -> new UnsupportedOperationException("Forkert email"));
 
-	UserAccount user = new UserAccount(email);
-	user.verifyPassword(password);
-	accounts.add(user);
+		if (user.verifyPassword(password))
+			return user;
 
-		throw new UnsupportedOperationException("Not implemented");
+		throw new UnsupportedOperationException("Login fejlede");
 	}
 
 	public void logOut() {

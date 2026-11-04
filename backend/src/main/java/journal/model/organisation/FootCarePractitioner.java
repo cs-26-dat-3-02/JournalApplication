@@ -10,8 +10,6 @@ public class FootCarePractitioner extends Person {
 	}
 
 	private EmploymentState employmentState;
-	private LocalDate employmentStart;
-	private LocalDate employmentEnd;
 	private UserAccount account;
 
 	public void terminateEmployment(LocalDate date) {
