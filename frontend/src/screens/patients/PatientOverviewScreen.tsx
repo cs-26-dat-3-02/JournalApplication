@@ -10,7 +10,14 @@ import React from "react";
 import { styles } from "../../../styles"
 import { iconsSvgs } from "../../../svgIcons"
 
-export default function PatientOverviewScreen() {
+import { getPatientOverview } from "../../api/patientAdministration"
+import { PatientOverview } from "../../types/organisation"
+
+export default async function PatientOverviewScreen() {
+
+	/* Retrive Patient data*/
+
+	let patient: PatientOverview = await getPatientOverview(0);
 
 	let x = 72;
 	const AppBar = ({ }) => {
@@ -23,11 +30,11 @@ export default function PatientOverviewScreen() {
 			<AppBar />
 			<ScrollView contentContainerStyle={styles.page}>
 				{	/*Patient Header */}
-				<PatientHeader patient={patientPlaceholder} />
+				<PatientHeader patient={patient.patient} />
 
 
 				{/*Left side Cards*/}
-				<PatientHealthDataCard healthEntires={patientPlaceholder.healthEntries} lastChanged={patientPlaceholder.lastActivity} />
+				<PatientHealthDataCard healthEntires={patient.patient.healthEntries} lastChanged={patient.patient.lastActivity} />
 
 			</ScrollView>
 		</View>

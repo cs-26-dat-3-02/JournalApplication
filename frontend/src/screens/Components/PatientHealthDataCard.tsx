@@ -17,8 +17,6 @@ import { Card, CardHead, CardBody, CardFoot } from "../components/Card"
 
 
 export default function PatientHealthDataCard({ healthEntires, lastChanged }: { healthEntires: HealthEntry[], lastChanged: Date | string }) {
-
-  // Potentially sort the list before use
   return (
     <Card>
 
