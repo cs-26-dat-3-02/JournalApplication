@@ -2,17 +2,13 @@
 	"journalField.subjective": "Subjektiv",
 	"journalField.objective": "Objektiv",
 	"journalField.treatmentPlan": "Behandlingsplan",
-
 	"noteTitle.firstConsultation": "Første konsultation",
 	"noteTitle.followUp": "Opfølgning",
-
 	"noteState.draft": "Kladde",
 	"noteState.approved": "Godkendt",
 	"noteState.corrected": "Godkendt · rettet",
-
 	"findingState.active": "Aktiv",
 	"findingState.resolved": "Løst",
-
 	"registration.note.first": "Nyt fund",
 	"registration.note.continued": "Registreret igen",
 	"registration.note.resolved": "Markeret løst",
@@ -21,35 +17,27 @@
 	"registration.history.continued": "Registreret igen",
 	"registration.history.resolved": "Markeret løst",
 	"registration.history.recurred": "Genopstået",
-
 	"side.right": "Højre fod",
 	"side.left": "Venstre fod",
 	"view.top": "Overside",
 	"view.sole": "Underside",
-
 	"period.all": "Alle datoer",
 	"period.lastThreeMonths": "Seneste 3 mdr.",
 	"period.lastYear": "Seneste år",
-
 	"journalMode.combined": "Samlet journal",
 	"journalMode.notes": "Tidligere noteringer",
 	"journalModeHint.combined": "Samme type journaltekst samlet på tværs af alle konsultationer.",
 	"journalModeHint.notes": "Hver notering for sig med billeder, fund og eventuelle rettelser.",
-
 	"patient.age": "{age} år",
 	"patient.cave": "Cave: {name}",
-
 	"journal.loadError": "Journalen kunne ikke hentes.",
-
 	"combined.heading": "{field} · samlet tekst",
 	"combined.count_one": "{count} notering",
 	"combined.count_other": "{count} noteringer",
 	"combined.empty": "Ingen godkendte noteringer i perioden.",
 	"combined.readOnly": "Visningen er kun til læsning. Datoerne bevares, så udviklingen kan følges over tid. Tryk på en dato for at åbne noteringen.",
-
 	"history.heading": "Noteringer ({count})",
 	"history.empty": "Patienten har ingen noteringer endnu.",
-
 	"note.corrected": "Rettet",
 	"note.byApproved": "Skrevet af {name} · godkendt {date}",
 	"note.bySaved": "Skrevet af {name} · sidst gemt {date}",
@@ -63,14 +51,12 @@
 	"note.save": "Gem rettelse",
 	"note.saving": "Gemmer…",
 	"note.saveError": "Rettelsen kunne ikke gemmes. Prøv igen.",
-
 	"correction.summary.closed": "Rettet {date} af {name} – vis tidligere tekst",
 	"correction.summary.open": "Rettet {date} af {name} – skjul tidligere tekst",
 	"correction.original": "Oprindelig tekst, godkendt {date} af {name}:",
 	"correction.after": "Tekst efter rettelse {date} af {name}:",
 	"correction.savedTitle": "Rettelsen er gemt",
 	"correction.savedText": "Den tidligere tekst er bevaret i historikken.",
-
 	"finding.loadError": "Fundet kunne ikke hentes.",
 	"finding.since.active": "{placement} · aktiv siden {date}",
 	"finding.since.resolved": "{placement} · registreret siden {date}",
@@ -83,9 +69,17 @@
 	"finding.registeredBy": "Registreret af {name}",
 	"finding.notice": "Hver registrering gemmes for sig og overskrives aldrig. Vender et afsluttet fund tilbage, genaktiveres det ved næste registrering.",
 	"finding.placement": "Placering · {foot} · {view}",
-
 	"closeUps.show_one": "Vis nærbillede",
 	"closeUps.show_other": "Vis {count} nærbilleder",
 	"closeUps.close": "Luk",
-	"closeUps.taken": "Taget {date}"
+	"closeUps.taken": "Taget {date}",
+	"patientOverview.loadError": "Patient overview kunne ikke hentes.",
+	"patientHealthCard.editData": "Rediger sundhedsdata",
+	"patientHealthCard.latestActivity": "Sidst opdateret",
+	"generic.allergies": "Cave",
+	"generic.diagnoses": "Diagnoser",
+	"generic.medication": "Medicin",
+	"generic.naturalMedication": "Naturlægemidler",
+	"generic.other": "Øvrigt",
+	"generic.none": "Ingen"
 }
