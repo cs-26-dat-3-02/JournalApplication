@@ -4,50 +4,40 @@ import { Pressable, Text, View } from "react-native";
 import { HealthCategory, HealthEntry } from "../../types/organisation"
 import React from "react";
 
-import { radius, styles } from "../../../styles"
+import { styles } from "../../../styles"
 import { iconsSvgs } from "../../../svgIcons"
 
 import EditPatientScreen from "../patients/EditPatientScreen"
-import CardTable from "../Components/CardTable"
+import CardTable from "../components/CardTable"
+import { H2, H3 } from "../components/HTML"
+
+import { Card, CardHead, CardBody, CardFoot } from "../components/Card"
 
 
-export default function PatientHealthDataCard() {
 
-  /* Retrive Health data entries */
-  let lastChanged: Date = new Date();
-  let healthEntires: HealthEntry[] = [{
-    id: 0,
-    category: "allergy",
-    name: "AvAv",
-    description: "han har nok ondt",
-    important: true
-  },
-  {
-    id: 1,
-    category: "diagnosis",
-    name: "Prosit",
-    description: "Han er nok forkølet",
-    important: true
-  }
-  ];
+
+export default function PatientHealthDataCard({ healthEntires, lastChanged }: { healthEntires: HealthEntry[], lastChanged: Date | string }) {
 
   // Potentially sort the list before use
   return (
-    <View style={styles.card}>
-      <View style={styles.cardHead}>
+    <Card>
 
-        <Text style={styles.h3}>Sundhedsdata</Text>
+      <CardHead>
+        <H2>Sundhedsdata</H2>
         <Pressable accessibilityRole="button" accessibilityLabel="Rediger" onPress={EditPatientScreen} style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}>
           {iconsSvgs.editPenIcon()}
         </Pressable>
-      </View>
-      <View style={styles.cardBody}>
+      </CardHead>
+
+      <CardBody>
         <HealthEntryTable entries={healthEntires} />
-      </View>
-      <View style={{ paddingLeft: radius.sm }}>
-        <Text style={styles.hviewSub}>Sidst opdateret {lastChanged.toLocaleString()} </Text>
-      </View>
-    </View>
+      </CardBody>
+
+
+      <CardFoot>
+        <Text style={[styles.cardPad, styles.hviewSub]}>Sidst opdateret {lastChanged.toLocaleString()} </Text>
+      </CardFoot>
+    </Card>
   );
 }
 
@@ -112,35 +102,4 @@ function AddFlag({ entry }: { entry: HealthEntry }) {
 
 
   return null;
-}
-
-function MakeListEntry({ entry }: { entry: HealthEntry }) {
-
-  return (
-    <View style={styles.hview}>
-      <View key={entry.name} style={styles.hviewItem}>
-        <View style={styles.hviewTitleRow}>
-          <Text style={[styles.chip, styles.hviewStrong]}>
-            {entry.name}
-          </Text>
-          <AddFlag entry={entry} />
-
-        </View>
-        <Text style={[styles.text, styles.hviewSub]}>
-          {entry.description}
-        </Text>
-      </View>
-    </View>
-  );
-}
-
-function MakeListEntryHeader({ children, icon }: { children: string, icon: Function }) {
-  return (
-    <View style={styles.dtCol}>
-      <View style={styles.hlabel}>
-        {icon()}
-        <Text style={styles.dtText}> {children} </Text>
-      </View>
-    </View>);
-
 }

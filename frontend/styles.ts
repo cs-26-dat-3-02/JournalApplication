@@ -386,7 +386,7 @@ export const styles = StyleSheet.create({
 		flexDirection: "row",
 		flexWrap: "wrap",
 		gap: 14,
-		marginTop: 4,
+		marginTop: 6,
 	},
 	/** Each fact in `patientMeta`. */
 	patientMetaText: {
