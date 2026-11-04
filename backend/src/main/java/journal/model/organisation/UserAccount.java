@@ -1,15 +1,9 @@
 package journal.model.organisation;
 
-import java.time.Duration;
-
-import journal.model.FileReference;
 import journal.model.Language;
-import journal.model.organisation.FootCarePractitioner.EmploymentState;
-import journal.repository.ClinicRepository;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 import org.mindrot.jbcrypt.BCrypt;
-import org.springframework.beans.factory.annotation.Autowired;
 
 @Entity
 @Table(name = "users")

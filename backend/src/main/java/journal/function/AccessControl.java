@@ -4,6 +4,7 @@ import journal.model.organisation.UserAccount;
 import journal.repository.UserRepository;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PostMapping;
 
 @Service
 public class AccessControl {
@@ -15,6 +16,7 @@ public class AccessControl {
 	}
 
 	public UserAccount logIn(String email, String password) {
+		UserAccount.validateUserInput(email);
 		UserAccount user = userRepository.findByEmail(email)
 				.orElseThrow(() -> new UnsupportedOperationException("Forkert email"));
 
