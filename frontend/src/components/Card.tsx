@@ -1,6 +1,6 @@
 import React from "react"
 import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native"
-import { styles, shadows, radius, colors } from "../../../styles"
+import { styles, shadows, radius, colors } from "../../styles"
 
 
 export function Card({ style, children }: { style?: StyleProp<ViewStyle> | undefined, children: React.JSX.Element[] | React.JSX.Element }) {

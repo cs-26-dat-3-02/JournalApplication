@@ -1,13 +1,13 @@
+import React from "react";
 import { Pressable, Text, View } from "react-native";
 
 
-import { HealthCategory, HealthEntry } from "../../types/organisation"
-import React from "react";
+import { HealthCategory, HealthEntry } from "../types/organisation"
 
-import { styles } from "../../../styles"
-import { iconsSvgs } from "../../../svgIcons"
+import { styles } from "../../styles"
+import { iconsSvgs } from "../../svgIcons"
 
-import EditPatientScreen from "../patients/EditPatientScreen"
+import EditPatientScreen from "../screens/patients/EditPatientScreen"
 import { CardTable } from "./CardTable"
 import { H2 } from "./HTML"
 

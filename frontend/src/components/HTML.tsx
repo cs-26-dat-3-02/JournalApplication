@@ -1,7 +1,7 @@
 
 import { Text } from "react-native";
 
-import { styles } from "../../../styles"
+import { styles } from "../../styles"
 
 
 export function H1({ children }: { children: any }) { return (<Text style={styles.h1}> {children}</Text>) }

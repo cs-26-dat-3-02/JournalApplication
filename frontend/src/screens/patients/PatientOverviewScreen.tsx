@@ -1,16 +1,18 @@
 import { Text, View, ScrollView } from "react-native"
 
-import { PatientHeader, PatientHealthDataCard } from "../components/Components"
+import { PatientHeader, PatientHealthDataCard } from "../../components/Components"
 import { styles } from "../../../styles"
+import { Patient } from "../../types/organisation"
+import { patientPlaceholder } from "../../Placeholders/Patients"
+// import { getPatientOverview } from "../../api/patientAdministration"
+// import { PatientOverview } from "../../types/organisation"
 
-import { getPatientOverview } from "../../api/patientAdministration"
-import { PatientOverview } from "../../types/organisation"
-
-export default async function PatientOverviewScreen() {
+export default function PatientOverviewScreen() {
 
 	/* Retrive Patient data*/
 
-	let patient: PatientOverview = await getPatientOverview(0);
+	//let patient: PatientOverview = await getPatientOverview(0);
+	let patient: Patient = patientPlaceholder;
 
 	let x = 72;
 	const AppBar = ({ }) => {
@@ -23,11 +25,11 @@ export default async function PatientOverviewScreen() {
 			<AppBar />
 			<ScrollView contentContainerStyle={styles.page}>
 				{	/*Patient Header */}
-				<PatientHeader patient={patient.patient} />
+				<PatientHeader patient={patient} />
 
 
 				{/*Left side Cards*/}
-				<PatientHealthDataCard healthEntires={patient.patient.healthEntries} lastChanged={patient.patient.lastActivity} />
+				<PatientHealthDataCard healthEntires={patient.healthEntries} lastChanged={patient.lastActivity} />
 
 			</ScrollView>
 		</View>

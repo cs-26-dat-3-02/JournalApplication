@@ -1,7 +1,7 @@
 import { Text, View, Pressable } from "react-native"
-import { Patient } from "../../types/organisation"
-import { styles } from "../../../styles"
-import { iconsSvgs } from "../../../svgIcons"
+import { Patient } from "../types/organisation"
+import { styles } from "../../styles"
+import { iconsSvgs } from "../../svgIcons"
 
 import { Avatar } from "./Avatar"
 

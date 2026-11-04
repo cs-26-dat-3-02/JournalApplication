@@ -1,6 +1,6 @@
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { styles, shadows, radius, colors } from "../../../styles"
+import { styles, shadows, radius, colors } from "../../styles"
 
 
 interface CardItem {

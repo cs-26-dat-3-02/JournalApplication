@@ -1263,7 +1263,7 @@ export const styles = StyleSheet.create({
 	/** Bold name in `hviewItem` (`.hview li b`). */
 	hviewStrong: {
 		fontWeight: "600",
-		color: colors.black,
+		color: colors.textStrong,
 	},
 	/** Small chip inside `hviewItem` (`.hview li .chip`). */
 	hviewChip: {
@@ -1277,7 +1277,7 @@ export const styles = StyleSheet.create({
 	/** Secondary line under the main line in `hviewItem`. */
 	hviewSub: {
 		fontSize: 14,
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 
 	// Description list additions
@@ -1290,7 +1290,7 @@ export const styles = StyleSheet.create({
 	dtText: {
 		fontSize: 14,
 		fontWeight: "700",
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 	/** `View` version of `dd`, for values that contain other views (e.g. `hview`). */
 	ddBlock: {
