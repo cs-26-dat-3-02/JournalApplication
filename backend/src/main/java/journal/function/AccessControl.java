@@ -9,7 +9,11 @@ public class AccessControl {
 
 	private List<UserAccount> accounts;
 
-	public UserAccount logIn(String email, String password) {
+	public static UserAccount logIn(String email, String password) {
+		throw new UnsupportedOperationException("Not implemented");
+	}
+
+	public static UserAccount register(String email, String password) {
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
