@@ -1,6 +1,13 @@
 package com.innowell.users;
 
-public class UserTests {
 
-	// TODO: any and all user tests
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+
+@ExtendWith(SpringExtension.class)
+@ContextConfiguration
+class UserTests {
+
+
 }
