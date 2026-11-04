@@ -112,7 +112,21 @@ Open http://localhost:5050. There's no login, and the `journal` database is alre
 
 Stop everything with `docker compose down`. Add `-v` to also delete the database volume.
 
-To run the backend from your IDE instead, start only the database (`docker compose up -d db`) and run `BackendApplication`. Alternatively run `TestBackendApplication` from `src/test`, which starts its own throwaway Postgres container via Testcontainers.
+### Example data (dev profile)
+
+To develop against example data, start only the database and run the backend with the `dev` profile:
+
+```sh
+docker compose up -d db
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+```
+
+The profile loads `db/dev/R__dev_seed.sql` (a patient with notes, findings and close-ups), serves files from `backend/dev-storage/`, allows the Expo dev server as a CORS origin, opens the API without login and acts as user 1 until login exists. The seed empties all tables before inserting, so anything you create by hand disappears when the seed file changes. Then start Expo as above. The app calls the backend on port 8080 of the host it was loaded from, which also works from a tablet on the same network. Set `EXPO_PUBLIC_API_URL` to use another address.
+
+The Playwright tests run against this data, so start the backend this way before `npm run test:web`.
+
+To run the backend from your IDE instead, start only the database (`docker compose up -d db`) and run `BackendApplication` (add the `dev` profile for example data). Alternatively run `TestBackendApplication` from `src/test`, which starts its own throwaway Postgres container via Testcontainers.
 
 ## 4. Test
 
