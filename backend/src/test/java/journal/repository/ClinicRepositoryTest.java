@@ -22,6 +22,18 @@ class ClinicRepositoryTest {
 	@Autowired
 	private TestEntityManager em;
 
+	// ---------------------------------------------------------------------------
+	// Tests
+	// ---------------------------------------------------------------------------
+
+	/**
+	 * Purpose: A clinic survives the round trip to Postgres and back with its values intact, which
+	 * shows that the annotations on Clinic match the clinic table.
+	 *
+	 * <p>flush writes the clinic to the database and clear empties Hibernate's cache, so findById has
+	 * to read the row again instead of returning the object it already has. A new clinic starts in
+	 * SETUP.
+	 */
 	@Test
 	void savesAndFetchesClinic() {
 		Clinic saved = clinics.save(new Clinic("Fodklinikken", "Hovedgaden 1", "12345678", 5));
@@ -35,6 +47,13 @@ class ClinicRepositoryTest {
 		assertThat(fetched.getRetentionYears()).isEqualTo(5);
 	}
 
+	/**
+	 * Purpose: Searching clinics by name finds part of the name regardless of case, so the system
+	 * administrator finds "Fodklinikken Aarhus" by typing "fodklinik".
+	 *
+	 * <p>findByNameContainingIgnoreCase is a derived query Spring Data writes from the method name. Of
+	 * two clinics, only the one whose name contains the search text is expected.
+	 */
 	@Test
 	void findsClinicsByNameIgnoringCase() {
 		clinics.save(new Clinic("Fodklinikken Aarhus", null, null, 10));

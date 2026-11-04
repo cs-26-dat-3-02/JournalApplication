@@ -17,6 +17,14 @@ import org.springframework.jdbc.core.JdbcTemplate;
 @Import(TestcontainersConfiguration.class)
 class SchemaTest {
 
+	@Autowired
+	private JdbcTemplate jdbc;
+
+	// ---------------------------------------------------------------------------
+	// Helpers
+	// ---------------------------------------------------------------------------
+
+	/** Every table that holds data about a patient, which must be emptied when the patient is deleted. */
 	private static final List<String> PATIENT_TABLES = List.of(
 			"patient",
 			"health_entry",
@@ -29,9 +37,24 @@ class SchemaTest {
 			"finding_registration",
 			"close_up_image");
 
-	@Autowired
-	private JdbcTemplate jdbc;
+	/** Runs an {@code INSERT} with plain SQL and returns the id Postgres generated for the new row. */
+	private long insert(String sql, Object... args) {
+		return jdbc.queryForObject(sql + " RETURNING id", Long.class, args);
+	}
 
+	// ---------------------------------------------------------------------------
+	// Tests
+	// ---------------------------------------------------------------------------
+
+	/**
+	 * Purpose: Deleting a patient removes everything stored about them, because GDPR requires it when
+	 * consent is withdrawn or the retention period runs out. A table left behind would keep health data
+	 * nobody may store.
+	 *
+	 * <p>The test inserts a patient with a row in every patient table, deletes only the patient row, and
+	 * expects the foreign keys' ON DELETE CASCADE to empty all of them. The practitioner who wrote the
+	 * notes must stay, because users are not patient data.
+	 */
 	@Test
 	void deletingPatientRemovesAllTheirData() {
 		long clinic = insert("INSERT INTO clinic (name, retention_years, state) VALUES ('K', 5, 'ACTIVE')");
@@ -77,6 +100,13 @@ class SchemaTest {
 				.isOne();
 	}
 
+	/**
+	 * Purpose: A practitioner cannot exist without a clinic, because every patient they see belongs to
+	 * one, and access is decided by it. A practitioner without a clinic would belong nowhere.
+	 *
+	 * <p>The users table requires clinic_id for every role except SYSTEM_ADMIN, so inserting an FCP
+	 * without a clinic must fail with DataIntegrityViolationException.
+	 */
 	@Test
 	void practitionerRequiresClinic() {
 		assertThatThrownBy(() -> jdbc.update("INSERT INTO users (role, state, email, first_name, last_name,"
@@ -85,6 +115,14 @@ class SchemaTest {
 				.isInstanceOf(DataIntegrityViolationException.class);
 	}
 
+	/**
+	 * Purpose: Two users cannot share an email that only differs in upper and lower case, because the
+	 * email is the login. Otherwise one person could end up with two accounts, or log in to the wrong
+	 * one.
+	 *
+	 * <p>The unique index is on lower(email), so after admin@innowell.dk, inserting Admin@Innowell.dk
+	 * must fail with DataIntegrityViolationException.
+	 */
 	@Test
 	void emailIsUniqueIgnoringCase() {
 		String sql = "INSERT INTO users (role, state, email, first_name, last_name, password_hash)"
@@ -95,6 +133,13 @@ class SchemaTest {
 				.isInstanceOf(DataIntegrityViolationException.class);
 	}
 
+	/**
+	 * Purpose: A patient can only become active once consent is registered, because health data may not
+	 * be stored without it. The rule is in the database, so no code path can skip it.
+	 *
+	 * <p>The patient table only allows ACTIVE when the consent columns are filled in, so inserting an
+	 * active patient without consent must fail with DataIntegrityViolationException.
+	 */
 	@Test
 	void activePatientRequiresConsent() {
 		long clinic = insert("INSERT INTO clinic (name, retention_years, state) VALUES ('K', 5, 'ACTIVE')");
@@ -102,9 +147,5 @@ class SchemaTest {
 		assertThatThrownBy(() -> jdbc.update(
 						"INSERT INTO patient (clinic_id, state, first_name) VALUES (?, 'ACTIVE', 'P')", clinic))
 				.isInstanceOf(DataIntegrityViolationException.class);
-	}
-
-	private long insert(String sql, Object... args) {
-		return jdbc.queryForObject(sql + " RETURNING id", Long.class, args);
 	}
 }
