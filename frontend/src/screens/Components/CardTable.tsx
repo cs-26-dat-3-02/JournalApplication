@@ -8,7 +8,7 @@ interface CardItem {
   contents: React.JSX.Element | null
 }
 
-export default function CardTable({ labels, items }: { labels: React.JSX.Element[], items: React.JSX.Element[] }) {
+export function CardTable({ labels, items }: { labels: React.JSX.Element[], items: React.JSX.Element[] }) {
 
   let convertedList: CardItem[] = new Array(0);
   for (let i = 0; i < Math.max(labels.length, items.length); i++) {

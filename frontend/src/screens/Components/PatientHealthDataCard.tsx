@@ -8,15 +8,15 @@ import { styles } from "../../../styles"
 import { iconsSvgs } from "../../../svgIcons"
 
 import EditPatientScreen from "../patients/EditPatientScreen"
-import CardTable from "../components/CardTable"
-import { H2, H3 } from "../components/HTML"
+import { CardTable } from "./CardTable"
+import { H2 } from "./HTML"
 
-import { Card, CardHead, CardBody, CardFoot } from "../components/Card"
-
-
+import { Card, CardHead, CardBody, CardFoot } from "./Card"
 
 
-export default function PatientHealthDataCard({ healthEntires, lastChanged }: { healthEntires: HealthEntry[], lastChanged: Date | string }) {
+
+
+export function PatientHealthDataCard({ healthEntires, lastChanged }: { healthEntires: HealthEntry[], lastChanged: Date | string }) {
   return (
     <Card>
 
