@@ -12,6 +12,8 @@
  *   `style={({ pressed }) => [styles.btn, styles.btnPrimary, pressed && styles.btnPrimaryPressed]}`
  * - `...On`, `...Current`, `...Done` and `...Focus` styles are toggled from your own state.
  *
+ * TODO: Replace the example below with references to real usages once screens use these styles.
+ *
  * @example
  * <Pressable style={({ pressed }) => [styles.btn, styles.btnPrimary, pressed && styles.btnPrimaryPressed]}>
  * 	<Text style={[styles.btnText, styles.btnPrimaryText]}>Gem</Text>
@@ -20,55 +22,69 @@
 import React, { JSX } from "react";
 import { StyleSheet } from "react-native";
 
+const palette = {
+	orange: "#e96e00",
+	orangeDeep: "#c25b00",
+	orangeSoft: "#fde7d3",
+	black: "#000000",
+	ink: "#292924",
+	brown: "#54433a",
+	star: "#eeb46b",
+	starSoft: "#fbedd9",
+	pastel: "#f9efe7",
+	peach: "#fffaf6",
+	grey: "#dfe0df",
+	greySoft: "#f2f2f1",
+	white: "#ffffff",
+	muted: "#6b625c",
+	placeholder: "#9a918a",
+	line: "rgba(84, 67, 58, 0.16)",
+	lineStrong: "rgba(84, 67, 58, 0.3)",
+	backdrop: "rgba(41, 41, 36, 0.5)",
+} as const;
 
 /**
- * Brand colors. Use for props that take a color instead of a style,
+ * Colors named by purpose. Use for props that take a color instead of a style,
  * e.g. `placeholderTextColor`, icon `color`, `ActivityIndicator` or `StatusBar`.
  */
 export const colors = {
-	/** Primary actions, the active step, focus rings. */
-	orange: "#e96e00",
-	/** Pressed primary buttons, links, text on `orangeSoft`. */
-	orangeDeep: "#c25b00",
-	/** Background for active/highlighted chips. */
-	orangeSoft: "#fde7d3",
-	/** Headings and important text. */
-	black: "#000000",
-	/** Default body text, dark buttons, toasts. */
-	ink: "#292924",
-	/** Avatars, text on warning backgrounds. */
-	brown: "#54433a",
-	/** Border for warnings (CAVE, `noticeWarn`). */
-	star: "#eeb46b",
-	/** Background for warnings and drafts. */
-	starSoft: "#fbedd9",
-	/** Soft background: pastel cards, table header, notices. */
-	pastel: "#f9efe7",
-	/** App background behind the cards. */
-	peach: "#fffaf6",
-	/** Inactive step circles. */
-	grey: "#dfe0df",
-	/** Background for segmented controls and neutral chips. */
-	greySoft: "#f2f2f1",
-	/** Cards, inputs, app bar. */
-	white: "#ffffff",
-	/** Secondary text: hints, metadata, labels. */
-	muted: "#6b625c",
-	/** `placeholderTextColor` for `TextInput`. */
-	placeholder: "#9a918a",
-	/** Thin dividers and card borders. */
-	line: "rgba(84, 67, 58, 0.16)",
-	/** Input and secondary button borders. */
-	lineStrong: "rgba(84, 67, 58, 0.3)",
-	/** Dimmed background behind dialogs. */
-	backdrop: "rgba(41, 41, 36, 0.5)",
+	accent: palette.orange,
+	accentPressed: palette.orangeDeep,
+	accentSoft: palette.orangeSoft,
+	focus: palette.orange,
+
+	text: palette.ink,
+	textStrong: palette.black,
+	textMuted: palette.muted,
+	textAccent: palette.orangeDeep,
+	textInverse: palette.white,
+	textWarning: palette.brown,
+	textPlaceholder: palette.placeholder,
+
+	background: palette.peach,
+	surface: palette.white,
+	surfaceSoft: palette.pastel,
+	surfaceNeutral: palette.greySoft,
+	surfacePressed: palette.peach,
+	surfaceDark: palette.ink,
+	surfaceDarkPressed: palette.black,
+	surfaceWarning: palette.starSoft,
+	avatar: palette.brown,
+	avatarLightText: palette.brown,
+	backdrop: palette.backdrop,
+
+	border: palette.line,
+	borderStrong: palette.lineStrong,
+	borderPressed: palette.brown,
+	borderInactive: palette.grey,
+	borderWarning: palette.star,
 } as const;
 
 /** Corner radii. `pill` makes fully rounded buttons, chips and avatars. */
 export const radius = {
 	/** Menu items and small elements. */
 	sm: 10,
-	/** Cards, tables, toasts. */
+	/** Cards, tables, status messages. */
 	md: 16,
 	/** Dialog panels. */
 	lg: 22,
@@ -80,7 +96,7 @@ export const radius = {
 export const shadows = {
 	/** Resting cards. */
 	card: "0 1px 2px rgba(41, 41, 36, 0.05), 0 6px 20px rgba(41, 41, 36, 0.06)",
-	/** Things floating above the page: dialogs, menus, toasts. */
+	/** Things floating above the page: dialogs, menus, status messages. */
 	raised: "0 10px 40px rgba(41, 41, 36, 0.18)",
 	/** The selected item in a segmented control. */
 	selected: "0 1px 3px rgba(41, 41, 36, 0.12)",
@@ -99,7 +115,7 @@ export const styles = StyleSheet.create({
 	text: {
 		fontSize: 16,
 		lineHeight: 24,
-		color: colors.ink,
+		color: colors.text,
 	},
 	/** Page title. One per screen, e.g. "Patienter". */
 	h1: {
@@ -107,7 +123,7 @@ export const styles = StyleSheet.create({
 		lineHeight: 36,
 		fontWeight: "700",
 		letterSpacing: -0.3,
-		color: colors.black,
+		color: colors.textStrong,
 	},
 	/** Section title or dialog title. */
 	h2: {
@@ -115,18 +131,18 @@ export const styles = StyleSheet.create({
 		lineHeight: 26,
 		fontWeight: "700",
 		letterSpacing: -0.2,
-		color: colors.black,
+		color: colors.textStrong,
 	},
 	/** Card title (inside `cardHead`) and small headings. */
 	h3: {
 		fontSize: 17,
 		lineHeight: 20,
 		fontWeight: "700",
-		color: colors.black,
+		color: colors.textStrong,
 	},
 	/** Modifier: grey secondary text. Combine: `[styles.text, styles.muted]`. */
 	muted: {
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 	/** Modifier: 14px text, e.g. dates and metadata. */
 	small: {
@@ -142,7 +158,7 @@ export const styles = StyleSheet.create({
 		fontWeight: "700",
 		letterSpacing: 0.72,
 		textTransform: "uppercase",
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 
 	// Layout
@@ -150,7 +166,7 @@ export const styles = StyleSheet.create({
 	/** Root `View` of every screen. Gives the peach app background. */
 	screen: {
 		flex: 1,
-		backgroundColor: colors.peach,
+		backgroundColor: colors.background,
 	},
 	/** Centered content column inside `screen`. Bottom padding leaves room for `actionbar`. */
 	page: {
@@ -173,7 +189,7 @@ export const styles = StyleSheet.create({
 	/** Subtitle text under the `h1` in `pageHead`. */
 	pageSub: {
 		marginTop: 6,
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 	/** Vertical list with 16px between children, e.g. form fields or cards. */
 	stack: {
@@ -196,7 +212,7 @@ export const styles = StyleSheet.create({
 		height: 1,
 		marginVertical: 6,
 		marginHorizontal: 4,
-		backgroundColor: colors.line,
+		backgroundColor: colors.border,
 	},
 
 	// App bar
@@ -208,9 +224,9 @@ export const styles = StyleSheet.create({
 		gap: 24,
 		height: 72,
 		paddingHorizontal: 24,
-		backgroundColor: colors.white,
+		backgroundColor: colors.surface,
 		borderBottomWidth: 1,
-		borderBottomColor: colors.line,
+		borderBottomColor: colors.border,
 	},
 	/** Right side of `appbar` (icon buttons, profile). */
 	appbarRight: {
@@ -234,12 +250,12 @@ export const styles = StyleSheet.create({
 	brandTitle: {
 		fontSize: 16,
 		fontWeight: "700",
-		color: colors.black,
+		color: colors.textStrong,
 	},
 	/** Small line under `brandTitle`, e.g. "Journal". */
 	brandSub: {
 		fontSize: 12,
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 	/** Round 48px button holding only an icon, e.g. settings or close. */
 	iconBtn: {
@@ -251,11 +267,11 @@ export const styles = StyleSheet.create({
 	},
 	/** `iconBtn` while pressed. */
 	iconBtnPressed: {
-		backgroundColor: colors.greySoft,
+		backgroundColor: colors.surfaceNeutral,
 	},
-	/** `iconBtn` for the screen you are on. Use `colors.orangeDeep` for the icon. */
+	/** `iconBtn` for the screen you are on. Use `colors.textAccent` for the icon. */
 	iconBtnCurrent: {
-		backgroundColor: colors.pastel,
+		backgroundColor: colors.surfaceSoft,
 	},
 	/** Dropdown panel under a button, e.g. the profile menu. Parent needs `position: "relative"`. */
 	menu: {
@@ -265,9 +281,9 @@ export const styles = StyleSheet.create({
 		marginTop: 8,
 		width: 260,
 		padding: 8,
-		backgroundColor: colors.white,
+		backgroundColor: colors.surface,
 		borderWidth: 1,
-		borderColor: colors.line,
+		borderColor: colors.border,
 		borderRadius: radius.md,
 		boxShadow: shadows.raised,
 	},
@@ -281,13 +297,13 @@ export const styles = StyleSheet.create({
 	},
 	/** `menuItem` while pressed. */
 	menuItemPressed: {
-		backgroundColor: colors.peach,
+		backgroundColor: colors.surfacePressed,
 	},
 	/** Text in `menuItem`. */
 	menuItemText: {
 		fontSize: 15,
 		fontWeight: "600",
-		color: colors.ink,
+		color: colors.text,
 	},
 
 	// Segmented control
@@ -302,7 +318,7 @@ export const styles = StyleSheet.create({
 		gap: 4,
 		padding: 4,
 		borderRadius: radius.pill,
-		backgroundColor: colors.greySoft,
+		backgroundColor: colors.surfaceNeutral,
 	},
 	/** One option in `seg`. */
 	segItem: {
@@ -315,18 +331,18 @@ export const styles = StyleSheet.create({
 	},
 	/** Add to `segItem` for the selected option. */
 	segItemOn: {
-		backgroundColor: colors.white,
+		backgroundColor: colors.surface,
 		boxShadow: shadows.selected,
 	},
 	/** Text in `segItem`. */
 	segText: {
 		fontSize: 15,
 		fontWeight: "600",
-		color: colors.ink,
+		color: colors.text,
 	},
 	/** Add to `segText` for the selected option. */
 	segTextOn: {
-		color: colors.black,
+		color: colors.textStrong,
 	},
 
 	// Avatar
@@ -338,11 +354,11 @@ export const styles = StyleSheet.create({
 		width: 40,
 		height: 40,
 		borderRadius: radius.pill,
-		backgroundColor: colors.brown,
+		backgroundColor: colors.avatar,
 	},
 	/** Light avatar variant, e.g. for patients. Pair with `avatarTextLight`. */
 	avatarLight: {
-		backgroundColor: colors.pastel,
+		backgroundColor: colors.surfaceSoft,
 	},
 	/** 56px avatar, used in `patientbar`. Pair with `avatarTextLarge`. */
 	avatarLarge: {
@@ -353,11 +369,11 @@ export const styles = StyleSheet.create({
 	avatarText: {
 		fontSize: 14,
 		fontWeight: "700",
-		color: colors.white,
+		color: colors.textInverse,
 	},
 	/** Initials in `avatarLight`. */
 	avatarTextLight: {
-		color: colors.brown,
+		color: colors.avatarLightText,
 	},
 	/** Initials in `avatarLarge`. */
 	avatarTextLarge: {
@@ -379,7 +395,7 @@ export const styles = StyleSheet.create({
 		fontSize: 28,
 		lineHeight: 34,
 		fontWeight: "700",
-		color: colors.black,
+		color: colors.textStrong,
 	},
 	/** Row of facts under `patientName`, e.g. age and phone. */
 	patientMeta: {
@@ -391,7 +407,7 @@ export const styles = StyleSheet.create({
 	/** Each fact in `patientMeta`. */
 	patientMetaText: {
 		fontSize: 15,
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 	/** Yellow warning badge for allergies and important health info (CAVE). */
 	cave: {
@@ -402,14 +418,14 @@ export const styles = StyleSheet.create({
 		paddingHorizontal: 14,
 		borderRadius: radius.pill,
 		borderWidth: 1,
-		borderColor: colors.star,
-		backgroundColor: colors.starSoft,
+		borderColor: colors.borderWarning,
+		backgroundColor: colors.surfaceWarning,
 	},
 	/** Text in `cave`. */
 	caveText: {
 		fontSize: 14,
 		fontWeight: "700",
-		color: colors.brown,
+		color: colors.textWarning,
 	},
 
 
@@ -457,15 +473,15 @@ export const styles = StyleSheet.create({
 
 	/** White box that groups content. Add `cardPad`, or `cardHead` + `cardBody`, inside. */
 	card: {
-		backgroundColor: colors.white,
+		backgroundColor: colors.surface,
 		borderWidth: 1,
-		borderColor: colors.line,
+		borderColor: colors.border,
 		borderRadius: radius.md,
 		boxShadow: shadows.card,
 	},
 	/** Add to `card` for a flat, soft card, e.g. a summary or side info. */
 	cardPastel: {
-		backgroundColor: colors.pastel,
+		backgroundColor: colors.surfaceSoft,
 		borderColor: "transparent",
 		boxShadow: "none",
 	},
@@ -482,7 +498,7 @@ export const styles = StyleSheet.create({
 		paddingVertical: 16,
 		paddingHorizontal: 24,
 		borderBottomWidth: 1,
-		borderBottomColor: colors.line,
+		borderBottomColor: colors.border,
 	},
 	/** Content under `cardHead`. */
 	cardBody: {
@@ -525,30 +541,30 @@ export const styles = StyleSheet.create({
 	},
 	/** Orange button for the main action on a screen, e.g. "Gem" or "Godkend". Use one per screen. */
 	btnPrimary: {
-		backgroundColor: colors.orange,
+		backgroundColor: colors.accent,
 		boxShadow: shadows.primary,
 	},
 	/** `btnPrimary` while pressed. */
 	btnPrimaryPressed: {
-		backgroundColor: colors.orangeDeep,
+		backgroundColor: colors.accentPressed,
 	},
 	/** Text in `btnPrimary`. */
 	btnPrimaryText: {
-		color: colors.white,
+		color: colors.textInverse,
 	},
 	/** White outlined button for secondary actions, e.g. "Annuller" or "Rediger". */
 	btnSecondary: {
-		backgroundColor: colors.white,
-		borderColor: colors.lineStrong,
+		backgroundColor: colors.surface,
+		borderColor: colors.borderStrong,
 	},
 	/** `btnSecondary` while pressed. */
 	btnSecondaryPressed: {
-		backgroundColor: colors.peach,
-		borderColor: colors.brown,
+		backgroundColor: colors.surfacePressed,
+		borderColor: colors.borderPressed,
 	},
 	/** Text in `btnSecondary`. */
 	btnSecondaryText: {
-		color: colors.black,
+		color: colors.textStrong,
 	},
 	/** Borderless button for low-priority actions, e.g. "Tilbage". */
 	btnGhost: {
@@ -556,23 +572,23 @@ export const styles = StyleSheet.create({
 	},
 	/** `btnGhost` while pressed. */
 	btnGhostPressed: {
-		backgroundColor: colors.greySoft,
+		backgroundColor: colors.surfaceNeutral,
 	},
 	/** Text in `btnGhost`. */
 	btnGhostText: {
-		color: colors.ink,
+		color: colors.text,
 	},
 	/** Dark button for strong actions that are not the main flow, e.g. on the consent screen. */
 	btnDark: {
-		backgroundColor: colors.ink,
+		backgroundColor: colors.surfaceDark,
 	},
 	/** `btnDark` while pressed. */
 	btnDarkPressed: {
-		backgroundColor: colors.black,
+		backgroundColor: colors.surfaceDarkPressed,
 	},
 	/** Text in `btnDark`. */
 	btnDarkText: {
-		color: colors.white,
+		color: colors.textInverse,
 	},
 	/** Small button, e.g. inside a card head or table row. Pair with `btnSmText`. */
 	btnSm: {
@@ -612,7 +628,7 @@ export const styles = StyleSheet.create({
 	/** Orange bold text that acts as a link, e.g. "Se alle". Put on a `Text` inside a `Pressable`. */
 	linkBtn: {
 		fontWeight: "700",
-		color: colors.orangeDeep,
+		color: colors.textAccent,
 	},
 
 	// Chips
@@ -629,13 +645,13 @@ export const styles = StyleSheet.create({
 		height: 28,
 		paddingHorizontal: 12,
 		borderRadius: radius.pill,
-		backgroundColor: colors.greySoft,
+		backgroundColor: colors.surfaceNeutral,
 	},
 	/** Base text in `chip`. */
 	chipText: {
 		fontSize: 13,
 		fontWeight: "700",
-		color: colors.ink,
+		color: colors.text,
 	},
 	/** Small dot before the chip text. Set `backgroundColor` to the text color. */
 	chipDot: {
@@ -645,49 +661,49 @@ export const styles = StyleSheet.create({
 	},
 	/** Status: active, e.g. an active finding or patient. */
 	chipActive: {
-		backgroundColor: colors.orangeSoft,
+		backgroundColor: colors.accentSoft,
 	},
 	/** Text in `chipActive`. */
 	chipActiveText: {
-		color: colors.orangeDeep,
+		color: colors.textAccent,
 	},
 	/** Status: done or resolved. */
 	chipDone: {
-		backgroundColor: colors.greySoft,
+		backgroundColor: colors.surfaceNeutral,
 	},
 	/** Text in `chipDone`. */
 	chipDoneText: {
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 	/** Status: draft, e.g. a journal note not yet approved. Also pending consent. */
 	chipDraft: {
-		backgroundColor: colors.starSoft,
+		backgroundColor: colors.surfaceWarning,
 	},
 	/** Text in `chipDraft`. */
 	chipDraftText: {
-		color: colors.brown,
+		color: colors.textWarning,
 	},
 	/** Status: approved journal note. */
 	chipApproved: {
-		backgroundColor: colors.ink,
+		backgroundColor: colors.surfaceDark,
 	},
 	/** Text in `chipApproved`. */
 	chipApprovedText: {
-		color: colors.white,
+		color: colors.textInverse,
 	},
 	/** Status: new, e.g. a finding registered in this note. */
 	chipNew: {
-		backgroundColor: colors.orange,
+		backgroundColor: colors.accent,
 	},
 	/** Text in `chipNew`. */
 	chipNewText: {
-		color: colors.white,
+		color: colors.textInverse,
 	},
 	/** Neutral outlined chip for tags and filters. */
 	chipOutline: {
 		backgroundColor: "transparent",
 		borderWidth: 1.5,
-		borderColor: colors.lineStrong,
+		borderColor: colors.borderStrong,
 	},
 
 	// Forms
@@ -700,32 +716,32 @@ export const styles = StyleSheet.create({
 	fieldLabel: {
 		fontSize: 14,
 		fontWeight: "700",
-		color: colors.black,
+		color: colors.textStrong,
 	},
 	/** The "*" after a required field's label. Nest a `Text` inside `fieldLabel`. */
 	fieldRequired: {
-		color: colors.brown,
+		color: colors.textWarning,
 	},
 	/** Help or error text under an input. */
 	fieldHint: {
 		fontSize: 13,
-		color: colors.muted,
+		color: colors.textMuted,
 	},
-	/** Every `TextInput`. Also set `placeholderTextColor={colors.placeholder}`. */
+	/** Every `TextInput`. Also set `placeholderTextColor={colors.textPlaceholder}`. */
 	input: {
 		width: "100%",
 		minHeight: 52,
 		paddingHorizontal: 16,
 		borderWidth: 1.5,
-		borderColor: colors.lineStrong,
+		borderColor: colors.borderStrong,
 		borderRadius: 12,
-		backgroundColor: colors.white,
+		backgroundColor: colors.surface,
 		fontSize: 16,
-		color: colors.black,
+		color: colors.textStrong,
 	},
 	/** Add to `input` while it has focus (track with `onFocus`/`onBlur`). */
 	inputFocus: {
-		borderColor: colors.orange,
+		borderColor: colors.focus,
 		boxShadow: shadows.focus,
 	},
 	/** Add to `input` when an icon sits on its left, e.g. search. */
@@ -757,11 +773,11 @@ export const styles = StyleSheet.create({
 		width: 44,
 		height: 44,
 		borderRadius: radius.pill,
-		backgroundColor: colors.pastel,
+		backgroundColor: colors.surfaceSoft,
 	},
 	/** `mic` while pressed or recording. */
 	micPressed: {
-		backgroundColor: colors.orangeSoft,
+		backgroundColor: colors.accentSoft,
 	},
 	/** Two-column form layout. Wrap each `field` in `formGridItem`. */
 	formGrid: {
@@ -792,19 +808,19 @@ export const styles = StyleSheet.create({
 		width: 24,
 		height: 24,
 		borderWidth: 1.5,
-		borderColor: colors.lineStrong,
+		borderColor: colors.borderStrong,
 		borderRadius: 6,
-		backgroundColor: colors.white,
+		backgroundColor: colors.surface,
 	},
 	/** Add to `checkBox` when checked. */
 	checkBoxOn: {
-		borderColor: colors.orange,
-		backgroundColor: colors.orange,
+		borderColor: colors.accent,
+		backgroundColor: colors.accent,
 	},
 	/** Label text in `check`. */
 	checkText: {
 		fontWeight: "600",
-		color: colors.ink,
+		color: colors.text,
 	},
 
 	// Description list
@@ -823,12 +839,12 @@ export const styles = StyleSheet.create({
 		width: 150,
 		fontSize: 14,
 		fontWeight: "700",
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 	/** The value in `dlRow`. */
 	dd: {
 		flex: 1,
-		color: colors.black,
+		color: colors.textStrong,
 	},
 
 	// Table
@@ -841,18 +857,18 @@ export const styles = StyleSheet.create({
 	/** Header row of `table`. Contains `th` texts. */
 	tableHead: {
 		flexDirection: "row",
-		backgroundColor: colors.pastel,
+		backgroundColor: colors.surfaceSoft,
 	},
 	/** One data row. Use a `Pressable` if the row opens something. Contains `td` views. */
 	tableRow: {
 		flexDirection: "row",
 		alignItems: "center",
 		borderTopWidth: 1,
-		borderTopColor: colors.line,
+		borderTopColor: colors.border,
 	},
 	/** `tableRow` while pressed. */
 	tableRowPressed: {
-		backgroundColor: colors.peach,
+		backgroundColor: colors.surfacePressed,
 	},
 	/** Column heading text. Give `th` and `td` in the same column the same `flex`. */
 	th: {
@@ -863,7 +879,7 @@ export const styles = StyleSheet.create({
 		fontWeight: "700",
 		letterSpacing: 0.72,
 		textTransform: "uppercase",
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 	/** One cell in `tableRow`. */
 	td: {
@@ -874,7 +890,7 @@ export const styles = StyleSheet.create({
 	/** Bold text in the first cell that names the row, e.g. the patient's name. */
 	rowLink: {
 		fontWeight: "700",
-		color: colors.black,
+		color: colors.textStrong,
 	},
 	/** Avatar plus name side by side, e.g. in a table cell. */
 	person: {
@@ -904,7 +920,7 @@ export const styles = StyleSheet.create({
 	draftStateText: {
 		fontSize: 14,
 		fontWeight: "600",
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 	/** Row of steps in a multi-step flow, e.g. the five steps of a new note. Contains `step`s. */
 	stepper: {
@@ -921,13 +937,13 @@ export const styles = StyleSheet.create({
 		paddingVertical: 12,
 		paddingHorizontal: 14,
 		borderWidth: 1,
-		borderColor: colors.line,
+		borderColor: colors.border,
 		borderRadius: 14,
-		backgroundColor: colors.white,
+		backgroundColor: colors.surface,
 	},
 	/** Add to `step` for the step the user is on. */
 	stepCurrent: {
-		borderColor: colors.orange,
+		borderColor: colors.accent,
 		boxShadow: shadows.current,
 	},
 	/** Circle with the step number. Pair with `stepNumText`. */
@@ -937,46 +953,46 @@ export const styles = StyleSheet.create({
 		width: 32,
 		height: 32,
 		borderWidth: 2,
-		borderColor: colors.grey,
+		borderColor: colors.borderInactive,
 		borderRadius: radius.pill,
 	},
 	/** Add to `stepNum` for completed steps. */
 	stepNumDone: {
-		borderColor: colors.orange,
-		backgroundColor: colors.orange,
+		borderColor: colors.accent,
+		backgroundColor: colors.accent,
 	},
 	/** Add to `stepNum` for the current step. */
 	stepNumCurrent: {
-		borderColor: colors.orange,
+		borderColor: colors.accent,
 	},
 	/** Number in `stepNum`. */
 	stepNumText: {
 		fontSize: 14,
 		fontWeight: "700",
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 	/** Add to `stepNumText` for completed steps. */
 	stepNumTextDone: {
-		color: colors.white,
+		color: colors.textInverse,
 	},
 	/** Add to `stepNumText` for the current step. */
 	stepNumTextCurrent: {
-		color: colors.orangeDeep,
+		color: colors.textAccent,
 	},
 	/** Step name, e.g. "Billeder". */
 	stepTitle: {
 		fontSize: 15,
 		fontWeight: "700",
-		color: colors.black,
+		color: colors.textStrong,
 	},
 	/** Add to `stepTitle` for steps not reached yet. */
 	stepTitleTodo: {
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 	/** Short description under `stepTitle`. */
 	stepSub: {
 		fontSize: 12,
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 
 	// Action bar
@@ -992,7 +1008,7 @@ export const styles = StyleSheet.create({
 		bottom: 0,
 		backgroundColor: "rgba(255, 255, 255, 0.96)",
 		borderTopWidth: 1,
-		borderTopColor: colors.line,
+		borderTopColor: colors.border,
 	},
 	/** Content of `actionbar`, aligned with `page`. Use `spacer` to push buttons right. */
 	actionbarInner: {
@@ -1008,7 +1024,7 @@ export const styles = StyleSheet.create({
 	/** Short help text in `actionbar`, e.g. "2 fund mangler beskrivelse". */
 	actionbarHint: {
 		fontSize: 14,
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 
 	// Journal entries
@@ -1019,7 +1035,7 @@ export const styles = StyleSheet.create({
 		gap: 24,
 		paddingVertical: 20,
 		borderTopWidth: 1,
-		borderTopColor: colors.line,
+		borderTopColor: colors.border,
 	},
 	/** Add to the first `entry` to remove its top border. */
 	entryFirst: {
@@ -1034,7 +1050,7 @@ export const styles = StyleSheet.create({
 		flex: 1,
 		fontSize: 17,
 		lineHeight: 27,
-		color: colors.black,
+		color: colors.textStrong,
 	},
 
 	// Dialog
@@ -1058,7 +1074,7 @@ export const styles = StyleSheet.create({
 		maxHeight: "100%",
 		padding: 28,
 		borderRadius: radius.lg,
-		backgroundColor: colors.white,
+		backgroundColor: colors.surface,
 		boxShadow: shadows.raised,
 	},
 	/** Add to `dialogPanel` for dialogs with more content, e.g. a form. */
@@ -1083,7 +1099,7 @@ export const styles = StyleSheet.create({
 		right: 16,
 		top: 16,
 	},
-	/** Large round icon at the top of a dialog. Use `colors.orangeDeep` for the icon. */
+	/** Large round icon at the top of a dialog. Use `colors.textAccent` for the icon. */
 	iconHero: {
 		alignItems: "center",
 		justifyContent: "center",
@@ -1091,13 +1107,13 @@ export const styles = StyleSheet.create({
 		height: 56,
 		marginBottom: 16,
 		borderRadius: radius.pill,
-		backgroundColor: colors.pastel,
+		backgroundColor: colors.surfaceSoft,
 	},
 
-	// Toast
+	// Status message
 
 	/** Short dark message at the top confirming an action, e.g. "Notat godkendt". Hide it after a few seconds. */
-	toast: {
+	statusMessage: {
 		position: "absolute",
 		top: 88,
 		alignSelf: "center",
@@ -1109,27 +1125,27 @@ export const styles = StyleSheet.create({
 		paddingLeft: 18,
 		paddingRight: 16,
 		borderRadius: radius.md,
-		backgroundColor: colors.ink,
+		backgroundColor: colors.surfaceDark,
 		boxShadow: shadows.raised,
 	},
-	/** Orange circle with a check icon on the left of `toast`. */
-	toastIcon: {
+	/** Orange circle with a check icon on the left of `statusMessage`. */
+	statusMessageIcon: {
 		alignItems: "center",
 		justifyContent: "center",
 		width: 32,
 		height: 32,
 		borderRadius: radius.pill,
-		backgroundColor: colors.orange,
+		backgroundColor: colors.accent,
 	},
-	/** Main line of `toast`. */
-	toastTitle: {
+	/** Main line of `statusMessage`. */
+	statusMessageTitle: {
 		fontWeight: "700",
-		color: colors.white,
+		color: colors.textInverse,
 	},
-	/** Secondary line of `toast`. */
-	toastText: {
+	/** Secondary line of `statusMessage`. */
+	statusMessageText: {
 		fontSize: 14,
-		color: colors.white,
+		color: colors.textInverse,
 		opacity: 0.85,
 	},
 
@@ -1142,24 +1158,24 @@ export const styles = StyleSheet.create({
 		paddingVertical: 16,
 		paddingHorizontal: 18,
 		borderRadius: 14,
-		backgroundColor: colors.pastel,
+		backgroundColor: colors.surfaceSoft,
 	},
 	/** Add to `notice` for warnings, e.g. upcoming deletion. */
 	noticeWarn: {
 		borderWidth: 1,
-		borderColor: colors.star,
-		backgroundColor: colors.starSoft,
+		borderColor: colors.borderWarning,
+		backgroundColor: colors.surfaceWarning,
 	},
 	/** Text in `notice`. */
 	noticeText: {
 		flex: 1,
 		fontSize: 15,
-		color: colors.brown,
+		color: colors.textWarning,
 	},
 	/** Bold lead-in nested in `noticeText`, e.g. "Bemærk:". */
 	noticeStrong: {
 		fontWeight: "700",
-		color: colors.black,
+		color: colors.textStrong,
 	},
 	/** Dashed box shown when a list has no items, e.g. "Ingen patienter endnu". */
 	empty: {
@@ -1169,14 +1185,14 @@ export const styles = StyleSheet.create({
 		paddingHorizontal: 24,
 		borderWidth: 1.5,
 		borderStyle: "dashed",
-		borderColor: colors.lineStrong,
+		borderColor: colors.borderStrong,
 		borderRadius: radius.md,
-		backgroundColor: colors.white,
+		backgroundColor: colors.surface,
 	},
 	/** Text in `empty`. */
 	emptyText: {
 		textAlign: "center",
-		color: colors.muted,
+		color: colors.textMuted,
 	},
 
 

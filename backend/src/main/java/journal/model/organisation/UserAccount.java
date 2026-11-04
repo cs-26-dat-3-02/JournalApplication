@@ -12,9 +12,8 @@ public class UserAccount {
 	}
 
 	public enum State {
-		INVITED,
 		ACTIVE,
-		DEACTIVATED
+		INACTIVE
 	}
 
 	public enum TextSize {
@@ -30,6 +29,9 @@ public class UserAccount {
 	private Language language;
 	private TextSize textSize;
 	private Duration lockAfter;
+
+	public String getEmail() {return this.email;}
+	public Role getRole() {return this.role;}
 
 	public boolean verifyPassword(String password) {
 		throw new UnsupportedOperationException("Not implemented");

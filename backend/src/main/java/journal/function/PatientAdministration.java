@@ -11,7 +11,9 @@ import journal.model.organisation.PatientData;
 import journal.model.organisation.PatientFilter;
 import journal.model.organisation.PatientOverview;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+/** The application functions for patients. */
 @Service
 public class PatientAdministration {
 
@@ -22,38 +24,47 @@ public class PatientAdministration {
 	}
 
 	public Patient createPatient(Clinic clinic, String name, String phone, String description) {
+		// TODO: #23 (overview)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void registerConsent(Patient patient, FileReference signature, Language language, PatientData data) {
+		// TODO: #28 (patient-rediger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void updateMasterData(Patient patient, PatientData data) {
+		// TODO: #28 (patient-rediger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void updatePatientHealthData(Patient patient, List<HealthEntry> entries) {
+		// TODO: #28 (patient-rediger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public List<Patient> searchPatient(Clinic clinic, String query, PatientFilter filter) {
+		// TODO: #23 (overview)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
+	@Transactional(readOnly = true)
 	public PatientOverview getPatientOverview(Patient patient) {
-		throw new UnsupportedOperationException("Not implemented");
+		return patient.getOverview();
 	}
 
 	public FileReference exportPersonalData(Patient patient, Set<ExportContent> contents, ExportFormat format) {
+		// TODO: #28 (patient-rediger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void withdrawConsent(Patient patient) {
+		// TODO: #28 (patient-rediger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void deletePatient(Patient patient, boolean requestedByPatient) {
+		// TODO: #28 (patient-rediger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 }
