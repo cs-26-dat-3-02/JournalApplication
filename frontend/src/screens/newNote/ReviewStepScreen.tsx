@@ -7,6 +7,8 @@ import {
 } from "react-native";
 
 import { styles, colors } from "../../../styles";
+import JournalStepper from "./components/JournalStepper";
+import JournalFooter from "./components/JournalFooter";
 
 
 class FootPhoto {
@@ -133,6 +135,8 @@ function Card({
 }
 
 
+
+
 function FootPhotoPlaceholder({ photo }: { photo: FootPhoto }) {
   return (
     <View style={localStyles.photoItem}>
@@ -185,7 +189,7 @@ function FindingItem({ finding }: { finding: Finding }) {
   );
 }
 
-// Showing healthdata
+//placeholder for the healthdatabox
 
 function HealthDataItem({ item }: { item: HealthData }) {
   return (
@@ -213,55 +217,20 @@ function HealthDataItem({ item }: { item: HealthData }) {
   );
 }
 
-//components
+
+
 
 export default function ReviewStepScreen() {
-  console.log("ReviewStepScreen bliver indlæst!");
-
   return (
+    <View style={{flex: 1}}>
+
+
     <ScrollView style={styles.screen}>
       <View style={styles.page}>
 
         {/* The steps */}
 
-        <View style={styles.stepper}>
-          {["Gennemgå", "Billeder", "Annotering", "Beskriv fund", "Journaltekst"].map(
-            (step, index) => (
-              <View
-                key={step}
-                style={[
-                  styles.step,
-                  index === 0 && styles.stepCurrent,
-                ]}
-              >
-                <View
-                  style={[
-                    styles.stepNum,
-                    index === 0 && styles.stepNumCurrent,
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.stepNumText,
-                      index === 0 && styles.stepNumTextCurrent,
-                    ]}
-                  >
-                    {index + 1}
-                  </Text>
-                </View>
-
-                <Text
-                  style={[
-                    styles.stepTitle,
-                    index !== 0 && styles.stepTitleTodo,
-                  ]}
-                >
-                  {step}
-                </Text>
-              </View>
-            )
-          )}
-        </View>
+       <JournalStepper currentStep={1} />
 
         <View style={styles.flowhead}>
           <Text style={styles.h1}>
@@ -325,7 +294,7 @@ export default function ReviewStepScreen() {
                 />
 
                 <Text style={styles.fieldHint}>
-                  Teksten kan rettes igen i journalen.
+                  Teksten kan rettes igen i trin 5.
                 </Text>
               </View>
             </Card>
@@ -356,10 +325,25 @@ export default function ReviewStepScreen() {
 
           </View>
         </View>
+        
       </View>
     </ScrollView>
-  );
-}
+
+       <JournalFooter
+         backLabel="Patient"
+         skipLabel="Spring til journaltekst"
+         nextLabel="Fortsæt til billeder"
+         onBack={() => {
+          //...Navigation back to patient
+          }}
+          onNext={() => {
+            //Navigation to photos
+          }}
+          />
+    </View>
+  )
+ 
+};
 
 const localStyles = {
   photoItem: {
