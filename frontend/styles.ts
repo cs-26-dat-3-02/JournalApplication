@@ -506,6 +506,10 @@ export const styles = StyleSheet.create({
 		paddingHorizontal: 24,
 		paddingBottom: 24,
 	},
+	/** Footer line under a card's content, e.g. "Sidst opdateret". */
+	cardFoot: {
+		marginTop: 16,
+	},
 	/** Heading row above a group of cards: `h2` on the left, action on the right. */
 	sectionTitle: {
 		flexDirection: "row",
@@ -1295,13 +1299,6 @@ export const styles = StyleSheet.create({
 	/** `View` version of `dd`, for values that contain other views (e.g. `hview`). */
 	ddBlock: {
 		flex: 1,
-	},
-
-	// Card addition
-
-	/** Footer line under a card's content, e.g. "Sidst opdateret". */
-	cardFoot: {
-		marginTop: 16,
 	},
 
 });

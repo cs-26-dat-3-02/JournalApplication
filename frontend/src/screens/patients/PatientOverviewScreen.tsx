@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Text, View, ScrollView } from "react-native"
 
-import { PatientHeader, PatientHealthDataCard, PatientBar } from "../../components/Components"
+import { PatientBar, HealthDataCard, MasterDataCard } from "../../components/Components"
 import { styles, colors } from "../../../styles"
 import { Patient } from "../../types/organisation"
 import { getPatientOverview } from "../../api/patientAdministration"
 import { PatientOverview } from "../../types/organisation"
 import { Id } from "../../types/common";
 import { t } from "../../i18n";
+import { patientPlaceholder, patientOverviewPlaceholder } from "../../Placeholders/Patients"
 
 
 
-export type OverviewMode = "NoConsent" | "Consented";
+export type PatientOverviewMode = "NoConsent" | "Consented";
 
 interface Props {
 	patientId: Id;
-	initalMode?: OverviewMode
+	initalMode?: PatientOverviewMode
 }
 
 export default function PatientOverviewScreen({ patientId, initalMode = "NoConsent" }: Props) {
@@ -23,21 +24,28 @@ export default function PatientOverviewScreen({ patientId, initalMode = "NoConse
 
 	const [overview, setOverview] = useState<PatientOverview | null>(null);
 	const [error, setError] = useState(false);
-	const [mode, setMode] = useState<OverviewMode>(initalMode);
+	const [mode, setMode] = useState<PatientOverviewMode>(initalMode);
 
 	const load = useCallback(async () => {
 		try {
 			const data = await getPatientOverview(patientId);
+			if (data.patient.consentSignature?.trim() != "")
+				setMode("Consented");
+
 			setOverview(data);
 		} catch {
-			setError(true);
+			//setError(true);
+			//! Testing purposes only
+			setOverview(patientOverviewPlaceholder)
+			setError(false);
+			console.log("Debugging")
+
 		}
 	}, [patientId]);
 
 	useEffect(() => {
 		load();
 	}, [load]);
-
 
 
 	//! Error occured
@@ -60,11 +68,6 @@ export default function PatientOverviewScreen({ patientId, initalMode = "NoConse
 
 	}
 
-	if (overview.patient.consentSignature != "")
-		setMode("Consented");
-
-	/* Retrive Patient data*/
-	// let overview: PatientOverview = await getPatientOverview();
 
 	let x = 72;
 	const AppBar = ({ }) => {
@@ -82,8 +85,10 @@ export default function PatientOverviewScreen({ patientId, initalMode = "NoConse
 
 
 				{/*Left side Cards*/}
-				<PatientHealthDataCard overview={overview} />
-
+				<View style={styles.stack}>
+					<MasterDataCard patient={overview.patient} mode={mode} />
+					<HealthDataCard patient={overview.patient} mode={mode} lastUpdatedAt={overview.patient.lastActivity} onEditPress={() => console.log("debug")} />
+				</View>
 			</ScrollView>
 		</View>
 	);

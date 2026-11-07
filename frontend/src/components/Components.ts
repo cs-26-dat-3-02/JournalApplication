@@ -3,9 +3,11 @@
 import PatientBar from "./PatientBar";
 
 export { Avatar } from "./Avatar"
-export { Card, CardHead, CardBody, CardFoot } from "./Card"
-export { CardTable } from "./CardTable"
-export { H1, H2, H3 } from "./HTML"
-export { PatientHeader } from "./PatientHeader"
-export { PatientHealthDataCard } from "./PatientHealthDataCard"
+export { Card, CardHead, CardBody, CardFooter } from "./Card"
+export { H1, H2, H3, Dl, DlRow, DlLabel, DlDescription } from "./HTML"
+export { HealthDataCard } from "./HealthDataCard"
+export { MasterDataCard } from "./MasterDataCard"
+
+export { CaveSvg, DiagnosisSvg, FlagSvg, LockSvg, MedicationSvg, PenSvg } from "./Svg"
+
 export { PatientBar }

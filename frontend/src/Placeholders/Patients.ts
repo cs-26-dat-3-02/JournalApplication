@@ -1,4 +1,7 @@
-import { Patient } from "../types/organisation"
+import { Patient, PatientOverview, HealthEntry } from "../types/organisation"
+import { Finding } from "../types/finding"
+import { JournalNote } from "../types/journal"
+
 
 export const patientPlaceholder: Patient = {
   // Person
@@ -18,7 +21,7 @@ export const patientPlaceholder: Patient = {
   naturalRemedies: "Spider Lilly",
   other: "Bruger indlægssåler i hverdagssko",
   consentDate: "03.11.2026",
-  consentSignature: "",
+  consentSignature: "awd",
   consentLanguage: "en",
   lastActivity: "03.11.2026 af Peter Griffin ",
   healthEntries: [
@@ -61,3 +64,38 @@ export const patientPlaceholder: Patient = {
   feet: [],
 
 }
+
+export const patientOverviewPlaceholder: PatientOverview = {
+  patient: patientPlaceholder,
+  importantEntries: patientPlaceholder.healthEntries,
+  activeFindings: [{
+    id: 0,
+    state: "active",
+    footId: 1,
+    view: "top",
+    placement: "somewhere",
+    firstRegistered: "1999",
+    symbolType: { id: 0, name: "awd", category: "skin", icon: "wad" }
+  }],
+  journalHistory: null
+}
+
+// interface PatientOverview {
+//   patient: Patient;
+//   /** The patient's health entries marked important. */
+//   importantEntries: HealthEntry[];
+//   activeFindings: Finding[];
+//   /** Every note, newest first, drafts included. */
+//   journalHistory: JournalNote[];
+// }
+// interface Finding {
+//   id: Id;
+//   state: FindingState;
+//   footId: Id;
+//   view: View;
+//   /** Where on the foot, as text, e.g. `Højre storetå · medialt`. */
+//   placement: string;
+//   /** Date of the first registration, `YYYY-MM-DD`. */
+//   firstRegistered: string;
+//   symbolType: SymbolType;
+// }

@@ -1,9 +1,15 @@
 import React from "react"
-import { Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native"
-import { styles, shadows, radius, colors } from "../../styles"
+import { StyleProp, View, ViewStyle } from "react-native"
+import { styles } from "../../styles"
+
+interface CardProps {
+  style?: StyleProp<ViewStyle>,
+  children: React.ReactNode,
+
+}
 
 
-export function Card({ style, children }: { style?: StyleProp<ViewStyle> | undefined, children: React.JSX.Element[] | React.JSX.Element }) {
+export function Card({ style, children }: CardProps) {
   return (
     <View style={[styles.card, style]}>
       {children}
@@ -11,21 +17,21 @@ export function Card({ style, children }: { style?: StyleProp<ViewStyle> | undef
   );
 }
 
-export function CardHead({ style, children }: { style?: StyleProp<ViewStyle> | undefined, children: React.JSX.Element[] | React.JSX.Element }) {
+export function CardHead({ style, children }: CardProps) {
 
   return (<View style={[styles.cardHead, style]}>
     {children}
   </View>);
 }
 
-export function CardBody({ style, children }: { style?: StyleProp<ViewStyle> | undefined, children: React.JSX.Element[] | React.JSX.Element }) {
+export function CardBody({ style, children }: CardProps) {
   return (
     <View style={[styles.cardBody, style]}>
       {children}
     </View>);
 }
 
-export function CardFoot({ style, children }: { style?: StyleProp<ViewStyle> | undefined, children: React.JSX.Element[] | React.JSX.Element }) {
+export function CardFooter({ style, children }: CardProps) {
   return (
     <View style={[styles.cardFoot, style]}>
       {children}
