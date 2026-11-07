@@ -29,6 +29,15 @@ export function LockSvg({ width = 20, height = 20, color = "#000" }: SvgProps) {
   );
 }
 
+export function PhoneSvg({ width = 20, height = 20, color = "#000" }: SvgProps) {
+  return (
+    <CreateSvg width={width} height={height} color={color}>
+      <Rect x={5} y={2} width={14} height={20} rx={2} />
+      <Path d="M11 18h2" />
+    </CreateSvg>
+  );
+}
+
 export function CaveSvg({ width = 16, height = 16, color = "#000" }: SvgProps) {
   return (
     <CreateSvg width={width} height={height} color={color}>

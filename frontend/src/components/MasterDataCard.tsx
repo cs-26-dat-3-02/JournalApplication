@@ -1,4 +1,4 @@
-import React, { useMemo, useState, useEffect } from "react";
+import { useMemo } from "react";
 import { Pressable, Text, type StyleProp, type ViewStyle } from "react-native";
 
 import { Patient } from "../types/organisation";

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Text, View, ScrollView } from "react-native"
 
-import { PatientBar, HealthDataCard, MasterDataCard } from "../../components/Components"
+import { PatientBar, HealthDataCard, MasterDataCard, ConsentBanner } from "../../components/Components"
 import { styles, colors } from "../../../styles"
 import { Patient } from "../../types/organisation"
 import { getPatientOverview } from "../../api/patientAdministration"
@@ -37,6 +37,7 @@ export default function PatientOverviewScreen({ patientId, initalMode = "NoConse
 			//setError(true);
 			//! Testing purposes only
 			setOverview(patientOverviewPlaceholder)
+			setMode("Consented");
 			setError(false);
 			console.log("Debugging")
 
@@ -83,6 +84,7 @@ export default function PatientOverviewScreen({ patientId, initalMode = "NoConse
 				{/* <PatientHeader patient={patient} /> */}
 				<PatientBar overview={overview} />
 
+				<ConsentBanner patientName={overview.patient.firstName + " " + overview.patient.lastName} deletionDate="hvor obevare vi deletion date" mode={mode} />
 
 				{/*Left side Cards*/}
 				<View style={styles.stack}>
