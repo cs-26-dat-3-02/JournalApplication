@@ -1,16 +1,16 @@
-import React from "react";
+import React from "react"
 import {
 	Pressable,
 	Text,
 	View,
 	type StyleProp,
 	type ViewStyle,
-} from "react-native";
+} from "react-native"
 
-import { colors, styles } from "../../styles";
-import { LockSvg, PhoneSvg } from "./Svg";
+import { colors, styles } from "../../styles"
+import { LockSvg, PhoneSvg } from "./Svg"
 
-import { t } from "../i18n/index";
+import { t } from "../i18n/index"
 
 import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
 
@@ -41,7 +41,7 @@ export function ConsentBanner({
 }: ConsentBannerProps) {
 	if (mode === "NoConsent")
 		return (
-			<View style={[styles.notice, styles.noticeWarn, style]} accessibilityRole="alert">
+			<View style={[styles.notice, styles.noticeWarn, { marginBottom: 16 }, style]} accessibilityRole="alert">
 				<View>
 					<LockSvg />
 				</View>
