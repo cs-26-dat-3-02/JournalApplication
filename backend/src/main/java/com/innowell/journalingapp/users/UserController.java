@@ -1,7 +1,7 @@
 package com.innowell.journalingapp.users;
 
 import java.util.List;
-import com.innowell.journalingapp.config.SecurityConfig;
+import com.innowell.journalingapp.config.SecurityConfig.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -61,7 +61,7 @@ class UserController {
 	}
 
 	@PutMapping("/register")
-	@SecurityConfig.IsClinicAdmin
+	@IsClinicAdmin
 	ResponseEntity<UserAccount.UserData> register(
 		@RequestParam String email,
 		@RequestParam String password
