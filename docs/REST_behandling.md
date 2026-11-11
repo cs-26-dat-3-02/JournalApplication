@@ -56,7 +56,7 @@ Vores projekt har også dets egne annotationer, der automatisk kun tillader requ
 @RequestMapping("/api")
 public class Rest {
 
-  @PostMapping("test")
+  @PostMapping("/test")
   @IsFCP
   ResponseEntity<DinKlasse>(
     @RequestParam String testStreng,
