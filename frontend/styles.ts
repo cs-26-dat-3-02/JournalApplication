@@ -287,6 +287,36 @@ export const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.ink,
 	},
+	/** Top of the profile `menu`: avatar, name, role and clinic. */
+	menuHead: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		paddingTop: 10,
+		paddingHorizontal: 12,
+		paddingBottom: 8,
+	},
+	/** Name in `menuHead`. */
+	menuHeadName: {
+		fontSize: 16,
+		fontWeight: "700",
+		color: colors.black,
+	},
+	/** Role and clinic in `menuHead`. */
+	menuHeadSub: {
+		fontSize: 12,
+		color: colors.muted,
+	},
+	/** Profile button in `appbarRight`: avatar plus name and role. Add `iconBtnPressed` on hover/press. */
+	profileBtn: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
+		paddingVertical: 4,
+		paddingLeft: 4,
+		paddingRight: 12,
+		borderRadius: radius.pill,
+	},
 	/**Name Text in header */
 	menuProfileName: {
 		fontSize: 14,
@@ -326,6 +356,10 @@ export const styles = StyleSheet.create({
 	segItemOn: {
 		backgroundColor: colors.white,
 		boxShadow: shadows.selected,
+	},
+	/** `segItem` while hovered or pressed. */
+	segItemPressed: {
+		backgroundColor: "rgba(255, 255, 255, 0.7)",
 	},
 	/** Text in `segItem`. */
 	segText: {

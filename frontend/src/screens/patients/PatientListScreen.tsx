@@ -9,6 +9,9 @@ export default function PatientListScreen() {
 				firstName="Bruger"
 				lastName="Brugersen"
 				role="clinicAdmin"
+				onHomePress={() => console.log("hjem")}
+				onSettingsPress={() => console.log("indstillinger")}
+				onMenuSelect={(item) => console.log(item)}
 			/>
 			<Text>Patienter</Text>
 		</View>
