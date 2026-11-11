@@ -1,10 +1,10 @@
 package journal.function;
 
+import journal.model.organisation.RegisterRequest;
+import journal.model.organisation.LoginRequest;
 import journal.model.organisation.UserAccount;
 import journal.repository.UserRepository;
-
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PostMapping;
 
 @Service
 public class AccessControl {
@@ -15,15 +15,33 @@ public class AccessControl {
 		this.userRepository = userRepository;
 	}
 
-	public UserAccount logIn(String email, String password) {
-		UserAccount.validateUserInput(email);
-		UserAccount user = userRepository.findByEmail(email)
+	public UserAccount logIn(LoginRequest loginRequest) {
+		UserAccount.validateUserInput(loginRequest.email());
+		UserAccount user = userRepository.findByEmail(loginRequest.email())
 				.orElseThrow(() -> new UnsupportedOperationException("Forkert email"));
 
-		if (user.verifyPassword(password))
+		if (user.verifyPassword(loginRequest.password()))
 			return user;
 
 		throw new UnsupportedOperationException("Login fejlede");
+	}
+
+	public UserAccount register(RegisterRequest registerRequest) {
+		UserAccount newUser = new UserAccount(
+				registerRequest.clinicId(),
+				registerRequest.role(),
+				UserAccount.State.ACTIVE,
+				registerRequest.email(),
+				UserAccount.hashPassword(registerRequest.password()),
+				registerRequest.firstName(),
+				registerRequest.lastName(),
+				registerRequest.address(),
+				registerRequest.phone(),
+				registerRequest.dateOfBirth(),
+				registerRequest.lockAfterMinutes(),
+				UserAccount.EmploymentState.EMPLOYED);
+		UserAccount savedUser = userRepository.save(newUser);
+		return savedUser;
 	}
 
 	public void logOut() {

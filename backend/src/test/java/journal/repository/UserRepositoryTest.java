@@ -27,22 +27,21 @@ class UserRepositoryTest {
     @Autowired
     private TestEntityManager em;
 
-    @Test
+    @Test //Save user then fetch
     void savesAndFetchesUser() {
-        // 1. Opret og gem en klinik først (krævet af database-reglerne for FCP)
+        // Opret og gem en klinik først
         Clinic savedClinic = clinics.save(new Clinic(
                 "Fodklinikken Aarhus", "Strøget 1", "12345678", Clinic.RetentionPeriod.FIVE_YEARS));
         em.flush();
         em.clear();
 
-        // 2. Opret en bruger (FCP) knyttet til klinikken
-        String hashedPassword = UserAccount.hashPassword("securePassword123");
+        //Opret en FCP knyttet til klinikken
         UserAccount newUser = new UserAccount(
                 savedClinic.getId(),
                 UserAccount.Role.FCP,
                 UserAccount.State.ACTIVE,
                 "anna@fodklinik.dk",
-                hashedPassword,
+                UserAccount.hashPassword("securePassword123"),
                 "Anna",
                 "Hansen",
                 "Testergade 1",
