@@ -12,7 +12,7 @@ import {
 } from "lucide-react-native";
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, styles } from "../../styles";
+import { colors, palette, styles } from "../../styles";
 import type { Role } from "../types/organisation";
 import Logo from "./Logo";
 
@@ -112,11 +112,11 @@ export default function AppHeader({
 						const isActive = key === activeTab;
 						let color;
 						if (isActive) {
-							color = colors.black;
+							color = palette.black;
 						} else if (key === "newNote") {
-							color = colors.orangeDeep;
+							color = palette.orangeDeep;
 						} else {
-							color = colors.ink;
+							color = palette.ink;
 						}
 						return (
 							<Pressable
@@ -151,7 +151,7 @@ export default function AppHeader({
 					]}
 					onPress={onHomePress}
 				>
-					<House size={22} color={colors.ink} />
+					<House size={22} color={palette.ink} />
 				</Pressable>
 				<Pressable
 					style={({ hovered, pressed }) => [
@@ -163,7 +163,7 @@ export default function AppHeader({
 				>
 					<Settings
 						size={22}
-						color={settingsActive ? colors.orangeDeep : colors.ink}
+						color={settingsActive ? palette.orangeDeep : palette.ink}
 					/>
 				</Pressable>
 				<View style={{ position: "relative" }}>
@@ -181,7 +181,7 @@ export default function AppHeader({
 							<Text style={styles.menuProfileName}>{fullName}</Text>
 							<Text style={styles.menuProfileRole}>{roleLabels[role]}</Text>
 						</View>
-						<ChevronDown size={16} color={colors.ink} />
+						<ChevronDown size={16} color={palette.ink} />
 					</Pressable>
 
 					<Modal
@@ -216,7 +216,7 @@ export default function AppHeader({
 									]}
 									onPress={() => selectItem(key)}
 								>
-									<Icon size={20} color={colors.ink} />
+									<Icon size={20} color={palette.ink} />
 									<Text style={styles.menuItemText}>{label}</Text>
 								</Pressable>
 							))}
@@ -230,7 +230,7 @@ export default function AppHeader({
 								]}
 								onPress={() => selectItem("logOut")}
 							>
-								<LogOut size={20} color={colors.ink} />
+								<LogOut size={20} color={palette.ink} />
 								<Text style={styles.menuItemText}>Log ud</Text>
 							</Pressable>
 						</View>

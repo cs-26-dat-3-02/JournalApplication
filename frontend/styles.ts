@@ -21,7 +21,7 @@
  */
 import { StyleSheet } from "react-native";
 
-const palette = {
+export const palette = {
 	orange: "#e96e00",
 	orangeDeep: "#c25b00",
 	orangeSoft: "#fde7d3",
@@ -317,12 +317,12 @@ export const styles = StyleSheet.create({
 	menuHeadName: {
 		fontSize: 16,
 		fontWeight: "700",
-		color: colors.black,
+		color: palette.black,
 	},
 	/** Role and clinic in `menuHead`. */
 	menuHeadSub: {
 		fontSize: 12,
-		color: colors.muted,
+		color: palette.muted,
 	},
 	/** Profile button in `appbarRight`: avatar plus name and role. Add `iconBtnPressed` on hover/press. */
 	profileBtn: {
@@ -338,12 +338,12 @@ export const styles = StyleSheet.create({
 	menuProfileName: {
 		fontSize: 14,
 		fontWeight: "600",
-		color: colors.ink,
+		color: palette.ink,
 	},
 	/**Role Text in header */
 	menuProfileRole: {
 		fontSize: 12,
-		color: colors.muted,
+		color: palette.muted,
 	},
 
 	// Segmented control
