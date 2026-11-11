@@ -34,7 +34,7 @@ Tabellerne oprettes og ændres kun gennem SQL-filer i `backend/src/main/resource
 **Konventioner:**
 
 - Filnavne er `V<nummer>__<beskrivelse>.sql`. En fil, der er kørt, rettes aldrig. Ændringer kommer i en ny fil.
-- Tabeller og kolonner skrives i `snake_case`. Hibernate mapper selv `retentionPeriod` til `retention_period`.
+- Tabeller og kolonner skrives i `snake_case`. Hibernate mapper selv `retentionYears` til `retention_years`.
 - Id'er er `bigint GENERATED ALWAYS AS IDENTITY`.
 - Enums er `varchar` med et `CHECK` og gemmer navnet, f.eks. `'ACTIVE'`.
 - Fremmednøgler har et index.
@@ -45,6 +45,7 @@ Tabellerne oprettes og ændres kun gennem SQL-filer i `backend/src/main/resource
 - **Alt under `patient` har `ON DELETE CASCADE`.** Én `DELETE FROM patient` fjerner noter, billeder, fund, log og helbredsdata (GDPR).
 - **Referencer til `users` har ingen cascade.** Forfattere af noter og rettelser bevares, også når en ansat er stoppet.
 - **Afledte felter gemmes ikke.** Det gælder `lastActivity`, `firstRegistered` og notatets titel. De beregnes i Java.
+- **Opbevaringsperioden gemmes i år som et tal.** `retention_years` er 5, 7 eller 10, ligesom `RetentionPeriod` i frontend, så værdien sendes direkte uden mapping. Slettedatoen beregnes med `plusYears`, så skudår håndteres af Java.
 
 ## Entities
 

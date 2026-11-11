@@ -30,6 +30,9 @@ public class UserAccount {
 	private TextSize textSize;
 	private Duration lockAfter;
 
+	public String getEmail() {return this.email;}
+	public Role getRole() {return this.role;}
+
 	public boolean verifyPassword(String password) {
 		throw new UnsupportedOperationException("Not implemented");
 	}

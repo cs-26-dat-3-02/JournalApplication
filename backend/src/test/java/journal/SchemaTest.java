@@ -34,7 +34,7 @@ class SchemaTest {
 
 	@Test
 	void deletingPatientRemovesAllTheirData() {
-		long clinic = insert("INSERT INTO clinic (name, retention_period, state) VALUES ('K', 'FIVE_YEARS', 'ACTIVE')");
+		long clinic = insert("INSERT INTO clinic (name, retention_years, state) VALUES ('K', 5, 'ACTIVE')");
 		long fcp = insert(
 				"INSERT INTO users (clinic_id, role, state, email, first_name, last_name,"
 						+ " employment_state, employment_start, password_hash) VALUES (?, 'FCP', 'ACTIVE', 'a@b.dk', 'A', 'B',"
@@ -97,7 +97,7 @@ class SchemaTest {
 
 	@Test
 	void activePatientRequiresConsent() {
-		long clinic = insert("INSERT INTO clinic (name, retention_period, state) VALUES ('K', 'FIVE_YEARS', 'ACTIVE')");
+		long clinic = insert("INSERT INTO clinic (name, retention_years, state) VALUES ('K', 5, 'ACTIVE')");
 
 		assertThatThrownBy(() -> jdbc.update(
 						"INSERT INTO patient (clinic_id, state, first_name) VALUES (?, 'ACTIVE', 'P')", clinic))

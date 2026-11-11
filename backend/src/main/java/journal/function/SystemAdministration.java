@@ -17,7 +17,7 @@ public class SystemAdministration {
 		this.accessControl = accessControl;
 	}
 
-	public Clinic createClinic(ClinicData data, Clinic.RetentionPeriod period, String adminName, String adminEmail) {
+	public Clinic createClinic(ClinicData data, int retentionYears, String adminName, String adminEmail) {
 		throw new UnsupportedOperationException("Not implemented");
 	}
 

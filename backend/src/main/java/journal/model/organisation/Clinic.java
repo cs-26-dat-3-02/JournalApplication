@@ -10,8 +10,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Transient;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import journal.model.FileReference;
 
 @Entity
@@ -23,11 +25,7 @@ public class Clinic {
 		DEACTIVATED
 	}
 
-	public enum RetentionPeriod {
-		FIVE_YEARS,
-		SEVEN_YEARS,
-		TEN_YEARS
-	}
+	public static final Set<Integer> RETENTION_YEARS = Set.of(5, 7, 10);
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,9 +41,7 @@ public class Clinic {
 	@AttributeOverride(name = "path", column = @Column(name = "logo_path"))
 	private FileReference logo;
 
-	@Enumerated(EnumType.STRING)
-	@Column(nullable = false)
-	private RetentionPeriod retentionPeriod;
+	private int retentionYears;
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
@@ -60,11 +56,14 @@ public class Clinic {
 
 	protected Clinic() {}
 
-	public Clinic(String name, String address, String phone, RetentionPeriod retentionPeriod) {
+	public Clinic(String name, String address, String phone, int retentionYears) {
+		if (!RETENTION_YEARS.contains(retentionYears)) {
+			throw new IllegalArgumentException("Retention must be one of " + RETENTION_YEARS + " years");
+		}
 		this.name = name;
 		this.address = address;
 		this.phone = phone;
-		this.retentionPeriod = retentionPeriod;
+		this.retentionYears = retentionYears;
 		this.state = State.SETUP;
 	}
 
@@ -88,8 +87,16 @@ public class Clinic {
 		return logo;
 	}
 
-	public RetentionPeriod getRetentionPeriod() {
-		return retentionPeriod;
+	public int getRetentionYears() {
+		return retentionYears;
+	}
+
+	public LocalDate deletionDate(LocalDate lastActivity) {
+		return lastActivity.plusYears(retentionYears);
+	}
+
+	public boolean isExpired(LocalDate lastActivity, LocalDate today) {
+		return !today.isBefore(deletionDate(lastActivity));
 	}
 
 	public State getState() {
@@ -120,7 +127,7 @@ public class Clinic {
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
-	public void setRetentionPeriod(RetentionPeriod period) {
+	public void setRetentionYears(int years) {
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
