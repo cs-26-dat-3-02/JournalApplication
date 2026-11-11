@@ -12,7 +12,7 @@ import {
 } from "lucide-react-native";
 import { useState } from "react";
 import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
-import { colors, palette, styles } from "../../styles";
+import { palette, styles } from "../../styles";
 import type { Role } from "../types/organisation";
 import Logo from "./Logo";
 
