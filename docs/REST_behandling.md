@@ -58,7 +58,7 @@ public class Rest {
 
   @PostMapping("/test")
   @IsFCP
-  ResponseEntity<DinKlasse>(
+  ResponseEntity<DinKlasse> testMetode(
     @RequestParam String testStreng,
     HttpServletRequest request,
     HttpServletResponse response
