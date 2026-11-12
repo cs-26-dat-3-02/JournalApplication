@@ -5,7 +5,9 @@ import com.innowell.journalingapp.config.SecurityConfig.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import journal.model.organisation.LoginRequest;
 import journal.model.organisation.OrgAddress;
+import journal.model.organisation.RegisterRequest;
 import journal.model.organisation.UserAccount;
 import journal.function.AccessControl;
 import org.springframework.http.HttpStatus;
@@ -25,17 +27,21 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/user/")
 class UserController {
 
-	private final SecurityContextRepository contextRepository =
-		new HttpSessionSecurityContextRepository();
+	private final AccessControl accessControl;
+	private final SecurityContextRepository contextRepository;
+
+	public UserController(AccessControl accessControl, HttpSessionSecurityContextRepository contextRep) {
+		this.accessControl = accessControl;
+		this.contextRepository = contextRep;
+	}
 
 	@PostMapping("/login")
 	ResponseEntity<UserAccount.UserData> logIn(
-		@RequestParam String email,
-		@RequestParam String password,
+		@RequestParam LoginRequest loginRequest,
 		HttpServletRequest request,
 		HttpServletResponse response
 	) {
-		final UserAccount account = getUserAccount(email, password);
+		final UserAccount account = getUserAccount(loginRequest);
 
 		if (account == null) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -63,8 +69,7 @@ class UserController {
 	@PutMapping("/register")
 	@IsClinicAdmin
 	ResponseEntity<UserAccount.UserData> register(
-		@RequestParam String email,
-		@RequestParam String password,
+		@RequestParam RegisterRequest registerRequest,
 		HttpServletRequest request
 	) {
 		final HttpSession session = request.getSession();
@@ -81,7 +86,7 @@ class UserController {
 
 		final UserAccount account;
 		try {
-			account = registerAccount(email, password);
+			account = registerAccount(registerRequest, userData);
 		} catch(Exception e) {
 			return ResponseEntity.badRequest().build();
 		}
@@ -93,11 +98,11 @@ class UserController {
 		}
 	}
 
-	public UserAccount getUserAccount(String email, String password) {
-		return AccessControl.logIn(email, password);
+	public UserAccount getUserAccount(LoginRequest loginRequest) {
+		return accessControl.logIn(loginRequest);
 	}
 
-	public UserAccount registerAccount(String email, String password) {
-		return AccessControl.register(email, password);
+	public UserAccount registerAccount(RegisterRequest loginRequest, UserAccount.UserData userData) {
+		return accessControl.register(loginRequest, userData);
 	}
 }
