@@ -25,11 +25,28 @@ public class UserAccount {
 		LARGE,
 		EXTRA_LARGE
 	}
-
-	public enum EmploymentState {
+  
+  public enum EmploymentState {
         EMPLOYED,
         FORMER
-    }
+  }
+
+	public class UserData {
+		String email;
+		Role role;
+		String orgAddress;
+
+		private UserData(String email, Role role) {
+			this.email = email;
+			this.role = role;
+			this.orgAddress = OrgAddress.fromEmail(email);
+		}
+
+		public String getEmail() { return this.email; }
+		public Role getRole() { return this.role; }
+		public String getAddress() { return this.orgAddress; }
+	}
+
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -125,8 +142,10 @@ public class UserAccount {
 		return BCrypt.hashpw(password, salt);
 	}
 
-	public String getEmail() {return this.email;}
-	public Role getRole() {return this.role;}
+	public String getEmail() { return this.email; }
+	public Role getRole() { return this.role; }
+	public State getState() { return this.state; }
+	public UserData getUserData() { return new UserData(this.email, this.role); }
 
 	public boolean verifyPassword(String password) {
 		if (BCrypt.checkpw(password, this.passwordHash))
