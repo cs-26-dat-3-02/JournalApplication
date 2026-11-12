@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react"
 import {
 	Pressable,
 	Text,
 	View,
 	type StyleProp,
 	type ViewStyle,
-} from "react-native";
+} from "react-native"
 
 import { Patient } from "../types/organisation"
 
@@ -16,11 +16,11 @@ import { Card, CardHead, CardBody, CardFooter } from "./Card"
 
 import {
 	HealthCategory,
-} from "../types/organisation";
+} from "../types/organisation"
 
 import {
 	Id
-} from "../types/common";
+} from "../types/common"
 
 import { t } from "../i18n/index"
 
@@ -240,7 +240,7 @@ function EntryItem({ entry }: { entry: HealthEntryEx }) {
 				{entry.important && <ImportantBadge />}
 			</View>
 			{entry.description !== "" && (
-				<Text style={styles.hviewSub}>{entry.description}</Text>
+				<Text style={[styles.hviewSub, { marginBottom: 6 }]}>{entry.description}</Text>
 			)}
 		</View>
 	);

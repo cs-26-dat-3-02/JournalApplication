@@ -1,18 +1,29 @@
 import React from 'react'
 import { ColorValue } from 'react-native'
 import Svg, { Path, Rect } from 'react-native-svg'
+import { colors } from "../../styles"
+
+// --------------------------------------------------------------------------
+// Types
+// -------------------------------------------------------------------------
+
 
 interface SvgProps {
   width?: number, height?: number, color?: ColorValue
 }
 
-function CreateSvg({ width, height, color, children }: { width: number, height: number, color: ColorValue, children: React.ReactNode }) {
-  return (
-    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden={true}>
-      {children} </Svg>);
-}
+// --------------------------------------------------------------------------
+// Config
+// --------------------------------------------------------------------------
 
-export function PenSvg({ width = 20, height = 20, color = "#000" }: SvgProps) {
+let DEFAULTCOLOR: ColorValue = colors.surfaceDark;
+
+// --------------------------------------------------------------------------
+// Components
+// --------------------------------------------------------------------------
+
+
+export function PenSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
   return (
     <CreateSvg width={width} height={height} color={color}>
       <Path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" />
@@ -20,7 +31,7 @@ export function PenSvg({ width = 20, height = 20, color = "#000" }: SvgProps) {
   );
 }
 
-export function LockSvg({ width = 20, height = 20, color = "#000" }: SvgProps) {
+export function LockSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
   return (
     <CreateSvg width={width} height={height} color={color}>
       <Rect x={4} y={11} width={16} height={10} rx={2} />
@@ -29,7 +40,7 @@ export function LockSvg({ width = 20, height = 20, color = "#000" }: SvgProps) {
   );
 }
 
-export function PhoneSvg({ width = 20, height = 20, color = "#000" }: SvgProps) {
+export function PhoneSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
   return (
     <CreateSvg width={width} height={height} color={color}>
       <Rect x={5} y={2} width={14} height={20} rx={2} />
@@ -38,7 +49,16 @@ export function PhoneSvg({ width = 20, height = 20, color = "#000" }: SvgProps) 
   );
 }
 
-export function CaveSvg({ width = 16, height = 16, color = "#000" }: SvgProps) {
+export function DownloadSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
+  return (
+    <CreateSvg width={width} height={height} color={color}>
+      <Path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
+    </CreateSvg>
+  );
+}
+
+
+export function CaveSvg({ width = 16, height = 16, color = DEFAULTCOLOR }: SvgProps) {
   return (
     <CreateSvg width={width} height={height} color={color}>
       <Path d="M12 3 2 20h20z" />
@@ -46,7 +66,7 @@ export function CaveSvg({ width = 16, height = 16, color = "#000" }: SvgProps) {
     </CreateSvg>);
 }
 
-export function DiagnosisSvg({ width = 16, height = 16, color = "#000" }: SvgProps) {
+export function DiagnosisSvg({ width = 16, height = 16, color = DEFAULTCOLOR }: SvgProps) {
   return (
     <CreateSvg width={width} height={height} color={color}>
       <Path d="M6 2c0 6 12 4 12 10S6 16 6 22M18 2c0 6-12 4-12 10s12 4 12 10M8 5h8M7 12h10M8 19h8" />
@@ -54,7 +74,7 @@ export function DiagnosisSvg({ width = 16, height = 16, color = "#000" }: SvgPro
   );
 }
 
-export function MedicationSvg({ width = 16, height = 16, color = "#000" }: SvgProps) {
+export function MedicationSvg({ width = 16, height = 16, color = DEFAULTCOLOR }: SvgProps) {
   return (
     <CreateSvg width={width} height={height} color={color}>
       <Path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7z" />
@@ -63,7 +83,7 @@ export function MedicationSvg({ width = 16, height = 16, color = "#000" }: SvgPr
   );
 }
 
-export function CalenderSvg({ width = 16, height = 16, color = "#000" }: SvgProps) {
+export function CalenderSvg({ width = 16, height = 16, color = DEFAULTCOLOR }: SvgProps) {
   return (
     <CreateSvg width={width} height={height} color={color}>
       <Rect x={3} y={5} width={18} height={16} rx={2} />
@@ -72,7 +92,7 @@ export function CalenderSvg({ width = 16, height = 16, color = "#000" }: SvgProp
   );
 }
 
-export function ShieldSvg({ width = 16, height = 16, color = "#000" }: SvgProps) {
+export function ShieldSvg({ width = 16, height = 16, color = DEFAULTCOLOR }: SvgProps) {
   return (
     <CreateSvg width={width} height={height} color={color}>
       <Path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
@@ -81,7 +101,7 @@ export function ShieldSvg({ width = 16, height = 16, color = "#000" }: SvgProps)
   );
 }
 
-export function PlusSvg({ width = 16, height = 16, color = "#000" }: SvgProps) {
+export function PlusSvg({ width = 16, height = 16, color = DEFAULTCOLOR }: SvgProps) {
   return (
     <CreateSvg width={width} height={height} color={color}>
       <Path d="M12 5v14M5 12h14" />
@@ -89,10 +109,20 @@ export function PlusSvg({ width = 16, height = 16, color = "#000" }: SvgProps) {
   );
 }
 
-export function FlagSvg({ width = 12, height = 12, color = "#000" }: SvgProps) {
+export function FlagSvg({ width = 12, height = 12, color = DEFAULTCOLOR }: SvgProps) {
   return (
     <CreateSvg width={width} height={height} color={color}>
       <Path d="M5 21V4h12l-2.5 4L17 12H5" />
     </CreateSvg>
   );
+}
+
+// --------------------------------------------------------------------------
+// Helper
+// --------------------------------------------------------------------------
+
+function CreateSvg({ width, height, color, children }: { width: number, height: number, color: ColorValue, children: React.ReactNode }) {
+  return (
+    <Svg width={width} height={height} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden={true}>
+      {children} </Svg>);
 }
