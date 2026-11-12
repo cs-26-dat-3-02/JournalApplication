@@ -31,7 +31,7 @@ class UserRepositoryTest {
     void savesAndFetchesUser() {
         // Opret og gem en klinik først
         Clinic savedClinic = clinics.save(new Clinic(
-                "Fodklinikken Aarhus", "Strøget 1", "12345678", Clinic.RetentionPeriod.FIVE_YEARS));
+                "Fodklinikken Aarhus", "Strøget 1", "12345678", 5));
         em.flush();
         em.clear();
 
