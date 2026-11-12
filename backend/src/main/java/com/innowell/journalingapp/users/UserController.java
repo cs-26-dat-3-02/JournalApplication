@@ -35,7 +35,7 @@ class UserController {
 		HttpServletRequest request,
 		HttpServletResponse response
 	) {
-		final UserAccount account = AccessControl.logIn(email, password);
+		final UserAccount account = getUserAccount(email, password);
 
 		if (account == null) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
@@ -64,11 +64,24 @@ class UserController {
 	@IsClinicAdmin
 	ResponseEntity<UserAccount.UserData> register(
 		@RequestParam String email,
-		@RequestParam String password
+		@RequestParam String password,
+		HttpServletRequest request
 	) {
+		final HttpSession session = request.getSession();
+		final SecurityContext context = (SecurityContext) session.getAttribute(
+			HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY
+		);
+
+		final UserAccount.UserData userData;
+		try {
+			userData = (UserAccount.UserData) context.getAuthentication().getPrincipal();
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
+
 		final UserAccount account;
 		try {
-			account = AccessControl.register(email, password);
+			account = registerAccount(email, password);
 		} catch(Exception e) {
 			return ResponseEntity.badRequest().build();
 		}
@@ -78,5 +91,13 @@ class UserController {
 		} else {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 		}
+	}
+
+	public UserAccount getUserAccount(String email, String password) {
+		return AccessControl.logIn(email, password);
+	}
+
+	public UserAccount registerAccount(String email, String password) {
+		return AccessControl.register(email, password);
 	}
 }
