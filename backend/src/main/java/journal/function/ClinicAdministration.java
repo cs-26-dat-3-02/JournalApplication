@@ -21,7 +21,7 @@ public class ClinicAdministration {
 	}
 
 	@Transactional(readOnly = true)
-	public ClinicOverview getClinicData(Clinic clinic) {
+	public ClinicOverview getClinicOverview(Clinic clinic) {
 		return clinic.getClinicOverview();
 	}
 
