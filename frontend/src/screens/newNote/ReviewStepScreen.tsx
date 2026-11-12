@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect} from "react";
 import {
   ScrollView,
   Text,
@@ -53,60 +53,7 @@ class Consultation {
 // HARDCODED DATA
 
 
-const consultation = new Consultation(
-  "12.09.2026",
 
-  [
-    new FootPhoto(1, "Højre fod", "Overside"),
-    new FootPhoto(2, "Højre fod", "Underside"),
-    new FootPhoto(3, "Venstre fod", "Overside"),
-    new FootPhoto(4, "Venstre fod", "Underside"),
-  ],
-
-  "Kontrol af negl ved næste konsultation. Beskæring af hård hud efter behov.",
-
-  "Højre storetå generer kun lidt i lukkede sko. Patienten har fået en øm plet på ydersiden af højre lilletå.",
-
-  [
-    new Finding(
-      1,
-      "Nedgroet negl",
-      "Højre storetå · medialt",
-      "02.08.2026",
-      "Ingen synlig inflammation, let ømhed.",
-      "Kontrol ved næste konsultation."
-    ),
-    new Finding(
-      2,
-      "Hård hud",
-      "Højre hæl",
-      "02.08.2026",
-      "Hård hud reduceret efter tidligere behandling.",
-      "Beskæring efter behov."
-    ),
-  ],
-
-  [
-    new HealthData(
-      "Cave",
-      "Bistik",
-      "Anafylaktisk reaktion. Har adrenalinen med.",
-      true
-    ),
-    new HealthData(
-      "Cave",
-      "Pollen",
-      "Høfeber om foråret.",
-      false
-    ),
-    new HealthData(
-      "Kroniske diagnoser",
-      "Diabetes mellitus type 2",
-      "Tabletbehandlet siden 2015. Nedsat følesans.",
-      true
-    ),
-  ]
-);
 
 
 function Card({
@@ -221,6 +168,67 @@ function HealthDataItem({ item }: { item: HealthData }) {
 
 
 export default function ReviewStepScreen() {
+  const [consultation, setConsultation] = useState(new Consultation(
+  "12.09.2026",
+
+  [
+    new FootPhoto(1, "Højre fod", "Overside"),
+    new FootPhoto(2, "Højre fod", "Underside"),
+    new FootPhoto(3, "Venstre fod", "Overside"),
+    new FootPhoto(4, "Venstre fod", "Underside"),
+  ],
+
+  "Kontrol af negl ved næste konsultation. Beskæring af hård hud efter behov.",
+
+  "Højre storetå generer kun lidt i lukkede sko. Patienten har fået en øm plet på ydersiden af højre lilletå.",
+
+  [
+    new Finding(
+      1,
+      "Nedgroet negl",
+      "Højre storetå · medialt",
+      "02.08.2026",
+      "Ingen synlig inflammation, let ømhed.",
+      "Kontrol ved næste konsultation."
+    ),
+    new Finding(
+      2,
+      "Hård hud",
+      "Højre hæl",
+      "02.08.2026",
+      "Hård hud reduceret efter tidligere behandling.",
+      "Beskæring efter behov."
+    ),
+  ],
+
+
+  [
+    new HealthData(
+      "Cave",
+      "Bistik",
+      "Anafylaktisk reaktion. Har adrenalinen med.",
+      true
+    ),
+    new HealthData(
+      "Cave",
+      "Pollen",
+      "Høfeber om foråret.",
+      false
+    ),
+    new HealthData(
+      "Kroniske diagnoser",
+      "Diabetes mellitus type 2",
+      "Tabletbehandlet siden 2015. Nedsat følesans.",
+      true
+    ),
+  ]
+)
+)
+
+const [patientDescription,setpatientDescription] = useState(
+  consultation.patientDescription
+);
+
   return (
     <View style={{flex: 1}}>
 
@@ -288,7 +296,8 @@ export default function ReviewStepScreen() {
                 <TextInput
                   style={[styles.input, styles.textarea]}
                   multiline
-                  defaultValue={consultation.patientDescription}
+                  value={patientDescription}
+                  onChangeText={setpatientDescription}
                   placeholder="Skriv patientens beskrivelse..."
                   placeholderTextColor={colors.textPlaceholder}
                 />
