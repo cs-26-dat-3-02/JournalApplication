@@ -22,7 +22,7 @@ public class ClinicAdministration {
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
-	public void setRetentionPeriod(Clinic clinic, Clinic.RetentionPeriod period) {
+	public void setRetentionYears(Clinic clinic, int years) {
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
