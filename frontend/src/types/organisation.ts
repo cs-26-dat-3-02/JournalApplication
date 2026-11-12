@@ -141,6 +141,14 @@ export interface ClinicData {
 	logo: FileReference | null;
 }
 
+/** Basic data on a Clinic */
+export interface ClinicOverview{
+	name: string,
+	address: string,
+	phone: string,
+	retentionPeriod: RetentionPeriod,
+}
+
 /** A user's own settings. */
 export interface Preferences {
 	language: Language;

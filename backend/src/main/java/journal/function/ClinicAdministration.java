@@ -3,11 +3,13 @@ package journal.function;
 import java.util.List;
 import journal.model.organisation.Clinic;
 import journal.model.organisation.ClinicData;
+import journal.model.organisation.ClinicOverview;
 import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.Patient;
 import journal.model.organisation.PersonData;
 import journal.model.organisation.UserAccount;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ClinicAdministration {
@@ -16,6 +18,11 @@ public class ClinicAdministration {
 
 	public ClinicAdministration(AccessControl accessControl) {
 		this.accessControl = accessControl;
+	}
+
+	@Transactional(readOnly = true)
+	public ClinicOverview getClinicData(Clinic clinic) {
+		return clinic.getClinicOverview();
 	}
 
 	public void editClinicInfo(Clinic clinic, ClinicData data) {
