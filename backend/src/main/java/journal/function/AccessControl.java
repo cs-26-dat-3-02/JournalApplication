@@ -1,20 +1,47 @@
 package journal.function;
 
-import java.util.List;
+import journal.model.organisation.RegisterRequest;
+import journal.model.organisation.LoginRequest;
 import journal.model.organisation.UserAccount;
+import journal.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AccessControl {
 
-	private List<UserAccount> accounts;
+	private final UserRepository userRepository;
 
-	public static UserAccount logIn(String email, String password) {
-		throw new UnsupportedOperationException("Not implemented");
+	public AccessControl(UserRepository userRepository) {
+		this.userRepository = userRepository;
 	}
 
-	public static UserAccount register(String email, String password) {
-		throw new UnsupportedOperationException("Not implemented");
+	public UserAccount logIn(LoginRequest loginRequest) {
+		UserAccount.validateUserInput(loginRequest.email());
+		UserAccount user = userRepository.findByEmail(loginRequest.email())
+				.orElseThrow(() -> new UnsupportedOperationException("Forkert email"));
+
+		if (user.verifyPassword(loginRequest.password()))
+			return user;
+
+		throw new UnsupportedOperationException("Login fejlede");
+	}
+
+	public UserAccount register(RegisterRequest registerRequest) {
+		UserAccount newUser = new UserAccount(
+				registerRequest.clinicId(),
+				registerRequest.role(),
+				UserAccount.State.ACTIVE,
+				registerRequest.email(),
+				UserAccount.hashPassword(registerRequest.password()),
+				registerRequest.firstName(),
+				registerRequest.lastName(),
+				registerRequest.address(),
+				registerRequest.phone(),
+				registerRequest.dateOfBirth(),
+				registerRequest.lockAfterMinutes(),
+				UserAccount.EmploymentState.EMPLOYED);
+		UserAccount savedUser = userRepository.save(newUser);
+		return savedUser;
 	}
 
 	public void logOut() {
