@@ -57,6 +57,31 @@ export function DownloadSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: S
   );
 }
 
+export function ChevronRightSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
+  return (
+    <CreateSvg width={width} height={height} color={color}>
+      <Path d="m9 6 6 6-6 6" />
+    </CreateSvg>
+  );
+}
+
+export function LayersSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
+  return (
+    <CreateSvg width={width} height={height} color={color}>
+      <Path d="M12 3 2 8l10 5 10-5z" />
+      <Path d="m2 13 10 5 10-5" />
+      <Path d="m2 18 10 5 10-5" />
+    </CreateSvg>
+  );
+}
+
+export function DocumentSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
+  return (
+    <CreateSvg width={width} height={height} color={color}>
+      <Path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6" />
+    </CreateSvg>
+  );
+}
 
 export function CaveSvg({ width = 16, height = 16, color = DEFAULTCOLOR }: SvgProps) {
   return (

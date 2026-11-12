@@ -1,4 +1,4 @@
-import { Patient, PatientOverview, HealthEntry } from "../types/organisation"
+import { Patient, PatientOverview, HealthEntry, Author } from "../types/organisation"
 import { Finding } from "../types/finding"
 import { JournalNote } from "../types/journal"
 
@@ -11,16 +11,16 @@ export const patientPlaceholder: Patient = {
   phone: "+43 662 6582-0", // Red bull HQ Austria
   email: "MaxVerstappen@RedBull.ru",
   address: "Austria, Red Bull HQ",
-  dateOfBirth: "30.09.1997",
+  dateOfBirth: "30-09-1997",
 
   // Patient
   state: "active",
-  createdDate: "01.11.2026",
+  createdDate: "01-11-2026",
   shortDescription: "F1 Driver for RedBull",
   occupation: "F1 driver",
   naturalRemedies: "Spider Lilly",
   other: "Bruger indlægssåler i hverdagssko",
-  consentDate: "03.11.2026",
+  consentDate: "03-11-2026",
   consentSignature: "awd",
   consentLanguage: "en",
   lastActivity: "2007-12-03",
@@ -65,6 +65,61 @@ export const patientPlaceholder: Patient = {
 
 }
 
+
+const placeholderAuthor: Author = {
+  id: 0,
+  firstName: "Anna",
+  lastName: "Jensen",
+};
+
+export const placeholderJournalNotes: JournalNote[] = [
+  {
+    id: 0,
+    state: "approved",
+    title: "firstConsultation",
+    createdDate: "2026-11-01",
+    approvedDate: null,
+    lastSaved: "2026-11-01",
+    subjective: "Patient reports recurring back pain.",
+    objective: "Patient shows limited mobility.",
+    treatmentPlan: "Continue physiotherapy and reassess.",
+    author: placeholderAuthor,
+    overviewImages: [],
+    registrations: [],
+    corrections: [],
+  },
+  {
+    id: 1,
+    state: "approved",
+    title: "followUp",
+    createdDate: "2026-11-05",
+    approvedDate: "2026-11-05",
+    lastSaved: "2026-11-05T14:00:00Z",
+    subjective: "Patient reports improvement since last visit.",
+    objective: "Improved range of motion.",
+    treatmentPlan: "Continue current treatment plan.",
+    author: placeholderAuthor,
+    overviewImages: [],
+    registrations: [],
+    corrections: [],
+  },
+  {
+    id: 2,
+    state: "draft",
+    title: "followUp",
+    createdDate: "2026-11-10",
+    approvedDate: null,
+    lastSaved: "2026-11-10",
+    subjective: "Patient experiences occasional discomfort.",
+    objective: "Mobility continues to improve.",
+    treatmentPlan: "Schedule another follow-up in two weeks.",
+    author: placeholderAuthor,
+    overviewImages: [],
+    registrations: [],
+    corrections: [],
+  },
+];
+
 export const patientOverviewPlaceholder: PatientOverview = {
   patient: patientPlaceholder,
   importantEntries: patientPlaceholder.healthEntries,
@@ -77,25 +132,5 @@ export const patientOverviewPlaceholder: PatientOverview = {
     firstRegistered: "2007-12-03",
     symbolType: { id: 0, name: "awd", category: "skin", icon: "wad" }
   }],
-  journalHistory: null
+  journalHistory: placeholderJournalNotes
 }
-
-// interface PatientOverview {
-//   patient: Patient;
-//   /** The patient's health entries marked important. */
-//   importantEntries: HealthEntry[];
-//   activeFindings: Finding[];
-//   /** Every note, newest first, drafts included. */
-//   journalHistory: JournalNote[];
-// }
-// interface Finding {
-//   id: Id;
-//   state: FindingState;
-//   footId: Id;
-//   view: View;
-//   /** Where on the foot, as text, e.g. `Højre storetå · medialt`. */
-//   placement: string;
-//   /** Date of the first registration, `YYYY-MM-DD`. */
-//   firstRegistered: string;
-//   symbolType: SymbolType;
-// }

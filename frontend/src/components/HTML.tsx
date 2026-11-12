@@ -17,9 +17,16 @@ interface TableProps {
   children?: React.ReactNode;
 }
 
-export function H1({ children }: { children: any }) { return (<Text style={styles.h1}> {children}</Text>) }
-export function H2({ children }: { children: any }) { return (<Text style={styles.h2}> {children}</Text>) }
-export function H3({ children }: { children: any }) { return (<Text style={styles.h3}> {children}</Text>) }
+interface HProps {
+  style?: StyleProp<ViewStyle>;
+  children?: any;
+}
+
+
+
+export function H1({ style, children }: HProps) { return (<Text style={[styles.h1,style]}> {children}</Text>) }
+export function H2({ style, children }: HProps) { return (<Text style={[styles.h2,style]}> {children}</Text>) }
+export function H3({ style, children }: HProps) { return (<Text style={[styles.h3,style]}> {children}</Text>) }
 
 
 export function Dl({ style, children }: TableProps) {
