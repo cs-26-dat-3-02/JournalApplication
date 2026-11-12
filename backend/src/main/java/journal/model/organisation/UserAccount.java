@@ -123,19 +123,51 @@ public class UserAccount {
 	}
 
 	public Long getId() { return id; }
-    public String getEmail() { return email; }
+	public long getClinicId() { return clinicId; }
     public Role getRole() { return role; }
+	public State getState() { return state; }
+    public String getEmail() { return email; }
     public String getFirstName() { return firstName; }
 	public String getLastName() { return lastName; }
-	public State getState() { return state; }
-	public UserData getUserData() { return new UserData(email, role); }
-
+	public String getAddress() { return address; }
+	public String getPhone() { return phone; }
+	public LocalDate getDateOfBirth() { return dateOfBirth; }
+	public EmploymentState getEmploymentState() { return employmentState; }
 
 	public static Boolean validateUserInput(String email) {
+		//Regex made by AI
 		if (email == null || !email.matches(
 				"^(?!.*\\.\\.)(?!\\.)([A-Za-z0-9_+%-]+(?:\\.[A-Za-z0-9_+%-]+)*)@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+$"))
 			throw new UnsupportedOperationException("Email doesn't match specifications");
 		return true;
+	}
+
+	public static void validatePassword(String password) {
+		if (password == null || password.length() < 8) {
+			throw new IllegalArgumentException("Password must be at least 8 characters long");
+		}
+	}
+
+	public static void validateName(String name, String fieldName) {
+		if (name == null || name.trim().isEmpty() || !name.matches("^[A-Za-zÆØÅæøåÀ-ÿ\\s'-]+$")) {
+			throw new IllegalArgumentException(fieldName + " contains invalid characters or is empty");
+		}
+	}
+
+	public static void validatePhone(String phone) {
+		// Tillader tomme/null numre hvis telefon er valgfri, ellers tjekker den formatet (f.eks. danske og internationale numre)
+		if (phone != null && !phone.isBlank() && !phone.matches("^\\+?[0-9\\s-]{8,15}$")) {
+			throw new IllegalArgumentException("Phone number doesn't match specifications");
+		}
+	}
+
+	public static void validateDateOfBirth(LocalDate dateOfBirth) {
+		if (dateOfBirth == null) {
+			throw new IllegalArgumentException("Date of birth cannot be null");
+		}
+		if (dateOfBirth.isAfter(LocalDate.now())) {
+			throw new IllegalArgumentException("Date of birth cannot be in the future");
+		}
 	}
 
 	public static String hashPassword(String password) {

@@ -28,9 +28,10 @@ public class AccessControl {
 
 	public UserAccount register(RegisterRequest registerRequest, UserAccount.UserData userData) {
 		UserAccount.validateUserInput(registerRequest.email());
+
 		UserAccount fetchedUser = userRepository.findByEmail(userData.getEmail()).orElseThrow(() -> new UnsupportedOperationException("Ikke tilladt"));
 		UserAccount newUser = new UserAccount(
-				registerRequest.clinicId(),
+				fetchedUser.getClinicId(),
 				registerRequest.role(),
 				UserAccount.State.ACTIVE,
 				registerRequest.email(),
