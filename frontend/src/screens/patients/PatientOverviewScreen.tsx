@@ -3,12 +3,15 @@ import { ActivityIndicator, Text, View, ScrollView, StyleSheet } from "react-nat
 
 import { PatientBar, HealthDataCard, MasterDataCard, ConsentBanner, ConsentCard, ShortDescriptionCard } from "../../components/Components"
 import { styles, colors } from "../../../styles"
-import { Patient } from "../../types/organisation"
+import { ClinicOverview, Patient } from "../../types/organisation"
 import { getPatientOverview } from "../../api/patientAdministration"
 import { PatientOverview } from "../../types/organisation"
 import { Id } from "../../types/common";
 import { t } from "../../i18n";
 import { patientPlaceholder, patientOverviewPlaceholder } from "../../Placeholders/Patients"
+import { clinicOverviewPlaceholder } from "../../Placeholders/Clinic"
+
+import { getClinicOverview } from "../../api/clinicAdministration";
 
 // --------------------------------------------------------------------------
 // TODO
@@ -16,15 +19,16 @@ import { patientPlaceholder, patientOverviewPlaceholder } from "../../Placeholde
 
 // TODO: figure out what fonts to use
 
+// TODO: Fix getClinicOverview in the backend
+// TODO: Figure out how to get the lastActivity author
+
 // TODO: add the header bar
 
-// TODO: figure out how to get Retention period
+// TODO: figure out how to get active findings. They are in PatientOverview
+// TODO: figure out how to get closed findings. Make a new function to get wither all findings or just closed findings
+// TODO: create Active findings panel
 
-// TODO: figure out how to get active findings
-// TODO: figure out how to get closed findings
-// TODO: create Active findings
-
-// TODO: create journal history
+// TODO: create journal history panel
 
 
 
@@ -37,6 +41,7 @@ export type PatientOverviewMode = "NoConsent" | "Consented";
 
 interface Props {
 	patientId: Id;
+	clinicId: Id;
 	initalMode?: PatientOverviewMode
 }
 
@@ -45,30 +50,42 @@ interface Props {
 // Screen
 // --------------------------------------------------------------------------
 
-export default function PatientOverviewScreen({ patientId, initalMode = "NoConsent" }: Props) {
+export default function PatientOverviewScreen({ patientId, clinicId, initalMode = "NoConsent" }: Props) {
 
 
-	const [overview, setOverview] = useState<PatientOverview | null>(null);
+	const [patientOverview, setPatientOverview] = useState<PatientOverview | null>(null);
+	const [clinicOverview, setClinicOverview] = useState<ClinicOverview | null>(null);
+
 	const [error, setError] = useState(false);
 	const [mode, setMode] = useState<PatientOverviewMode>(initalMode);
 
 	const load = useCallback(async () => {
 		try {
-			const data = await getPatientOverview(patientId);
-			if (data.patient.consentSignature?.trim() != "")
+			const patient = await getPatientOverview(patientId);
+			setPatientOverview(patient);
+
+			if (patient.patient.consentSignature?.trim() != "")
 				setMode("Consented");
 
-			setOverview(data);
+			const clinic = await getClinicOverview(clinicId);
+			setClinicOverview(clinic);
+
 		} catch {
-			//setError(true);
+			setError(true);
+
 			//! Testing purposes only
-			setOverview(patientOverviewPlaceholder)
-			setMode("Consented");
+			setPatientOverview(patientOverviewPlaceholder)
+			setClinicOverview(clinicOverviewPlaceholder);
+
+			setMode("NoConsent");
+
 			setError(false);
 			console.log("Debugging")
-
+			//!
 		}
 	}, [patientId]);
+
+
 
 	useEffect(() => {
 		load();
@@ -86,7 +103,7 @@ export default function PatientOverviewScreen({ patientId, initalMode = "NoConse
 		);
 	}
 
-	if (overview === null) {
+	if (patientOverview === null || clinicOverview === null) {
 		return (
 			<View style={[styles.screen, styles.page]}>
 				<ActivityIndicator color={colors.accent} />
@@ -108,25 +125,35 @@ export default function PatientOverviewScreen({ patientId, initalMode = "NoConse
 			<ScrollView style={styles.page}>
 				{	/*Patient Header */}
 				{/* <PatientHeader patient={patient} /> */}
-				<PatientBar overview={overview} />
+				<PatientBar overview={patientOverview} />
 
-				<ConsentBanner patientName={overview.patient.firstName + " " + overview.patient.lastName} deletionDate="hvor obevare vi deletion date" mode={mode} />
+				<ConsentBanner patientName={patientOverview.patient.firstName + " " + patientOverview.patient.lastName} deletionDate={incrementDateString(patientOverview.patient.lastActivity, clinicOverview.retentionPeriod)} mode={mode} />
 
 				{/*Left side Cards*/}
 				<View style={css.gSide}>
 					<View style={[css.sidebar, styles.stack]}>
-						<MasterDataCard patient={overview.patient} mode={mode} />
-						<HealthDataCard patient={overview.patient} mode={mode} lastUpdatedAt={overview.patient.lastActivity} onEditPress={() => console.log("debug")} />
-						<ConsentCard mode={mode} signedAt="12.01.2000" />
+						<MasterDataCard patient={patientOverview.patient} mode={mode} />
+						<HealthDataCard patient={patientOverview.patient} mode={mode} lastUpdatedAt={patientOverview.patient.lastActivity} onEditPress={() => console.log("debug")} />
+						<ConsentCard mode={mode} signedAt="12.01.2000" retentionYears={clinicOverview.retentionPeriod} />
 					</View>
 					<View style={[css.content, styles.stack]}>
-						<ShortDescriptionCard mode={mode} description={overview.patient.shortDescription} lastActivity={overview.patient.lastActivity} />
+						<ShortDescriptionCard mode={mode} description={patientOverview.patient.shortDescription} lastActivity={patientOverview.patient.lastActivity} />
 					</View>
 
 				</View>
 			</ScrollView>
 		</View>
 	);
+}
+
+// --------------------------------------------------------------------------
+// Helper
+// --------------------------------------------------------------------------
+
+function incrementDateString(date: string, add: number){
+	let d: Date = new Date(date);
+	d.setFullYear(d.getFullYear() + add);
+	return d.toISOString().substring(0, 10);
 }
 
 // --------------------------------------------------------------------------

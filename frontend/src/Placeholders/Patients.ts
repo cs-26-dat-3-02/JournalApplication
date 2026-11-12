@@ -23,7 +23,7 @@ export const patientPlaceholder: Patient = {
   consentDate: "03.11.2026",
   consentSignature: "awd",
   consentLanguage: "en",
-  lastActivity: "03.11.2026 af Peter Griffin ",
+  lastActivity: "2007-12-03",
   healthEntries: [
     {
       id: 0,
@@ -74,7 +74,7 @@ export const patientOverviewPlaceholder: PatientOverview = {
     footId: 1,
     view: "top",
     placement: "somewhere",
-    firstRegistered: "1999",
+    firstRegistered: "2007-12-03",
     symbolType: { id: 0, name: "awd", category: "skin", icon: "wad" }
   }],
   journalHistory: null

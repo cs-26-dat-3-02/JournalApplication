@@ -24,7 +24,7 @@ import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
 export interface ConsentCardProps {
 	mode: PatientOverviewMode
 	signedAt: string,
-	retentionYears?: number,
+	retentionYears: number,
 	onViewPress?: () => void,
 	onEditPress?: () => void,
 	onExportPress?: () => void,
@@ -39,7 +39,7 @@ export interface ConsentCardProps {
 export function ConsentCard({
 	mode,
 	signedAt,
-	retentionYears = 5,
+	retentionYears,
 	onViewPress,
 	onEditPress,
 	onExportPress,
