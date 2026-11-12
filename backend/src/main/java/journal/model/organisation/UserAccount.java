@@ -125,6 +125,9 @@ public class UserAccount {
 		return BCrypt.hashpw(password, salt);
 	}
 
+	public String getEmail() {return this.email;}
+	public Role getRole() {return this.role;}
+
 	public boolean verifyPassword(String password) {
 		if (BCrypt.checkpw(password, this.passwordHash))
 			return true;

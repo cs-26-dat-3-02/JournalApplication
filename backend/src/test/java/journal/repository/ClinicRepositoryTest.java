@@ -24,8 +24,7 @@ class ClinicRepositoryTest {
 
 	@Test
 	void savesAndFetchesClinic() {
-		Clinic saved =
-				clinics.save(new Clinic("Fodklinikken", "Hovedgaden 1", "12345678", Clinic.RetentionPeriod.FIVE_YEARS));
+		Clinic saved = clinics.save(new Clinic("Fodklinikken", "Hovedgaden 1", "12345678", 5));
 		em.flush();
 		em.clear();
 
@@ -33,13 +32,13 @@ class ClinicRepositoryTest {
 
 		assertThat(fetched.getName()).isEqualTo("Fodklinikken");
 		assertThat(fetched.getState()).isEqualTo(Clinic.State.SETUP);
-		assertThat(fetched.getRetentionPeriod()).isEqualTo(Clinic.RetentionPeriod.FIVE_YEARS);
+		assertThat(fetched.getRetentionYears()).isEqualTo(5);
 	}
 
 	@Test
 	void findsClinicsByNameIgnoringCase() {
-		clinics.save(new Clinic("Fodklinikken Aarhus", null, null, Clinic.RetentionPeriod.TEN_YEARS));
-		clinics.save(new Clinic("Tandlægen", null, null, Clinic.RetentionPeriod.TEN_YEARS));
+		clinics.save(new Clinic("Fodklinikken Aarhus", null, null, 10));
+		clinics.save(new Clinic("Tandlægen", null, null, 10));
 
 		assertThat(clinics.findByNameContainingIgnoreCase("fodklinik"))
 				.extracting(Clinic::getName)

@@ -4,8 +4,8 @@ CREATE TABLE clinic (
     address          text,
     phone            text,
     logo_path        text,
-    retention_period varchar(20) NOT NULL
-        CHECK (retention_period IN ('FIVE_YEARS', 'SEVEN_YEARS', 'TEN_YEARS')),
+    retention_years  integer NOT NULL
+        CHECK (retention_years IN (5, 7, 10)),
     state            varchar(20) NOT NULL
         CHECK (state IN ('SETUP', 'ACTIVE', 'DEACTIVATED'))
 );
