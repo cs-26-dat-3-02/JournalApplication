@@ -177,7 +177,6 @@ public class UserAccount {
 		return BCrypt.hashpw(password, salt);
 	}
 
-
 	public boolean verifyPassword(String password) {
 		if (BCrypt.checkpw(password, this.passwordHash))
 			return true;
