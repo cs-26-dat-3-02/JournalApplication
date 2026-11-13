@@ -72,14 +72,14 @@ export default function PatientOverviewScreen({ patientId, clinicId, initalMode 
 			setError(true);
 
 			//! Testing purposes only
-			setPatientOverview(patientOverviewPlaceholder)
-			setClinicOverview(clinicOverviewPlaceholder);
+			// setPatientOverview(patientOverviewPlaceholder)
+			// setClinicOverview(clinicOverviewPlaceholder);
 
-			setMode("Consented");
-			setMode("NoConsent");
+			// setMode("Consented");
+			// setMode("NoConsent");
 
-			setError(false);
-			console.log("Debugging")
+			// setError(false);
+			// console.log("Debugging")
 			//!
 		}
 	}, [patientId]);
