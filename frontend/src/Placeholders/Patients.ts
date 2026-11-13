@@ -1,5 +1,5 @@
 import { Patient, PatientOverview, HealthEntry, Author } from "../types/organisation"
-import { Finding } from "../types/finding"
+import { Finding, FindingRegistration } from "../types/finding"
 import { JournalNote } from "../types/journal"
 
 
@@ -72,7 +72,100 @@ const placeholderAuthor: Author = {
   lastName: "Jensen",
 };
 
+
+const ingrownNail: Finding = {
+  id: 0,
+  state: "active",
+  footId: 1,
+  view: "top",
+  placement: "Højre storetå · medialt",
+  firstRegistered: "2026-11-01",
+  symbolType: { id: 0, name: "Nedgroet negl", category: "nail", icon: "null" },
+};
+
+const hardSkin: Finding = {
+  id: 1,
+  state: "active",
+  footId: 1,
+  view: "sole",
+  placement: "Højre hæl",
+  firstRegistered: "2026-11-01",
+  symbolType: { id: 1, name: "Hård hud", category: "skin", icon: "null" },
+};
+
+const fissure: Finding = {
+  id: 2,
+  state: "active",
+  footId: 0,
+  view: "sole",
+  placement: "Venstre hæl",
+  firstRegistered: "2026-11-01",
+  symbolType: { id: 2, name: "Revne / fissur", category: "skin", icon: "null" },
+};
+
+const reg = (
+  id: number,
+  finding: Finding,
+  objective: string,
+  treatmentPlan: string,
+): FindingRegistration => ({
+  id,
+  finding,
+  type: "first",
+  position: { x: 0.5, y: 0.5 },
+  objective,
+  treatmentPlan,
+  overviewImageId: null,
+  closeUps: [],
+});
+
+
 export const placeholderJournalNotes: JournalNote[] = [
+  {
+    id: 2,
+    state: "draft",
+    title: "followUp",
+    createdDate: "2026-11-10",
+    approvedDate: null,
+    lastSaved: "2026-11-10",
+    subjective: "Patient experiences occasional discomfort.",
+    objective: "Mobility continues to improve.",
+    treatmentPlan: "Schedule another follow-up in two weeks.",
+    author: placeholderAuthor,
+    overviewImages: [],
+    registrations: [
+      reg(2, { ...fissure, state: "resolved" }, "helet.", "Ingen yderligere behandling."),
+      reg(3, ingrownNail, "Ingen synlig inflammation, let ømhed lateralt.", "Kontrol ved næste konsultation."),
+      reg(4, hardSkin, "Hård hud reduceret efter tidligere behandling.", "Beskæring af hård hud efter behov."),
+      reg(5, { ...hardSkin, id: 100}, "Hård hud over hælen.", "Beskæring af hård hud efter behov."),
+      reg(6, { ...hardSkin, id: 101}, "Hård hud over hælen.", "Beskæring af hård hud efter behov."),
+
+      reg(7, { ...hardSkin, state: "resolved", id: 102}, "Hård hud over hælen.", "Beskæring af hård hud efter behov."),
+      reg(8, { ...hardSkin, state: "resolved", id: 103}, "Hård hud over hælen.", "Beskæring af hård hud efter behov."),
+      reg(9, { ...hardSkin, state: "resolved", id: 104}, "Hård hud over hælen.", "Beskæring af hård hud efter behov."),
+
+    ],
+    corrections: [],
+  },
+  {
+    id: 1,
+    state: "approved",
+    title: "followUp",
+    createdDate: "2026-11-05",
+    approvedDate: "2026-11-05",
+    lastSaved: "2026-11-05T14:00:00Z",
+    subjective: "Patient reports improvement since last visit.",
+    objective: "Improved range of motion.",
+    treatmentPlan: "Continue current treatment plan.",
+    author: placeholderAuthor,
+    overviewImages: [],
+    registrations: [
+      reg(3, ingrownNail, "Ingen synlig inflammation, let ømhed lateralt.", "Kontrol ved næste konsultation."),
+      reg(4, hardSkin, "Hård hud reduceret efter tidligere behandling.", "Beskæring af hård hud efter behov."),
+      reg(5, { ...fissure, state: "resolved" }, "Revnen er helet.", "Ingen yderligere behandling."),
+    ],
+    corrections: [],
+  },
   {
     id: 0,
     state: "approved",
@@ -83,6 +176,28 @@ export const placeholderJournalNotes: JournalNote[] = [
     subjective: "Patient reports recurring back pain.",
     objective: "Patient shows limited mobility.",
     treatmentPlan: "Continue physiotherapy and reassess.",
+    author: placeholderAuthor,
+    overviewImages: [],
+    registrations: [
+      reg(0, ingrownNail, "Rødme og ømhed ved nedgroet negl.", "Kontrol ved næste konsultation."),
+      reg(1, hardSkin, "Hård hud over hælen.", "Beskæring af hård hud efter behov."),
+      reg(2, fissure, "Revne med let blødning.", "Aflastning og fugtgivende creme."),
+      ],
+    corrections: [],
+  },
+];
+
+export const placeholderJournalNotesNoFindings: JournalNote[] = [
+  {
+    id: 2,
+    state: "draft",
+    title: "followUp",
+    createdDate: "2026-11-10",
+    approvedDate: null,
+    lastSaved: "2026-11-10",
+    subjective: "Patient experiences occasional discomfort.",
+    objective: "Mobility continues to improve.",
+    treatmentPlan: "Schedule another follow-up in two weeks.",
     author: placeholderAuthor,
     overviewImages: [],
     registrations: [],
@@ -104,15 +219,15 @@ export const placeholderJournalNotes: JournalNote[] = [
     corrections: [],
   },
   {
-    id: 2,
-    state: "draft",
-    title: "followUp",
-    createdDate: "2026-11-10",
+    id: 0,
+    state: "approved",
+    title: "firstConsultation",
+    createdDate: "2026-11-01",
     approvedDate: null,
-    lastSaved: "2026-11-10",
-    subjective: "Patient experiences occasional discomfort.",
-    objective: "Mobility continues to improve.",
-    treatmentPlan: "Schedule another follow-up in two weeks.",
+    lastSaved: "2026-11-01",
+    subjective: "Patient reports recurring back pain.",
+    objective: "Patient shows limited mobility.",
+    treatmentPlan: "Continue physiotherapy and reassess.",
     author: placeholderAuthor,
     overviewImages: [],
     registrations: [],

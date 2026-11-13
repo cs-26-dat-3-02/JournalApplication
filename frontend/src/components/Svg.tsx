@@ -1,6 +1,6 @@
 import React from 'react'
 import { ColorValue } from 'react-native'
-import Svg, { Path, Rect } from 'react-native-svg'
+import Svg, { Circle, Path, Rect } from 'react-native-svg'
 import { colors } from "../../styles"
 
 // --------------------------------------------------------------------------
@@ -22,6 +22,14 @@ let DEFAULTCOLOR: ColorValue = colors.surfaceDark;
 // Components
 // --------------------------------------------------------------------------
 
+export function NoFindingsSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
+  return (
+    <CreateSvg width={width} height={height} color={color}>
+    <Circle cx="12" cy="12" r="8.5"></Circle>
+      <Path d="M12 3.5c1 5 2.5 9.5 7.6 12.3" />
+    </CreateSvg>
+  );
+}
 
 export function PenSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
   return (

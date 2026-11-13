@@ -1,15 +1,16 @@
-import { useMemo } from "react";
-import { Pressable, Text, type StyleProp, type ViewStyle } from "react-native";
+import { useMemo } from "react"
+import { Pressable, Text, type StyleProp, type ViewStyle } from "react-native"
 
-import { Patient } from "../types/organisation";
+import { Patient } from "../types/organisation"
 
-import { styles } from "../../styles";
-import { H3, Dl, DlRow, DlLabel, DlDescription } from "./HTML";
-import { PenSvg } from "./Svg";
-import { Card, CardHead, CardBody } from "./Card";
+import { styles } from "../../styles"
+import { H3, Dl, DlRow, DlLabel, DlDescription } from "./HTML"
+import { PenSvg } from "./Svg"
+import { Card, CardHead, CardBody } from "./Card"
 
-import { t } from "../i18n/index";
+import { t } from "../i18n/index"
 import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
+import { formatDate } from "../utils/format"
 
 
 // --------------------------------------------------------------------------
@@ -56,7 +57,7 @@ export function MasterDataCard({ patient, mode, onEditPress, style }: StamdataCa
 			{ key: "email", showNoConsent: false, label: t("generic.email"), value: orDash(patient.email) },
 			{ key: "address", showNoConsent: false, label: t("generic.address"), value: orDash(patient.address), },
 			{ key: "occupation", showNoConsent: false, label: t("generic.occupation"), value: orDash(patient.occupation) },
-			{ key: "birthDate", showNoConsent: false, label: t("generic.birthDate"), value: orDash(patient.dateOfBirth) },
+			{ key: "birthDate", showNoConsent: false, label: t("generic.birthDate"), value: orDash(formatDate(patient.dateOfBirth)) },
 		],
 		[patient],
 	);

@@ -1,0 +1,197 @@
+import React, { useState } from "react"
+import { Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
+
+import { colors, styles } from "../../styles"
+import { H2, H3 } from "./HTML"
+import { NoFindingsSvg, PenSvg } from "./Svg"
+import { RequireConsentCard } from "./RequireConsentCard"
+
+import type { JournalNote } from "../types/journal"
+import type { Finding } from "../types/finding"
+import type { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
+
+import { formatDate } from "../utils/format"
+import { t } from "../i18n/index"
+
+
+// --------------------------------------------------------------------------
+// Types
+// --------------------------------------------------------------------------
+
+export interface ActiveFindingsProps {
+	journalHistory: JournalNote[] | null,
+	mode: PatientOverviewMode,
+	onFindingPress?: (finding: Finding) => void,
+	style?: StyleProp<ViewStyle>,
+}
+
+
+// --------------------------------------------------------------------------
+// Component
+// --------------------------------------------------------------------------
+
+export function ActiveFindingsRegion({ journalHistory, mode, onFindingPress, style }: ActiveFindingsProps) {
+
+	if (mode === "NoConsent") {
+		return (
+			<RequireConsentCard label={t("activeFindings.title")}>
+				{t("activeFindings.missingConsent")}
+			</RequireConsentCard>
+		);
+	}
+
+	const [resolvedOpen, setResolvedOpen] = useState(true);
+
+	const notes = journalHistory ?? [];
+
+	const findings = [
+		...new Map(
+			notes
+				.flatMap((n) => n.registrations)
+				.reverse()
+				.map((r) => [String(r.finding.id), r.finding] as const),
+		).values(),
+	];
+
+	const active = findings.filter((f) => f.state === "active");
+	const resolved = findings.filter((f) => f.state === "resolved");
+
+	return (
+		<View style={[styles.stack, style]}>
+			<View style={styles.row}>
+				<H2>{t("activeFindings.title")}</H2>
+
+				{journalHistory !== null && (
+					<View style={[styles.chip, styles.chipOutline]}>
+						<Text style={styles.chipText}>
+							{resolved.length > 0
+								? t("activeFindings.countsWithResolved", { active: active.length, resolved: resolved.length })
+								: t("activeFindings.counts", { active: active.length })}
+						</Text>
+					</View>
+				)}
+			</View>
+
+			{journalHistory !== null && findings.length === 0 && (
+				<View style={styles.empty}>
+					<NoFindingsSvg width={28} height={28} color={colors.text} />
+					<H3>{t("activeFindings.emptyTitle")}</H3>
+					<Text style={[styles.text, styles.small, styles.emptyText]}>
+						{t("activeFindings.emptyDescription")}
+					</Text>
+				</View>
+			)}
+
+			{active.length > 0 && (
+				<View style={[styles.row, css.grid]}>
+					{active.map((f) => (
+						<FindingCard key={String(f.id)} finding={f} notes={notes} onPress={onFindingPress} />
+					))}
+				</View>
+			)}
+
+			{resolved.length > 0 && (
+				<View style={[styles.card, styles.cardPad, styles.stack]}>
+					<Pressable style={styles.hlabel} onPress={() => setResolvedOpen(!resolvedOpen)}>
+						<Text style={[styles.xs, styles.muted]}>{resolvedOpen ? "▼" : "▶"}</Text>
+						<Text style={styles.hviewStrong}>
+							{t("activeFindings.resolvedCount", { count: resolved.length })}
+						</Text>
+					</Pressable>
+
+					{resolvedOpen && (
+						<View style={[styles.row, css.grid]}>
+							{resolved.map((f) => (
+								<FindingCard key={String(f.id)} finding={f} notes={notes} resolved onPress={onFindingPress} width={220} />
+							))}
+						</View>
+					)}
+				</View>
+			)}
+		</View>
+	);
+}
+
+
+// --------------------------------------------------------------------------
+// Subcomponents
+// --------------------------------------------------------------------------
+
+function FindingCard({
+	finding,
+	notes,
+	resolved,
+	width = 240,
+	onPress,
+}: {
+	finding: Finding,
+	notes: JournalNote[],
+	resolved?: boolean,
+	width?: number,
+	onPress?: (finding: Finding) => void,
+}) {
+	// Noter hvor fundet er registreret, nyeste først.
+	const found = notes.filter((n) => n.registrations.some((r) => r.finding.id === finding.id));
+	const latestNote = found[0];
+	const latest = latestNote.registrations.find((r) => r.finding.id === finding.id)!;
+
+	return (
+		<View style={[styles.card, styles.cardPad, styles.stack, css.card, resolved && css.cardResolved, {width: width}]}>
+			<View style={css.cardHead}>
+				{/* TODO: insert how we render the icons */}
+				<PenSvg/>
+
+
+				<View style={css.cardHeadText}>
+					<H3>{finding.symbolType.name}</H3>
+					{resolved && (
+						<Text style={[styles.small, styles.hviewStrong, styles.muted]}>
+							{t("activeFindings.resolvedOnDate", {
+								date: formatDate(latestNote.approvedDate ?? latestNote.createdDate),
+							})}
+						</Text>
+					)}
+					<Text style={[styles.small, styles.muted]}>{finding.placement}</Text>
+				</View>
+			</View>
+
+			<View>
+				{latest.objective !== "" && (
+					<Text style={styles.text}>
+						<Text style={styles.hviewStrong}>{t("activeFindings.latest")}: </Text>
+						{latest.objective}
+					</Text>
+				)}
+				{latest.treatmentPlan !== "" && (
+					<Text style={styles.text}>
+						<Text style={styles.hviewStrong}>{t("activeFindings.plan")}: </Text>
+						{latest.treatmentPlan}
+					</Text>
+				)}
+			</View>
+
+			<Text style={[styles.xs, styles.muted]}>
+				{t("activeFindings.activeSince", { date: formatDate(finding.firstRegistered) })}
+				{" · "}
+				{t("activeFindings.registrations", { count: found.length })}
+				{" · "}
+				<Text onPress={() => onPress?.(finding)}>{t("activeFindings.seeProgress")} →</Text>
+			</Text>
+		</View>
+	);
+}
+
+
+// --------------------------------------------------------------------------
+// Styles
+// --------------------------------------------------------------------------
+
+const css = StyleSheet.create({
+	grid: { alignItems: "stretch", gap: 16 },
+	card: { maxWidth: "100%" },
+	cardResolved: { backgroundColor: colors.surfaceNeutral },
+	cardHead: { flexDirection: "row", gap: 12 },
+	icon: { width: 28, height: 28 },
+	iconResolved: { opacity: 0.5 },
+	cardHeadText: { flex: 1, gap: 2 },
+});

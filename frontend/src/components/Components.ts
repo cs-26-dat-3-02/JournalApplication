@@ -10,6 +10,7 @@ export { ConsentBanner } from "./ConsentBanner"
 export { ConsentCard } from "./ConsentCard"
 export { ShortDescriptionCard } from "./ShortDescriptionCard"
 export {JournalHistoryRegion} from "./JournalHistoryRegion"
+export {ActiveFindingsRegion} from "./ActiveFindingsRegion"
 
 
 export { AppHeader, PatientBar }

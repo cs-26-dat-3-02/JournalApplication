@@ -22,7 +22,7 @@ import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
 // --------------------------------------------------------------------------
 
 export interface ConsentCardProps {
-	mode: PatientOverviewMode
+	mode: PatientOverviewMode,
 	signedAt: string,
 	retentionYears: number,
 	onViewPress?: () => void,
@@ -115,9 +115,9 @@ function ActionButton({
 	label,
 	onPress,
 }: {
-	icon: React.ReactNode;
-	label: string;
-	onPress?: () => void;
+	icon: React.ReactNode,
+	label: string,
+	onPress?: () => void,
 }) {
 	return (
 		<Pressable

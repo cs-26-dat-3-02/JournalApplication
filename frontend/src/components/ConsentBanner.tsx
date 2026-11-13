@@ -13,6 +13,7 @@ import { LockSvg, PhoneSvg } from "./Svg"
 import { t } from "../i18n/index"
 
 import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
+import { formatDate } from "../utils/format"
 
 
 // --------------------------------------------------------------------------
@@ -52,7 +53,7 @@ export function ConsentBanner({
 						{t("consentBanner.description", { name: patientName })}
 					</Text>
 					<Text style={styles.fieldHint}>
-						{t("consentBanner.deletion", { date: deletionDate })}
+						{t("consentBanner.deletion", { date: formatDate(deletionDate)})}
 					</Text>
 				</View>
 

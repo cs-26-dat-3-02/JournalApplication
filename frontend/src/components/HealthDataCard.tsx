@@ -178,7 +178,7 @@ export function HealthDataCard({
 	return (
 		<Card style={style}>
 
-			<CardHead style={{ borderStyle: "dashed" }}>
+			<CardHead>
 				<H3>{t("patientHealthCard.title")}</H3>
 				<Pressable
 					accessibilityRole="button"

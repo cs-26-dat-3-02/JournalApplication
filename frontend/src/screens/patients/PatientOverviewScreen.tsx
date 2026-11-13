@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Text, View, ScrollView, StyleSheet } from "react-native"
 
-import { PatientBar, HealthDataCard, MasterDataCard, ConsentBanner, ConsentCard, ShortDescriptionCard, AppHeader, JournalHistoryRegion } from "../../components/Components"
+import { PatientBar, HealthDataCard, MasterDataCard, ConsentBanner, ConsentCard, ShortDescriptionCard, AppHeader, JournalHistoryRegion, ActiveFindingsRegion } from "../../components/Components"
 import { styles, colors } from "../../../styles"
 import { ClinicOverview, Patient } from "../../types/organisation"
 import { getPatientOverview } from "../../api/patientAdministration"
@@ -11,8 +11,12 @@ import { t } from "../../i18n";
 import { patientPlaceholder, patientOverviewPlaceholder } from "../../Placeholders/Patients"
 import { clinicOverviewPlaceholder } from "../../Placeholders/Clinic"
 
-import { getClinicOverview } from "../../api/clinicAdministration";
-import { RequireConsentCard } from "../../components/RequireConsentCard";
+import { getClinicOverview } from "../../api/clinicAdministration"
+import { RequireConsentCard } from "../../components/RequireConsentCard"
+
+import { formatDate } from "../../utils/format"
+
+
 
 // --------------------------------------------------------------------------
 // TODO
@@ -24,11 +28,6 @@ import { RequireConsentCard } from "../../components/RequireConsentCard";
 // TODO: Figure out how to get the lastActivity author
 
 // TODO: add the header bar
-
-// TODO: figure out how to get active findings. They are in PatientOverview
-// TODO: figure out how to get closed findings. Make a new function to get wither all findings or just closed findings
-// TODO: create Active findings panel
-
 
 
 // --------------------------------------------------------------------------
@@ -77,6 +76,7 @@ export default function PatientOverviewScreen({ patientId, clinicId, initalMode 
 			setClinicOverview(clinicOverviewPlaceholder);
 
 			setMode("Consented");
+			setMode("NoConsent");
 
 			setError(false);
 			console.log("Debugging")
@@ -125,13 +125,13 @@ export default function PatientOverviewScreen({ patientId, clinicId, initalMode 
 				<View style={css.gSide}>
 					<View style={[css.sidebar, styles.stack]}>
 						<MasterDataCard patient={patientOverview.patient} mode={mode} />
-						<HealthDataCard patient={patientOverview.patient} mode={mode} lastUpdatedAt={patientOverview.patient.lastActivity}/>
+						<HealthDataCard patient={patientOverview.patient} mode={mode} lastUpdatedAt={formatDate(patientOverview.patient.lastActivity)}/>
 						<ConsentCard mode={mode} signedAt="12.01.2000" retentionYears={clinicOverview.retentionPeriod} />
 					</View>
 					<View style={[css.content, styles.stack]}>
 						<ShortDescriptionCard mode={mode} description={patientOverview.patient.shortDescription} lastActivity={patientOverview.patient.lastActivity} />
 
-						<RequireConsentCard label={t("activeFindings.title")}>{t("activeFindings.missingConsent")}</RequireConsentCard>
+						<ActiveFindingsRegion mode={mode} journalHistory={patientOverview.journalHistory}/>
 
 						<JournalHistoryRegion notes={patientOverview.journalHistory} patientName={patientOverview.patient.firstName + " " + patientOverview.patient.lastName} mode={mode}/>
 					</View>

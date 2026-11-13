@@ -16,7 +16,8 @@ import type { JournalNote } from "../types/journal";
 
 import { t } from "../i18n/index";
 import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
-import { RequireConsentCard } from "./RequireConsentCard";
+import { RequireConsentCard } from "./RequireConsentCard"
+import { formatDate } from "../utils/format"
 
 
 // --------------------------------------------------------------------------
@@ -24,19 +25,19 @@ import { RequireConsentCard } from "./RequireConsentCard";
 // --------------------------------------------------------------------------
 
 export interface JournalHistoryProps {
-	notes: JournalNote[] | null ;
+	notes: JournalNote[] | null ,
 	/** Bruges i tomtilstanden: "Start første konsultation for {name}." */
-	patientName: string;
-	mode: PatientOverviewMode
-	onNotePress?: (note: JournalNote) => void;
-	onStartFirstNote?: () => void;
-	onOpenCombined?: () => void;
+	patientName: string,
+	mode: PatientOverviewMode,
+	onNotePress?: (note: JournalNote) => void,
+	onStartFirstNote?: () => void,
+	onOpenCombined?: () => void,
 	/**
 	 * Undertekst under titlen, fx "Revne/fissur markeret løst · 2 aktive fund".
 	 * Default er kun antal fund – send din egen for domænespecifik tekst.
 	 */
-	getSubtitle?: (note: JournalNote) => string;
-	style?: StyleProp<ViewStyle>;
+	getSubtitle?: (note: JournalNote) => string,
+	style?: StyleProp<ViewStyle>,
 }
 
 
@@ -70,13 +71,10 @@ export function JournalHistoryRegion({
 
 	}
 
-
-	// Newest First
+	// Removed sorting logic, since it's already sorted
 	const sorted = useMemo(
 		() =>
-			[...(notes ?? [])].sort(
-				(a, b) => new Date(b.createdDate).getTime() - new Date(a.createdDate).getTime(),
-			),
+			[...(notes ?? [])],
 		[notes],
 	);
 
@@ -177,7 +175,7 @@ function NoteRow({
 			style={({ pressed }) => [css.row, pressed && css.rowPressed]}
 		>
 			<View style={css.dateCol}>
-				<Text style={styles.hviewStrong}>{note.createdDate}</Text>
+				<Text style={styles.hviewStrong}>{formatDate(note.createdDate)}</Text>
 				<Text style={styles.hviewSub}>{note.author.firstName + " " + note.author.lastName}</Text>
 			</View>
 
