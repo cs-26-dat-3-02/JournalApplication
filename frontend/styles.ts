@@ -19,6 +19,7 @@
  * 	<Text style={[styles.btnText, styles.btnPrimaryText]}>Gem</Text>
  * </Pressable>
  */
+import React, { JSX } from "react";
 import { StyleSheet } from "react-native";
 
 const palette = {
@@ -83,7 +84,7 @@ export const colors = {
 export const radius = {
 	/** Menu items and small elements. */
 	sm: 10,
-	/** Cards, tables, toasts. */
+	/** Cards, tables, status messages. */
 	md: 16,
 	/** Dialog panels. */
 	lg: 22,
@@ -95,7 +96,7 @@ export const radius = {
 export const shadows = {
 	/** Resting cards. */
 	card: "0 1px 2px rgba(41, 41, 36, 0.05), 0 6px 20px rgba(41, 41, 36, 0.06)",
-	/** Things floating above the page: dialogs, menus, toasts. */
+	/** Things floating above the page: dialogs, menus, status messages. */
 	raised: "0 10px 40px rgba(41, 41, 36, 0.18)",
 	/** The selected item in a segmented control. */
 	selected: "0 1px 3px rgba(41, 41, 36, 0.12)",
@@ -401,7 +402,7 @@ export const styles = StyleSheet.create({
 		flexDirection: "row",
 		flexWrap: "wrap",
 		gap: 14,
-		marginTop: 4,
+		marginTop: 6,
 	},
 	/** Each fact in `patientMeta`. */
 	patientMetaText: {
@@ -426,6 +427,47 @@ export const styles = StyleSheet.create({
 		fontWeight: "700",
 		color: colors.textWarning,
 	},
+
+
+	/** Vertical list of editable rows (`.hlist`). Contains `hrow`s. */
+	hlist: {
+		flexDirection: "column",
+		gap: 8,
+	},
+	/** One editable row in `hlist`: two inputs, a toggle and a small button (`.hrow`). */
+	hrow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+	},
+	/** First column in `hrow` (`minmax(0, 1fr)`). */
+	hrowCol1: {
+		flex: 1,
+		minWidth: 0,
+	},
+	/** Second column in `hrow` (`minmax(0, 1.4fr)`). */
+	hrowCol2: {
+		flex: 1.4,
+		minWidth: 0,
+	},
+	/** Third column in `hrow` (`auto`). Sizes to its content. */
+	hrowCol3: {
+		flexGrow: 0,
+		flexShrink: 0,
+	},
+	/** Fourth column in `hrow` (`44px`). */
+	hrowCol4: {
+		width: 44,
+	},
+	/** Add to `input` in the "add new" row (`.hrow.add .input`). */
+	hrowAddInput: {
+		borderStyle: "dashed",
+	},
+	/** Add to `flagtoggle` in the "add new" row (`.hrow.add .flagtoggle`). */
+	hrowAddToggle: {
+		opacity: 0.5,
+	},
+
 
 	// Cards
 
@@ -463,6 +505,10 @@ export const styles = StyleSheet.create({
 		paddingTop: 20,
 		paddingHorizontal: 24,
 		paddingBottom: 24,
+	},
+	/** Footer line under a card's content, e.g. "Sidst opdateret". */
+	cardFoot: {
+		marginTop: 16,
 	},
 	/** Heading row above a group of cards: `h2` on the left, action on the right. */
 	sectionTitle: {
@@ -1068,10 +1114,10 @@ export const styles = StyleSheet.create({
 		backgroundColor: colors.surfaceSoft,
 	},
 
-	// Toast
+	// Status message
 
 	/** Short dark message at the top confirming an action, e.g. "Notat godkendt". Hide it after a few seconds. */
-	toast: {
+	statusMessage: {
 		position: "absolute",
 		top: 88,
 		alignSelf: "center",
@@ -1086,8 +1132,8 @@ export const styles = StyleSheet.create({
 		backgroundColor: colors.surfaceDark,
 		boxShadow: shadows.raised,
 	},
-	/** Orange circle with a check icon on the left of `toast`. */
-	toastIcon: {
+	/** Orange circle with a check icon on the left of `statusMessage`. */
+	statusMessageIcon: {
 		alignItems: "center",
 		justifyContent: "center",
 		width: 32,
@@ -1095,13 +1141,13 @@ export const styles = StyleSheet.create({
 		borderRadius: radius.pill,
 		backgroundColor: colors.accent,
 	},
-	/** Main line of `toast`. */
-	toastTitle: {
+	/** Main line of `statusMessage`. */
+	statusMessageTitle: {
 		fontWeight: "700",
 		color: colors.textInverse,
 	},
-	/** Secondary line of `toast`. */
-	toastText: {
+	/** Secondary line of `statusMessage`. */
+	statusMessageText: {
 		fontSize: 14,
 		color: colors.textInverse,
 		opacity: 0.85,
@@ -1152,4 +1198,107 @@ export const styles = StyleSheet.create({
 		textAlign: "center",
 		color: colors.textMuted,
 	},
+
+
+	// Image markers
+
+	markerPin: {
+		alignItems: "center",
+		justifyContent: "center",
+		width: 30,
+		height: 30,
+		borderRadius: 8,
+	},
+	/** Icon size inside `markerPin`. Pass as `width`/`height` to the SVG icon (24). */
+	markerIcon: {
+		width: 24,
+		height: 24,
+	},
+	/** Add to `markerPin` for a smaller marker (`.marker.sm`). */
+	markerPinSm: {
+		width: 22,
+		height: 22,
+		borderRadius: 6,
+	},
+	/** Icon size inside `markerPinSm` (18). */
+	markerIconSm: {
+		width: 18,
+		height: 18,
+	},
+	/** Add to `markerPin` for the selected marker (`.marker.selected`). Has an orange ring and a shadow. */
+	markerPinSelected: {
+		width: 38,
+		height: 38,
+		borderRadius: 10,
+		boxShadow: "0 0 0 5px rgba(233, 110, 0, 0.3), 0 3px 10px rgba(0, 0, 0, 0.35)",
+	},
+	/** Icon size inside `markerPinSelected` (30). */
+	markerIconSelected: {
+		width: 30,
+		height: 30,
+	},
+
+	// Helpers
+
+	/** Horizontal group with an icon and a label, 6px apart (`.hlabel`). */
+	hlabel: {
+		flexDirection: "row",
+		alignItems: "center",
+		alignSelf: "flex-start",
+		gap: 6,
+	},
+
+	// Hearing view
+
+	/** Vertical list of read-only items (`.hview`). Each item is a `hviewItem`. */
+	hview: {
+		flexDirection: "column",
+		gap: 10,
+	},
+	/** One item in `hview` (`.hview li`). */
+	hviewItem: {},
+	/** Row with the name and an optional chip in `hviewItem`. */
+	hviewTitleRow: {
+		flexDirection: "row",
+		flexWrap: "wrap",
+		alignItems: "center",
+		gap: 8,
+	},
+	/** Bold name in `hviewItem` (`.hview li b`). */
+	hviewStrong: {
+		fontWeight: "600",
+		color: colors.textStrong,
+	},
+	/** Small chip inside `hviewItem` (`.hview li .chip`). */
+	hviewChip: {
+		height: 22,
+		paddingHorizontal: 8,
+	},
+	/** Text in `hviewChip`. */
+	hviewChipText: {
+		fontSize: 11,
+	},
+	/** Secondary line under the main line in `hviewItem`. */
+	hviewSub: {
+		fontSize: 14,
+		color: colors.textMuted,
+	},
+
+	// Description list additions
+
+	/** Width wrapper for a `dt` that holds an icon + label (`hlabel`). Same width as `dt`. */
+	dtCol: {
+		width: 150,
+	},
+	/** Text for the label inside `dtCol`. Same look as `dt`, without the width. */
+	dtText: {
+		fontSize: 14,
+		fontWeight: "700",
+		color: colors.textMuted,
+	},
+	/** `View` version of `dd`, for values that contain other views (e.g. `hview`). */
+	ddBlock: {
+		flex: 1,
+	},
+
 });

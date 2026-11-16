@@ -63,7 +63,14 @@ En entity er en klasse, Hibernate kobler til en tabel. Annotationerne er metadat
 
 Hver entity har en `protected` constructor uden parametre, som Hibernate bruger, når den henter en række.
 
-Hibernate kører med `ddl-auto=validate`. Den ændrer aldrig tabellerne, men tjekker ved opstart, at entities og tabeller passer sammen. En ændring kræver derfor både en migration og en ændring i klassen. `Clinic` er det første eksempel.
+Hibernate kører med `ddl-auto=validate`. Den ændrer aldrig tabellerne, men tjekker ved opstart, at entities og tabeller passer sammen. En ændring kræver derfor både en migration og en ændring i klassen.
+
+Patient, fod, fund, journalnote og rettelse er mappet. Konto-delen af `users` og patientloggen er endnu `@Transient`.
+
+- **`FootCarePractitioner` mapper `users`** med `@SQLRestriction`, så kun fodterapeuter og klinikadministratorer hentes.
+- **Lazy relationer.** `open-in-view` er slået fra, så lazy relationer kun kan læses inde i en transaktion. Controllerne i `journal.api` er derfor `@Transactional(readOnly = true)`, fordi omsætningen til JSON læser relationerne. `default_batch_fetch_size=50` henter dem i bundter i stedet for én query pr. række.
+- **Rettelser.** `JournalNote.correct` gemmer den tidligere tekst som en `Correction`, før feltet ændres. En godkendt note overskrives derfor aldrig uden spor.
+- **Seneste aktivitet.** `Patient.lastActivity` er den dato, opbevaringsperioden regnes fra (`Clinic.deletionDate`). Det er den seneste af patientens oprettelsesdato og noternes konsultationsdatoer, kladder medregnet. Ændringer af stamdata, samtykke eller billeder tæller ikke.
 
 ## Repositories
 
@@ -87,9 +94,14 @@ Repositories bruges fra services i `journal.function` og gives gennem constructo
 
 Sæt `spring.jpa.show-sql=true` for at se den SQL, Hibernate sender.
 
+## Eksempeldata
+
+`db/dev/R__dev_seed.sql` er en *repeatable* Flyway-migration (`R__`). Den køres igen, hver gang filen ændres. Kun `dev`-profilen har `db/dev` med i `spring.flyway.locations`, så filen når aldrig en rigtig database. Den tømmer alle tabeller, indsætter rækker med faste id'er (`OVERRIDING SYSTEM VALUE`) og flytter derefter sekvenserne forbi dem. Billedfilerne ligger i `backend/dev-storage/`.
+
 ## Tests
 
 Databasetests bruger `@DataJpaTest` med `TestcontainersConfiguration`, som starter en rigtig PostgreSQL 18 med alle migrationer. Hver test rulles tilbage bagefter.
 
 - `ClinicRepositoryTest`: gemmer og henter via repository'et.
+- `JournalApiTest`: kalder API'et med MockMvc mod eksempeldataene (`dev`-profilen). Det dækker oversigt, samlet journal, rettelser, fundhistorik og filer.
 - `SchemaTest`: tester reglerne i schemaet direkte med SQL. Det dækker cascade-sletning af patienter og `CHECK`-reglerne for brugere og samtykke.
