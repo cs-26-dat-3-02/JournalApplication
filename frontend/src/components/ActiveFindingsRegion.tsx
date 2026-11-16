@@ -8,7 +8,7 @@ import { RequireConsentCard } from "./RequireConsentCard"
 
 import type { JournalNote } from "../types/journal"
 import type { Finding } from "../types/finding"
-import type { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
+import type { patientConsent } from "../screens/patients/PatientOverviewScreen"
 
 import { formatDate } from "../utils/format"
 import { t } from "../i18n/index"
@@ -20,7 +20,7 @@ import { t } from "../i18n/index"
 
 export interface ActiveFindingsProps {
 	journalHistory: JournalNote[] | null,
-	mode: PatientOverviewMode,
+	consent: patientConsent,
 	onFindingPress?: (finding: Finding) => void,
 	style?: StyleProp<ViewStyle>,
 }
@@ -30,9 +30,9 @@ export interface ActiveFindingsProps {
 // Component
 // --------------------------------------------------------------------------
 
-export function ActiveFindingsRegion({ journalHistory, mode, onFindingPress, style }: ActiveFindingsProps) {
+export function ActiveFindingsRegion({ journalHistory, consent: consent, onFindingPress, style }: ActiveFindingsProps) {
 
-	if (mode === "NoConsent") {
+	if (consent === "NoConsent") {
 		return (
 			<RequireConsentCard label={t("activeFindings.title")}>
 				{t("activeFindings.missingConsent")}

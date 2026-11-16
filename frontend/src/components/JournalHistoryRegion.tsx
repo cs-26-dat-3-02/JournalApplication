@@ -15,7 +15,7 @@ import { ChevronRightSvg, DocumentSvg, LayersSvg, PlusSvg } from "./Svg";
 import type { JournalNote } from "../types/journal";
 
 import { t } from "../i18n/index";
-import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
+import { patientConsent } from "../screens/patients/PatientOverviewScreen"
 import { RequireConsentCard } from "./RequireConsentCard"
 import { formatDate } from "../utils/format"
 
@@ -28,7 +28,7 @@ export interface JournalHistoryProps {
 	notes: JournalNote[] | null ,
 	/** Bruges i tomtilstanden: "Start første konsultation for {name}." */
 	patientName: string,
-	mode: PatientOverviewMode,
+	consent: patientConsent,
 	onNotePress?: (note: JournalNote) => void,
 	onStartFirstNote?: () => void,
 	onOpenCombined?: () => void,
@@ -58,7 +58,7 @@ function defaultSubtitle(note: JournalNote): string {
 export function JournalHistoryRegion({
 	notes,
 	patientName,
-	mode,
+	consent,
 	onNotePress,
 	onStartFirstNote,
 	onOpenCombined,
@@ -66,7 +66,7 @@ export function JournalHistoryRegion({
 	style,
 }: JournalHistoryProps) {
 
-	if (mode == "NoConsent"){
+	if (consent == "NoConsent"){
 		return (<RequireConsentCard label={t("journalHistory.title")}>{t("journalHistory.emptyDescription")}</RequireConsentCard>);
 
 	}

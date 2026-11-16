@@ -24,7 +24,7 @@ import {
 
 import { t } from "../i18n/index"
 
-import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
+import { patientConsent } from "../screens/patients/PatientOverviewScreen"
 
 
 // --------------------------------------------------------------------------
@@ -36,7 +36,7 @@ type HealthCategoryEX = HealthCategory | "natural" | "other";
 
 export interface HealthDataCardProps {
 	patient: Patient,
-	mode: PatientOverviewMode,
+	consent: patientConsent,
 	lastUpdatedAt?: string,
 	lastUpdatedBy?: string,
 	onEditPress?: () => void,
@@ -93,17 +93,12 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
 
 export function HealthDataCard({
 	patient,
-	mode,
+	consent,
 	lastUpdatedAt,
 	lastUpdatedBy,
 	onEditPress,
 	style,
 }: HealthDataCardProps) {
-	// const [mode, setMode] = useState<PatientOverviewMode>(initialMode);
-
-	// useEffect(() => {
-	// 	setMode(initialMode);
-	// }, [initialMode]);
 
 	const groups = useMemo(
 		() =>
@@ -141,7 +136,7 @@ export function HealthDataCard({
 		[patient],
 	);
 
-	if (mode === "NoConsent") {
+	if (consent === "NoConsent") {
 		return (
 			<Card style={[{ borderStyle: "dashed", borderColor: colors.accent }, style]}>
 				<CardHead style={{ borderStyle: "dashed" }}>

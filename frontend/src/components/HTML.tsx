@@ -1,5 +1,5 @@
 
-import { Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Text, View, type StyleProp, type ViewStyle, type TextStyle } from "react-native";
 
 import { styles } from "../../styles"
 import React from "react";
@@ -18,7 +18,7 @@ interface TableProps {
 }
 
 interface HProps {
-  style?: StyleProp<ViewStyle>;
+  style?: StyleProp<TextStyle>;
   children?: any;
 }
 

@@ -13,7 +13,7 @@ import { H2 } from "./HTML"
 import { Card, } from "./Card"
 
 import { t } from "../i18n/index"
-import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
+import { patientConsent } from "../screens/patients/PatientOverviewScreen"
 
 
 // --------------------------------------------------------------------------
@@ -23,7 +23,7 @@ import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
 export interface ShortDescriptionCardProps {
 	description: string,
 	lastActivity: string,
-	mode: PatientOverviewMode,
+	mode: patientConsent,
 	style?: StyleProp<ViewStyle>,
 }
 

@@ -14,7 +14,7 @@ import { DownloadSvg, PenSvg, ShieldSvg } from "./Svg"
 import { Card, CardBody, CardFooter, CardHead } from "./Card"
 
 import { t } from "../i18n/index"
-import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
+import { patientConsent } from "../screens/patients/PatientOverviewScreen"
 
 
 // --------------------------------------------------------------------------
@@ -22,7 +22,7 @@ import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
 // --------------------------------------------------------------------------
 
 export interface ConsentCardProps {
-	mode: PatientOverviewMode,
+	consent: patientConsent,
 	signedAt: string,
 	retentionYears: number,
 	onViewPress?: () => void,
@@ -37,7 +37,7 @@ export interface ConsentCardProps {
 // --------------------------------------------------------------------------
 
 export function ConsentCard({
-	mode,
+	consent,
 	signedAt,
 	retentionYears,
 	onViewPress,
@@ -46,7 +46,7 @@ export function ConsentCard({
 	style,
 }: ConsentCardProps) {
 
-	if (mode == "Consented")
+	if (consent == "Consented")
 		return (
 			<Card style={style}>
 				<CardHead style={{ borderBottomWidth: 0 }}>

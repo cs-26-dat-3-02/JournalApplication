@@ -83,12 +83,35 @@ export function LayersSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: Svg
   );
 }
 
+export function BinSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
+  return (
+    <CreateSvg width={width} height={height} color={color}>
+      <Path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3" />
+    </CreateSvg>
+  );
+}
+
 export function DocumentSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
   return (
     <CreateSvg width={width} height={height} color={color}>
       <Path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6" />
     </CreateSvg>
   );
+}
+
+export function CheckSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
+  return (
+    <CreateSvg width={width} height={height} color={color}>
+      <Path d="M5 12.5l4.5 4.5L19 7" />
+    </CreateSvg>
+  );
+}
+
+export function ArrowLeftSvg({ width = 18, height = 18, color = DEFAULTCOLOR }: SvgProps) {
+  return (
+    <CreateSvg width={width} height={height} color={color}>
+      <Path d="M19 12H5M11 6l-6 6 6 6" />
+    </CreateSvg>);
 }
 
 export function CaveSvg({ width = 16, height = 16, color = DEFAULTCOLOR }: SvgProps) {

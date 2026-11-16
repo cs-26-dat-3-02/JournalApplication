@@ -12,7 +12,7 @@ import { LockSvg, PhoneSvg } from "./Svg"
 
 import { t } from "../i18n/index"
 
-import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
+import { patientConsent } from "../screens/patients/PatientOverviewScreen"
 import { formatDate } from "../utils/format"
 
 
@@ -23,7 +23,7 @@ import { formatDate } from "../utils/format"
 export interface ConsentBannerProps {
 	patientName: string,
 	deletionDate: string,
-	mode: PatientOverviewMode,
+	consent: patientConsent,
 	onRequestConsent?: () => void,
 	style?: StyleProp<ViewStyle>,
 }
@@ -36,11 +36,11 @@ export interface ConsentBannerProps {
 export function ConsentBanner({
 	patientName,
 	deletionDate,
-	mode,
+	consent,
 	onRequestConsent,
 	style,
 }: ConsentBannerProps) {
-	if (mode === "NoConsent")
+	if (consent === "NoConsent")
 		return (
 			<View style={[styles.notice, styles.noticeWarn, { marginBottom: 16 }, style]} accessibilityRole="alert">
 				<View>

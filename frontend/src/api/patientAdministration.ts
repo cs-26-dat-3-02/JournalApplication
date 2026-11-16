@@ -6,7 +6,7 @@ import type {
 	PatientFilter,
 	PatientOverview,
 } from "../types/organisation";
-import { get } from "./http";
+import { get, post } from "./http";
 
 /** What a data export can contain, chosen when the patient asks for their data. */
 export type ExportContent =
@@ -40,7 +40,7 @@ export async function updateMasterData(
 	patientId: Id,
 	data: PatientData,
 ): Promise<void> {
-	// TODO: #28 (patient-rediger.html)
+	return post(`/patients/${patientId}/masterData`, data);
 	throw new Error("Not implemented");
 }
 
@@ -48,7 +48,7 @@ export async function updatePatientHealthData(
 	patientId: Id,
 	entries: HealthEntry[],
 ): Promise<void> {
-	// TODO: #28 (patient-rediger.html)
+	return post(`/patients/${patientId}/healthData`, entries);
 	throw new Error("Not implemented");
 }
 

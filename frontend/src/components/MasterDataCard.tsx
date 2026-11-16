@@ -9,7 +9,7 @@ import { PenSvg } from "./Svg"
 import { Card, CardHead, CardBody } from "./Card"
 
 import { t } from "../i18n/index"
-import { PatientOverviewMode } from "../screens/patients/PatientOverviewScreen"
+import { patientConsent } from "../screens/patients/PatientOverviewScreen"
 import { formatDate } from "../utils/format"
 
 
@@ -19,7 +19,7 @@ import { formatDate } from "../utils/format"
 
 export interface StamdataCardProps {
 	patient: Patient,
-	mode: PatientOverviewMode,
+	consent: patientConsent,
 	onEditPress?: () => void,
 	style?: StyleProp<ViewStyle>,
 }
@@ -47,7 +47,7 @@ function orDash(value?: string | null): string {
 // Component
 // --------------------------------------------------------------------------
 
-export function MasterDataCard({ patient, mode, onEditPress, style }: StamdataCardProps) {
+export function MasterDataCard({ patient, consent, onEditPress, style }: StamdataCardProps) {
 
 
 	const rows = useMemo<Row[]>(
@@ -65,7 +65,7 @@ export function MasterDataCard({ patient, mode, onEditPress, style }: StamdataCa
 	return (
 		<Card style={style}>
 			<CardHead>
-				<H3>{mode == "Consented" ? t("masterDataCard.title") : t("masterDataCard.noConsentTitle")}</H3>
+				<H3>{consent == "Consented" ? t("masterDataCard.title") : t("masterDataCard.noConsentTitle")}</H3>
 				<Pressable
 					accessibilityRole="button"
 					accessibilityLabel={t("masterDataCard.edit")}
@@ -80,9 +80,9 @@ export function MasterDataCard({ patient, mode, onEditPress, style }: StamdataCa
 			<CardBody>
 				<Dl>
 					{rows.filter(e => {
-						if (mode == "NoConsent" && e.showNoConsent)
+						if (consent == "NoConsent" && e.showNoConsent)
 							return e;
-						else if (mode == "Consented")
+						else if (consent == "Consented")
 							return e;
 						return null;
 					}).map((row) => (
