@@ -1,5 +1,7 @@
 package com.innowell.journalingapp.users;
 
+import journal.function.AccessControl;
+import journal.model.organisation.LoginRequest;
 import journal.model.organisation.UserAccount;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,12 +19,15 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
+import journal.TestcontainersConfiguration;
+import org.springframework.context.annotation.Import;
 
-
+@Import(TestcontainersConfiguration.class)
 class UserControllerLoginTest {
 
 	private static final String EMAIL = "test@testing.dk";
 	private static final String PASSWORD = "password";
+	private static final LoginRequest loginRequest = new LoginRequest(EMAIL, PASSWORD);
 
 	private UserController controller;
 	private MockHttpServletRequest request;
@@ -30,7 +35,7 @@ class UserControllerLoginTest {
 
 	@BeforeEach
 	void setUp() {
-		controller = spy(new UserController());
+		controller = spy(new UserController(new AccessControl(null, null, null), new HttpSessionSecurityContextRepository()));
 		request = new MockHttpServletRequest();
 		response = new MockHttpServletResponse();
 		SecurityContextHolder.clearContext();
@@ -45,16 +50,16 @@ class UserControllerLoginTest {
 		when(account.getState()).thenReturn(state);
 		when(account.getRole()).thenReturn(role);
 		when(account.getUserData()).thenReturn(userData);
-		doReturn(account).when(controller).getUserAccount(EMAIL, PASSWORD);
+		doReturn(account).when(controller).getUserAccount(loginRequest);
 		return account;
 	}
 
 	@Test
 	void unknownCredentials() {
-		doReturn(null).when(controller).getUserAccount(EMAIL, PASSWORD);
+		doReturn(null).when(controller).getUserAccount(loginRequest);
 
 		ResponseEntity<UserAccount.UserData> result =
-			controller.logIn(EMAIL, PASSWORD, request, response);
+			controller.logIn(loginRequest, request, response);
 
 		assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
 		assertNull(result.getBody());
@@ -67,7 +72,7 @@ class UserControllerLoginTest {
 		mockAccount(state, UserAccount.Role.SYSTEM_ADMIN, mock(UserAccount.UserData.class));
 
 		ResponseEntity<UserAccount.UserData> result =
-			controller.logIn(EMAIL, PASSWORD, request, response);
+			controller.logIn(loginRequest, request, response);
 
 		assertEquals(HttpStatus.UNAUTHORIZED, result.getStatusCode());
 		assertNull(request.getSession(false));
@@ -78,7 +83,7 @@ class UserControllerLoginTest {
 		UserAccount account = mockAccount(UserAccount.State.ACTIVE, UserAccount.Role.FCP, mock(UserAccount.UserData.class));
 
 		ResponseEntity<UserAccount.UserData> result =
-			controller.logIn(EMAIL, PASSWORD, request, response);
+			controller.logIn(loginRequest, request, response);
 
 		assertNotNull(result.getBody());
 		assertSame(result.getBody(), account.getUserData());
@@ -90,7 +95,7 @@ class UserControllerLoginTest {
 		UserAccount.UserData userData = mock(UserAccount.UserData.class);
 		mockAccount(UserAccount.State.ACTIVE, UserAccount.Role.SYSTEM_ADMIN, userData);
 
-		controller.logIn(EMAIL, PASSWORD, request, response);
+		controller.logIn(loginRequest, request, response);
 
 		MockHttpSession session = (MockHttpSession) request.getSession(false);
 		assertNotNull(session, "a session should have been created");
@@ -112,7 +117,7 @@ class UserControllerLoginTest {
 		mockAccount(UserAccount.State.ACTIVE, UserAccount.Role.SYSTEM_ADMIN, mock(UserAccount.UserData.class));
 		String oldId = request.getSession(true).getId();
 
-		controller.logIn(EMAIL, PASSWORD, request, response);
+		controller.logIn(loginRequest, request, response);
 
 		assertNotEquals(oldId, request.getSession(false).getId());
 	}

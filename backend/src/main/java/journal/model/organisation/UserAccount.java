@@ -127,6 +127,9 @@ public class UserAccount {
     public Role getRole() { return role; }
     public String getFirstName() { return firstName; }
 	public String getLastName() { return lastName; }
+	public State getState() { return state; }
+	public UserData getUserData() { return new UserData(email, role); }
+
 
 	public static Boolean validateUserInput(String email) {
 		if (email == null || !email.matches(
@@ -142,10 +145,6 @@ public class UserAccount {
 		return BCrypt.hashpw(password, salt);
 	}
 
-	public String getEmail() { return this.email; }
-	public Role getRole() { return this.role; }
-	public State getState() { return this.state; }
-	public UserData getUserData() { return new UserData(this.email, this.role); }
 
 	public boolean verifyPassword(String password) {
 		if (BCrypt.checkpw(password, this.passwordHash))
