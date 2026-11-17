@@ -1,9 +1,301 @@
-import { Text, View } from "react-native";
+import { Text, View, Pressable, ScrollView, TextInput, Image } from "react-native";
+import { useState, useEffect, useRef } from "react";
+import { colors, styles } from "../../../styles";
+import { SvgXml } from "react-native-svg";
+import { composeJournalText, editDraftText } from "../../api/journalAdministration";
+import type { JournalField } from "../../types/common";
+import type { JournalNote } from "../../types/journal";
+import type { Patient } from "../../types/organisation";
+import { footDrawings } from "./footDrawings";
+import { 
+	PageHead,
+	registrationNames,
+	SymbolIcon,
+	UiIcons,
+} from "./newNoteParts";
 
-export default function JournalTextStepScreen() {
+interface JournalTextStepScreenProps {
+	patient: Patient;
+	/* The draft being written */
+	note: JournalNote;
+	fileUrl?: (file: string) => string;
+}
+
+// The three text. "composed" marked the ones that can be filled in from the findings.
+const fields: { field: JournalField; label: string; composed: boolean }[] = [
+	{ field: "subjective", label: "Subjektivitet", composed: false },
+	{ field: "objective", label: "Objektiv", composed: true },
+	{ field: "treatmentPlan", label: "Behandlingsplan", composed: true},
+]
+
+/** 
+ * Step 5, "Journaltekst": the three texts of the journal, aka. subjective, objective, and treatment plan.
+ * 
+ * Objective and treatment plan can be filled in from the descriptions in step 4, but they can still be
+ * edited freely.
+ *
+ * The text is saved shortly after the user stops typing and when a field is left. After approval, the text
+ * is locked.
+**/
+
+export default function JournalTextStepScreen({
+	note,
+	patient,
+	fileUrl,
+}: JournalTextStepScreenProps) {
+	const[text, setText] = useState<Record<JournalField, string>>({
+		// The text in the three fields.
+		subjective: note.subjective,
+		objective: note.objective,
+		treatmentPlan: note.treatmentPlan,
+	});
+
+	// The text as last sent to the backend. Used to save only what has changed.
+	const saved = useRef({ ...text });
+	const [savedAt, setSavedAt] = useState<string | undefined>(note.lastSaved);
+	const [error, setError] = useState<string | null>(null);
+
+	// Values for the overview image on the right.
+	const findings = note.registrations;
+	const photos = note.overviewImages.filter((image) => image.photo);
+	const drawings = Math.max(0, 4 - photos.length);
+	// The picture shown as a small thumbnail, which is the first photo, or else the first picture of the note.
+	const shown = photos[0] ?? note.overviewImages[0];
+	const shownFoot = patient.feet.find((foot) => foot.id === shown?.footId);
+
+	function fail(failure: unknown) {
+		setError(failure instanceof Error ? failure.message : String(failure));
+	}
+
+	// Sends the fields that has been changed since the last save.
+	async function save() {
+		for(const { field } of fields) {
+			if (text[field] !== saved.current[field]) {
+				await editDraftText(note.id, field, text[field]);
+				saved.current[field] = text[field];
+				setSavedAt(new Date().toISOString());
+			}
+		}
+	}
+
+	// Autosave. Saves half a second after the user stops typing.
+	useEffect(() => {
+		const timer = setTimeout(() => save().catch(fail), 500);
+		return () => clearTimeout(timer);
+	}, [text]);
+
+	// Saves what is typed and lets the backend collect the descriptions of the findings into 
+	// objective text and treatment plan, and shows the result. Lines already there are not repeated.
+	async function compose() {
+		setError(null);
+		try {
+			await save();
+			const composed = await composeJournalText(note.id);
+			saved.current.objective = composed.objective;
+			saved.current.treatmentPlan = composed.treatmentPlan;
+			setText((current) => ({
+				...current,
+				objective: composed.objective,
+				treatmentPlan: composed.treatmentPlan,
+			}));
+			setSavedAt(new Date().toISOString());
+		} catch (failure) {
+			fail(failure);
+		}
+	}
+
 	return (
-		<View>
-			<Text>Ny notering · 5 Journaltekst</Text>
+		<View style={styles.screen}>
+			<ScrollView contentContainerStyle={[styles.page, styles.stack]}>
+				<PageHead
+					note={note}
+					title="Journaltekst"
+					subtitle="Systemet har samlet noterne fra fundene i den overordnede journaltekst. Du kan frit redigere og supplere."
+					savedAt={savedAt}
+				/>
+
+				<View
+					style={{
+						flexDirection: "row",
+						flexWrap: "wrap",
+						alignItems: "flex-start",
+						gap: 20,
+					}}
+				>
+					{/* Left: the text */}
+					<View
+						style={[
+							styles.card,
+							styles.cardPad,
+							styles.stack,
+							{ flexGrow: 1, flexBasis: 420 },
+						]}
+					>
+						{/* One field for each text. */}
+						{fields.map(({ field, label, composed }) => (
+							<View key={field} style={styles.field}>
+								<View style={[styles.row, { justifyContent: "space-between" }]}>
+									<Text style={styles.fieldLabel}>{label}</Text>
+									{composed && (
+										<Pressable
+											onPress={compose}
+											style={[styles.chip, styles.chipOutline]}
+										>
+											<UiIcons name="sparkle" color={colors.text} size={14} />
+											<Text style={styles.chipText}>
+												Samlet fra {findings.length} fund
+											</Text>
+										</Pressable>
+									)}
+								</View>
+								<TextInput
+									value={text[field]}
+									onChangeText={(value) =>
+										setText((current) => ({ ...current, [field]: value }))
+									}
+									onBlur={() => save().catch(fail)}
+									multiline
+									placeholderTextColor={colors.textPlaceholder}
+									style={[styles.input, styles.textarea]}
+								/>
+							</View>
+						))}
+					</View>
+
+					{/* Right: what is in the note */}
+					<View
+						style={[styles.stack, { width: 380, flexGrow: 0, flexBasis: 340 }]}
+					>
+						<View style={styles.card}>
+							<View style={styles.cardHead}>
+								<Text style={styles.h3}>Oversigt</Text>
+								<View style={[styles.chip, styles.chipDraft]}>
+									<View
+										style={[
+											styles.chipDot,
+											{ backgroundColor: colors.textWarning },
+										]}
+									/>
+									<Text style={[styles.chipText, styles.chipDraftText]}>
+										Kladde
+									</Text>
+								</View>
+							</View>
+							{/* The thumbnail and how many pictures are photos and how many show the drawing of the foot. */}
+							<View style={[styles.cardBody, styles.stack]}>
+								<Text style={styles.label}>Billeder</Text>
+								<View
+									style={[
+										styles.row,
+										{ flexWrap: "nowrap", alignItems: "flex-end", gap: 12 },
+									]}
+								>
+									<View
+										style={{
+											width: 72,
+											height: 100,
+											overflow: "hidden",
+											borderRadius: 10,
+											backgroundColor: colors.surfaceSoft,
+										}}
+									>
+										{shown?.photo && fileUrl ? (
+											<Image
+												source={{ uri: fileUrl(shown.photo) }}
+												resizeMode="cover"
+												style={{ width: "100%", height: "100%" }}
+											/>
+										) : (
+											<SvgXml
+												xml={
+													footDrawings[shownFoot?.side ?? "right"][
+														shown?.view ?? "top"
+													]
+												}
+												width="100%"
+												height="100%"
+											/>
+										)}
+									</View>
+									<View>
+										<Text style={[styles.text, styles.small, styles.muted]}>
+											{photos.length} oversigtsbillede
+											{photos.length === 1 ? "" : "r"}
+										</Text>
+										<Text style={[styles.text, styles.small, styles.muted]}>
+											{drawings} visning{drawings === 1 ? "" : "er"} med
+											fodgrafik
+										</Text>
+									</View>
+								</View>
+								
+								{/* The findings placed in this note, each with its type. */}
+								<Text style={styles.label}>Fund i denne notering</Text>
+								{findings.length === 0 && (
+									<Text style={[styles.text, styles.small, styles.muted]}>
+										Ingen fund i denne notering.
+									</Text>
+								)}
+								{findings.map((registration) => {
+									const resolved = registration.type === "resolved";
+									return (
+										<View
+											key={registration.id}
+											style={[styles.row, { flexWrap: "nowrap", gap: 12 }]}
+										>
+											<SymbolIcon
+												iconKey={registration.finding.symbolType.icon}
+												color={resolved ? colors.textMuted : colors.textAccent}
+												size={28}
+											/>
+											<View style={{ flex: 1 }}>
+												<Text style={[styles.text, { fontWeight: "700" }]}>
+													{registration.finding.symbolType.name}
+												</Text>
+												{registration.finding.placement !== "" && (
+													<Text style={[styles.xs, styles.muted]}>
+														{registration.finding.placement}
+													</Text>
+												)}
+											</View>
+											<View
+												style={[
+													styles.chip,
+													resolved ? styles.chipDone : styles.chipNew,
+												]}
+											>
+												<Text
+													style={[
+														styles.chipText,
+														resolved ? styles.chipDoneText : styles.chipNewText,
+													]}
+												>
+													{registrationNames[registration.type].long}
+												</Text>
+											</View>
+										</View>
+									);
+								})}
+							</View>
+						</View>
+
+						<View style={styles.notice}>
+							<UiIcons name="lock" color={colors.textWarning} size={20} />
+							<Text style={styles.noticeText}>
+								Når noteringen er godkendt, låses teksten. Senere ændringer
+								gemmes som rettelser med dato og navn.
+							</Text>
+						</View>
+					</View>
+				</View>
+				
+				{/* Tells that the text is locked one the note is approved. */}
+				{error && (
+					<View style={[styles.notice, styles.noticeWarn]}>
+						<Text style={styles.noticeText}>{error}</Text>
+					</View>
+				)}
+			</ScrollView>
 		</View>
 	);
 }

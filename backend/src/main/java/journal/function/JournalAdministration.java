@@ -4,6 +4,7 @@ import java.util.List;
 import journal.model.FileReference;
 import journal.model.JournalField;
 import journal.model.View;
+import journal.model.finding.FindingRegistration;
 import journal.model.foot.Foot;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.Correction;
@@ -13,6 +14,8 @@ import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.Patient;
 import org.springframework.stereotype.Service;
 
+/** The journal note itself, step 3 and 5. Aka. creating a draft, saving its text 
+    and images, composing the text from the findings, and approving or discarding it. **/
 @Service
 public class JournalAdministration {
 
@@ -22,28 +25,40 @@ public class JournalAdministration {
 		this.accessControl = accessControl;
 	}
 
+	/* Starts a new draft note for the patient. */
 	public JournalNote createJournalNote(Patient patient, FootCarePractitioner author) {
-		throw new UnsupportedOperationException("Not implemented");
+		return patient.createJournalNote(author);
 	}
 
+	/* Saved the text of one field (subjective, objective or treatment plan) in the draft. */
 	public void editDraftText(JournalNote note, JournalField field, String text) {
-		throw new UnsupportedOperationException("Not implemented");
+		note.editDraftText(field, text);
 	}
 
+	/* Sets the photo of a foot and view in the draft. */
 	public OverviewImage uploadPrimaryImage(JournalNote note, Foot foot, View view, FileReference file) {
-		throw new UnsupportedOperationException("Not implemented");
+		return note.addOverviewImage(foot, view, file);
 	}
 
+	/* Write the findings' descriptions into the objective text and the treatment plan. */
 	public void composeJournalText(JournalNote note) {
-		throw new UnsupportedOperationException("Not implemented");
+		note.composeText();
 	}
 
+	/* Approves and locks note. */
 	public void approveJournalNote(JournalNote note) {
-		throw new UnsupportedOperationException("Not implemented");
+		note.approve();
 	}
 
+	/* Deletes the draft with its images and the findings first registered in it. Earlier findings are kept. */
 	public void discardDraft(JournalNote note) {
-		throw new UnsupportedOperationException("Not implemented");
+		if (!note.isDraft()) {
+			throw new IllegalStateException("Only a draft can be discarded");
+		}
+		for (FindingRegistration registration : note.getRegistrations()) {
+			note.removeRegistration(registration);
+		}
+		note.getPatient().removeJournalNote(note);
 	}
 
 	public void correctJournalNote(JournalNote note, JournalField field, String text, FootCarePractitioner author) {

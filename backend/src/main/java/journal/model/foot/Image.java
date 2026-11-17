@@ -4,5 +4,9 @@ import java.time.LocalDateTime;
 
 public abstract class Image {
 
-	private LocalDateTime timestamp;
+	private final LocalDateTime timestamp = LocalDateTime.now();
+
+	public LocalDatatTime getTimestamp() {
+		return timestamp;
+	}
 }

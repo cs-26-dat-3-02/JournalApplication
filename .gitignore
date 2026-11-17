@@ -25,3 +25,4 @@ replay_pid*
 # Nix
 .direnv/
 result
+node_modules/

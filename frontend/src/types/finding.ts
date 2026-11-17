@@ -16,8 +16,9 @@ export interface Finding {
 
 export interface FindingRegistration {
 	id: Id;
+	finding: Finding;
 	type: RegistrationType;
-	position: Point;
+	position: Point | null; // Null for a resolved registration, which is not marked on an image.
 	objective: string;
 	treatmentPlan: string;
 	overviewImageId: Id | null;

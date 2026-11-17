@@ -4,5 +4,13 @@ import journal.model.FileReference;
 
 public class CloseUpImage extends Image {
 
-	private FileReference file;
+	private final FileReference file;
+
+	public CloseUpImage(FileReference file) {
+		this.file = file;
+	}
+
+	public FileReference getFile() {
+		return file;
+	}
 }
