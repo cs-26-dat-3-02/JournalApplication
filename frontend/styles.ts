@@ -21,7 +21,7 @@
  */
 import { StyleSheet } from "react-native";
 
-const palette = {
+export const palette = {
 	orange: "#e96e00",
 	orangeDeep: "#c25b00",
 	orangeSoft: "#fde7d3",
@@ -304,6 +304,47 @@ export const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.text,
 	},
+	/** Top of the profile `menu`: avatar, name, role and clinic. */
+	menuHead: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		paddingTop: 10,
+		paddingHorizontal: 12,
+		paddingBottom: 8,
+	},
+	/** Name in `menuHead`. */
+	menuHeadName: {
+		fontSize: 16,
+		fontWeight: "700",
+		color: palette.black,
+	},
+	/** Role and clinic in `menuHead`. */
+	menuHeadSub: {
+		fontSize: 12,
+		color: palette.muted,
+	},
+	/** Profile button in `appbarRight`: avatar plus name and role. Add `iconBtnPressed` on hover/press. */
+	profileBtn: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
+		paddingVertical: 4,
+		paddingLeft: 4,
+		paddingRight: 12,
+		borderRadius: radius.pill,
+	},
+	/**Name Text in header */
+	menuProfileName: {
+		fontSize: 14,
+		fontWeight: "600",
+		color: palette.ink,
+	},
+	/**Role Text in header */
+	menuProfileRole: {
+		fontSize: 12,
+		color: palette.muted,
+	},
 
 	// Segmented control
 
@@ -332,6 +373,10 @@ export const styles = StyleSheet.create({
 	segItemOn: {
 		backgroundColor: colors.surface,
 		boxShadow: shadows.selected,
+	},
+	/** `segItem` while hovered or pressed. */
+	segItemPressed: {
+		backgroundColor: "rgba(255, 255, 255, 0.7)",
 	},
 	/** Text in `segItem`. */
 	segText: {
