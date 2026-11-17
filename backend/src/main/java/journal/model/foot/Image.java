@@ -6,7 +6,7 @@ public abstract class Image {
 
 	private final LocalDateTime timestamp = LocalDateTime.now();
 
-	public LocalDatatTime getTimestamp() {
+	public LocalDateTime getTimestamp() {
 		return timestamp;
 	}
 }
