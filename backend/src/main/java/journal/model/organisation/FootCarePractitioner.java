@@ -1,9 +1,6 @@
 package journal.model.organisation;
 
-<<<<<<< HEAD
-=======
 import jakarta.persistence.Column;
->>>>>>> d440ce677a2b6af34c72b1c0b446d452d33766cd
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -13,12 +10,7 @@ import java.time.LocalDate;
 import org.hibernate.annotations.SQLRestriction;
 
 /**
-<<<<<<< HEAD
- * A practitioner employed at a clinic; clinic administrators are practitioners
- * too. Maps only the
-=======
  * A practitioner employed at a clinic; clinic administrators are practitioners too. Maps only the
->>>>>>> d440ce677a2b6af34c72b1c0b446d452d33766cd
  * rows of {@code users} with those roles.
  */
 @Entity
@@ -32,20 +24,6 @@ public class FootCarePractitioner extends Person {
 	}
 
 	@Enumerated(EnumType.STRING)
-<<<<<<< HEAD
-	private EmploymentState employmentState;
-
-	private LocalDate employmentStart;
-	private LocalDate employmentEnd;
-
-	// TODO: map the account columns of users as an @Embedded UserAccount when login
-	// is built
-	@Transient
-	private UserAccount account;
-
-	protected FootCarePractitioner() {
-	}
-=======
 	@Column(name = "employment_state")
 	private EmploymentState employmentState;
 
@@ -60,7 +38,6 @@ public class FootCarePractitioner extends Person {
 	private UserAccount account;
 
 	protected FootCarePractitioner() {}
->>>>>>> d440ce677a2b6af34c72b1c0b446d452d33766cd
 
 	public EmploymentState getEmploymentState() {
 		return employmentState;

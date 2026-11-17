@@ -141,17 +141,6 @@ export interface ClinicData {
 	logo: FileReference | null;
 }
 
-<<<<<<< HEAD
-/** Basic data on a Clinic */
-export interface ClinicOverview{
-	name: string,
-	address: string,
-	phone: string,
-	retentionPeriod: RetentionPeriod,
-}
-
-=======
->>>>>>> d440ce677a2b6af34c72b1c0b446d452d33766cd
 /** A user's own settings. */
 export interface Preferences {
 	language: Language;
@@ -169,11 +158,7 @@ export interface PatientOverview {
 	importantEntries: HealthEntry[];
 	activeFindings: Finding[];
 	/** Every note, newest first, drafts included. */
-<<<<<<< HEAD
-	journalHistory: JournalNote[] | null;
-=======
 	journalHistory: JournalNote[];
->>>>>>> d440ce677a2b6af34c72b1c0b446d452d33766cd
 }
 
 /** What a practitioner has worked on lately, for their profile page. */

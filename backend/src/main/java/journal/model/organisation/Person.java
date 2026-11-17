@@ -1,9 +1,6 @@
 package journal.model.organisation;
 
-<<<<<<< HEAD
-=======
 import jakarta.persistence.Column;
->>>>>>> d440ce677a2b6af34c72b1c0b446d452d33766cd
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -18,10 +15,7 @@ public abstract class Person {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
-<<<<<<< HEAD
-=======
 	@Column(name = "first_name")
->>>>>>> d440ce677a2b6af34c72b1c0b446d452d33766cd
 	private String firstName;
 
 	@Column(name = "last_name")
