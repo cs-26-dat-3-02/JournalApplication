@@ -1,5 +1,6 @@
 package journal.model.organisation;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -23,9 +24,13 @@ public class FootCarePractitioner extends Person {
 	}
 
 	@Enumerated(EnumType.STRING)
+	@Column(name = "employment_state")
 	private EmploymentState employmentState;
 
+	@Column(name = "employment_start")
 	private LocalDate employmentStart;
+
+	@Column(name = "employment_end")
 	private LocalDate employmentEnd;
 
 	// TODO: map the account columns of users as an @Embedded UserAccount when login is built
