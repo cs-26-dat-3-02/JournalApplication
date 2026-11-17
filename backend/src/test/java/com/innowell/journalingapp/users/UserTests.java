@@ -35,7 +35,7 @@ class UserControllerLoginTest {
 
 	@BeforeEach
 	void setUp() {
-		controller = spy(new UserController(new AccessControl(null), new HttpSessionSecurityContextRepository()));
+		controller = spy(new UserController(new AccessControl(null, null, null), new HttpSessionSecurityContextRepository()));
 		request = new MockHttpServletRequest();
 		response = new MockHttpServletResponse();
 		SecurityContextHolder.clearContext();
