@@ -166,7 +166,7 @@ export interface PatientOverview {
 	importantEntries: HealthEntry[];
 	activeFindings: Finding[];
 	/** Every note, newest first, drafts included. */
-	journalHistory: JournalNote[] | null;
+	journalHistory: JournalNote[];
 }
 
 /** What a practitioner has worked on lately, for their profile page. */

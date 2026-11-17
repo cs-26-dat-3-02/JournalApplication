@@ -8,19 +8,19 @@ import {
 	TextInput,
 	View,
 	type TextInputProps,
-} from "react-native";
-import { useCallback, useEffect, useState } from "react";
+} from "react-native"
+import { useCallback, useEffect, useState } from "react"
 
-import { Id } from "../../types/common";
-import { HealthEntry, Patient, PatientData, PatientOverview } from "../../types/organisation";
-import { JournalNote } from "../../types/journal";
-import { deletePatient, getPatientOverview, updateMasterData, updatePatientHealthData } from "../../api/patientAdministration";
-import { colors, styles } from "../../../styles";
-import { t } from "../../i18n";
-import { ArrowLeftSvg, BinSvg, CaveSvg, CheckSvg, DiagnosisSvg, FlagSvg, MedicationSvg } from "../../components/Svg";
-import { formatDate } from "../../utils/format";
-import { H1, H3 } from "../../components/HTML";
-import { Card, CardBody, CardHead } from "../../components/Card";
+import { Id } from "../../types/common"
+import { HealthEntry, Patient, PatientData, PatientOverview } from "../../types/organisation"
+import { JournalNote } from "../../types/journal"
+import { deletePatient, getPatientOverview, updateMasterData, updatePatientHealthData } from "../../api/patientAdministration"
+import { colors, styles } from "../../../styles"
+import { t } from "../../i18n"
+import { ArrowLeftSvg, BinSvg, CaveSvg, CheckSvg, DiagnosisSvg, FlagSvg, MedicationSvg } from "../../components/Svg"
+import { formatDate } from "../../utils/format"
+import { H1, H3 } from "../../components/HTML"
+import { Card, CardBody, CardHead } from "../../components/Card"
 
 
 // --------------------------------------------------------------------------
@@ -33,37 +33,39 @@ import { Card, CardBody, CardHead } from "../../components/Card";
 
 // TODO: sanitze
 
+// TODO: feedback on invalid input
+
 // --------------------------------------------------------------------------
 // Types
 // --------------------------------------------------------------------------
 
 interface EditPatientScreenProps {
-	patientId: Id;
-	patient?: PatientOverview | undefined;
-	onClose?: () => void;
-	onDeleted?: () => void;
+	patientId: Id,
+	patient?: PatientOverview | undefined,
+	onClose?: () => void,
+	onDeleted?: () => void,
 }
 
 type EditableCategory = "allergy" | "diagnosis" | "medication";
 
 interface MasterForm {
-	firstName: string;
-	lastName: string;
-	dateOfBirth: string;
-	phone: string;
-	email: string;
-	occupation: string;
-	address: string;
-	naturalRemedies: string;
-	other: string;
+	firstName: string,
+	lastName: string,
+	dateOfBirth: string,
+	phone: string,
+	email: string,
+	occupation: string,
+	address: string,
+	naturalRemedies: string,
+	other: string,
 }
 
 interface Draft {
-	key: string;
-	id?: HealthEntry["id"];
-	name: string;
-	description: string;
-	important: boolean;
+	key: string,
+	id?: HealthEntry["id"],
+	name: string,
+	description: string,
+	important: boolean,
 }
 
 type Drafts = Record<EditableCategory, Draft[]>;
@@ -250,7 +252,7 @@ export default function EditPatientScreen({ patientId, patient, onClose, onDelet
 
 
 // --------------------------------------------------------------------------
-// Formularen
+// Form
 // --------------------------------------------------------------------------
 
 function EditPatientContent({

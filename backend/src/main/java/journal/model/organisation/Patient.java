@@ -26,7 +26,9 @@ import journal.model.foot.Foot;
 import journal.model.journal.JournalNote;
 import journal.model.journal.JournalPeriod;
 
-/** A patient at a clinic, with master data, health data, feet and journal notes. */
+/**
+ * A patient at a clinic, with master data, health data, feet and journal notes.
+ */
 @Entity
 public class Patient extends Person {
 
@@ -35,10 +37,13 @@ public class Patient extends Person {
 		PENDING,
 		ACTIVE
 	}
-	/* can become a problem a note has not yet been saved to database because then
-	 * it is null and therefore thenComparing will throw a NullPointerException */
-	private static final Comparator<JournalNote> OLDEST_FIRST =
-			Comparator.comparing(JournalNote::getCreatedDate).thenComparing(JournalNote::getId);
+
+	/*
+	 * can become a problem a note has not yet been saved to database because then
+	 * it is null and therefore thenComparing will throw a NullPointerException
+	 */
+	private static final Comparator<JournalNote> OLDEST_FIRST = Comparator.comparing(JournalNote::getCreatedDate)
+			.thenComparing(JournalNote::getId);
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "clinic_id")
@@ -73,7 +78,7 @@ public class Patient extends Person {
 	@Transient
 	private List<LogEntry> log = new ArrayList<>();
 
-	/*Patient owns his own two feet */
+	/* Patient owns his own two feet */
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JoinColumn(name = "patient_id", nullable = false)
 	@OrderBy("side DESC")
@@ -82,7 +87,34 @@ public class Patient extends Person {
 	@OneToMany(mappedBy = "patient")
 	private List<JournalNote> journalNotes = new ArrayList<>();
 
-	protected Patient() {}
+	// Purpose: copy
+	public Patient(Patient patient) {
+		super(patient);
+		this.clinic = patient.clinic;
+		this.state = patient.state;
+		this.createdDate = patient.createdDate;
+		this.shortDescription = patient.shortDescription;
+		this.occupation = patient.occupation;
+		this.naturalRemedies = patient.naturalRemedies;
+		this.other = patient.other;
+		this.consentDate = patient.consentDate;
+		this.consentSignature = patient.consentSignature;
+		this.consentLanguage = patient.consentLanguage;
+		this.healthEntries = patient.healthEntries;
+		this.log = patient.log;
+		this.journalNotes = patient.journalNotes;
+	}
+
+	public Patient(Clinic clinic, String firstName, String phone, String description) {
+		super(firstName, phone);
+		this.clinic = clinic;
+		this.shortDescription = description;
+		this.state = State.PENDING;
+		this.createdDate = LocalDate.now();
+	}
+
+	protected Patient() {
+	}
 
 	public Clinic getClinic() {
 		return clinic;
@@ -133,24 +165,49 @@ public class Patient extends Person {
 	}
 
 	public void registerConsent(FileReference signature, Language language, PatientData data) {
+		this.consentSignature = signature;
+		this.consentLanguage = language;
+		this.consentDate = signature != null ? LocalDate.now() : null;
+
+		// withdrawn
+		if (signature == null) {
+			this.occupation = null;
+			this.naturalRemedies = null;
+			this.other = null;
+			this.healthEntries = null;
+			this.state = State.PENDING;
+			this.log = null;
+			this.feet = null;
+			this.journalNotes = null;
+		}
+
 		// TODO: #28 (patient-rediger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void updateMasterData(PatientData data) {
+
+		this.updatePersonData(data.person());
+		this.occupation = data.occupation() != null ? data.occupation() : occupation;
+		this.naturalRemedies = data.naturalRemedies() != null ? data.naturalRemedies() : naturalRemedies;
+		this.other = data.other() != null ? data.other() : other;
+
 		// TODO: #28 (patient-rediger)
-		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void updateHealthData(List<HealthEntry> entries) {
+
+		this.healthEntries = entries != null ? entries : healthEntries;
+
 		// TODO: #28 (patient-rediger)
-		throw new UnsupportedOperationException("Not implemented");
 	}
 
-	/** What the patient overview shows: important health entries, active findings and all notes. */
+	/**
+	 * What the patient overview shows: important health entries, active findings
+	 * and all notes.
+	 */
 	public PatientOverview getOverview() {
-		List<HealthEntry> important =
-				healthEntries.stream().filter(HealthEntry::isImportant).toList();
+		List<HealthEntry> important = healthEntries.stream().filter(HealthEntry::isImportant).toList();
 		List<Finding> active = feet.stream()
 				.flatMap(f -> f.getFindings().stream())
 				.filter(f -> f.getState() == Finding.State.ACTIVE)
@@ -168,7 +225,10 @@ public class Patient extends Person {
 		return journalNotes.stream().sorted(OLDEST_FIRST.reversed()).toList();
 	}
 
-	/** Approved notes with text in {@code field} within {@code period}, oldest first. */
+	/**
+	 * Approved notes with text in {@code field} within {@code period}, oldest
+	 * first.
+	 */
 	public List<JournalNote> getCombinedJournal(JournalField field, JournalPeriod period) {
 		LocalDate start = period.start(LocalDate.now());
 		return journalNotes.stream()
@@ -180,8 +240,10 @@ public class Patient extends Person {
 	}
 
 	/**
-	 * The date the retention period is counted from, see {@link Clinic#deletionDate}: the latest of
-	 * the patient's creation date and the consultation dates of their notes, drafts included. Edits of
+	 * The date the retention period is counted from, see
+	 * {@link Clinic#deletionDate}: the latest of
+	 * the patient's creation date and the consultation dates of their notes, drafts
+	 * included. Edits of
 	 * master data, consent or images do not count.
 	 */
 	public LocalDate lastActivity() {
