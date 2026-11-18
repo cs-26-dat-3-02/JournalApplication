@@ -1,6 +1,7 @@
 package journal.model.organisation;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import journal.model.FileReference;
 import journal.model.JournalField;
@@ -28,7 +29,7 @@ public class Patient extends Person {
 	private List<HealthEntry> healthEntries;
 	private List<LogEntry> log;
 	private List<Foot> feet;
-	private List<JournalNote> journalNotes;
+	private List<JournalNote> journalNotes = new ArrayList<>();
 
 	public void registerConsent(FileReference signature, Language language, PatientData data) {
 		throw new UnsupportedOperationException("Not implemented");
@@ -47,7 +48,23 @@ public class Patient extends Person {
 	}
 
 	public JournalNote createJournalNote(FootCarePractitioner author) {
-		throw new UnsupportedOperationException("Not implemented");
+
+		if (state != State.ACTIVE) {
+			throw new IllegalStateException(
+				"The patient must give consent before creating a journal note"
+			);
+		}
+
+		if (author == null) {
+			throw new IllegalArgumentException(
+				"Author can not be null"
+			);
+		}
+
+		JournalNote note = new JournalNote(author);
+		journalNotes.add(note);
+
+		return note;
 	}
 
 	public List<JournalNote> getJournalHistory() {
@@ -61,4 +78,9 @@ public class Patient extends Person {
 	public LocalDate lastActivity() {
 		throw new UnsupportedOperationException("Not implemented");
 	}
+
+	public void setState(State state) {
+		this.state = state;
+	}
+
 }

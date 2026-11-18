@@ -11,6 +11,8 @@ import journal.model.journal.JournalNote;
 import journal.model.journal.JournalPeriod;
 import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.Patient;
+
+
 import org.springframework.stereotype.Service;
 
 @Service
