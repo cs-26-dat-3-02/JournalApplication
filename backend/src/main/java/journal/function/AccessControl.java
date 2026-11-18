@@ -5,31 +5,37 @@ import journal.model.organisation.LoginRequest;
 import journal.model.organisation.UserAccount;
 import journal.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AccessControl {
 
-	private final UserRepository userRepository;
+	private UserRepository userRepository;
 
 	public AccessControl(UserRepository userRepository) {
 		this.userRepository = userRepository;
 	}
 
+	@Transactional(readOnly = true)
 	public UserAccount logIn(LoginRequest loginRequest) {
-		UserAccount.validateUserInput(loginRequest.email());
+		UserAccount.validateEmail(loginRequest.email());
+		UserAccount.validatePassword(loginRequest.password());
 		UserAccount user = userRepository.findByEmail(loginRequest.email())
 				.orElseThrow(() -> new UnsupportedOperationException("Forkert email"));
-
 		if (user.verifyPassword(loginRequest.password()))
 			return user;
-
-		throw new UnsupportedOperationException("Login fejlede");
+		throw new IllegalArgumentException("Forkert email eller password");
 	}
 
+	@Transactional
 	public UserAccount register(RegisterRequest registerRequest, UserAccount.UserData userData) {
-		UserAccount.validateUserInput(registerRequest.email());
+		UserAccount.validateRegistration(registerRequest.email(), registerRequest.password(),
+				registerRequest.firstName(),
+				registerRequest.lastName(), registerRequest.address(), registerRequest.phone(),
+				registerRequest.dateOfBirth());
 
-		UserAccount fetchedUser = userRepository.findByEmail(userData.getEmail()).orElseThrow(() -> new UnsupportedOperationException("Ikke tilladt"));
+		UserAccount fetchedUser = userRepository.findByEmail(userData.getEmail())
+				.orElseThrow(() -> new IllegalArgumentException("Ikke tilladt"));
 		UserAccount newUser = new UserAccount(
 				fetchedUser.getClinicId(),
 				registerRequest.role(),
@@ -45,6 +51,16 @@ public class AccessControl {
 				UserAccount.EmploymentState.EMPLOYED);
 		UserAccount savedUser = userRepository.save(newUser);
 		return savedUser;
+	}
+
+	@Transactional
+	public void changePassword(UserAccount.UserData userData, String oldPassword, String newPassword) {
+		UserAccount user = userRepository.findByEmail(userData.getEmail())
+				.orElseThrow(() -> new IllegalArgumentException("Bruger ikke fundet"));
+		if (oldPassword == null || user.verifyPassword(oldPassword))
+			throw new IllegalArgumentException("Current password is incorrect");
+		UserAccount.validatePassword(newPassword);
+		user.setPassword(newPassword);
 	}
 
 	public void logOut() {
