@@ -10,6 +10,9 @@ import { styles, colors } from "../../../styles";
 import JournalStepper from "./components/JournalStepper";
 import JournalFooter from "./components/JournalFooter";
 
+type Props = {
+  noteId: number;
+}
 
 class FootPhoto {
   constructor(
@@ -167,7 +170,7 @@ function HealthDataItem({ item }: { item: HealthData }) {
 
 
 
-export default function ReviewStepScreen() {
+export default function ReviewStepScreen({ noteId }: Props) {
   const [consultation, setConsultation] = useState(new Consultation(
   "12.09.2026",
 

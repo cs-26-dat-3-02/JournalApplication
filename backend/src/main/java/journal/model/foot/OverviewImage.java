@@ -1,42 +1,44 @@
 package journal.model.foot;
 
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import journal.model.FileReference;
 import journal.model.View;
 
-@Entity 
+/** A photo of a whole foot from one view. Findings are marked on it. */
+@Entity
 public class OverviewImage extends Image {
-	@Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
 
-	@Enumerated (EnumType.STRING) private Foot foot;
-	@Enumerated (EnumType.STRING) private View view;
-	@Enumerated private FileReference photo;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private View view;
+
+	@Embedded
+	@AttributeOverride(name = "path", column = @Column(name = "photo_path"))
+	private FileReference photo;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "foot_id")
+	private Foot foot;
 
 	protected OverviewImage() {}
-
-	public OverviewImage(Foot foot, View view, FileReference photo) {
-		this.foot = foot;
-		this.view = view;
-		this.photo = photo;
-	}
-
-	public Foot getFoot() {
-		return foot;
-	}
 
 	public View getView() {
 		return view;
 	}
+
 	public FileReference getPhoto() {
 		return photo;
 	}
-	public Long getId() {
-		return id;
+
+	public Foot getFoot() {
+		return foot;
 	}
 }
