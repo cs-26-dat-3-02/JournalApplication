@@ -1,6 +1,6 @@
 import type { UserAccount } from "../types/organisation";
 
-const API_BASE_URL = "http://localhost:8080/api/user";
+const API_BASE_URL = `http://localhost:8080/api/user`;
 
 export async function logIn(email: string, password: string,): Promise<UserAccount> {
     const response = await fetch(`${API_BASE_URL}/login`, {
