@@ -19,34 +19,42 @@ public class ClinicAdministration {
 	}
 
 	public void editClinicInfo(Clinic clinic, ClinicData data) {
+		// TODO: #29 (klinikadministrator)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void setRetentionYears(Clinic clinic, int years) {
+		// TODO: #29 (klinikadministrator)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public FootCarePractitioner createEmployee(Clinic clinic, PersonData data, UserAccount.Role role) {
+		// TODO: #29 (klinikadministrator)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public List<FootCarePractitioner> getEmployees(Clinic clinic) {
+		// TODO: #29 (klinikadministrator)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public List<FootCarePractitioner> searchEmployee(Clinic clinic, String query) {
+		// TODO: #29 (klinikadministrator)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void editEmployeeRole(FootCarePractitioner employee, UserAccount.Role role) {
+		// TODO: #29 (klinikadministrator)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void deactivateEmployee(FootCarePractitioner employee) {
+		// TODO: #29 (klinikadministrator)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public List<Patient> getUpcomingDeletions(Clinic clinic) {
+		// TODO: #29 (klinikadministrator)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 }
