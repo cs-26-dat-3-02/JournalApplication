@@ -22,8 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/api/user/")
-@CrossOrigin(origins = "*")
+@RequestMapping("/api/user")
 class UserController {
 
 	private final AccessControl accessControl;
@@ -40,7 +39,12 @@ class UserController {
 		HttpServletRequest request,
 		HttpServletResponse response
 	) {
-		final UserAccount account = getUserAccount(loginRequest);
+		final UserAccount account; 
+		try {
+			account = getUserAccount(loginRequest);
+		} catch (Exception e) {
+			return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+		}
 
 		if (account == null) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();

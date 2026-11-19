@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, ScrollView } from "react-native";
+import { StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, ScrollView, Platform } from "react-native";
 import { styles, colors } from "../../../styles";
 import { logIn } from "../../api/accessControl";
 
@@ -8,6 +8,10 @@ export default function LogInScreen() {
 	const [password, setPassword] = useState("");
 	const [language, setLanguage] = useState<"DA" | "EN" | "DE">("DA");
 	const [loading, setLoading] = useState(false);
+	const [emailError, setEmailError] = useState<string | null>(null);
+	const [passwordError, setPasswordError] = useState<string | null>(null);
+	const emailRegex = /^(?!.*\.\.)(?!\.)([A-Za-z0-9_+%-]+(?:\.[A-Za-z0-9_+%-]+)*)@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
+	const passwordRegex = /^(?=.*[0-9])(?=.*[A-ZÆØÅ])(?=.*[^a-zA-Z0-9æøåÆØÅ]).{8,}$/;
 
 	const translations = {
 		DA: {
@@ -66,17 +70,24 @@ export default function LogInScreen() {
 	const t = translations[language];
 
 	const handleLogin = async () => {
-		if (!email || !email.match(/^(?!.*\.\.)(?!\.)([A-Za-z0-9_+%-]+(?:\.[A-Za-z0-9_+%-]+)*)@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/)) {
-			Alert.alert(t.errorTitle, t.emailFailed);
+		setEmailError(null);
+		setPasswordError(null);
+
+		const trimmedEmail = email.trim();
+
+		if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
+			setEmailError(t.emailFailed);
 			return;
 		}
-		if (!password || !password.match(/^(?=.*[0-9])(?=.*[A-ZÆØÅ])(?=.*[^a-zA-Z0-9æøåÆØÅ]).{8,}$/)) {
-			Alert.alert(t.errorTitle, t.passwordFailed);
+
+		if (!password || !passwordRegex.test(password)) {
+			setPasswordError(t.passwordFailed);
 			return;
 		}
+
 		try {
 			setLoading(true);
-			const user = await logIn(email, password);
+			const user = await logIn(trimmedEmail, password);
 			console.log("Logget ind med rolle:", user.role);
 			Alert.alert("Succes", `Velkommen ${user.email}!`);
 		} catch (error: any) {
@@ -162,8 +173,16 @@ export default function LogInScreen() {
 								keyboardType="email-address"
 								autoCapitalize="none"
 								value={email}
-								onChangeText={setEmail}
+								onChangeText={(text) => {
+									setEmail(text);
+									if (emailError) setEmailError(null);
+								}}
 							/>
+							{emailError ? (
+								<Text style={{ color: "#ff6b6b", fontSize: 12, marginTop: 6 }}>
+									{emailError}
+								</Text>
+							) : null}
 						</View>
 
 						{/* Adgangskode felt */}
@@ -175,8 +194,16 @@ export default function LogInScreen() {
 								placeholderTextColor={colors.textPlaceholder}
 								secureTextEntry
 								value={password}
-								onChangeText={setPassword}
+								onChangeText={(text) => {
+									setPassword(text);
+									if (passwordError) setPasswordError(null);
+								}}
 							/>
+							{passwordError ? (
+								<Text style={{ color: "#ff6b6b", fontSize: 12, marginTop: 6 }}>
+									{passwordError}
+								</Text>
+							) : null}
 						</View>
 
 						{/* Glemt adgangskode */}
@@ -210,18 +237,18 @@ const localStyles = StyleSheet.create({
 		flexDirection: "row",
 		backgroundColor: colors.surfaceDark,
 	},
-leftContainer: {
-        flex: 1,
-        backgroundColor: colors.surfaceDarkPressed,
-        padding: 32,
-        justifyContent: "space-between",
-        borderRightWidth: 1,
-        borderRightColor: colors.borderStrong,
-    },
-    rightContainer: {
-        flex: 1.3,
-        backgroundColor: colors.surfaceDark,
-    },
+	leftContainer: {
+		flex: 1,
+		backgroundColor: colors.surfaceDarkPressed,
+		padding: 32,
+		justifyContent: "space-between",
+		borderRightWidth: 1,
+		borderRightColor: colors.borderStrong,
+	},
+	rightContainer: {
+		flex: 1.3,
+		backgroundColor: colors.surfaceDark,
+	},
 	scrollContent: {
 		padding: 40,
 		justifyContent: "center",
