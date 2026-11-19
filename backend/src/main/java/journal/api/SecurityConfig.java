@@ -1,4 +1,4 @@
-package com.innowell.journalingapp.config;
+package journal.api;
 
 
 import java.lang.annotation.Target;
@@ -7,7 +7,6 @@ import java.lang.annotation.Retention;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;

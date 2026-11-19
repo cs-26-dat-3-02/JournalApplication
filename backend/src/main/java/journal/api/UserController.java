@@ -1,18 +1,16 @@
-package com.innowell.journalingapp.users;
+package journal.api;
 
 import java.util.List;
-import com.innowell.journalingapp.config.SecurityConfig.*;
+import journal.api.SecurityConfig.*;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import journal.model.organisation.LoginRequest;
-import journal.model.organisation.OrgAddress;
 import journal.model.organisation.RegisterRequest;
 import journal.model.organisation.UserAccount;
 import journal.function.AccessControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -24,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/api/user/")
+@RequestMapping("/api/user")
 class UserController {
 
 	private final AccessControl accessControl;

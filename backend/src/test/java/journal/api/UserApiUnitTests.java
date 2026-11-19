@@ -1,4 +1,4 @@
-package com.innowell.journalingapp.users;
+package journal.api;
 
 import journal.function.AccessControl;
 import journal.model.organisation.LoginRequest;
