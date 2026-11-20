@@ -46,14 +46,12 @@ public class JournalNote {
 		FOLLOW_UP
 	}
 
-	protected JournalNote(){}
-
-	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true )
-	@JoinColumn(name = "journal_note_id", nullable = false)
-
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
+
+	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true )
+	@JoinColumn(name = "journal_note_id", nullable = false)
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "patient_id")
@@ -158,11 +156,13 @@ public class JournalNote {
 	}
 
 	public OverviewImage addOverviewImage(Foot foot, View view, FileReference file) {
-		OverviewImage image = new OverviewImage(foot, view, file);
-		overviewImages.add(image);
-		return image;
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		OverviewImage image = overviewImages.stream()
+			.filter(i -> i.getFoot() == foot && i.getView() == view)
+			.findFirst()
+			.orElseThrow();
+
+	image.usePhoto(file, takenAt);
+	return image;
 	}
 
 	public void addRegistration(FindingRegistration registration) {

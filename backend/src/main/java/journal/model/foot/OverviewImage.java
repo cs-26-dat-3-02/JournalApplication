@@ -1,5 +1,7 @@
 package journal.model.foot;
 
+import java.util.Objects;
+
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -28,7 +30,18 @@ public class OverviewImage extends Image {
 	@JoinColumn(name = "foot_id")
 	private Foot foot;
 
-	protected OverviewImage() {}
+	public OverviewImage(Foot foot, View view) {
+		this.foot = foot;
+		this.view = view;
+	}
+
+	void setPhoto(FileReference photo) {
+		this.photo = Objects.requireNonNull(photo);
+	}
+
+	void clearPhoto() {
+		this.photo = null;
+	}
 
 	public View getView() {
 		return view;
