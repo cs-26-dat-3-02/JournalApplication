@@ -73,12 +73,12 @@ export function ConsentCard({
 					</View>
 					<Pressable
 						accessibilityRole="link"
-						accessibilityLabel={t("generic.view")}
+						accessibilityLabel={t("consentCard.view")}
 						hitSlop={12}
 						onPress={onViewPress}
 						style={({ pressed }) => pressed && styles.btnSecondaryPressed}
 					>
-						<Text style={styles.linkBtn}>{t("generic.view")}</Text>
+						<Text style={styles.linkBtn}>{t("consentCard.view")}</Text>
 					</Pressable>
 				</CardHead>
 				<CardBody style={{ paddingTop: 0, gap: 12 }}>

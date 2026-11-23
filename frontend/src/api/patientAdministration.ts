@@ -70,7 +70,7 @@ export async function exportPersonalData(
 	contents: ExportContent[],
 	format: ExportFormat,
 ): Promise<FileReference> {
-	throw new Error("Not implemented");
+	return post(`/patients/${patientId}/personalData`, {patientId, contents, format});
 }
 
 export async function withdrawConsent(patientId: Id): Promise<void> {

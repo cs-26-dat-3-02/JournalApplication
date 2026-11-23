@@ -52,12 +52,12 @@ export function MasterDataCard({ patient, consent, onEditPress, style }: Stamdat
 
 	const rows = useMemo<Row[]>(
 		() => [
-			{ key: "name", showNoConsent: true, label: t("generic.name"), value: orDash(patient.firstName + " " + patient.lastName) },
-			{ key: "phone", showNoConsent: true, label: t("generic.phone"), value: orDash(patient.phone) },
-			{ key: "email", showNoConsent: false, label: t("generic.email"), value: orDash(patient.email) },
-			{ key: "address", showNoConsent: false, label: t("generic.address"), value: orDash(patient.address), },
-			{ key: "occupation", showNoConsent: false, label: t("generic.occupation"), value: orDash(patient.occupation) },
-			{ key: "birthDate", showNoConsent: false, label: t("generic.birthDate"), value: orDash(formatDate(patient.dateOfBirth)) },
+			{ key: "name", showNoConsent: true, label: t("masterDataCard.name"), value: orDash(patient.firstName + " " + patient.lastName) },
+			{ key: "phone", showNoConsent: true, label: t("masterDataCard.phone"), value: orDash(patient.phone) },
+			{ key: "email", showNoConsent: false, label: t("masterDataCard.email"), value: orDash(patient.email) },
+			{ key: "address", showNoConsent: false, label: t("masterDataCard.address"), value: orDash(patient.address), },
+			{ key: "occupation", showNoConsent: false, label: t("masterDataCard.occupation"), value: orDash(patient.occupation) },
+			{ key: "birthDate", showNoConsent: false, label: t("masterDataCard.birthDate"), value: orDash(formatDate(patient.dateOfBirth)) },
 		],
 		[patient],
 	);

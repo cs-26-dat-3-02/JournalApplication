@@ -38,7 +38,7 @@ export function RequireConsentCard({label, style, children }: RequireConsentCard
 
 				<View style={styles.cave}>
 					<LockSvg width={14} height={14} color={colors.textMuted} />
-					<Text style={styles.caveText}>{t("generic.requiresConsent")}</Text>
+					<Text style={styles.caveText}>{t("RequireConsentCard.requiresConsent")}</Text>
 				</View>
       </View>
 

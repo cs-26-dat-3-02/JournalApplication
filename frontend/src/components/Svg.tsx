@@ -22,6 +22,15 @@ let DEFAULTCOLOR: ColorValue = colors.surfaceDark;
 // Components
 // --------------------------------------------------------------------------
 
+
+export function CloseCrossSvg({ width = 22, height = 22, color = DEFAULTCOLOR }: SvgProps) {
+  return (
+    <CreateSvg width={width} height={height} color={color}>
+      <Path d="M6 6l12 12M18 6 6 18" />
+    </CreateSvg>
+  );
+}
+
 export function NoFindingsSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
   return (
     <CreateSvg width={width} height={height} color={color}>
@@ -53,6 +62,15 @@ export function PhoneSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgP
     <CreateSvg width={width} height={height} color={color}>
       <Rect x={5} y={2} width={14} height={20} rx={2} />
       <Path d="M11 18h2" />
+    </CreateSvg>
+  );
+}
+
+export function InfoSvg({ width = 20, height = 20, color = DEFAULTCOLOR }: SvgProps) {
+  return (
+    <CreateSvg width={width} height={height} color={color}>
+      <Circle cx={12} cy={12} r={9}/>
+      <Path d="M12 11v5M12 8h.01" />
     </CreateSvg>
   );
 }

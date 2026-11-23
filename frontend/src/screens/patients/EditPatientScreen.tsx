@@ -12,7 +12,7 @@ import {
 import { useCallback, useEffect, useState } from "react"
 
 import { Id } from "../../types/common"
-import { HealthEntry, Patient, PatientData, PatientOverview } from "../../types/organisation"
+import { HealthCategory, HealthEntry, Patient, PatientData, PatientOverview } from "../../types/organisation"
 import { JournalNote } from "../../types/journal"
 import { deletePatient, getPatientOverview, updateMasterData, updatePatientHealthData } from "../../api/patientAdministration"
 import { colors, styles } from "../../../styles"
@@ -21,6 +21,7 @@ import { ArrowLeftSvg, BinSvg, CaveSvg, CheckSvg, DiagnosisSvg, FlagSvg, Medicat
 import { formatDate } from "../../utils/format"
 import { H1, H3 } from "../../components/HTML"
 import { Card, CardBody, CardHead } from "../../components/Card"
+import { collectEntries, CATEGORIES, MasterForm, toIsoDate, toPatientData, Draft, Drafts, Field, HealthRow} from "./LocalHelpers"
 
 
 // --------------------------------------------------------------------------
@@ -46,31 +47,6 @@ interface EditPatientScreenProps {
 	onDeleted?: () => void,
 }
 
-type EditableCategory = "allergy" | "diagnosis" | "medication";
-
-interface MasterForm {
-	firstName: string,
-	lastName: string,
-	dateOfBirth: string,
-	phone: string,
-	email: string,
-	occupation: string,
-	address: string,
-	naturalRemedies: string,
-	other: string,
-}
-
-interface Draft {
-	key: string,
-	id?: HealthEntry["id"],
-	name: string,
-	description: string,
-	important: boolean,
-}
-
-type Drafts = Record<EditableCategory, Draft[]>;
-
-
 // --------------------------------------------------------------------------
 // Helpers
 // --------------------------------------------------------------------------
@@ -87,29 +63,6 @@ function toMasterForm(p: Patient): MasterForm {
 		naturalRemedies: p.naturalRemedies,
 		other: p.other,
 	};
-}
-
-function toPatientData(f: MasterForm): PatientData {
-	return {
-		person: {
-			firstName: f.firstName,
-			lastName: f.lastName,
-			phone: f.phone,
-			email: f.email,
-			address: f.address,
-			dateOfBirth: toIsoDate(f.dateOfBirth),
-		},
-		occupation: f.occupation,
-		naturalRemedies: f.naturalRemedies,
-		other: f.other,
-	};
-}
-
-/** "dd.MM.yyyy" -> "yyyy-MM-dd" */
-function toIsoDate(input: string): string {
-	const m = input.trim().match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/);
-	if (!m) return input;
-	return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
 }
 
 const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
@@ -129,39 +82,13 @@ function getDeletionSummary(journalHistory: JournalNote[] | null) {
 }
 
 
-const CATEGORIES: {
-	category: EditableCategory;
-	label: string;
-	addPlaceholder: string;
-	icon: React.ReactNode;
-}[] = [
-	{
-		category: "allergy",
-		label: t("editPatient.allergies"),
-		addPlaceholder: t("editPatient.addAllergy"),
-		icon: <CaveSvg color={colors.text} />,
-	},
-	{
-		category: "diagnosis",
-		label: t("patientHealthCard.diagnoses"),
-		addPlaceholder: t("editPatient.addDiagnosis"),
-		icon: <DiagnosisSvg color={colors.text} />,
-	},
-	{
-		category: "medication",
-		label: t("patientHealthCard.medicin"),
-		addPlaceholder: t("editPatient.addMedication"),
-		icon: <MedicationSvg color={colors.text} />,
-	},
-];
-
 let nextKey = 0;
 const blank = (): Draft => ({ key: `new-${nextKey++}`, name: "", description: "", important: false });
 
 const isBlank = (d: Draft) => d.name === "" && d.description === "";
 
 function toDrafts(entries: HealthEntry[]): Drafts {
-	const forCategory = (category: EditableCategory): Draft[] => [
+	const forCategory = (category: HealthCategory): Draft[] => [
 		...entries
 			.filter((e) => e.category === category)
 			.map((e) => ({
@@ -181,21 +108,6 @@ function toDrafts(entries: HealthEntry[]): Drafts {
 	};
 }
 
-function collectEntries(drafts: Drafts): HealthEntry[] {
-	let tempId = -1;
-
-	return CATEGORIES.flatMap(({ category }) =>
-		drafts[category]
-			.filter((d) => d.name.trim() !== "")
-			.map((d) => ({
-				id: d.id ?? tempId--,
-				category,
-				name: d.name.trim(),
-				description: d.description.trim(),
-				important: d.important,
-			})),
-	);
-}
 
 type TranslationKey = Parameters<typeof t>[0];
 
@@ -214,7 +126,6 @@ export default function EditPatientScreen({ patientId, patient, onClose, onDelet
 			setActualPatientData(await getPatientOverview(patientId));
 		} catch {
 			setError(true);
-			// setError(false);
 		}
 	}, [patientId]);
 
@@ -287,7 +198,7 @@ function EditPatientContent({
 
 	const set = (key: keyof MasterForm) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
 
-	function updateDraft(category: EditableCategory, key: string, patch: Partial<Draft>) {
+	function updateDraft(category: HealthCategory, key: string, patch: Partial<Draft>) {
 		setDrafts((prev) => {
 			const list = prev[category].map((d) => (d.key === key ? { ...d, ...patch } : d));
 			if (!isBlank(list[list.length - 1])) list.push(blank());
@@ -295,7 +206,7 @@ function EditPatientContent({
 		});
 	}
 
-	function removeDraft(category: EditableCategory, key: string) {
+	function removeDraft(category: HealthCategory, key: string) {
 		setDrafts((prev) => ({ ...prev, [category]: prev[category].filter((d) => d.key !== key) }));
 	}
 
@@ -359,13 +270,13 @@ function EditPatientContent({
 
 						<CardBody>
 							<View style={styles.formGrid}>
-								<Field label={t("generic.firstName")} value={form.firstName} onChangeText={set("firstName")} />
-								<Field label={t("generic.lastName")} value={form.lastName} onChangeText={set("lastName")} />
-								<Field label={t("generic.birthDate")} value={form.dateOfBirth} onChangeText={set("dateOfBirth")} />
-								<Field label={t("generic.phone")} value={form.phone} onChangeText={set("phone")} keyboardType="phone-pad" />
-								<Field label={t("generic.email")} value={form.email} onChangeText={set("email")} keyboardType="email-address" autoCapitalize="none" />
-								<Field label={t("generic.occupation")} value={form.occupation} onChangeText={set("occupation")} />
-								<Field wide label={t("generic.address")} value={form.address} onChangeText={set("address")} />
+								<Field label={t("editPatient.firstName")} value={form.firstName} onChangeText={set("firstName")} placeholder={t("editPatient.optional")}/>
+								<Field label={t("editPatient.lastName")} value={form.lastName} onChangeText={set("lastName")} placeholder={t("editPatient.optional")}/>
+								<Field label={t("editPatient.birthDate")} value={form.dateOfBirth} onChangeText={set("dateOfBirth")} placeholder={t("editPatient.optional")}/>
+								<Field label={t("editPatient.phone")} value={form.phone} onChangeText={set("phone")} keyboardType="phone-pad" placeholder={t("editPatient.optional")}/>
+								<Field label={t("editPatient.email")} value={form.email} onChangeText={set("email")} keyboardType="email-address" autoCapitalize="none" placeholder={t("editPatient.optional")}/>
+								<Field label={t("editPatient.occupation")} value={form.occupation} onChangeText={set("occupation")} placeholder={t("editPatient.optional")}/>
+								<Field wide label={t("editPatient.address")} value={form.address} onChangeText={set("address")} placeholder={t("editPatient.optional")}/>
 							</View>
 						</CardBody>
 					</Card>
@@ -403,8 +314,8 @@ function EditPatientContent({
 								))}
 
 								<View style={styles.formGrid}>
-									<Field label={t("generic.naturalMedication")} value={form.naturalRemedies} onChangeText={set("naturalRemedies")} />
-									<Field label={t("generic.other")} value={form.other} onChangeText={set("other")} />
+									<Field label={t("editPatient.naturalMedication")} value={form.naturalRemedies} onChangeText={set("naturalRemedies")} placeholder={t("editPatient.optional")}/>
+									<Field label={t("editPatient.other")} value={form.other} onChangeText={set("other")} placeholder={t("editPatient.optional")}/>
 								</View>
 							</View>
 						</CardBody>
@@ -443,7 +354,7 @@ function EditPatientContent({
 						onPress={onClose}
 						style={({ pressed }) => [styles.btn, styles.btnGhost, pressed && styles.btnGhostPressed]}
 					>
-						<Text style={[styles.btnText, styles.btnGhostText]}>{t("generic.cancel")}</Text>
+						<Text style={[styles.btnText, styles.btnGhostText]}>{t("editPatient.cancel")}</Text>
 					</Pressable>
 
 					<View style={styles.spacer} />
@@ -473,7 +384,7 @@ function EditPatientContent({
 					<View style={styles.dialogPanel}>
 						<Pressable
 							accessibilityRole="button"
-							accessibilityLabel={t("generic.cancel")}
+							accessibilityLabel={t("editPatient.cancel")}
 							onPress={() => setConfirmDelete(false)}
 							style={({ pressed }) => [styles.iconBtn, styles.dialogClose, pressed && styles.iconBtnPressed]}
 						>
@@ -525,7 +436,7 @@ function EditPatientContent({
 								onPress={() => setConfirmDelete(false)}
 								style={({ pressed }) => [styles.btn, styles.btnSecondary, pressed && styles.btnSecondaryPressed]}
 							>
-								<Text style={[styles.btnText, styles.btnSecondaryText]}>{t("generic.cancel")}</Text>
+								<Text style={[styles.btnText, styles.btnSecondaryText]}>{t("editPatient.cancel")}</Text>
 							</Pressable>
 
 							<Pressable
@@ -546,110 +457,6 @@ function EditPatientContent({
 					</View>
 				</View>
 			</Modal>
-		</View>
-	);
-}
-
-
-// --------------------------------------------------------------------------
-// Subcomponents
-// --------------------------------------------------------------------------
-
-
-function Input({ style, ...props }: TextInputProps) {
-	const [focused, setFocused] = useState(false);
-
-	return (
-		<TextInput
-			placeholderTextColor={colors.textPlaceholder}
-			{...props}
-			onFocus={(e) => {
-				setFocused(true);
-				props.onFocus?.(e);
-			}}
-			onBlur={(e) => {
-				setFocused(false);
-				props.onBlur?.(e);
-			}}
-			style={[styles.input, focused && styles.inputFocus, style]}
-		/>
-	);
-}
-
-function Field({ label, wide, ...input }: { label: string; wide?: boolean } & TextInputProps) {
-	return (
-		<View style={[styles.field, styles.formGridItem, wide && styles.formGridItemWide]}>
-			<Text style={styles.fieldLabel}>{label}</Text>
-			<Input {...input} />
-		</View>
-	);
-}
-
-function HealthRow({
-	draft,
-	addPlaceholder,
-	onChange,
-	onRemove,
-}: {
-	draft: Draft;
-	addPlaceholder: string;
-	onChange: (patch: Partial<Draft>) => void;
-	onRemove: () => void;
-}) {
-	const isAdd = isBlank(draft);
-
-	return (
-		<View style={styles.hrow}>
-			<View style={styles.hrowCol1}>
-				<Input
-					value={draft.name}
-					placeholder={isAdd ? addPlaceholder : undefined}
-					onChangeText={(name) => onChange({ name })}
-					style={isAdd && styles.hrowAddInput}
-				/>
-			</View>
-
-			<View style={styles.hrowCol2}>
-				<Input
-					value={draft.description}
-					placeholder={t("editPatient.descriptionOptional")}
-					onChangeText={(description) => onChange({ description })}
-					style={isAdd && styles.hrowAddInput}
-				/>
-			</View>
-
-			<View style={styles.hrowCol3}>
-				<Pressable
-					accessibilityRole="switch"
-					accessibilityState={{ checked: draft.important }}
-					onPress={() => onChange({ important: !draft.important })}
-					style={[
-						styles.btn,
-						styles.btnSecondary,
-						styles.btnSm,
-						draft.important && css.flagOn,
-						isAdd && styles.hrowAddToggle,
-					]}
-				>
-					<FlagSvg color={draft.important ? colors.textAccent : colors.text} />
-					<Text style={[styles.btnText, styles.btnSmText, draft.important ? css.flagTextOn : styles.btnSecondaryText]}>
-						{t("generic.important")}
-					</Text>
-				</Pressable>
-			</View>
-
-			<View style={styles.hrowCol4}>
-				{!isAdd && (
-					<Pressable
-						accessibilityRole="button"
-						accessibilityLabel={t("editPatient.delete")}
-						onPress={onRemove}
-						style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}
-					>
-						<BinSvg width={20} height={20} color={colors.textMuted} />
-					</Pressable>
-				)}
-			</View>
 		</View>
 	);
 }

@@ -192,7 +192,7 @@ function NoteRow({
 				)}
 				<View style={[styles.chip, approved ? styles.chipApproved : styles.chipDraft]}>
 					<Text style={[styles.chipText, approved ? styles.chipApprovedText : styles.chipDraftText]}>
-						{approved ? t("generic.approved") : t("generic.draft")}
+						{approved ? t("journalHistory.approved") : t("journalHistory.draft")}
 					</Text>
 				</View>
 				<ChevronRightSvg />

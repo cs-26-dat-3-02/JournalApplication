@@ -65,7 +65,7 @@ type CategoryConfig = {
 const CATEGORY_CONFIG: CategoryConfig[] = [
 	{
 		category: "allergy",
-		label: t("generic.allergies"),
+		label: t("patientHealthCard.allergies"),
 		icon: <CaveSvg color={styles.dt.color} />,
 	},
 	{
@@ -79,10 +79,10 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
 		icon: <MedicationSvg color={styles.dt.color} />,
 	},
 	{
-		category: "natural", label: t("generic.naturalMedication")
+		category: "natural", label: t("patientHealthCard.naturalMedication")
 	},
 	{
-		category: "other", label: t("generic.other")
+		category: "other", label: t("patientHealthCard.other")
 	},
 ];
 
@@ -245,7 +245,7 @@ function ImportantBadge() {
 	return (
 		<View style={[styles.chip, styles.chipActive, styles.hviewChip]}>
 			<FlagSvg color={styles.chipActiveText.color} />
-			<Text style={[styles.chipActiveText]}>{t("generic.important")}</Text>
+			<Text style={[styles.chipActiveText]}>{t("patientHealthCard.important")}</Text>
 		</View>
 	);
 }
