@@ -22,7 +22,7 @@ interface Props {
 	feet: Foot[];
 	selectedId: Id | null;
 	onSelect: (noteId: Id) => void;
-	onOpenFinding: (findingId: Id) => void;
+	onOpenFinding: (findingId: Id, fromNoteId: Id) => void;
 	onCorrected: () => void;
 }
 
@@ -89,7 +89,7 @@ export default function NoteHistoryView({
 				key={selected.id}
 				note={selected}
 				feet={feet}
-				onOpenFinding={onOpenFinding}
+				onOpenFinding={(findingId) => onOpenFinding(findingId, selected.id)}
 				onCorrected={onCorrected}
 			/>
 		</View>

@@ -34,7 +34,7 @@ interface Props {
 	initialMode?: JournalMode;
 	/** Note to show in the notes tab, e.g. when coming back from a finding. */
 	initialNoteId?: Id | null;
-	onOpenFinding: (findingId: Id) => void;
+	onOpenFinding: (findingId: Id, fromNoteId: Id) => void;
 }
 
 const modes: JournalMode[] = ["combined", "notes"];

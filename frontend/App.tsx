@@ -12,7 +12,7 @@ const patientId: Id = 1;
 /** The screen shown. `from` is the note to return to from a finding. */
 type Route =
 	| { screen: "journal"; mode: JournalMode; noteId: Id | null }
-	| { screen: "finding"; findingId: Id; from: Id | null };
+	| { screen: "finding"; findingId: Id; from: Id };
 
 /** Temporary navigation until a navigation library is added. */
 export default function App() {
@@ -30,8 +30,8 @@ export default function App() {
 					patientId={patientId}
 					initialMode={route.mode}
 					initialNoteId={route.noteId}
-					onOpenFinding={(findingId) =>
-						setRoute({ screen: "finding", findingId, from: route.noteId })
+					onOpenFinding={(findingId, from) =>
+						setRoute({ screen: "finding", findingId, from })
 					}
 				/>
 			) : (
