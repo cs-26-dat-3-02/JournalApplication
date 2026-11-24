@@ -6,6 +6,7 @@ import type {
 	PatientFilter,
 	PatientOverview,
 } from "../types/organisation";
+import { appendImageFile, postForm } from "./http";
 
 export type ExportContent =
 	| "masterAndHealthData"
@@ -27,9 +28,20 @@ export async function registerConsent(
 	patientId: Id,
 	signature: ImageFile,
 	language: Language,
-	data: PatientData,
+	data?: PatientData,
 ): Promise<void> {
-	throw new Error("Not implemented");
+	const form = new FormData();
+	await appendImageFile(form, "signature", signature);
+	form.append("language", language);
+	if (data) {
+		const json = JSON.stringify(data);
+		if (typeof Blob !== "undefined") {
+			form.append("data", new Blob([json], { type: "application/json" }));
+		} else {
+			form.append("data", json);
+		}
+	}
+	await postForm<void>(`/patients/${patientId}/consent`, form);
 }
 
 export async function updateMasterData(

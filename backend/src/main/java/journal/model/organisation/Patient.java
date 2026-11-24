@@ -133,8 +133,25 @@ public class Patient extends Person {
 	}
 
 	public void registerConsent(FileReference signature, Language language, PatientData data) {
-		// TODO: #28 (patient-rediger)
-		throw new UnsupportedOperationException("Not implemented");
+		if (state != State.PENDING) {
+			throw new IllegalStateException("Patient has already given consent");
+		}
+		if (signature == null || signature.path() == null || signature.path().isBlank()) {
+			throw new IllegalArgumentException("Signature is required");
+		}
+		if (language == null) {
+			throw new IllegalArgumentException("Consent language is required");
+		}
+		if (data != null) {
+			updateDetails(data.person());
+			this.occupation = data.occupation();
+			this.naturalRemedies = data.naturalRemedies();
+			this.other = data.other();
+		}
+		this.consentDate = LocalDate.now();
+		this.consentSignature = signature;
+		this.consentLanguage = language;
+		this.state = State.ACTIVE;
 	}
 
 	public void updateMasterData(PatientData data) {

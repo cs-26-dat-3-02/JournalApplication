@@ -680,10 +680,16 @@ export const styles = StyleSheet.create({
 	fieldRequired: {
 		color: colors.textWarning,
 	},
-	/** Help or error text under an input. */
+	/** Help text under an input. */
 	fieldHint: {
 		fontSize: 13,
 		color: colors.textMuted,
+	},
+	/** Validation error text under an input. */
+	fieldError: {
+		fontSize: 14,
+		fontWeight: "600",
+		color: colors.textAccent,
 	},
 	/** Every `TextInput`. Also set `placeholderTextColor={colors.textPlaceholder}`. */
 	input: {
@@ -1151,5 +1157,39 @@ export const styles = StyleSheet.create({
 	emptyText: {
 		textAlign: "center",
 		color: colors.textMuted,
+	},
+
+	// Language switcher
+
+	/** Compact row of language tabs (DA / EN / DE), e.g. on login and consent screens. */
+	lang: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 4,
+	},
+	/** One language option in `lang`. */
+	langItem: {
+		alignItems: "center",
+		justifyContent: "center",
+		minWidth: 44,
+		height: 36,
+		paddingHorizontal: 10,
+		borderRadius: radius.pill,
+	},
+	/** Add to `langItem` for the active language on light backgrounds. */
+	langItemOn: {
+		backgroundColor: colors.surfaceNeutral,
+	},
+	/** Text in `langItem`. */
+	langText: {
+		fontSize: 13,
+		fontWeight: "700",
+		color: colors.text,
+		opacity: 0.75,
+	},
+	/** Add to `langText` for the active language. */
+	langTextOn: {
+		color: colors.textStrong,
+		opacity: 1,
 	},
 });

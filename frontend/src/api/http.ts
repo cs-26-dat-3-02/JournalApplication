@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
-import type { FileReference } from "../types/common";
+import type { FileReference, ImageFile } from "../types/common";
 
 const PORT = 8080;
 
@@ -85,6 +85,45 @@ export function post<T>(path: string, body: unknown): Promise<T> {
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(body),
 	});
+}
+
+/**
+ * Sends multipart form data (e.g. an uploaded image plus fields) to the backend.
+ *
+ * @typeParam T - The type of the answer, `void` when the backend answers 204.
+ * @param path - The path under `/api`, e.g. `/patients/1/consent`.
+ * @param form - The `FormData` to send. `Content-Type` is left unset so `fetch`
+ * writes the multipart boundary.
+ * @returns The answer as `T`.
+ * @throws ApiError if the backend answers with an error status.
+ */
+export function postForm<T>(path: string, form: FormData): Promise<T> {
+	return request<T>(path, {
+		method: "POST",
+		body: form,
+	});
+}
+
+/**
+ * Appends an `ImageFile` to a `FormData` in a way that works on both web
+ * (`Blob`) and React Native (`{ uri, name, type }`).
+ */
+export async function appendImageFile(
+	form: FormData,
+	field: string,
+	file: ImageFile,
+): Promise<void> {
+	if (Platform.OS === "web") {
+		const res = await fetch(file.uri);
+		const blob = await res.blob();
+		form.append(field, blob, file.name);
+		return;
+	}
+	form.append(field, {
+		uri: file.uri,
+		name: file.name,
+		type: file.type,
+	} as unknown as Blob);
 }
 
 /**

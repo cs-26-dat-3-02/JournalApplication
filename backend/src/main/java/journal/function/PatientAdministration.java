@@ -28,9 +28,9 @@ public class PatientAdministration {
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
+	@Transactional
 	public void registerConsent(Patient patient, FileReference signature, Language language, PatientData data) {
-		// TODO: #28 (patient-rediger)
-		throw new UnsupportedOperationException("Not implemented");
+		patient.registerConsent(signature, language, data);
 	}
 
 	public void updateMasterData(Patient patient, PatientData data) {

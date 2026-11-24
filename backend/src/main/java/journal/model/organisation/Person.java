@@ -55,4 +55,18 @@ public abstract class Person {
 	public LocalDate getDateOfBirth() {
 		return dateOfBirth;
 	}
+
+	protected void updateDetails(PersonData data) {
+		if (data == null) {
+			return;
+		}
+		if (data.firstName() != null && !data.firstName().isBlank()) {
+			this.firstName = data.firstName();
+		}
+		this.lastName = data.lastName();
+		this.phone = data.phone();
+		this.email = data.email();
+		this.address = data.address();
+		this.dateOfBirth = data.dateOfBirth();
+	}
 }
