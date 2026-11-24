@@ -22,6 +22,7 @@ import { formatDate } from "../../utils/format"
 import { H1, H3 } from "../../components/HTML"
 import { Card, CardBody, CardHead } from "../../components/Card"
 import { collectEntries, CATEGORIES, MasterForm, toIsoDate, toPatientData, Draft, Drafts, Field, HealthRow} from "./LocalHelpers"
+import { validateAddress, validateBigtext, validateDate, validateEmail, validateName, validatePhone } from "../../utils/validation"
 
 
 // --------------------------------------------------------------------------
@@ -194,7 +195,24 @@ function EditPatientContent({
 	const [deleting, setDeleting] = useState(false);
 	const [deleteFailed, setDeleteFailed] = useState(false);
 	const [requestedByPatient, setRequestedByPatient] = useState(false);
+
 	const summary = getDeletionSummary(journalHistory);
+
+	const canSave =
+			form.firstName.trim() !== "" &&
+			form.lastName.trim() !== "" &&
+			form.phone.trim() !== "" &&
+			validateName(form.firstName) === null &&
+			validateName(form.lastName) === null &&
+			validatePhone(form.phone) === null &&
+			validateDate(form.dateOfBirth) === null &&
+			validateEmail(form.email) === null &&
+			validateAddress(form.address) === null &&
+			validateName(form.occupation) === null &&
+			validateBigtext(form.naturalRemedies) === null &&
+			validateBigtext(form.other) === null;
+
+	const disabled = !canSave || saving
 
 	const set = (key: keyof MasterForm) => (value: string) => setForm((f) => ({ ...f, [key]: value }));
 
@@ -270,13 +288,13 @@ function EditPatientContent({
 
 						<CardBody>
 							<View style={styles.formGrid}>
-								<Field label={t("editPatient.firstName")} value={form.firstName} onChangeText={set("firstName")} placeholder={t("editPatient.optional")}/>
-								<Field label={t("editPatient.lastName")} value={form.lastName} onChangeText={set("lastName")} placeholder={t("editPatient.optional")}/>
-								<Field label={t("editPatient.birthDate")} value={form.dateOfBirth} onChangeText={set("dateOfBirth")} placeholder={t("editPatient.optional")}/>
-								<Field label={t("editPatient.phone")} value={form.phone} onChangeText={set("phone")} keyboardType="phone-pad" placeholder={t("editPatient.optional")}/>
-								<Field label={t("editPatient.email")} value={form.email} onChangeText={set("email")} keyboardType="email-address" autoCapitalize="none" placeholder={t("editPatient.optional")}/>
-								<Field label={t("editPatient.occupation")} value={form.occupation} onChangeText={set("occupation")} placeholder={t("editPatient.optional")}/>
-								<Field wide label={t("editPatient.address")} value={form.address} onChangeText={set("address")} placeholder={t("editPatient.optional")}/>
+								<Field label={t("editPatient.firstName")} value={form.firstName} onChangeText={set("firstName")} placeholder={t("editPatient.optional")} validateFunc={validateName} />
+								<Field label={t("editPatient.lastName")} value={form.lastName} onChangeText={set("lastName")} placeholder={t("editPatient.optional")} validateFunc={validateName} />
+								<Field label={t("editPatient.birthDate")} value={form.dateOfBirth} onChangeText={set("dateOfBirth")} placeholder={t("editPatient.optional")} validateFunc={validateDate} />
+								<Field label={t("editPatient.phone")} value={form.phone} onChangeText={set("phone")} keyboardType="phone-pad" placeholder={t("editPatient.optional")} validateFunc={validatePhone} />
+								<Field label={t("editPatient.email")} value={form.email} onChangeText={set("email")} keyboardType="email-address" autoCapitalize="none" placeholder={t("editPatient.optional")} validateFunc={validateEmail} />
+								<Field label={t("editPatient.occupation")} value={form.occupation} onChangeText={set("occupation")} placeholder={t("editPatient.optional")} validateFunc={validateName} />
+								<Field wide label={t("editPatient.address")} value={form.address} onChangeText={set("address")} placeholder={t("editPatient.optional")} validateFunc={validateAddress} />
 							</View>
 						</CardBody>
 					</Card>
@@ -305,6 +323,7 @@ function EditPatientContent({
 													addPlaceholder={addPlaceholder}
 													onChange={(patch) => updateDraft(category, draft.key, patch)}
 													onRemove={() => removeDraft(category, draft.key)}
+
 												/>
 											))}
 										</View>
@@ -314,8 +333,8 @@ function EditPatientContent({
 								))}
 
 								<View style={styles.formGrid}>
-									<Field label={t("editPatient.naturalMedication")} value={form.naturalRemedies} onChangeText={set("naturalRemedies")} placeholder={t("editPatient.optional")}/>
-									<Field label={t("editPatient.other")} value={form.other} onChangeText={set("other")} placeholder={t("editPatient.optional")}/>
+									<Field label={t("editPatient.naturalMedication")} value={form.naturalRemedies} onChangeText={set("naturalRemedies")} placeholder={t("editPatient.optional")} validateFunc={validateBigtext} />
+									<Field label={t("editPatient.other")} value={form.other} onChangeText={set("other")} placeholder={t("editPatient.optional")} validateFunc={validateBigtext} />
 								</View>
 							</View>
 						</CardBody>
@@ -363,7 +382,7 @@ function EditPatientContent({
 
 					<Pressable
 						accessibilityRole="button"
-						disabled={saving}
+						disabled={disabled}
 						onPress={handleSave}
 						style={({ pressed }) => [
 							styles.btn,

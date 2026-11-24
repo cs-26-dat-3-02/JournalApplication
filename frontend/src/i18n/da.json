@@ -156,7 +156,7 @@
 	"createPatient.masterFormHint": "Kan gemmes uden samtykke",
 	"createPatient.firstName": "Fornavn",
 	"createPatient.lastName": "efternavn",
-	"createPatient.phone": "Telegon",
+	"createPatient.phone": "Telefon",
 	"createPatient.description": "Kort subjektiv beskrivelse",
 	"createPatient.descriptionHint": "Bruges som udgangspunkt for den subjektive beskrivelse ved første konsultation.",
 	"createPatient.healthForm": "Stamdata og sundhedsdata",
@@ -237,6 +237,13 @@
 	"activeFindings.registrations":	"{count} registreringer",
 	"activeFindings.seeProgress": "Se udvikling",
 
+	"sanitize.nameHint" : "Kun bogstaver, mellemrum, bindestreger og apostroffer er tilladt.",
+	"sanitize.phoneHint" : "Kun cifre og et valgfrit '+' foran nummeret er tilladt (7-15 cifre).",
+	"sanitize.addressHint" : "Kun bogstaver, tal, mellemrum og almindelige adressetegn er tilladt.",
+	"sanitize.bigtextHint" : "Kun bogstaver, tal, tegnsætning og mellemrum er tilladt.",
+	"sanitize.emailHint" : "Kun en gyldig e-mailadresse er tilladt (f.eks. navn@eksempel.dk).",
+	"sanitize.dateHint" : "Brug formatet DD-MM-ÅÅÅÅ.",
+
 	"journalHistory.title": "Journalhistorik",
 	"journalHistory.missingConsent": "Noteringer kan oprettes, når patienten har givet samtykke.",
 	"journalHistory.findingsCount": "{count} fund oprettet",
@@ -249,4 +256,5 @@
 	"journalHistory.firstConsultation": "Første konsultation",
 	"journalHistory.approved": "Godkendt",
 	"journalHistory.draft": "Kladde"
+
 }

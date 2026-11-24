@@ -4,6 +4,7 @@ import { BinSvg, CaveSvg, DiagnosisSvg, FlagSvg, MedicationSvg } from "../../com
 import { t } from "../../i18n";
 import { PatientData, HealthCategory, HealthEntry } from "../../types/organisation";
 import { useState } from "react";
+import { validateBigtext, validateName } from "../../utils/validation";
 
 // --------------------------------------------------------------------------
 // Types
@@ -30,6 +31,10 @@ export interface Draft {
 }
 
 export type Drafts = Record<HealthCategory, Draft[]>;
+
+export type validateFuncType = (e: string) => string | null;
+export type validateFailFuncType = () => void;
+
 
 // --------------------------------------------------------------------------
 // Helpers
@@ -104,10 +109,12 @@ export function collectEntries(drafts: Drafts): HealthEntry[] {
 // Subcomponents
 // --------------------------------------------------------------------------
 
-export function Input({ style, dashed, ...props }: TextInputProps & { dashed?: boolean }) {
+export function Input({ style, dashed, validateFunc, ...props }: TextInputProps & { dashed?: boolean, validateFunc?: validateFuncType | null }) {
 	const [focused, setFocused] = useState(false);
+	const [error, setError] = useState<string | null>(null);
 
 	return (
+	<>
 		<TextInput
 			placeholderTextColor={colors.textPlaceholder}
 			{...props}
@@ -119,16 +126,27 @@ export function Input({ style, dashed, ...props }: TextInputProps & { dashed?: b
 				setFocused(false)
 				props.onBlur?.(e)
 			}}
+			onChangeText={(e) => {
+				if (validateFunc){
+					setError(validateFunc(e));
+				}
+
+				if ( props.onChangeText)
+						props.onChangeText(e);
+
+			}}
 			style={[styles.input, dashed && css.dashedInput, focused && styles.inputFocus, style]}
 		/>
+		{error != null && <Text style={[styles.text, {color: colors.borderWarning}]}>{error}</Text>}
+	</>
 	)
 }
 
-export function Field({ label, wide, dashed, ...input }: { label: string, wide?: boolean, dashed?: boolean } & TextInputProps) {
+export function Field({ label, wide, dashed, validateFunc, ...input }: { label: string, wide?: boolean, dashed?: boolean, validateFunc?: validateFuncType | null } & TextInputProps) {
 	return (
 		<View style={[styles.field, styles.formGridItem, wide && styles.formGridItemWide]}>
 			<Text style={styles.fieldLabel}>{label}</Text>
-			<Input dashed={dashed} {...input} />
+			<Input dashed={dashed} {...input} validateFunc={validateFunc}/>
 		</View>
 	)
 }
@@ -138,11 +156,13 @@ export function HealthRow({
 	addPlaceholder,
 	onChange,
 	onRemove,
+	onValidationFail,
 }: {
 	draft: Draft,
 	addPlaceholder: string,
 	onChange: (patch: Partial<Draft>) => void,
 	onRemove: () => void,
+	onValidationFail?: validateFailFuncType,
 }) {
 	const isAdd = draft.name === "" && draft.description === ""
 
@@ -154,6 +174,7 @@ export function HealthRow({
 					value={draft.name}
 					placeholder={isAdd ? addPlaceholder : undefined}
 					onChangeText={(name) => onChange({ name })}
+					validateFunc={validateName}
 				/>
 			</View>
 
@@ -163,6 +184,7 @@ export function HealthRow({
 					value={draft.description}
 					placeholder={t("editPatient.descriptionOptional")}
 					onChangeText={(description) => onChange({ description })}
+					validateFunc={validateBigtext}
 				/>
 			</View>
 

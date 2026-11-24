@@ -32,6 +32,7 @@ import { H1, H3 } from "../../components/HTML"
 import { Card, CardBody, CardHead } from "../../components/Card"
 import { Language } from "../../types/common"
 import { toPatientData, toIsoDate, Draft, MasterForm, Field, HealthRow, Input} from "./LocalHelpers"
+import { validateAddress, validateBigtext, validateDate, validateEmail, validateName, validatePhone } from "../../utils/validation"
 
 // --------------------------------------------------------------------------
 // TODO
@@ -141,8 +142,24 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 
 
 	const dateInvalid = !isValidBirthDate(form.dateOfBirth)
+
 	const canSubmit =
-		form.firstName.trim() !== "" && form.lastName.trim() !== "" && form.phone.trim() !== "" && !dateInvalid
+			form.firstName.trim() !== "" &&
+			form.lastName.trim() !== "" &&
+			form.phone.trim() !== "" &&
+			validateName(form.firstName) === null &&
+			validateName(form.lastName) === null &&
+			validatePhone(form.phone) === null &&
+			validateDate(form.dateOfBirth) === null &&
+			validateEmail(form.email) === null &&
+			validateAddress(form.address) === null &&
+			validateName(form.occupation) === null &&
+			validateBigtext(form.naturalRemedies) === null &&
+			validateBigtext(form.other) === null &&
+			validateBigtext(shortDescription) === null;
+
+
+
 	const disabled = !canSubmit || saving
 
 	const set = (key: keyof MasterForm) => (value: string) => setForm((f) => ({ ...f, [key]: value }))
@@ -215,9 +232,9 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 						<CardBody>
 							<View style={styles.stack}>
 								<View style={styles.formGrid}>
-									<Field label={t("createPatient.firstName")} value={form.firstName} onChangeText={set("firstName")} />
-									<Field label={t("createPatient.lastName")} value={form.lastName} onChangeText={set("lastName")} />
-									<Field label={t("createPatient.phone")} value={form.phone} onChangeText={set("phone")} keyboardType="phone-pad" />
+									<Field label={t("createPatient.firstName")} value={form.firstName} onChangeText={set("firstName")} validateFunc={validateName} />
+									<Field label={t("createPatient.lastName")} value={form.lastName} onChangeText={set("lastName")} validateFunc={validateName} />
+									<Field label={t("createPatient.phone")} value={form.phone} onChangeText={set("phone")} keyboardType="phone-pad" validateFunc={validatePhone} />
 								</View>
 
 								<View style={styles.field}>
@@ -227,6 +244,7 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 										value={shortDescription}
 										onChangeText={setShortDescription}
 										style={styles.textarea}
+										validateFunc={validateBigtext}
 									/>
 									<Text style={styles.fieldHint}>{t("createPatient.descriptionHint")}</Text>
 								</View>
@@ -249,10 +267,10 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 							{showMore ? (
 								<View style={styles.stack}>
 									<View style={styles.formGrid}>
-										<Field dashed label={t("createPatient.birthDate")} value={form.dateOfBirth} onChangeText={set("dateOfBirth")} placeholder={t("createPatient.optional")}/>
-										<Field dashed label={t("createPatient.email")} value={form.email} onChangeText={set("email")} keyboardType="email-address" autoCapitalize="none" placeholder={t("createPatient.optional")} />
-										<Field dashed label={t("createPatient.address")} value={form.address} onChangeText={set("address")} placeholder={t("createPatient.optional")}/>
-										<Field dashed label={t("createPatient.occupation")} value={form.occupation} onChangeText={set("occupation")} placeholder={t("createPatient.optional")}/>
+										<Field dashed label={t("createPatient.birthDate")} value={form.dateOfBirth} onChangeText={set("dateOfBirth")} placeholder={t("createPatient.optional")} validateFunc={validateDate} />
+										<Field dashed label={t("createPatient.email")} value={form.email} onChangeText={set("email")} keyboardType="email-address" autoCapitalize="none" placeholder={t("createPatient.optional")} validateFunc={validateEmail} />
+										<Field dashed label={t("createPatient.address")} value={form.address} onChangeText={set("address")} placeholder={t("createPatient.optional")} validateFunc={validateAddress} />
+										<Field dashed label={t("createPatient.occupation")} value={form.occupation} onChangeText={set("occupation")} placeholder={t("createPatient.optional")} validateFunc={validateName} />
 									</View>
 
 									{CATEGORIES.map(({ category, label, addPlaceholder, icon }) => (
@@ -270,6 +288,7 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 														addPlaceholder={addPlaceholder}
 														onChange={(patch) => updateDraft(category, draft.key, patch)}
 														onRemove={() => removeDraft(category, draft.key)}
+
 													/>
 												))}
 											</View>
@@ -279,8 +298,8 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 									))}
 
 									<View style={styles.formGrid}>
-										<Field dashed label={t("createPatient.naturalMedication")} value={form.naturalRemedies} onChangeText={set("naturalRemedies")} placeholder={t("createPatient.optional")}/>
-										<Field dashed label={t("createPatient.other")} value={form.other} onChangeText={set("other")} placeholder={t("createPatient.optional")}/>
+										<Field dashed label={t("createPatient.naturalMedication")} value={form.naturalRemedies} onChangeText={set("naturalRemedies")} placeholder={t("createPatient.optional")} validateFunc={validateBigtext} />
+										<Field dashed label={t("createPatient.other")} value={form.other} onChangeText={set("other")} placeholder={t("createPatient.optional")} validateFunc={validateBigtext} />
 									</View>
 								</View>
 							) : (
