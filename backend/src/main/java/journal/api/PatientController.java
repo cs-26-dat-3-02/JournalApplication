@@ -18,7 +18,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-
+import journal.function.AccessControl;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 /**
  * A patient's overview and journal. Transactional because open-in-view is off: lazy
  * associations are read while mapping to JSON.
@@ -31,14 +33,16 @@ public class PatientController {
 	private final PatientRepository patients;
 	private final PatientAdministration patientAdministration;
 	private final JournalAdministration journalAdministration;
+	private final AccessControl accessControl;
 
 	public PatientController(
 			PatientRepository patients,
 			PatientAdministration patientAdministration,
-			JournalAdministration journalAdministration) {
+			JournalAdministration journalAdministration, AccessControl accessControl) {
 		this.patients = patients;
 		this.patientAdministration = patientAdministration;
 		this.journalAdministration = journalAdministration;
+		this.accessControl = accessControl;
 	}
 
 	// remember gets put on top requestmapping so full address is /api/patients/{patientId}/overview
@@ -71,4 +75,14 @@ public class PatientController {
 		return patients.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
 	}
+
+	@PostMapping ("/journal-notes")
+	@ResponseStatus (HttpStatus.CREATED)
+	@Transactional
+	public JournalNoteJson createJournalNote(
+		@PathVariable long patientId) {
+			return JournalNoteJson.of(
+				journalAdministration.createJournalNote(find(patientId),accessControl.currentPractitioner())
+			);
+		}
 }

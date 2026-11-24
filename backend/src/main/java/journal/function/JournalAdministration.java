@@ -11,6 +11,7 @@ import journal.model.journal.JournalNote;
 import journal.model.journal.JournalPeriod;
 import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.Patient;
+import journal.repository.JournalNoteRepository;
 
 
 import org.springframework.stereotype.Service;
@@ -21,24 +22,26 @@ import org.springframework.transaction.annotation.Transactional;
 public class JournalAdministration {
 
 	private final AccessControl accessControl;
+	private final JournalNoteRepository journalNoteRepository;
 
-	public JournalAdministration(AccessControl accessControl) {
+	public JournalAdministration(AccessControl accessControl, JournalNoteRepository journalNoteRepository) {
 		this.accessControl = accessControl;
+		this.journalNoteRepository = journalNoteRepository;
 	}
 
 	public JournalNote createJournalNote(Patient patient, FootCarePractitioner author) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		JournalNote note = patient.createJournalNote(author);
+		return journalNoteRepository.save(note);
 	}
-
+	
+	@Transactional
 	public void editDraftText(JournalNote note, JournalField field, String text) {
-		// TODO: #25 (annotering step3+4+5)
-		throw new UnsupportedOperationException("Not implemented");
+    note.editDraftText(field, text);
+
 	}
 
 	public OverviewImage uploadPrimaryImage(JournalNote note, Foot foot, View view, FileReference file) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		return note.addOverviewImage(foot, view, file)
 	}
 
 	public void composeJournalText(JournalNote note) {

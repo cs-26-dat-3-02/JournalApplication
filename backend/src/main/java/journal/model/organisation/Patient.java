@@ -172,7 +172,7 @@ public class Patient extends Person {
 			);
 		}
 
-		JournalNote note = new JournalNote(author);
+		JournalNote note = new JournalNote(this, author);
 		journalNotes.add(note);
 
 		return note;

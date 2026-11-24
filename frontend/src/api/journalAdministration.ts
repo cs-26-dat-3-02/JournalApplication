@@ -1,17 +1,20 @@
 import type { Id, ImageFile, JournalField, View } from "../types/common";
 import type { OverviewImage } from "../types/foot";
 import type { Correction, JournalNote, JournalPeriod } from "../types/journal";
+import { post, patch } from "./http";
 
 export async function createJournalNote(patientId: Id): Promise<JournalNote> {
-	throw new Error("Not implemented");
-}
+	return post<JournalNote>(`/patients/${patientId}/journal-notes`, null);
+	}
 
 export async function editDraftText(
 	noteId: Id,
 	field: JournalField,
 	text: string,
 ): Promise<void> {
-	throw new Error("Not implemented");
+
+	return patch<void>(`/journal-notes/${noteId}/text`, {field, text
+});
 }
 
 export async function uploadPrimaryImage(

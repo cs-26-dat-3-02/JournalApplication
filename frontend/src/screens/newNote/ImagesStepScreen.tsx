@@ -4,7 +4,7 @@ import { styles } from "../../../styles";
 import JournalStepper from "./components/JournalStepper";
 import JournalFooter from "./components/JournalFooter";
 import FootPhotoCard from "./components/FootPhotoCard";
-import type { FileReference, View as FootView} from "../../types/common";
+import type { FileReference } from "../../types/common";
 import type { Side } from  "../../types/foot";
 
 
@@ -27,7 +27,7 @@ export default function ImagesStepScreen() {
 	const infotext = `${photosTaken} fotos • ${drawingsUsed} med fodgrafik`;
 
 	//Camera function will be implemented later
-	const takePhoto = () => {
+	const takePhoto = (position: keyof typeof photos) => {
 		Alert.alert(
 			"Tag billede",
 			`Kamerafunktionen tilføjes senere ${position}.`

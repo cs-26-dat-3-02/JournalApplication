@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.PatchMapping;
 
 /** Corrections of a journal note. */
 @RestController
@@ -26,6 +27,8 @@ import org.springframework.web.server.ResponseStatusException;
 public class JournalNoteController {
 
 	public record CorrectionRequest(String field, String text) {}
+
+	public record DraftTextrequest(String field, String text) {}
 
 	private final JournalNoteRepository notes;
 	private final JournalAdministration journalAdministration;
@@ -57,6 +60,20 @@ public class JournalNoteController {
 		return journalAdministration.getJournalNoteCorrections(find(noteId)).stream()
 				.map(CorrectionJson::of)
 				.toList();
+	}
+
+	@PatchMapping("/text")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Transactional
+	public void editDraftText(@PathVariable long noteId, @RequestBody DraftTextrequest request) {
+		if (request.text() == null) {
+			throw new IllegalArgumentException("text is required");
+		}
+		journalAdministration.editDraftText(
+				find(noteId),
+				Names.parse(JournalField.class, request.field()),
+				request.text()
+			);
 	}
 
 	private JournalNote find(long id) {

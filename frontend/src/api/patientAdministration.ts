@@ -6,6 +6,7 @@ import type {
 	PatientFilter,
 	PatientOverview,
 } from "../types/organisation";
+import { get } from "./http";
 
 export type ExportContent =
 	| "masterAndHealthData"
@@ -57,7 +58,7 @@ export async function searchPatient(
 export async function getPatientOverview(
 	patientId: Id,
 ): Promise<PatientOverview> {
-	throw new Error("Not implemented");
+	return get<PatientOverview>(`/patients/${patientId}/overview`);
 }
 
 export async function exportPersonalData(
