@@ -1,7 +1,6 @@
 import React from "react"
 import {
 	Pressable,
-	StyleSheet,
 	Text,
 	View,
 	type StyleProp,
@@ -10,11 +9,12 @@ import {
 
 import { colors, styles } from "../../styles"
 import { H3 } from "./HTML"
-import { DownloadSvg, PenSvg, ShieldSvg } from "./Svg"
-import { Card, CardBody, CardFooter, CardHead } from "./Card"
+import { Card, CardBody, CardHead } from "./Card"
 
 import { t } from "../i18n/index"
 import { patientConsent } from "../screens/patients/PatientOverviewScreen"
+import Icon from "./Icon"
+import { IconName } from "../assets/icons"
 
 
 // --------------------------------------------------------------------------
@@ -60,7 +60,7 @@ export function ConsentCard({
 							height: 44,
 							backgroundColor: colors.accentSoft
 						}]}>
-							<ShieldSvg width={20} height={20} color={colors.accent} />
+							<Icon name="shield" size={30} />
 						</View>
 
 						<View>
@@ -90,12 +90,12 @@ export function ConsentCard({
 
 					<View style={[{ flexDirection: "row", flexWrap: "wrap" }]}>
 						<ActionButton
-							icon={<PenSvg />}
+							icon={"edit"}
 							label={t("consentCard.edit")}
 							onPress={onEditPress}
 						/>
 						<ActionButton
-							icon={<DownloadSvg />}
+							icon={"download"}
 							label={t("consentCard.export")}
 							onPress={onExportPress}
 						/>
@@ -115,7 +115,7 @@ function ActionButton({
 	label,
 	onPress,
 }: {
-	icon: React.ReactNode,
+	icon: IconName,
 	label: string,
 	onPress?: () => void,
 }) {
@@ -132,7 +132,7 @@ function ActionButton({
 				pressed && styles.btnSecondaryPressed,
 			]}
 		>
-			{icon}
+			<Icon name={icon} size={20}/>
 			<Text style={[styles.btnSmText, styles.hviewStrong]}>{label}</Text>
 		</Pressable>
 	);

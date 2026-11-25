@@ -5,12 +5,12 @@ import { Patient } from "../types/organisation"
 
 import { styles } from "../../styles"
 import { H3, Dl, DlRow, DlLabel, DlDescription } from "./HTML"
-import { PenSvg } from "./Svg"
 import { Card, CardHead, CardBody } from "./Card"
 
 import { t } from "../i18n/index"
 import { patientConsent } from "../screens/patients/PatientOverviewScreen"
 import { formatDate } from "../utils/format"
+import Icon from "./Icon"
 
 
 // --------------------------------------------------------------------------
@@ -73,7 +73,7 @@ export function MasterDataCard({ patient, consent, onEditPress, style }: Stamdat
 					onPress={onEditPress}
 					style={({ pressed }) => pressed && styles.btnSecondaryPressed}
 				>
-					<PenSvg />
+					<Icon name="edit" size={20} />
 				</Pressable>
 			</CardHead>
 

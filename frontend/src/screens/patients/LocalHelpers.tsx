@@ -1,10 +1,10 @@
 import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from "react-native";
 import { colors, styles } from "../../../styles";
-import { BinSvg, CaveSvg, DiagnosisSvg, FlagSvg, MedicationSvg } from "../../components/Svg";
 import { t } from "../../i18n";
 import { PatientData, HealthCategory, HealthEntry } from "../../types/organisation";
 import { useState } from "react";
 import { validateBigtext, validateName } from "../../utils/validation";
+import Icon from "../../components/Icon";
 
 // --------------------------------------------------------------------------
 // Types
@@ -73,19 +73,19 @@ export const CATEGORIES: {
     category: "allergy",
     label: t("editPatient.allergies"),
     addPlaceholder: t("editPatient.addAllergy"),
-    icon: <CaveSvg color={colors.text} />,
+    icon: <Icon name="alert" size={20}/>,
   },
   {
     category: "diagnosis",
     label: t("patientHealthCard.diagnoses"),
     addPlaceholder: t("editPatient.addDiagnosis"),
-    icon: <DiagnosisSvg color={colors.text} />,
+    icon: <Icon name="dna" size={20}/>,
   },
   {
     category: "medication",
     label: t("patientHealthCard.medicin"),
     addPlaceholder: t("editPatient.addMedication"),
-    icon: <MedicationSvg color={colors.text} />,
+    icon: <Icon name="pill" size={20}/>,
   },
 ]
 
@@ -201,7 +201,7 @@ export function HealthRow({
 						isAdd && styles.hrowAddToggle,
 					]}
 				>
-					<FlagSvg color={draft.important ? colors.textAccent : colors.text} />
+					<Icon name="flag" size={25} color={draft.important ? colors.textAccent : colors.text} />
 					<Text style={[styles.btnText, styles.btnSmText, draft.important ? css.flagTextOn : styles.btnSecondaryText]}>
 						{t("createPatient.important")}
 					</Text>
@@ -216,7 +216,7 @@ export function HealthRow({
 						onPress={onRemove}
 						style={({ pressed }) => [styles.iconBtn, pressed && styles.iconBtnPressed]}
 					>
-						<BinSvg width={20} height={20} color={colors.textMuted} />
+						<Icon name="x" size={25} color={colors.textMuted} />
 					</Pressable>
 				)}
 			</View>

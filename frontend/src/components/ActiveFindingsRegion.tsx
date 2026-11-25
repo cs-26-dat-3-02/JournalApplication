@@ -3,7 +3,6 @@ import { Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyl
 
 import { colors, styles } from "../../styles"
 import { H2, H3 } from "./HTML"
-import { NoFindingsSvg, PenSvg } from "./Svg"
 import { RequireConsentCard } from "./RequireConsentCard"
 
 import type { JournalNote } from "../types/journal"
@@ -12,6 +11,7 @@ import type { patientConsent } from "../screens/patients/PatientOverviewScreen"
 
 import { formatDate } from "../utils/format"
 import { t } from "../i18n/index"
+import Icon from "./Icon"
 
 
 // --------------------------------------------------------------------------
@@ -74,7 +74,7 @@ export function ActiveFindingsRegion({ journalHistory, consent: consent, onFindi
 
 			{journalHistory !== null && findings.length === 0 && (
 				<View style={styles.empty}>
-					<NoFindingsSvg width={28} height={28} color={colors.text} />
+					<Icon name="noFindings" size={35}/>
 					<H3>{t("activeFindings.emptyTitle")}</H3>
 					<Text style={[styles.text, styles.small, styles.emptyText]}>
 						{t("activeFindings.emptyDescription")}
@@ -139,8 +139,7 @@ function FindingCard({
 		<View style={[styles.card, styles.cardPad, styles.stack, css.card, resolved && css.cardResolved, {width: width}]}>
 			<View style={css.cardHead}>
 				{/* TODO: insert how we render the icons */}
-				<PenSvg/>
-
+				<Icon name="edit" size={20}/>
 
 				<View style={css.cardHeadText}>
 					<H3>{finding.symbolType.name}</H3>

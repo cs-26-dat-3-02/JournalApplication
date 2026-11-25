@@ -11,7 +11,6 @@ import { Patient } from "../types/organisation"
 
 import { colors, styles } from "../../styles"
 import { H3, Dl, DlRow, DlLabel, DlDescription } from "./HTML"
-import { CaveSvg, DiagnosisSvg, FlagSvg, LockSvg, MedicationSvg, PenSvg } from "./Svg"
 import { Card, CardHead, CardBody, CardFooter } from "./Card"
 
 import {
@@ -25,6 +24,8 @@ import {
 import { t } from "../i18n/index"
 
 import { patientConsent } from "../screens/patients/PatientOverviewScreen"
+import { IconName } from "../assets/icons"
+import Icon from "./Icon"
 
 
 // --------------------------------------------------------------------------
@@ -59,24 +60,24 @@ export interface HealthEntryEx {
 type CategoryConfig = {
 	category: HealthCategoryEX,
 	label: string,
-	icon?: React.ReactNode,
+	icon?: IconName,
 };
 
 const CATEGORY_CONFIG: CategoryConfig[] = [
 	{
 		category: "allergy",
 		label: t("patientHealthCard.allergies"),
-		icon: <CaveSvg color={styles.dt.color} />,
+		icon: "alert",
 	},
 	{
 		category: "diagnosis",
 		label: t("patientHealthCard.diagnoses"),
-		icon: <DiagnosisSvg color={styles.dt.color} />,
+		icon: "dna",
 	},
 	{
 		category: "medication",
 		label: t("patientHealthCard.medicin"),
-		icon: <MedicationSvg color={styles.dt.color} />,
+		icon: "pill",
 	},
 	{
 		category: "natural", label: t("patientHealthCard.naturalMedication")
@@ -141,7 +142,7 @@ export function HealthDataCard({
 			<Card style={[{ borderStyle: "dashed", borderColor: colors.accent }, style]}>
 				<CardHead style={{ borderStyle: "dashed" }}>
 					<H3>{t("patientHealthCard.title")}</H3>
-					<LockSvg />
+					<Icon name="lock" size={20} />
 				</CardHead>
 
 				<CardBody>
@@ -158,7 +159,7 @@ export function HealthDataCard({
 							onPress={onEditPress}
 							style={({ pressed }) => [styles.btn, { width: "80%" }, styles.btnSecondary, pressed && styles.btnSecondaryPressed]}
 						>
-							<PenSvg />
+							<Icon name="edit" size={20} />
 							<Text style={styles.btnSecondaryText}>{t("patientHealthCard.fillData")}</Text>
 						</Pressable>
 
@@ -182,7 +183,7 @@ export function HealthDataCard({
 					onPress={onEditPress}
 					style={({ pressed }) => pressed && styles.btnSecondaryPressed}
 				>
-					<PenSvg />
+				<Icon name="edit" size={20} />
 				</Pressable>
 			</CardHead>
 
@@ -192,7 +193,7 @@ export function HealthDataCard({
 						<DlRow key={group.category}>
 							<DlLabel>
 								<View style={[styles.hlabel]}>
-									{group.icon}<Text style={styles.dt}>{group.label}</Text>
+									{group.icon && <Icon name={group.icon} size={20}/>}<Text style={styles.dt}>{group.label}</Text>
 								</View>
 							</DlLabel >
 
@@ -244,7 +245,7 @@ function EntryItem({ entry }: { entry: HealthEntryEx }) {
 function ImportantBadge() {
 	return (
 		<View style={[styles.chip, styles.chipActive, styles.hviewChip]}>
-			<FlagSvg color={styles.chipActiveText.color} />
+			<Icon name="flag" color={styles.chipActiveText.color} size={15} />
 			<Text style={[styles.chipActiveText]}>{t("patientHealthCard.important")}</Text>
 		</View>
 	);

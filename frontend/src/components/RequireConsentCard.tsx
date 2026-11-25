@@ -9,9 +9,9 @@ import {
 
 import { colors, styles } from "../../styles"
 import { H2 } from "./HTML"
-import { LockSvg } from "./Svg"
 
 import { t } from "../i18n/index"
+import Icon from "./Icon"
 
 
 // --------------------------------------------------------------------------
@@ -37,13 +37,13 @@ export function RequireConsentCard({label, style, children }: RequireConsentCard
         <H2>{label}</H2>
 
 				<View style={styles.cave}>
-					<LockSvg width={14} height={14} color={colors.textMuted} />
+					<Icon name="lock" size={25}/>
 					<Text style={styles.caveText}>{t("RequireConsentCard.requiresConsent")}</Text>
 				</View>
       </View>
 
 			<View style={local.panel}>
-				<LockSvg width={28} height={28} color={colors.textMuted} />
+					<Icon name="lock" size={38}/>
 				<Text style={[styles.small, styles.muted, {textAlign: "center"}]}>{children}</Text>
 			</View>
 		</View>

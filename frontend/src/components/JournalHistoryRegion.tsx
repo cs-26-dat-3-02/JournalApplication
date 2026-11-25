@@ -10,7 +10,6 @@ import {
 
 import { colors, styles } from "../../styles";
 import { H2} from "./HTML";
-import { ChevronRightSvg, DocumentSvg, LayersSvg, PlusSvg } from "./Svg";
 
 import type { JournalNote } from "../types/journal";
 
@@ -18,6 +17,7 @@ import { t } from "../i18n/index";
 import { patientConsent } from "../screens/patients/PatientOverviewScreen"
 import { RequireConsentCard } from "./RequireConsentCard"
 import { formatDate } from "../utils/format"
+import Icon from "./Icon";
 
 
 // --------------------------------------------------------------------------
@@ -26,16 +26,11 @@ import { formatDate } from "../utils/format"
 
 export interface JournalHistoryProps {
 	notes: JournalNote[] | null ,
-	/** Bruges i tomtilstanden: "Start første konsultation for {name}." */
 	patientName: string,
 	consent: patientConsent,
 	onNotePress?: (note: JournalNote) => void,
 	onStartFirstNote?: () => void,
 	onOpenCombined?: () => void,
-	/**
-	 * Undertekst under titlen, fx "Revne/fissur markeret løst · 2 aktive fund".
-	 * Default er kun antal fund – send din egen for domænespecifik tekst.
-	 */
 	getSubtitle?: (note: JournalNote) => string,
 	style?: StyleProp<ViewStyle>,
 }
@@ -94,11 +89,10 @@ export function JournalHistoryRegion({
 							styles.btn,
 							styles.btnSecondary,
 							styles.btnSm,
-							//{ marginRight: 6 },
 							pressed && styles.btnSecondaryPressed,
 						]}
 					>
-						<LayersSvg />
+						<Icon name="layer" size={20}/>
 						<Text style={styles.btnSecondaryText}>
 							{t("journalHistory.combinedJournal")}
 						</Text>
@@ -109,7 +103,7 @@ export function JournalHistoryRegion({
 
 			{isEmpty  ? (
 				<View style={styles.empty}>
-					<DocumentSvg width={28} height={28} color="#5C5C5C" />
+					<Icon name="file" color="#5C5C5C" size={35}/>
 
 					<View style={css.emptyText}>
 						<H2>{t("journalHistory.emptyTitle")}</H2>
@@ -131,7 +125,7 @@ export function JournalHistoryRegion({
 							pressed && styles.btnPrimaryPressed,
 						]}
 					>
-						<PlusSvg color={styles.btnPrimaryText.color}/>
+						<Icon name="plus" size={30}/>
 						<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("journalHistory.startFirstNote")}</Text>
 					</Pressable>
 				</View>
@@ -195,7 +189,7 @@ function NoteRow({
 						{approved ? t("journalHistory.approved") : t("journalHistory.draft")}
 					</Text>
 				</View>
-				<ChevronRightSvg />
+				<Icon name="chev" size={25}/>
 			</View>
 		</Pressable>
 	);
@@ -247,7 +241,7 @@ const css = StyleSheet.create({
 		borderRadius: 16,
 		borderWidth: 1,
 		borderColor: "#E6E6E6",
-		backgroundColor: "#FFFFFF",
+		backgroundColor: colors.surface,
 	},
 	rowPressed: {
 		opacity: 0.7,

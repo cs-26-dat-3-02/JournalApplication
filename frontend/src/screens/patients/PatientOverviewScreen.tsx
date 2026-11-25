@@ -12,12 +12,12 @@ import { patientPlaceholder, patientOverviewPlaceholder } from "../../Placeholde
 import { clinicOverviewPlaceholder } from "../../Placeholders/Clinic"
 
 import { getClinicOverview } from "../../api/clinicAdministration"
-import { RequireConsentCard } from "../../components/RequireConsentCard"
 
 import { formatDate } from "../../utils/format"
 import EditPatientScreen from "./EditPatientScreen";
 import { H2, H1, H3 } from "../../components/HTML";
-import { DownloadSvg, PlusSvg, CloseCrossSvg, CheckSvg } from "../../components/Svg";
+import Icon from "../../components/Icon";
+// import { DownloadSvg, PlusSvg, CloseCrossSvg, CheckSvg } from "../../components/Svg";
 
 
 
@@ -166,7 +166,7 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 					accessibilityRole="button"
 					accessibilityLabel={t("patientOverview.newNote")}
 					style={({pressed}) => [styles.btn, styles.btnPrimary, styles.btnLg, pressed && styles.btnPrimaryPressed]}>
-						<PlusSvg color={styles.btnPrimaryText.color}/>
+						<Icon name="plus" color={styles.btnPrimaryText.color} size={25}/>
 						<H2 style={[styles.btnLgText, styles.btnPrimaryText]}>{t("patientOverview.newNote")}</H2>
 					</Pressable>
 				</View>
@@ -203,7 +203,7 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 								onPress={() => setExportModal(false)}
 								style={({ pressed }) => [styles.iconBtn, styles.dialogClose, pressed && styles.iconBtnPressed]}
 							>
-								<CloseCrossSvg color={colors.textStrong} />
+								<Icon name="x" color={colors.textStrong} size={30}/>
 							</Pressable>
 
 							<View style={[styles.chip, {
@@ -211,7 +211,7 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 								height: 44,
 								backgroundColor: colors.accentSoft
 							}]}>
-								<DownloadSvg width={26} height={26} color={colors.accent} />
+								<Icon name="download" color={colors.accent} size={30}/>
 							</View>
 
 
@@ -298,7 +298,7 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 									pressed && styles.btnDarkPressed,
 								]}
 							>
-								<DownloadSvg color={styles.btnPrimaryText.color} />
+								<Icon name="download" color={styles.btnPrimaryText.color} size={25}/>
 								<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("patientOverview.export")}</Text>
 							</Pressable>
 						</View>
@@ -340,7 +340,7 @@ function CheckBox({label, onChecked, isChecked}:CheckBoxProps){
 						>
 							{
 							<View style={[styles.checkBox, checked && styles.checkBoxOn]}>
-								{checked &&  <CheckSvg width={14} height={14} color={colors.textInverse} />}
+								{checked &&  <Icon name="check" color={colors.textInverse} size={30}/>}
 							</View>
 							}
 							<H3 style={styles.checkText}>{label}</H3>

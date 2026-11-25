@@ -15,24 +15,25 @@ import { HealthCategory, HealthEntry, Patient, PatientData } from "../../types/o
 import { createPatient } from "../../api/patientAdministration"
 import { colors, styles } from "../../../styles"
 import { t } from "../../i18n"
-import {
-	ArrowLeftSvg,
-	BinSvg,
-	CaveSvg,
-	CloseCrossSvg,
-	DiagnosisSvg,
-	FlagSvg,
-	InfoSvg,
-	LockSvg,
-	MedicationSvg,
-	PenSvg,
-	PhoneSvg,
-} from "../../components/Svg"
+// import {
+// 	ArrowLeftSvg,
+// 	BinSvg,
+// 	CaveSvg,
+// 	CloseCrossSvg,
+// 	DiagnosisSvg,
+// 	FlagSvg,
+// 	InfoSvg,
+// 	LockSvg,
+// 	MedicationSvg,
+// 	PenSvg,
+// 	PhoneSvg,
+// } from "../../components/Svg"
 import { H1, H3 } from "../../components/HTML"
 import { Card, CardBody, CardHead } from "../../components/Card"
 import { Language } from "../../types/common"
-import { toPatientData, toIsoDate, Draft, MasterForm, Field, HealthRow, Input} from "./LocalHelpers"
+import { CATEGORIES, toIsoDate, Draft, MasterForm, Field, HealthRow, Input} from "./LocalHelpers"
 import { validateAddress, validateBigtext, validateDate, validateEmail, validateName, validatePhone } from "../../utils/validation"
+import Icon from "../../components/Icon"
 
 // --------------------------------------------------------------------------
 // TODO
@@ -84,32 +85,6 @@ const EMPTY_FORM: MasterForm = {
 }
 
 const isValidBirthDate = (input: string) => input.trim() === "" || /^\d{4}-\d{2}-\d{2}$/.test(toIsoDate(input))
-
-export const CATEGORIES: {
-	category: HealthCategory,
-	label: string,
-	addPlaceholder: string,
-	icon: React.ReactNode,
-}[] = [
-	{
-		category: "allergy",
-		label: t("editPatient.allergies"),
-		addPlaceholder: t("editPatient.addAllergy"),
-		icon: <CaveSvg color={colors.text} />,
-	},
-	{
-		category: "diagnosis",
-		label: t("patientHealthCard.diagnoses"),
-		addPlaceholder: t("editPatient.addDiagnosis"),
-		icon: <DiagnosisSvg color={colors.text} />,
-	},
-	{
-		category: "medication",
-		label: t("patientHealthCard.medicin"),
-		addPlaceholder: t("editPatient.addMedication"),
-		icon: <MedicationSvg color={colors.text} />,
-	},
-]
 
 let nextKey = 0
 const blank = (): DraftType => ({ key: `new-${nextKey++}`, name: "", description: "", important: false })
@@ -214,7 +189,7 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 				<View style={[styles.stack, css.column]}>
 					<View>
 						<Pressable accessibilityRole="button" onPress={onClose} style={styles.hlabel}>
-							<ArrowLeftSvg width={12} height={12} color={colors.textAccent} />
+							<Icon name="left" size={20} color={colors.textAccent} />
 							<Text style={[styles.linkBtn, styles.xs]}>{t("createPatient.back")}</Text>
 						</Pressable>
 
@@ -258,7 +233,7 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 							<H3>{t("createPatient.healthForm")}</H3>
 
 							<View style={[styles.chip, styles.chipActive]}>
-								<LockSvg width={12} height={12} color={colors.textAccent} />
+								<Icon name="lock" size={15}  color={colors.textAccent} />
 								<Text style={[styles.chipText, styles.chipActiveText]}>{t("createPatient.healthFormBadge")}</Text>
 							</View>
 						</CardHead>
@@ -311,7 +286,7 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 										onPress={() => setShowMore(true)}
 										style={({ pressed }) => [styles.btn, styles.btnSecondary, pressed && styles.btnSecondaryPressed]}
 									>
-										<PenSvg color={colors.textStrong} />
+										<Icon name="edit" size={25} color={colors.textStrong} />
 										<Text style={[styles.btnText, styles.btnSecondaryText]}>{t("createPatient.fillNow")}</Text>
 									</Pressable>
 								</View>
@@ -320,7 +295,7 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 					</Card>
 
 					<View style={styles.notice}>
-						<InfoSvg color={colors.textWarning} />
+						<Icon name="info" size={20} color={colors.textWarning} />
 						<Text style={styles.noticeText}>{t("createPatient.savingDisclaimer")}</Text>
 					</View>
 				</View>
@@ -369,7 +344,7 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 							disabled && styles.btnDisabled,
 						]}
 					>
-						<PhoneSvg color={colors.textInverse} />
+						<Icon name="phone" size={25} color={colors.textInverse} />
 						<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("createPatient.saveAndRequestConsent")}</Text>
 					</Pressable>
 				</View>
@@ -385,11 +360,11 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 							onPress={() => setIsModalOpen(false)}
 							style={({ pressed }) => [styles.iconBtn, styles.dialogClose, pressed && styles.iconBtnPressed]}
 						>
-							<CloseCrossSvg width={20} height={20} color={colors.textStrong} />
+							<Icon name="x" size={25} color={colors.textStrong} />
 						</Pressable>
 
 						<View style={styles.iconHero}>
-							<PhoneSvg color={colors.accent} />
+							<Icon name="phone" size={25} color={colors.textWarning}/>
 						</View>
 
 						<Text style={[styles.h2, styles.dialogTitle]}>{t("createPatientModal.consentDialogTitle")}</Text>
@@ -441,7 +416,7 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 									saving && styles.btnDisabled,
 								]}
 							>
-								<LockSvg color={colors.textInverse} />
+								<Icon name="lock" size={25} color={styles.btnDarkText.color} />
 								<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("createPatientModal.consentLockAndShow")}</Text>
 							</Pressable>
 						</View>

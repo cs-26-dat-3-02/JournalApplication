@@ -7,13 +7,13 @@ import {
 	type ViewStyle,
 } from "react-native"
 
-import { colors, styles } from "../../styles"
-import { LockSvg, PhoneSvg } from "./Svg"
+import { styles } from "../../styles"
 
 import { t } from "../i18n/index"
 
 import { patientConsent } from "../screens/patients/PatientOverviewScreen"
 import { formatDate } from "../utils/format"
+import Icon from "./Icon"
 
 
 // --------------------------------------------------------------------------
@@ -44,7 +44,7 @@ export function ConsentBanner({
 		return (
 			<View style={[styles.notice, styles.noticeWarn, { marginBottom: 16 }, style]} accessibilityRole="alert">
 				<View>
-					<LockSvg />
+					<Icon name="lock" size={25}/>
 				</View>
 
 				<View style={{ flex: 1, flexBasis: 280, gap: 2, }}>
@@ -67,7 +67,7 @@ export function ConsentBanner({
 						pressed && styles.btnPrimaryPressed,
 					]}
 				>
-					<PhoneSvg color={colors.textInverse} />
+					<Icon name="phone" size={25}/>
 					<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("consentBanner.requestConsent")}</Text>
 				</Pressable>
 			</View>

@@ -5,24 +5,22 @@ import {
 	ScrollView,
 	StyleSheet,
 	Text,
-	TextInput,
 	View,
-	type TextInputProps,
 } from "react-native"
 import { useCallback, useEffect, useState } from "react"
 
 import { Id } from "../../types/common"
-import { HealthCategory, HealthEntry, Patient, PatientData, PatientOverview } from "../../types/organisation"
+import { HealthCategory, HealthEntry, Patient, PatientOverview } from "../../types/organisation"
 import { JournalNote } from "../../types/journal"
 import { deletePatient, getPatientOverview, updateMasterData, updatePatientHealthData } from "../../api/patientAdministration"
 import { colors, styles } from "../../../styles"
 import { t } from "../../i18n"
-import { ArrowLeftSvg, BinSvg, CaveSvg, CheckSvg, DiagnosisSvg, FlagSvg, MedicationSvg } from "../../components/Svg"
 import { formatDate } from "../../utils/format"
 import { H1, H3 } from "../../components/HTML"
 import { Card, CardBody, CardHead } from "../../components/Card"
-import { collectEntries, CATEGORIES, MasterForm, toIsoDate, toPatientData, Draft, Drafts, Field, HealthRow} from "./LocalHelpers"
+import { collectEntries, CATEGORIES, MasterForm, toPatientData, Draft, Drafts, Field, HealthRow} from "./LocalHelpers"
 import { validateAddress, validateBigtext, validateDate, validateEmail, validateName, validatePhone } from "../../utils/validation"
+import Icon from "../../components/Icon"
 
 
 // --------------------------------------------------------------------------
@@ -269,7 +267,7 @@ function EditPatientContent({
 				<View style={[styles.stack, css.column]}>
 					<View>
 						<Pressable accessibilityRole="button" onPress={onClose} style={styles.hlabel}>
-							<ArrowLeftSvg width={12} height={12} color={colors.textAccent} />
+							<Icon name="left" size={20} color={colors.textAccent} />
 							<Text style={[styles.linkBtn, styles.xs]}>
 								{patient.firstName} {patient.lastName}
 							</Text>
@@ -357,7 +355,7 @@ function EditPatientContent({
 								pressed && styles.btnSecondaryPressed,
 							]}
 						>
-							<BinSvg color={colors.textStrong} />
+							<Icon name="bin" size={25} color={colors.textStrong} />
 							<Text style={[styles.btnText, styles.btnSmText, styles.btnSecondaryText]}>
 								{t("editPatient.delete")}
 							</Text>
@@ -391,7 +389,9 @@ function EditPatientContent({
 							saving && styles.btnDisabled,
 						]}
 					>
-						<CheckSvg color={colors.textInverse} />
+
+							<Icon name="check" size={30} color={styles.btnPrimaryText.color} />
+
 						<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("editPatient.save")}</Text>
 					</Pressable>
 				</View>
@@ -407,11 +407,11 @@ function EditPatientContent({
 							onPress={() => setConfirmDelete(false)}
 							style={({ pressed }) => [styles.iconBtn, styles.dialogClose, pressed && styles.iconBtnPressed]}
 						>
-							<BinSvg width={20} height={20} color={colors.textStrong} />
+							<Icon name="x" size={25} color={colors.textStrong} />
 						</Pressable>
 
 						<View style={styles.iconHero}>
-							<CaveSvg color={colors.textWarning} />
+							<Icon name="alert" size={25} color={colors.textWarning}/>
 						</View>
 
 						<Text style={[styles.h2, styles.dialogTitle]}>
@@ -441,8 +441,9 @@ function EditPatientContent({
 							onPress={() => setRequestedByPatient(!requestedByPatient)}
 							style={styles.check}
 						>
+
 							<View style={[styles.checkBox, requestedByPatient && styles.checkBoxOn]}>
-								{requestedByPatient && <CheckSvg width={14} height={14} color={colors.textInverse} />}
+								{requestedByPatient && <Icon name="check" size={30} color={colors.textInverse} />}
 							</View>
 							<Text style={styles.checkText}>{t("editPatient.deletionRequestedByPatient")}</Text>
 						</Pressable>
@@ -469,7 +470,7 @@ function EditPatientContent({
 									deleting && styles.btnDisabled,
 								]}
 							>
-								<BinSvg color={colors.textInverse} />
+								<Icon name="bin" size={25} color={styles.btnDarkText.color} />
 								<Text style={[styles.btnText, styles.btnDarkText]}>{t("editPatient.deleteConfirm")}</Text>
 							</Pressable>
 						</View>
