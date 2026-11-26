@@ -138,7 +138,7 @@ public class UserAccount {
 		return id;
 	}
 
-	public long getClinicId() {
+	public Long getClinicId() {
 		return clinicId;
 	}
 

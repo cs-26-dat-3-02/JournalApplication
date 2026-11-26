@@ -21,10 +21,10 @@ public class AccessControl {
 		UserAccount.validateEmail(loginRequest.email());
 		UserAccount.validatePassword(loginRequest.password());
 		UserAccount user = userRepository.findByEmail(loginRequest.email())
-				.orElseThrow(() -> new UnsupportedOperationException("Forkert email"));
+				.orElseThrow(() -> new IllegalArgumentException("Login failed"));
 		if (user.verifyPassword(loginRequest.password()))
 			return user;
-		throw new IllegalArgumentException("Forkert email eller password");
+		throw new IllegalArgumentException("Login failed");
 	}
 
 	@Transactional
@@ -35,7 +35,7 @@ public class AccessControl {
 				registerRequest.dateOfBirth());
 
 		UserAccount fetchedUser = userRepository.findByEmail(userData.getEmail())
-				.orElseThrow(() -> new IllegalArgumentException("Ikke tilladt"));
+				.orElseThrow(() -> new IllegalArgumentException("User credentials are incorrect"));
 		UserAccount newUser = new UserAccount(
 				fetchedUser.getClinicId(),
 				registerRequest.role(),
@@ -56,8 +56,8 @@ public class AccessControl {
 	@Transactional
 	public void changePassword(UserAccount.UserData userData, String oldPassword, String newPassword) {
 		UserAccount user = userRepository.findByEmail(userData.getEmail())
-				.orElseThrow(() -> new IllegalArgumentException("Bruger ikke fundet"));
-		if (oldPassword == null || user.verifyPassword(oldPassword))
+				.orElseThrow(() -> new IllegalArgumentException("User not found"));
+		if (oldPassword == null || !user.verifyPassword(oldPassword))
 			throw new IllegalArgumentException("Current password is incorrect");
 		UserAccount.validatePassword(newPassword);
 		user.setPassword(newPassword);

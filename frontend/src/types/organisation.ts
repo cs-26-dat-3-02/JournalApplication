@@ -71,6 +71,12 @@ export interface UserAccount {
 	lockAfterMinutes: number;
 }
 
+export interface UserData {
+	email: string;
+	role: Role;
+	orgAddress: string;
+}
+
 export type HealthCategory = "allergy" | "diagnosis" | "medication";
 
 export interface HealthEntry {
