@@ -1,19 +1,35 @@
 package journal.model.finding;
 
-import java.util.List;
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import journal.model.FileReference;
 import journal.model.Point;
 import journal.model.foot.CloseUpImage;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
-
 /** One occurence of a finding in one note: where it was marked, and what the practitioner wrote about it. 
     The type, image, and position are fixed when it is created. Only the text and the close-up photos 
 	can change afterwards, and only while in draft. **/
+@Entity 
 public class FindingRegistration {
 
-	/* What happened to the finding in this note. */
+	/** Whether the finding was new, seen again, resolved or back after being resolved. */
 	public enum Type {
 		FIRST,		// registered for the first time, ("Nyt fund"). 
 		CONTINUED,	// seen from an earlier note, ("Fortsat fund"). 
@@ -21,37 +37,75 @@ public class FindingRegistration {
 		RECURRED	// came back after being resolved, ("Fund vendt tilbage"). 
 	}
 
-	private final Finding finding;
-	private final Type type;
-	private final Point position;
-	private String objective = "";
-	private String treatmentPlan = "";
-	private final OverviewImage markedOn;
-	private final List<CloseUpImage> closeUps = new ArrayList<>();
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "finding_id")
+	private Finding finding;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "journal_note_id")
 	private JournalNote note;
 
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private Type type;
+
+	@Embedded
+	@AttributeOverrides({
+		@AttributeOverride(name = "x", column = @Column(name = "position_x")),
+		@AttributeOverride(name = "y", column = @Column(name = "position_y"))
+	})
+	private Point position;
+
+	private String objective;
+	private String treatmentPlan;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "marked_on_id")
+	private OverviewImage markedOn;
+
+	@OneToMany
+	@JoinColumn(name = "finding_registration_id", nullable = false)
+	@OrderBy("timestamp")
+	private List<CloseUpImage> closeUps = new ArrayList<>();
+
+	protected FindingRegistration() {}
+
 	/* markedOn and position are null for a resolved registration. */
-	public FindingRegistration (Finding finding, Type type, OverviewImage markedOn, Point position) {
+	public FindingRegistration(Finding finding, JournalNote note, Type type, OverviewImage markedOn, Point position) {
 		this.finding = finding;
 		this.type = type;
 		this.markedOn = markedOn;
 		this.position = position;
 	}
 
+	public Long getId() {
+		return id;
+	}
+
 	public Finding getFinding() {
 		return finding;
+	}
+
+	public JournalNote getNote() {
+		return note;
+	}
+
+	/** The registration happened at the consultation of its journal note. */
+	public LocalDate getDate() {
+		return note.getCreatedDate();
 	}
 
 	public Type getType() {
 		return type;
 	}
 
+	/** Where it was marked on {@link #getMarkedOn()}, or {@code null} if it was not marked this time. */
 	public Point getPosition() {
 		return position;
-	}
-
-	public OverviewImage getMarkedOn() {
-		return markedOn;
 	}
 
 	public String getObjective() {
@@ -62,27 +116,27 @@ public class FindingRegistration {
 		return treatmentPlan;
 	}
 
+	/** The overview image it was marked on, or {@code null} if it was not marked this time. */
+	public OverviewImage getMarkedOn() {
+		return markedOn;
+	}
+
 	/* A copy is returned, so the list can only be changed through addCloseUp. */
 	public List<CloseUpImage> getCloseUp() {
 		return List.copyOf(closeUps);
-	}
-
-	public JournalNote getNote() {
-		return note;
-	}
-
-	/* Called by JournalNote when a registration is added to it. */
-	public void attachTo(JournalNote note) {
-		this.note = note;
 	}
 
 	/* Saved what is written about the finding in step 4 ("Gem fund"). The placement belongs to the 
 	   finding itself, since its the same in every note. Objective and treatment plan belong to this registration.  */
 	public void describe(String placement, String objective, String plan) {
 		requireDraft();
-		finding.setPlacement(placement == null ? "" : placement.strip());
-		this.objective = objective == null ? "" : objective.strip();
-		this.treatmentPlan = plan == null ? "" : plan.strip();
+		finding.setPlacement(clean(placement));
+		this.objective = clean(objective);
+		this.treatmentPlan = clean(plan);
+	}
+
+	private static String clean(String text) {
+		return text == null ? "" : text.strip();
 	}
 
 	/* Adds a close-up photo, to this registration. */
@@ -95,7 +149,7 @@ public class FindingRegistration {
 
 	// Approved notes are locked. A registration with no note yet cannot be changed either.
 	private void requireDraft() {
-		if (note == null || !note.isDraft()) {
+		if (!note.isDraft()) {
 			throw new IllegalStateException("Only registrations in a draft note can be changed");
 		}
 	}

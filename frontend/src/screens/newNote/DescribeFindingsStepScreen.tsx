@@ -1,4 +1,11 @@
-import { Text, View, Pressable, ScrollView, TextInput, Image, } from "react-native";
+import { 
+	Text, 
+	View, 
+	Pressable, 
+	ScrollView, 
+	TextInput, 
+	Image, 
+} from "react-native";
 import { useState } from "react";
 import { colors, styles } from "../../../styles";
 import {
@@ -6,6 +13,9 @@ import {
 	removeFinding,
 	uploadSubImage,
 } from "../../api/findingAdministration";
+import { fileUrl } from "../../api/http";
+import Icon from "../../components/Icon";
+import SymbolIcon from "../../components/SymbolIcon";
 import type { View as FootView, ImageFile } from "../../types/common";
 import type { FindingRegistration } from "../../types/finding";
 import type { JournalNote } from "../../types/journal";
@@ -15,12 +25,25 @@ import {
 	FootCanvas,
 	FootTabs,
 	registrationNames,
-	SymbolIcon,
 	sideNames,
-	UiIcons,
+	UiIcon,
 	viewNames,
 	PageHead,
 } from "./newNoteParts"
+
+interface DescribeFindingsStepScreenProps {
+	// The draft being written.
+	note: JournalNote;
+	patient: Patient;
+	// Reloads the note after a change.
+	refreshNote: () => Promise<void>;
+	// Opens the camera. Returns null if it is cancelled.
+	takePhoto: () => Promise<ImageFile | null>;
+}
+
+// A finding counts as descrived as soon as the objective or treatment plan has text. 
+const isDescribed = (registration: FindingRegistration) =>
+	registration.objective !== "" || registration.treatmentPlan !== "";
 
 /** 
  * Step 4, "Beskriv fund": write what was found. There are two columns
@@ -33,29 +56,12 @@ import {
  * Only findings marked on a picture are described. The open finding is saved when another is opened, 
  * or with "Gem fund".
 **/
-interface DescribeFindingsStepScreenProps {
-	// The draft being written.
-	note: JournalNote;
-	patient: Patient;
-	// Reloads the note after a change.
-	refreshNote: () => Promise<void>;
-
-	// Opens the camera. Returns null if it is cancelled.
-	takePhoto: () => Promise<ImageFile | null>;
-
-	fileUrl?: (file: string) => string;
-}
-
-// A finding counts as descrived as soon as the objective or treatment plan has text. 
-const isDescribed = (registration: FindingRegistration) =>
-	registration.objective !== "" || registration.treatmentPlan !== "";
 
 export default function DescribeFindingsStepScreen({
 	note,
 	patient,
 	refreshNote,
 	takePhoto,
-	fileUrl,
 }: DescribeFindingsStepScreenProps) {
 	// Only registrations marked on an image  are described. A resolved finding has nothing.
 	const describable = note.registrations.filter(
@@ -120,7 +126,7 @@ export default function DescribeFindingsStepScreen({
 	// Values for the picture that is shown now.
 	const here = onImage(side, view);
 	const image = imageOf(side, view);
-	const photoUrl = image?.photo && fileUrl ? fileUrl(image.photo) : null;
+	const photoUrl = image?.photo ? fileUrl(image.photo) : null;
 
 	function fail(failure: unknown) {
 		setError(failure instanceof Error ? failure.message : String(failure))
@@ -171,7 +177,7 @@ export default function DescribeFindingsStepScreen({
 	}
 
 	return (
-				<View style={styles.screen}>
+		<View style={styles.screen}>
 			<ScrollView contentContainerStyle={[styles.page, styles.stack]}>
 				<PageHead
 					note={note}
@@ -245,14 +251,13 @@ export default function DescribeFindingsStepScreen({
 										>
 											<SymbolIcon
 												iconKey={registration.finding.symbolType.icon}
-												color={colors.textAccent}
 												size={20}
 											/>
 											<Text style={[styles.text, { fontWeight: "700" }]}>
 												{registration.finding.symbolType.name}
 											</Text>
 											{isDescribed(registration) && (
-												<UiIcons name="check" color={colors.text} size={16} />
+												<Icon name="check" color={colors.text} size={16} />
 											)}
 										</Pressable>
 									);
@@ -267,7 +272,7 @@ export default function DescribeFindingsStepScreen({
 								}}
 							>
 								<Text style={[styles.label, { paddingHorizontal: 12 }]}>
-									{sideNames[side]} - {viewNames[view].toLowerCase()}
+									{sideNames[side]} · {viewNames[view].toLowerCase()}
 								</Text>
 								{/* The picture. Tapping a marker opens that finding. */}
 								<FootCanvas
@@ -284,7 +289,7 @@ export default function DescribeFindingsStepScreen({
 									markers={here.map((registration) => ({
 										id: registration.id,
 										position: registration.position ?? { x: 0, y: 0 },
-										iconKey: registration.finding.symbolType.icon,
+										icon: registration.finding.symbolType.icon,
 										selected: registration.id === selectedId,
 									}))}
 								/>
@@ -317,8 +322,7 @@ export default function DescribeFindingsStepScreen({
 							<View style={[styles.cardBody, styles.stack]}>
 								<View style={[styles.row, { flexWrap: "nowrap", gap: 14 }]}>
 									<SymbolIcon
-										iconKey={selected.finding.symbolType.icon}
-										color={colors.textAccent}
+										icon={selected.finding.symbolType.icon}
 										size={44}
 									/>
 									<View style={{ flex: 1 }}>
@@ -333,7 +337,7 @@ export default function DescribeFindingsStepScreen({
 								<View style={[styles.chip, styles.chipNew]}>
 									<Text style={[styles.chipText, styles.chipNewText]}>
 										{selected.type === "first"
-											? "Nyt fund - oprettes i dag"
+											? "Nyt fund · oprettes i dag"
 											: registrationNames[selected.type].long}
 									</Text>
 								</View>
@@ -386,13 +390,11 @@ export default function DescribeFindingsStepScreen({
 													backgroundColor: colors.surfaceSoft,
 												}}
 											>
-												{fileUrl && (
-													<Image
-														source={{ uri: fileUrl(closeUp.file) }}
-														resizeMode="cover"
-														style={{ width: "100%", height: "100%" }}
-													/>
-												)}
+												<Image
+													source={{ uri: fileUrl(closeUp.file) }}
+													resizeMode="cover"
+													style={{ width: "100%", height: "100%" }}
+												/>
 											</View>
 										))}
 										<Pressable
@@ -416,7 +418,7 @@ export default function DescribeFindingsStepScreen({
 												borderRadius: 12,
 											}}
 										>
-											<UiIcons
+											<UiIcon
 												name="camera"
 												color={colors.textMuted}
 												size={20}
@@ -448,7 +450,7 @@ export default function DescribeFindingsStepScreen({
 										styles.btnLg,
 									]}
 								>
-									<UiIcons name="check" color={colors.textInverse} size={20} />
+									<Icon name="check" color={colors.textInverse} size={20} />
 									<Text
 										style={[
 											styles.btnText,
@@ -474,7 +476,7 @@ export default function DescribeFindingsStepScreen({
 									}
 									style={[styles.btn, styles.btnGhost, styles.btnBlock]}
 								>
-									<UiIcons name="trash" color={colors.text} size={20} />
+									<UiIcon name="trash" color={colors.text} size={20} />
 									<Text style={[styles.btnText, styles.btnGhostText]}>
 										Fjern fund
 									</Text>

@@ -1,4 +1,11 @@
-import { Text, View, Pressable, ScrollView, TextInput, Image } from "react-native";
+import { 
+	Text, 
+	View, 
+	Pressable, 
+	ScrollView, 
+	TextInput, 
+	Image 
+} from "react-native";
 import { useState, useEffect, useRef } from "react";
 import { colors, styles } from "../../../styles";
 import { SvgXml } from "react-native-svg";
@@ -6,19 +13,19 @@ import { composeJournalText, editDraftText } from "../../api/journalAdministrati
 import type { JournalField } from "../../types/common";
 import type { JournalNote } from "../../types/journal";
 import type { Patient } from "../../types/organisation";
-import { footDrawings } from "./footDrawings";
+import { footDrawing } from "./footDrawing";
+import { fileUrl } from "../../api/http";
 import { 
 	PageHead,
 	registrationNames,
-	SymbolIcon,
-	UiIcons,
+	UiIcon,
 } from "./newNoteParts";
+import SymbolIcon from "../../components/SymbolIcon";
 
 interface JournalTextStepScreenProps {
 	patient: Patient;
 	/* The draft being written */
 	note: JournalNote;
-	fileUrl?: (file: string) => string;
 }
 
 // The three text. "composed" marked the ones that can be filled in from the findings.
@@ -41,7 +48,6 @@ const fields: { field: JournalField; label: string; composed: boolean }[] = [
 export default function JournalTextStepScreen({
 	note,
 	patient,
-	fileUrl,
 }: JournalTextStepScreenProps) {
 	const[text, setText] = useState<Record<JournalField, string>>({
 		// The text in the three fields.
@@ -141,7 +147,7 @@ export default function JournalTextStepScreen({
 											onPress={compose}
 											style={[styles.chip, styles.chipOutline]}
 										>
-											<UiIcons name="sparkle" color={colors.text} size={14} />
+											<UiIcon name="sparkle" color={colors.text} size={14} />
 											<Text style={styles.chipText}>
 												Samlet fra {findings.length} fund
 											</Text>
@@ -199,21 +205,20 @@ export default function JournalTextStepScreen({
 											backgroundColor: colors.surfaceSoft,
 										}}
 									>
-										{shown?.photo && fileUrl ? (
+										{shown?.photo ? (
 											<Image
 												source={{ uri: fileUrl(shown.photo) }}
 												resizeMode="cover"
 												style={{ width: "100%", height: "100%" }}
 											/>
 										) : (
-											<SvgXml
-												xml={
-													footDrawings[shownFoot?.side ?? "right"][
-														shown?.view ?? "top"
-													]
-												}
-												width="100%"
-												height="100%"
+											< Image
+												source={footDrawing(
+													shownFoot?.side ?? "right",
+													shown?.view ?? "top",
+												)}
+												resizeMode="cover"
+												style={{ width: "100%", height: "100%" }}
 											/>
 										)}
 									</View>
@@ -244,9 +249,9 @@ export default function JournalTextStepScreen({
 											style={[styles.row, { flexWrap: "nowrap", gap: 12 }]}
 										>
 											<SymbolIcon
-												iconKey={registration.finding.symbolType.icon}
-												color={resolved ? colors.textMuted : colors.textAccent}
+												icon={registration.finding.symbolType.icon}
 												size={28}
+												resolved={resolved}
 											/>
 											<View style={{ flex: 1 }}>
 												<Text style={[styles.text, { fontWeight: "700" }]}>
@@ -280,7 +285,7 @@ export default function JournalTextStepScreen({
 						</View>
 
 						<View style={styles.notice}>
-							<UiIcons name="lock" color={colors.textWarning} size={20} />
+							<UiIcon name="lock" color={colors.textWarning} size={20} />
 							<Text style={styles.noticeText}>
 								Når noteringen er godkendt, låses teksten. Senere ændringer
 								gemmes som rettelser med dato og navn.

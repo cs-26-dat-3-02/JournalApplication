@@ -1,10 +1,23 @@
 package journal.model.finding;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import journal.model.Point;
 import journal.model.View;
+import journal.model.foot.Foot;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
 
@@ -12,19 +25,37 @@ import journal.model.journal.JournalNote;
     a new FindingRegistration is added, and earlier registrations are never changed. **/
 public class Finding {
 
+	/* A resolved finding is no longer active but can be reopened if it comes back. */
 	public enum State {
 		ACTIVE,
 		RESOLVED
 	}
 
-	// ACTIVE until it is resolved.
-	private State state = State.ACTIVE;
-	private final View view;
-	private String placement = "";
-	private final SymbolType symbolType;
-	// The history of registrations. Oldest is first.
-	private final List<FindingRegistration> registrations = new ArrayList<>();
+	@Id 
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private State state;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private final View view;
+
+	private String placement = "";
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "symbol_type_id")
+	private final SymbolType symbolType;
+
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "foot_id")
+	private Foot foot;
+
+	@OneToMany(mappedBy = "finding")
+	private List<FindingRegistration> registrations = new ArrayList<>();
+	
 	public Finding(View view, SymbolType symbolType) {
 		this.view = view;
 		this.symbolType = symbolType;
@@ -41,96 +72,68 @@ public class Finding {
 	public String getPlacement() {
 		return placement;
 	}
-	
-	public void setPlacement(String placement) {
-		this.placement = placement;
-	}
 
 	public SymbolType getSymbolType() {
 		return symbolType;
 	} 
 
-	/* The registration that creates the finding. It is added to a note by the caller. */
-	public FindingRegistration registerFirst(OverviewImage image, Point position) {
-		return add(FindingRegistration.Type.FIRST, image, position);
+	public Foot getFoot() {
+		return foot;
 	}
 
-	/* The finding is seen again in a later note. It is marked once more on an overview image.
-	   Only an active finding can be seen again, and only in draft. */
 	public FindingRegistration reRegister(JournalNote note, OverviewImage image, Point position) {
-		requireState(State.ACTIVE);
-		requireDraft(note);
-		FindingRegistration registration = add(FindingRegistration.Type.CONTINUED, image, position);
-		note.addRegistration(registration);
-		return registration;
+		// TODO: #26 (annotering step 1+2)
+		throw new UnsupportedOperationException("Not implemented");
+	}
+
+	/* Where on the foot the finding is. Written by {@link FindingRegistration#describe} only. */
+	void setPlacement(String placement) {
+		this.placement = placement;
 	}
 
 	/* The finding is gone. The resolved registration has no position of its own */
 	public void resolve(JournalNote note) {
-		requireState(State.ACTIVE);
-		requireDraft(note);
-		note.addRegistration(add(FindingRegistration.Type.RESOLVED, null, null));
+		if (state != State.ACTIVE) {
+			throw new IllegalStateException("Only an active finding can be resolved");
+		}
+		if (!note.isDraft()) {
+			throw new IllegalStateException("Findings can only be resolved in a draft note");
+		}
+		FindingRegistration registration =
+				new FindingRegistration(this, note, FindingRegistration.Type.RESOLVED, null, null);
+		note.addRegistration(registration);
+		registrations.add(registration);
 		state = State.RESOLVED;
 	}
 
 	public FindingRegistration reopen(JournalNote note, OverviewImage image, Point position) {
+		// TODO: #26 (annotering step 1+2)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
-	/* Where the finding was last marked. Used to show a resolved finding at the place it was. */
+	/** Where the finding was last marked, or {@code null} if it never was. */
 	public Point lastPosition() {
-		// Walks backwards, since newest is last.
-		for (int i = registrations.size() - 1; i >= 0; i--) {
-			if (registrations.get(i).getPosition() != null) {
-				return registrations.get(i).getPosition();
-			}
-		}
-		throw new IllegalStateException("The finding has no registered position");
+		return getHistory().stream()
+				.map(FindingRegistration::getPosition)
+				.filter(p -> p != null)
+				.findFirst()
+				.orElse(null);
 	}
 
-	// Returns a copy of the whole history of registrations. 
+	/** All registrations, newest first. */
 	public List<FindingRegistration> getHistory() {
-		return List.copyOf(registrations);
+		return registrations.stream()
+				.sorted(Comparator.comparing(FindingRegistration::getDate)
+						.thenComparing(FindingRegistration::getId)
+						.reversed())
+				.toList();
 	}
 
-	/* Takes a registration back, e.g. when it is removed from a draft. The state follows the last registration. */
-	public void removeRegistration(FindingRegistration registration) {
-		registrations.remove(registration);
-		if (!registrations.isEmpty()) {
-			FindingRegistration last = registrations.get(registrations.size() - 1);
-			state = last.getType() == FindingRegistration.Type.RESOLVED ? State.RESOLVED : State.ACTIVE;
-		}
-	}
-
-	/* The date of the first registration on an overview image. */
+	/** The date it was first registered, or {@code null} if it has no registrations. */
 	public LocalDate firstRegistered() {
 		return registrations.stream()
-			.map(FindingRegistration::getMarkedOn)
-			// A resolved registration has no image, so it is skipped.
-			.filter(image -> image != null)
-			.findFirst()
-			.map(image -> image.getTimestamp().toLocalDate())
-			.orElseThrow(() -> new IllegalStateException("The finding has no registration on an image"));
-	}
-
-	/* Creates a registration and adds it to the history. The tyype says what happened to the finding. */
-	private FindingRegistration add(FindingRegistration.Type type, OverviewImage image, Point position) {
-		FindingRegistration registration = new FindingRegistration(this, type, image, position);
-		registrations.add(registration);
-		return registration;
-	}
-
-	/* Functions as a guard. A finding can only change from the state it is expected in. */
-	private void requireState(State required) {
-		if (state != required) {
-			throw new IllegalStateException("The finding must be " + required + " but is " + state);
-		}
-	}
-
-	/* Approved notes are locked, so findings can only be added to a draft. */
-	private static void requireDraft(JournalNote note) {
-		if (!note.isDraft()) {
-			throw new IllegalStateException("Findings can only be registered in a draft note");
-		}
+				.map(FindingRegistration::getDate)
+				.min(Comparator.naturalOrder())
+				.orElse(null);
 	}
 }

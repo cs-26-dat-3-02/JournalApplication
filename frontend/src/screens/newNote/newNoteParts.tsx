@@ -2,13 +2,17 @@ import type { RefObject } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { colors, shadows, styles } from "../../../styles";
+import { FOOT_ASPECT, footDrawing } from "../../assets/feet";
+import Chip from "../../components/Chip";
+import Icon from "../../components/Icon";
+import SymbolIcon from "../../components/SymbolIcon";
+import { t } from "../../i18n";
 import type { View as FootView, Point } from "../../types/common";
 import type { RegistrationType } from "../../types/finding";
 import type { Side } from "../../types/foot";
 import type { JournalNote } from "../../types/journal";
 import type { Patient } from "../../types/organisation";
-import { symbolIcons } from "./symbolIcons";
-import { footDrawings } from "./footDrawings";
+import { formatDate } from "../../utils/format";
 
 /** The part that step 3, 4 and 5 of a new note have in common. **/
 
@@ -38,12 +42,6 @@ export const registrationNames: Record<
     recurred: { short: "Vendt tilbage", long: "Fund vendt tilbage" },
 };
 
-export function formatDate(iso: string): string {
-    const date = new Date(iso)
-    const pad = (value: number) => String(value).padStart(2, "0");
-    return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}`;
-}
-
 function formatTime(iso: string): string {
     const date = new Date(iso);
     const pad = (value: number) => String(value).padStart(2, "0");
@@ -52,7 +50,6 @@ function formatTime(iso: string): string {
 
 /* The small icons of the wireframe. They take the color of the 'color' prop. */
 const uiIcons = {
-    check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
     trash:
         '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9 7V4h6v3"/>',
     camera:
@@ -60,11 +57,10 @@ const uiIcons = {
     sparkle:
         '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
     lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
-    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     grip: '<g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></g>',
 };
 
-export function UiIcons({
+export function UiIcon({
     name,
     color,
     size = 20,
@@ -75,22 +71,6 @@ export function UiIcons({
 }) {
     const xml = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${uiIcons[name]}</svg>`;
     return <SvgXml xml={xml} width={size} height={size} color={color}/>;
-}
-
-/* The symbol of a finding type. The shape shows the type, the color shows the status. */
-export function SymbolIcon({
-    iconKey,
-    color,
-    size= 22,
-}: {
-    iconKey: string;
-    color: string;
-    size?: number;
-}) {
-    const xml = symbolIcons[iconKey];
-    return xml ? (
-        <SvgXml xml={xml} width={size} height={size} color={color} />
-    ) : null;
 }
 
 /* The top of every step. May be deleted later. */
@@ -118,15 +98,10 @@ export function PageHead({
                 </Text>
             </View>
             <View style={styles.row}>
-                <View style={[styles.chip, styles.chipDraft]}>
-                    <View
-                        style={[styles.chipDot, { backgroundColor: colors.textWarning }]}
-                    />
-                    <Text style={[styles.chipText, styles.chipDraftText]}>Kladde</Text>
-                </View>
+                <Chip label={t("noteState.draft")} tone="draft" dot />
                 {savedAt && (
                     <View style={styles.draftState}>
-                        <UiIcons name="clock" color={colors.textMuted} size={18} />
+                        <Icon name="clock" color={colors.textMuted} size={18} />
                         <Text style={styles.draftStateText}>
                             Gemt automatisk {formatTime(savedAt)}
                         </Text>
@@ -139,7 +114,6 @@ export function PageHead({
 
 /** Choose one of for images of the foot. The number on a picture is given by "badge". 
     A dashed border means the image has not been created in the note yet. **/
-
 export function FootTabs({
     patient,
     note,
@@ -190,10 +164,10 @@ export function FootTabs({
                                             backgroundColor: on ? colors.accentSoft : colors.surface,
                                         }}
                                     >
-                                        <SvgXml
-                                            xml={footDrawings[tabSide][tabView]}
-                                            width="100%"
-                                            height="100%"
+                                        <Image
+                                            source={footDrawing(tabSide, tabView)}
+                                            resizeMode="contain"
+                                            style={{ width: "100%", height: "100%"}}
                                         />
                                         {count > 0 && (
                                             <View
@@ -245,10 +219,14 @@ export function FootTabs({
 export interface CanvasMarker {
     id: number;
     position: Point;
-    iconKey: string;
+    icon: string;
+    /* The marker of the finding that is open. */
     selected?: boolean;
 }
 
+/** The image of a foot with the findings marked on it. The photo if there is one, otherwise the drawing.
+    "onPress" gets the tapped position of the image. Markers can be made pressable with
+    "onPressMarker". Without it they let taps through to the image. **/
 export function FootCanvas({
     side,
     view,
@@ -268,6 +246,7 @@ export function FootCanvas({
     width?: number;
     height?: number;
     markers: CanvasMarker[];
+    /* Orange frame, e.g. while something is being placed. */
     highlight?: boolean;
     onPress?: (position: Point) => void;
     onPressMarker?: (id: number) => void;
@@ -304,7 +283,11 @@ export function FootCanvas({
                     style={{ width: "100%", height: "100%" }}
                 />
             ) : (
-                <SvgXml xml={footDrawings[side][view]} width="100%" height="100%" />
+                <Image
+                    source={footDrawing(side, view)}
+                    resizeMode="contain"
+                    style={{ width: "100%", height: "100%" }}
+                />
             )}
             {markers.map((marker) => (
                 <Pressable
@@ -319,11 +302,20 @@ export function FootCanvas({
                         height: size,
                         marginLeft: -size / 2,
                         marginTop: -size / 2,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: size / 3.4,
+                        backgroundColor: marker.selected
+                            ? colors.accentSoft
+                            : colors.surface,
+                        borderWidth: marker.selected ? 2 : 0,
+                        borderColor: colors.accent,
+                        boxShadow: shadows.raised,
+                        pointerEvents: onPressMarker ? "auto" : "none",
                     }}
                 >
                     <SymbolIcon
-                        iconKey={marker.iconKey}
-                        color={marker.selected ? colors.textInverse : colors.textAccent}
+                        icon={marker.icon}
                         size={Math.round(size * 0.7)}
                     />
                 </Pressable>

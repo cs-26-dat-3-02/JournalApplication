@@ -1,5 +1,11 @@
 import { useEffect, type ReactNode, useRef, useState } from "react";
-import { PanResponder, TextInput, Pressable, ScrollView, Text, View } from "react-native";
+import { 
+	PanResponder, 
+	TextInput, 
+	Pressable, 
+	ScrollView, 
+	Text, 
+	View } from "react-native";
 import { colors, shadows, styles } from "../../../styles";
 import {
     getActiveFinding,
@@ -8,25 +14,26 @@ import {
     reRegisterFinding,
     resolveFinding,
 } from "../../api/findingAdministration";
+import { fileUrl } from "../../api/http";
 import { uploadPrimaryImage } from "../../api/journalAdministration";
+import Icon from "../../components/Icon";
+import SymbolIcon from "../../components/SymbolIcon";
 import type { View as FootView, Point } from "../../types/common";
 import type { Finding, SymbolCategory, SymbolType } from "../../types/finding";
 import type { Side } from "../../types/foot";
 import type { JournalNote } from "../../types/journal";
 import type { Patient } from "../../types/organisation";
-import { symbolIcons } from "./symbolIcons";
+import { formatDate } from "../../utils/format";
 import {
 	FootCanvas,
 	FootTabs,
-	formatDate,
+	PageHead,
 	registrationNames,
-	SymbolIcon,
 	sideNames,
 	sides,
-	UiIcons,
+	UiIcon,
 	viewNames,
 	views,
-	PageHead,
 } from "./newNoteParts"
 
 /* What the practitioner is about to place: a new symbol, or a new finding from a previous consultation */
@@ -43,8 +50,6 @@ interface AnnotationStepScreenProps {
     symbolTypes: SymbolType[];
 	/* Reloads the note after a change. */
     refreshNote: () => Promise<void>;
-	/* The address of a stored photo. Without it, the drawing is always used. */
-    fileUrl?: (file: string) => string;
 }
 
 /* A position and size in window coordinates. Measured when a drag starts, to see where it is dropped. */
@@ -138,7 +143,6 @@ export default function AnnotationStepScreen({
 	previousNote,
     symbolTypes,
     refreshNote,
-    fileUrl,
 }: AnnotationStepScreenProps) {
 	// Which of the four pictures is shown.
     const [side, setSide] = useState<Side>("right");
@@ -174,7 +178,8 @@ export default function AnnotationStepScreen({
 	) {
 	    const imageFoot = patient.feet.find((foot) => foot.side === imageSide);
 		return imageNote.overviewImages.find(
-        	(candidate) => candidate.footId === imageFoot?.id && candidate.view == imageView,
+        	(candidate) => 
+				candidate.footId === imageFoot?.id && candidate.view == imageView,
     	);
 	}
 
@@ -186,7 +191,8 @@ export default function AnnotationStepScreen({
 	) {
 	    const imageId = imageOf(imageNote, imageSide, imageView)?.id;
 		return imageNote.registrations.filter(
-        	(registration) => registration.position && registration.overviewImageId == imageId,
+        	(registration) => 
+				registration.position && registration.overviewImageId == imageId,
     	);
 	}
 
@@ -324,7 +330,6 @@ export default function AnnotationStepScreen({
             : `Træk et symbol fra listeen ind på billedet, hvor fundet sidder.`
 
     return (
-        
 		<View ref={rootRef} style={styles.screen}>
 			<ScrollView contentContainerStyle={[styles.page, styles.stack]}>
 				<PageHead
@@ -367,7 +372,7 @@ export default function AnnotationStepScreen({
 									}}	
 								>
 									<Text style={[styles.label, {color: colors.textAccent }]}>
-										Mangler her - {missingHere.length}
+										Mangler her · {missingHere.length}
 									</Text>
 									<Text style={[styles.xs, styles.muted]}>
 										Træk ind på det nye foto.
@@ -394,17 +399,16 @@ export default function AnnotationStepScreen({
 															},
 														]}
 													>
-														<UiIcons
+														<UiIcon
 															name="grip"
 															color={colors.textPlaceholder}
 															size={18}
 														/>
 														<SymbolIcon
-															iconKey={finding.symbolType.icon}
-															color={colors.textAccent}
+															icon={finding.symbolType.icon}
 															size={26}
 														/>
-														<View style={{ flex: 1}}>
+														<View style={{ flex: 1 }}>
 															<Text
 																selectable={false}
 																style={[styles.text, { fontWeight: "700" }]}
@@ -426,7 +430,7 @@ export default function AnnotationStepScreen({
 													}
 													style={[styles.btn, styles.btnGhost, styles.btnSm]}
 												>
-													<UiIcons name="check" color={colors.text} size={18} />
+													<Icon name="check" color={colors.text} size={18} />
 													<Text
 														style={[
 															styles.btnText,
@@ -505,8 +509,7 @@ export default function AnnotationStepScreen({
 																}}
 															>
 																<SymbolIcon
-																	iconKey={symbol.icon}
-																	color={on ? colors.textAccent : colors.textStrong}
+																	icon={symbol.icon}
 																	size={30}
 																/>
 																<Text 
@@ -584,9 +587,8 @@ export default function AnnotationStepScreen({
 							]}
 						>
 							<Text style={styles.label}>
-								{sideNames[side]} - {viewNames[view].toLowerCase()}
+								{sideNames[side]} · {viewNames[view].toLowerCase()}
 							</Text>
-
 							{/* The picture. Tapping places the chosen item. Its markers are the findings placed. */}
 							<FootCanvas
 								canvasRef={canvasRef}
@@ -598,7 +600,7 @@ export default function AnnotationStepScreen({
 								markers={onThisImage.map((registration) => ({
 									id: registration.id,
 									position: registration.position ?? { x: 0, y: 0 },
-									iconKey: registration.finding.symbolType.icon,
+									icon: registration.finding.symbolType.icon,
 								}))}
 							>
 								{photoUrl && (
@@ -614,7 +616,7 @@ export default function AnnotationStepScreen({
 										]}
 									>
 										<Text style={[styles.chipText, { color: colors.textInverse }]}>
-											Nyt foto - i dag
+											Nyt foto · i dag
 										</Text>
 									</View>
 								)}
@@ -643,8 +645,8 @@ export default function AnnotationStepScreen({
 											{formatDate(
 												previousNote.approvedDate ?? previousNote.createdDate,
 											)}
-											{" - "}
-											{sideNames[side]} - {viewNames[view].toLowerCase()}
+											{" · "}
+											{sideNames[side]} · {viewNames[view].toLowerCase()}
 										</Text>
 									</View>
 									<View style={[styles.cardBody, { gap: 12 }]}>
@@ -661,7 +663,7 @@ export default function AnnotationStepScreen({
 											markers={previousMarks.map((registration) => ({
 												id: registration.id,
 												position: registration.position ?? { x: 0, y: 0},
-												iconKey: registration.finding.symbolType.icon,
+												icon: registration.finding.symbolType.icon,
 											}))}
 										/>
 										{previousMarks.length === 0 && (
@@ -708,8 +710,7 @@ export default function AnnotationStepScreen({
 												]}
 											>
 												<SymbolIcon
-													iconKey={finding.symbolType.icon}
-													color={colors.textStrong}
+													icon={finding.symbolType.icon}
 													size={24}
 												/>
 												<View style={{ flex: 1 }}>
@@ -717,7 +718,7 @@ export default function AnnotationStepScreen({
 														{finding.symbolType.name}
 													</Text>
 													<Text style={[styles.xs, styles.muted]}>
-														{sideNames[s]} - {viewNames[v].toLowerCase()}
+														{sideNames[s]} · {viewNames[v].toLowerCase()}
 													</Text>
 												</View>
 											</Pressable>
@@ -786,7 +787,7 @@ export default function AnnotationStepScreen({
 										]}
 									>
 										<SymbolIcon
-											iconKey={registration.finding.symbolType.icon}
+											icon={registration.finding.symbolType.icon}
 											color={resolved ? colors.textMuted : colors.textAccent}
 											size={28}
 										/>
@@ -866,8 +867,7 @@ export default function AnnotationStepScreen({
 					}}
 				>
 					<SymbolIcon
-						iconKey={iconOf(dragging.item)}
-						color={colors.textAccent}
+						icon={iconOf(dragging.item)}
 						size={30}
 					/>
 				</View>

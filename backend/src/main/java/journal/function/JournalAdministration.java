@@ -13,6 +13,7 @@ import journal.model.journal.JournalPeriod;
 import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.Patient;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /** The journal note itself, step 3 and 5. Aka. creating a draft, saving its text 
     and images, composing the text from the findings, and approving or discarding it. **/
@@ -25,32 +26,36 @@ public class JournalAdministration {
 		this.accessControl = accessControl;
 	}
 
-	/* Starts a new draft note for the patient. */
 	public JournalNote createJournalNote(Patient patient, FootCarePractitioner author) {
-		return patient.createJournalNote(author);
+		// TODO: #26 (annotering step 1+2)
+		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	/* Saved the text of one field (subjective, objective or treatment plan) in the draft. */
+	@Transactional
 	public void editDraftText(JournalNote note, JournalField field, String text) {
 		note.editDraftText(field, text);
 	}
 
-	/* Sets the photo of a foot and view in the draft. */
 	public OverviewImage uploadPrimaryImage(JournalNote note, Foot foot, View view, FileReference file) {
-		return note.addOverviewImage(foot, view, file);
+		// TODO: #26 (annotering step 1+2)
+		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	/* Write the findings' descriptions into the objective text and the treatment plan. */
+	@Transactional 
 	public void composeJournalText(JournalNote note) {
 		note.composeText();
 	}
 
 	/* Approves and locks note. */
+	@Transactional
 	public void approveJournalNote(JournalNote note) {
 		note.approve();
 	}
 
 	/* Deletes the draft with its images and the findings first registered in it. Earlier findings are kept. */
+	@Transactional 
 	public void discardDraft(JournalNote note) {
 		if (!note.isDraft()) {
 			throw new IllegalStateException("Only a draft can be discarded");
@@ -61,19 +66,23 @@ public class JournalAdministration {
 		note.getPatient().removeJournalNote(note);
 	}
 
+	@Transactional 
 	public void correctJournalNote(JournalNote note, JournalField field, String text, FootCarePractitioner author) {
-		throw new UnsupportedOperationException("Not implemented");
+		note.correct(field, text, author);
 	}
 
+	@Transactional (readOnly = true)
 	public List<JournalNote> getJournalHistory(Patient patient) {
-		throw new UnsupportedOperationException("Not implemented");
+		return patient.getJournalHistory();
 	}
-
+	
+	@Transactional (readOnly = true)
 	public List<JournalNote> getCombinedJournal(Patient patient, JournalField field, JournalPeriod period) {
-		throw new UnsupportedOperationException("Not implemented");
+		return patient.getCombinedJournal(field, period);
 	}
 
+	@Transactional (readOnly = true)
 	public List<Correction> getJournalNoteCorrections(JournalNote note) {
-		throw new UnsupportedOperationException("Not implemented");
+		return note.getCorrections();
 	}
 }

@@ -47,11 +47,9 @@ public class Patient extends Person {
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
-	/* A new draft with today's date, aggregated into the patient and written by the given practitioner. */
 	public JournalNote createJournalNote(FootCarePractitioner author) {
-		JournalNote note = new JournalNote(this, author);
-		journalNotes.add(note);
-		return note;
+		// TODO: #26 (annotering step 1+2)
+		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void removeJournalNote(JournalNote note) {
