@@ -1,16 +1,17 @@
 package journal.repository;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import journal.TestcontainersConfiguration;
 import journal.model.organisation.Clinic;
 import journal.model.organisation.UserAccount;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
+
 import java.time.LocalDate;
 
 @DataJpaTest(properties = "spring.jpa.show-sql=true")
@@ -27,15 +28,15 @@ class UserRepositoryTest {
     @Autowired
     private TestEntityManager em;
 
-    @Test //Save user then fetch
-    void savesAndFetchesUser() {
+    @Test // save user then fetch
+    void saveAndFetchUser() {
         // Opret og gem en klinik først
         Clinic savedClinic = clinics.save(new Clinic(
                 "Fodklinikken Aarhus", "Strøget 1", "12345678", 5));
         em.flush();
         em.clear();
 
-        //Opret en FCP knyttet til klinikken
+        // Opret en FCP knyttet til klinikken
         UserAccount newUser = new UserAccount(
                 savedClinic.getId(),
                 UserAccount.Role.FCP,

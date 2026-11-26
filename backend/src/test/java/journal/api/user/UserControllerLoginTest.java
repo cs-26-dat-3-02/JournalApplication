@@ -1,5 +1,6 @@
-package com.innowell.journalingapp.users;
+package journal.api.user;
 
+import journal.TestcontainersConfiguration;
 import journal.function.AccessControl;
 import journal.model.organisation.LoginRequest;
 import journal.model.organisation.UserAccount;
@@ -19,7 +20,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import journal.TestcontainersConfiguration;
+
 import org.springframework.context.annotation.Import;
 
 @Import(TestcontainersConfiguration.class)
