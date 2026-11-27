@@ -96,6 +96,23 @@ export function patch<T>(path: string, body: unknown): Promise<T> {
 }
 
 /**
+ * Sends multipart form data to the backend, e.g image files.
+ *
+ * @param path - The path under `/api`.
+ * @param body - The form data containing the file.
+ * @returns The answer as `T`.
+ */
+ export function postForm<T>(
+	path: string,
+	body: FormData,
+ ): Promise<T> {
+	return request<T>(path, {
+			method: "POST",
+			body,
+		});
+ }
+
+/**
  * Builds the URL of a stored file, for `<Image source={{ uri: fileUrl(file) }} />`.
  *
  * @param file - The path the backend sent, e.g. `closeups/301-1.jpg`.

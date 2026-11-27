@@ -39,9 +39,10 @@ public class JournalAdministration {
     note.editDraftText(field, text);
 
 	}
-
+	
+	@Transactional
 	public OverviewImage uploadPrimaryImage(JournalNote note, Foot foot, View view, FileReference file) {
-		return note.addOverviewImage(foot, view, file)
+		return note.addOverviewImage(foot, view, file);
 	}
 
 	public void composeJournalText(JournalNote note) {

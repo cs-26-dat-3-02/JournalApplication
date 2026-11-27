@@ -13,7 +13,7 @@ interface Props {
     onTakePhoto: () => void;
     onUseDrawing: () => void;
 }
- export default function FootPhotoCard({
+ export default function Card({
     side,
     view,
     title,

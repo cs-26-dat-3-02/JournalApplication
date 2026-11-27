@@ -1,7 +1,8 @@
 import type { Id, ImageFile, JournalField, View } from "../types/common";
 import type { OverviewImage } from "../types/foot";
 import type { Correction, JournalNote, JournalPeriod } from "../types/journal";
-import { post, patch } from "./http";
+import { post, patch, postForm } from "./http";
+import { Platform } from "react-native";
 
 export async function createJournalNote(patientId: Id): Promise<JournalNote> {
 	return post<JournalNote>(`/patients/${patientId}/journal-notes`, null);
@@ -12,7 +13,6 @@ export async function editDraftText(
 	field: JournalField,
 	text: string,
 ): Promise<void> {
-
 	return patch<void>(`/journal-notes/${noteId}/text`, {field, text
 });
 }
@@ -23,9 +23,25 @@ export async function uploadPrimaryImage(
 	view: View,
 	file: ImageFile | null,
 ): Promise<OverviewImage> {
-	throw new Error("Not implemented");
-}
+	const form = new FormData();
 
+	if(file != null) {
+		if(Platform.OS === "web") {
+			const response = await fetch(file.uri);
+			const blob = await response.blob();
+
+			form.append("file",blob, file.name);
+		} else {
+			form.append("file", file as unknown as Blob);
+		}
+	} else {
+		form.append("useDrawing", "true");
+	}
+	return postForm<OverviewImage>(
+	`/journal-notes/${noteId}/images/${footId}/${view}`,
+	form,
+);
+}
 export async function composeJournalText(noteId: Id): Promise<JournalNote> {
 	throw new Error("Not implemented");
 }
