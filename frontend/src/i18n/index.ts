@@ -1,4 +1,6 @@
 import da from "./da.json";
+import en from "./en.json";
+import de from "./de.json";
 
 /** Every text key, taken from `da.json`, so a missing or misspelt key fails in `tsc`. */
 export type TextKey = keyof typeof da;
@@ -11,20 +13,48 @@ export type PluralKey = WithoutOne<TextKey>;
 
 export type TextParams = Record<string, string | number>;
 
-const texts: Record<TextKey, string> = da;
+export type Language = "da" | "en" | "de";
+
+type Listener = (language: Language) => void;
+
+const dictionaries: Record<Language, Record<TextKey, string>> = {
+	da, en, de,
+};
+
+let currentLanguage: Language = "da";
+const listeners = new Set<Listener>();
+
+/** Returns the active UI language code. */
+export function getLanguage(): Language {
+	return currentLanguage;
+}
+
+/** Updates the active UI language and notifies any subscribers. */
+export function setLanguage(language: Language): void {
+	if (language === currentLanguage) return;
+	currentLanguage = language;
+	listeners.forEach((listener) => listener(currentLanguage));
+}
+
+/** Subscribes to language changes; returns an unsubscribe function. */
+export function subscribeLanguage(listener: Listener): () => void {
+	listeners.add(listener);
+	return () => {
+		listeners.delete(listener);
+	};
+}
 
 /**
- * Looks up a text shown in the app. Another language is added as a JSON file
- * with the same keys as `da.json`.
+ * Looks up a text shown in the app using the currently selected language.
  *
- * @param key - The text's key in `da.json`, e.g. `"note.save"`. A key built
- * from a type, e.g. `` `journalField.${field}` ``, is checked for every value
- * of the type.
+ * @param key - The text's key in `da.json`, e.g. `"note.save"`.
  * @param params - Values for the `{name}` placeholders in the text.
  * @returns The text with the placeholders filled in.
  */
 export function t(key: TextKey, params: TextParams = {}): string {
-	return texts[key].replace(/\{(\w+)\}/g, (match, name: string) =>
+	const template =
+		dictionaries[currentLanguage][key] ?? dictionaries.da[key] ?? key;
+	return template.replace(/\{(\w+)\}/g, (match, name: string) =>
 		name in params ? String(params[name]) : match,
 	);
 }
@@ -43,5 +73,5 @@ export function tn(
 	params: TextParams = {},
 ): string {
 	const form = count === 1 ? "one" : "other";
-	return t(`${key}_${form}`, { ...params, count });
+	return t(`${key}_${form}` as TextKey, { ...params, count });
 }

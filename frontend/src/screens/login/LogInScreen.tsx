@@ -1,73 +1,36 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { StyleSheet, Text, View, TextInput, TouchableOpacity, Alert, ScrollView } from "react-native";
 import { styles, colors } from "../../../styles";
 import { logIn } from "../../api/accessControl";
+import { getLanguage, setLanguage, subscribeLanguage, t, type Language } from "../../i18n";
+import StatusMessage from "../../components/StatusMessage";
+import type { UserData } from "../../types/organisation";
 
-export default function LogInScreen() {
+type LogInScreenProps = {
+	onLoginSuccess?: (user: UserData) => void;
+};
+
+export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
-	const [language, setLanguage] = useState<"DA" | "EN" | "DE">("DA");
 	const [loading, setLoading] = useState(false);
 	const [emailError, setEmailError] = useState<string | null>(null);
 	const [passwordError, setPasswordError] = useState<string | null>(null);
 	const emailRegex = /^(?!.*\.\.)(?!\.)([A-Za-z0-9_+%-]+(?:\.[A-Za-z0-9_+%-]+)*)@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 	const passwordRegex = /^(?=.*[0-9])(?=.*[A-ZÆØÅ])(?=.*[^a-zA-Z0-9æøåÆØÅ]).{8,}$/;
+	const [statusMessage, setStatusMessage] = useState<{
+		title: string;
+		text: string;
+	} | null>(null);
 
-	const translations = {
-		DA: {
-			heroTitle: "Journalføring, der følger behandlingen.",
-			heroSub: "Placér fund direkte på billeder af foden, følg udviklingen fra konsultation til konsultation, og hold patientdata sikkert.",
-			gdpr: "Persondata behandles efter GDPR",
-			loginTitle: "Log ind",
-			loginSub: "Brug din arbejds-e-mail og adgangskode.",
-			emailLabel: "E-mailadresse",
-			passwordLabel: "Adgangskode",
-			forgotPassword: "Glemt adgangskode?",
-			loginBtn: "Log ind →",
-			newUser: "Ny bruger?",
-			introVideo: "Se introduktionsvideoen (4 min)",
-			errorTitle: "Fejl",
-			emailFailed: "Email opfylder ikke kravene",
-			passwordFailed: "Adgangskode skal være minimum 8 karakterer og indeholde mindst 1 stort bogstav, 1 tal, og 1 special tegn",
-			loginFailed: "Login fejlede. Ukorrekt email eller adgangskode.",
-		},
-		EN: {
-			heroTitle: "Documentation that follows the treatment.",
-			heroSub: "Place findings directly on foot images, track progress from consultation to consultation, and keep patient data secure.",
-			gdpr: "Personal data is processed under GDPR",
-			loginTitle: "Log in",
-			loginSub: "Use your work email and password.",
-			emailLabel: "Email address",
-			passwordLabel: "Password",
-			forgotPassword: "Forgot password?",
-			loginBtn: "Log in →",
-			newUser: "New user?",
-			introVideo: "Watch the intro video (4 min)",
-			errorTitle: "Error",
-			emailFailed: "Email doesn't match specifications",
-			passwordFailed: "Password must be at least 8 characters long and contain at least 1 uppercase letter, 1 number, and 1 special character",
-			loginFailed: "Login failed. Incorrect email address or password.",
-		},
-		DE: {
-			heroTitle: "Dokumentation, die der Behandlung folgt.",
-			heroSub: "Platzieren Sie Befunde direkt auf Fußbildern, verfolgen Sie den Verlauf von Konsultation zu Konsultation und schützen Sie Patientendaten.",
-			gdpr: "Personenbezogene Daten gemäß DSGVO",
-			loginTitle: "Anmelden",
-			loginSub: "Verwenden Sie Ihre geschäftliche E-Mail-Adresse und Ihr Passwort.",
-			emailLabel: "E-Mail-Adresse",
-			passwordLabel: "Passwort",
-			forgotPassword: "Passwort vergessen?",
-			loginBtn: "Anmelden →",
-			newUser: "Neuer Benutzer?",
-			introVideo: "Einführungsvideo ansehen (4 Min.)",
-			errorTitle: "Fehler",
-			emailFailed: "Die E-Mail-Adresse entspricht nicht den Anforderungen",
-			passwordFailed: "Das Passwort muss mindestens 8 Zeichen lang sein und mindestens 1 Großbuchstaben, 1 Zahl und 1 Sonderzeichen enthalten",
-			loginFailed: "Anmeldung fehlgeschlagen. Falsche E-Mail-Adresse oder Passwort.",
-		},
-	};
+	const [, setLanguageTick] = useState(0);
+	const currentLang = getLanguage();
 
-	const t = translations[language];
+	useEffect(() => {
+		return subscribeLanguage(() => {
+			setLanguageTick((tick) => tick + 1);
+		});
+	}, []);
 
 	const handleLogin = async () => {
 		setEmailError(null);
@@ -76,22 +39,28 @@ export default function LogInScreen() {
 		const trimmedEmail = email.trim();
 
 		if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
-			setEmailError(t.emailFailed);
+			setEmailError(t("login.emailInvalid"));
 			return;
 		}
 
 		if (!password || !passwordRegex.test(password)) {
-			setPasswordError(t.passwordFailed);
+			setPasswordError(t("login.passwordInvalid"));
 			return;
 		}
 
 		try {
 			setLoading(true);
 			const user = await logIn(trimmedEmail, password);
+			onLoginSuccess?.(user);
 			console.log("Logget ind med rolle:", user.role);
-			Alert.alert("Succes", `Velkommen ${user.email}!`);
-		} catch (error: any) {
-			Alert.alert(t.loginFailed, error.message);
+			setStatusMessage({
+				title: t("login.successTitle"),
+				text: t("login.successMessage", { email: user.email }),
+			});
+			onLoginSuccess?.(user);
+		} catch (error: unknown) {
+			const message = error instanceof Error ? error.message : String(error ?? "");
+			Alert.alert(t("login.failed"), message);
 		} finally {
 			setLoading(false);
 		}
@@ -99,6 +68,13 @@ export default function LogInScreen() {
 
 	return (
 		<View style={[styles.screen, localStyles.container]}>
+			{statusMessage ? (
+				<StatusMessage
+					title={statusMessage.title}
+					text={statusMessage.text}
+					onHide={() => setStatusMessage(null)}
+				/>
+			) : null}
 			{/* VENSTRE SIDE: Branding / Info */}
 			<View style={localStyles.leftContainer}>
 				<View>
@@ -112,26 +88,32 @@ export default function LogInScreen() {
 						</View>
 					</View>
 
-					<Text style={localStyles.heroText}>{t.heroTitle}</Text>
+					<Text style={localStyles.heroText}>{t("login.heroTitle")}</Text>
 					<Text style={[styles.text, localStyles.heroSubText]}>
-						{t.heroSub}
+						{t("login.heroSub")}
 					</Text>
 				</View>
 
 				{/* Bund på venstre side: GDPR og Sprog */}
 				<View style={[styles.actionbarInner, { flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10 }]}>
-					<Text style={localStyles.gdprText}>{t.gdpr}</Text>
+					<Text style={localStyles.gdprText}>{t("login.gdpr")}</Text>
 					<View style={styles.row}>
-						{(["DA", "EN", "DE"] as const).map((lang) => {
-							const isActive = language === lang;
+						{(
+							[
+								{ label: "DA", code: "da" },
+								{ label: "EN", code: "en" },
+								{ label: "DE", code: "de" },
+							] as const satisfies ReadonlyArray<{ label: string; code: Language }>
+						).map(({ label, code }) => {
+							const isActive = currentLang === code;
 							return (
 								<TouchableOpacity
-									key={lang}
+									key={code}
 									style={[localStyles.langBtn, isActive && localStyles.langBtnActive]}
-									onPress={() => setLanguage(lang)}
+									onPress={() => setLanguage(code)}
 								>
 									<Text style={[localStyles.langText, isActive && localStyles.langTextActive]}>
-										{lang}
+										{label}
 									</Text>
 								</TouchableOpacity>
 							);
@@ -158,17 +140,17 @@ export default function LogInScreen() {
 					</View>
 
 					<View style={localStyles.formContainer}>
-						<Text style={styles.h2}>{t.loginTitle}</Text>
+						<Text style={styles.h2}>{t("login.title")}</Text>
 						<Text style={[styles.text, styles.muted, localStyles.loginSub]}>
-							{t.loginSub}
+							{t("login.subtitle")}
 						</Text>
 
 						{/* E-mail felt */}
 						<View style={styles.field}>
-							<Text style={styles.fieldLabel}>{t.emailLabel}</Text>
+							<Text style={styles.fieldLabel}>{t("login.emailLabel")}</Text>
 							<TextInput
 								style={styles.input}
-								placeholder="[e-mail]"
+								placeholder={t("login.emailPlaceholder")}
 								placeholderTextColor={colors.textPlaceholder}
 								keyboardType="email-address"
 								autoCapitalize="none"
@@ -187,10 +169,10 @@ export default function LogInScreen() {
 
 						{/* Adgangskode felt */}
 						<View style={[styles.field, { marginTop: 16 }]}>
-							<Text style={styles.fieldLabel}>{t.passwordLabel}</Text>
+							<Text style={styles.fieldLabel}>{t("login.passwordLabel")}</Text>
 							<TextInput
 								style={styles.input}
-								placeholder="••••••••••••"
+								placeholder={t("login.passwordPlaceholder")}
 								placeholderTextColor={colors.textPlaceholder}
 								secureTextEntry
 								value={password}
@@ -209,7 +191,7 @@ export default function LogInScreen() {
 						{/* Glemt adgangskode */}
 						<View style={[styles.row, { justifyContent: "flex-end", marginVertical: 16, width: "100%" }]}>
 							<TouchableOpacity>
-								<Text style={styles.linkBtn}>{t.forgotPassword}</Text>
+								<Text style={styles.linkBtn}>{t("login.forgotPassword")}</Text>
 							</TouchableOpacity>
 						</View>
 
@@ -219,11 +201,11 @@ export default function LogInScreen() {
 							onPress={handleLogin}
 							disabled={loading}
 						>
-							<Text style={[styles.btnText, styles.btnPrimaryText]}>{t.loginBtn}</Text>
+							<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("login.submit")}</Text>
 						</TouchableOpacity>
 
 						<Text style={[styles.text, styles.muted, localStyles.registerSubText]}>
-							{t.newUser} <Text style={styles.linkBtn}>{t.introVideo}</Text>
+							{t("login.newUser")} <Text style={styles.linkBtn}>{t("login.introVideo")}</Text>
 						</Text>
 					</View>
 				</ScrollView>
