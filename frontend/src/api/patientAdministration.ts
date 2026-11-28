@@ -8,6 +8,7 @@ import type {
 } from "../types/organisation";
 import { get } from "./http";
 
+/** What a data export can contain, chosen when the patient asks for their data. */
 export type ExportContent =
 	| "masterAndHealthData"
 	| "journalNotes"
@@ -21,6 +22,7 @@ export async function createPatient(
 	phone: string,
 	description: string,
 ): Promise<Patient> {
+	// TODO: #23 (overview)
 	throw new Error("Not implemented");
 }
 
@@ -30,6 +32,7 @@ export async function registerConsent(
 	language: Language,
 	data: PatientData,
 ): Promise<void> {
+	// TODO: #28 (patient-rediger.html)
 	throw new Error("Not implemented");
 }
 
@@ -37,6 +40,7 @@ export async function updateMasterData(
 	patientId: Id,
 	data: PatientData,
 ): Promise<void> {
+	// TODO: #28 (patient-rediger.html)
 	throw new Error("Not implemented");
 }
 
@@ -44,6 +48,7 @@ export async function updatePatientHealthData(
 	patientId: Id,
 	entries: HealthEntry[],
 ): Promise<void> {
+	// TODO: #28 (patient-rediger.html)
 	throw new Error("Not implemented");
 }
 
@@ -52,13 +57,19 @@ export async function searchPatient(
 	query: string,
 	filter: PatientFilter,
 ): Promise<Patient[]> {
+	// TODO: #23 (overview)
 	throw new Error("Not implemented");
 }
 
-export async function getPatientOverview(
-	patientId: Id,
-): Promise<PatientOverview> {
-	return get<PatientOverview>(`/patients/${patientId}/overview`);
+/**
+ * Fetches everything the journal screen shows about the patient in one call.
+ *
+ * @param patientId - The patient to fetch.
+ * @returns The patient, the important health entries, the active findings and
+ * every note.
+ */
+export function getPatientOverview(patientId: Id): Promise<PatientOverview> {
+	return get(`/patients/${patientId}/overview`);
 }
 
 export async function exportPersonalData(
@@ -66,10 +77,12 @@ export async function exportPersonalData(
 	contents: ExportContent[],
 	format: ExportFormat,
 ): Promise<FileReference> {
+	// TODO: #28 (patient-rediger.html)
 	throw new Error("Not implemented");
 }
 
 export async function withdrawConsent(patientId: Id): Promise<void> {
+	// TODO: #28 (patient-rediger.html)
 	throw new Error("Not implemented");
 }
 
@@ -77,5 +90,6 @@ export async function deletePatient(
 	patientId: Id,
 	requestedByPatient: boolean,
 ): Promise<void> {
+	// TODO: #28 (patient-rediger.html)
 	throw new Error("Not implemented");
 }
