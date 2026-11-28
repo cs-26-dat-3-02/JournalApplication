@@ -35,6 +35,7 @@ const palette = {
 	grey: "#dfe0df",
 	greySoft: "#f2f2f1",
 	white: "#ffffff",
+	lightGrey: "#cccccc",
 	muted: "#6b625c",
 	placeholder: "#9a918a",
 	line: "rgba(84, 67, 58, 0.16)",
@@ -55,6 +56,7 @@ export const colors = {
 	text: palette.ink,
 	textStrong: palette.black,
 	textMuted: palette.muted,
+	textExtraMuted: palette.lightGrey,
 	textAccent: palette.orangeDeep,
 	textInverse: palette.white,
 	textWarning: palette.brown,
@@ -77,6 +79,9 @@ export const colors = {
 	borderPressed: palette.brown,
 	borderInactive: palette.grey,
 	borderWarning: palette.star,
+
+	listHeader: palette.pastel,
+	listIndexHover: palette.peach,
 } as const;
 
 /** Corner radii. `pill` makes fully rounded buttons, chips and avatars. */
@@ -142,6 +147,10 @@ export const styles = StyleSheet.create({
 	/** Modifier: grey secondary text. Combine: `[styles.text, styles.muted]`. */
 	muted: {
 		color: colors.textMuted,
+	},
+	mutedBold: {
+		color: colors.textMuted,
+		fontWeight: "600",
 	},
 	/** Modifier: 14px text, e.g. dates and metadata. */
 	small: {
@@ -274,11 +283,12 @@ export const styles = StyleSheet.create({
 	},
 	/** Dropdown panel under a button, e.g. the profile menu. Parent needs `position: "relative"`. */
 	menu: {
-		position: "absolute",
+		alignSelf: "center",
+		position: "relative",
 		right: 0,
-		top: "100%",
+		//top: "100%",
 		marginTop: 8,
-		width: 260,
+		width: 200,
 		padding: 8,
 		backgroundColor: colors.surface,
 		borderWidth: 1,
@@ -455,7 +465,7 @@ export const styles = StyleSheet.create({
 		gap: 12,
 		paddingVertical: 16,
 		paddingHorizontal: 24,
-		borderBottomWidth: 1,
+		borderBottomWidth: 0,
 		borderBottomColor: colors.border,
 	},
 	/** Content under `cardHead`. */
@@ -687,6 +697,8 @@ export const styles = StyleSheet.create({
 	},
 	/** Every `TextInput`. Also set `placeholderTextColor={colors.textPlaceholder}`. */
 	input: {
+		alignSelf: "center",
+		flex: 1,
 		width: "100%",
 		minHeight: 52,
 		paddingHorizontal: 16,
@@ -704,13 +716,14 @@ export const styles = StyleSheet.create({
 	},
 	/** Add to `input` when an icon sits on its left, e.g. search. */
 	inputWithIcon: {
-		paddingLeft: 48,
+		paddingLeft: 32,
+		outlineWidth: 0,
 	},
 	/** `View` holding the icon over `inputWithIcon`. Wrap both in a `View`. */
 	inputIcon: {
 		position: "absolute",
-		left: 16,
-		top: 0,
+		left: 14,
+		top: 8,
 		bottom: 0,
 		justifyContent: "center",
 	},
@@ -1151,5 +1164,41 @@ export const styles = StyleSheet.create({
 	emptyText: {
 		textAlign: "center",
 		color: colors.textMuted,
+	},
+
+	patientsListHeader: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: 12,
+		paddingVertical: 16,
+		paddingHorizontal: 24,
+		borderWidth: 0,
+		backgroundColor: colors.listHeader,
+		borderTopLeftRadius: radius.md,
+		borderTopRightRadius: radius.md,
+	},
+	patientsListIndex: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: 12,
+		paddingVertical: 16,
+		paddingHorizontal: 24,
+		backgroundColor: colors.surface,
+		borderColor: colors.listHeader,
+	},
+	patientsListEmpty: {
+		alignItems: "center",
+		gap: 12,
+		paddingVertical: 48,
+		paddingHorizontal: 24,
+		borderWidth: 1.5,
+		borderStyle: "dashed",
+		borderColor: colors.borderStrong,
+		borderRadius: radius.md,
+		backgroundColor: colors.surface,
+		borderTopLeftRadius: 0,
+		borderTopRightRadius: 0,
 	},
 });

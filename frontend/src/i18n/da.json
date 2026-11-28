@@ -1,4 +1,6 @@
 {
+	"general.patients": "Patienter",
+
 	"journalField.subjective": "Subjektiv",
 	"journalField.objective": "Objektiv",
 	"journalField.treatmentPlan": "Behandlingsplan",
@@ -87,5 +89,18 @@
 	"closeUps.show_one": "Vis nærbillede",
 	"closeUps.show_other": "Vis {count} nærbilleder",
 	"closeUps.close": "Luk",
-	"closeUps.taken": "Taget {date}"
+	"closeUps.taken": "Taget {date}",
+
+	"patientsList.searchPatient": "Søg patient",
+	"patientsList.sorting.latest": "Seneste aktivitet",
+	"patientsList.sorting.alphabetical": "Alfabetisk",
+	"patientsList.sorting.birthday": "Fødselsdato",
+	"patientsList.create_patient": "Opret patient",
+	"patientsList.filter.all": "Alle",
+	"patientsList.filter.drafts": "Aktiv kladde",
+	"patientsList.years": "År",
+	"patientsList.active": "Aktive",
+	"patientsList.openJournal": "Åben journal",
+
+	"disclaimer.accessFCP": "Alle fodplejere i klinikken har adgang til alle patienter."
 }
