@@ -100,7 +100,7 @@ export default function PatientListScreen({}: Props) {
 						<PatientList
 							data={samplePatients}
 							onRowPress={goToPatientPage}
-							empty={<Text>{t("history.empty")}</Text>}
+							empty={<Text>{t("patientsList.empty")}</Text>}
 						/>
 					</View>
 				</View>

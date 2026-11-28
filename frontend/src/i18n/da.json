@@ -101,6 +101,7 @@
 	"patientsList.years": "År",
 	"patientsList.active": "Aktive",
 	"patientsList.openJournal": "Åben journal",
+	"patientsList.empty": "Kunne ikke finde patienter",
 
 	"disclaimer.accessFCP": "Alle fodplejere i klinikken har adgang til alle patienter."
 }
