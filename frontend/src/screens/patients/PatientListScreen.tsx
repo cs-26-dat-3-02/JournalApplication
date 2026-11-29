@@ -1,10 +1,10 @@
-import {Text, View, ScrollView, Pressable, FlatList, StyleSheet} from "react-native";
+import {Text, View, ScrollView, Pressable, FlatList, StyleSheet, ActivityIndicator} from "react-native";
 import { styles , radius, colors } from "../../../styles";
 import { t, TextKey } from "../../i18n/index";
 import {OrangePillButton} from "../../components/Buttons";
 import SearchBar from "../../components/SearchBar";
 import Seg from "../../components/Seg"
-import {ReactNode, useState} from "react";
+import {ReactNode, useEffect, useLayoutEffect, useMemo, useState} from "react";
 // import { patientApi } from ???
 
 
@@ -44,6 +44,30 @@ const samplePatients: Patient[] = [
 ];
 
 
+const sortPatients = (arr: Patient[], sorting: number) => {
+	return [...arr].sort((a, b) => {
+		switch(sorting) {
+			case 1: return a.name.localeCompare(b.name)
+			case 2: return a.birthDate.localeCompare(b.birthDate)
+			default: return a.lastNote.localeCompare(b.lastNote)
+		}
+	})
+}
+
+const getAge = (birthDate: string) => {
+	// TODO: Complete function when correct patient data format is returned
+	return 10
+}
+
+const fetchPatientsData = async (search: string, filter: number, sort: number): Promise<Patient[]> => {
+	return samplePatients
+}
+
+const goToPatientPage = (p: Patient)=> {
+	// TODO: Foward client to client page
+}
+
+
 export default function PatientListScreen({}: Props) {
 	const SORT_PATIENTS: readonly TextKey[] = [
 		"patientsList.sorting.latest",
@@ -56,21 +80,37 @@ export default function PatientListScreen({}: Props) {
 	]
 	const CLINIC_NAME = "Kliniknanvn"
 
-	const [filter, setFilter] = useState<TextKey>(FILTER_PATIENTS[0]);
+	const [filter, setFilter] = useState(0);
 	const [sorting, setSorting] = useState(0) // for dropdown menu options
+	const [search, setSearch] = useState<string>("")
+	const [patients, setPatients] = useState<Patient[]>([])
+	const [loading, setLoading] = useState(true)
+	const [loadError, setLoadingError] = useState(false)
 
 
-	const clearPatients = () => {
+	useEffect(() => {
+		let cancelled = false;
 
-	};
-	const SetPatients = async () => {
-		clearPatients()
+		const loadPromise = async () => {
+			setLoading(true);
+			setLoadingError(false);
+			try {
+				const list = await fetchPatientsData(search, filter, sorting);
+				if (!cancelled) setPatients(sortPatients(list, sorting));
+			} catch(e) {
+				console.log(e);
+				if (!cancelled) setLoadingError(true);
+			} finally {
+				if (!cancelled) setLoading(false);
+			}
+		};
+		const timeout = setTimeout(loadPromise, 250);
 
-	};
-
-	const goToPatientPage = (p: Patient)=> {
-
-	}
+		return () => {
+			cancelled = true;
+			clearTimeout(timeout);
+		};
+	}, [filter, search, sorting])
 
 	return (
 		<View style={styles.screen}>
@@ -87,10 +127,11 @@ export default function PatientListScreen({}: Props) {
 					<View style={styles.cardHead}>
 						<SearchBar
 							placeholderText={t("patientsList.searchPatient")}
+							onChangeText={setSearch}
 						/>
 						<Seg
-							options={FILTER_PATIENTS}
-							label={(key) => t(key)}
+							options={SORT_PATIENTS}
+							label={(key) => t(SORT_PATIENTS[key])}
 							value={filter}
 							onChange={setFilter}
 						/>
@@ -98,9 +139,13 @@ export default function PatientListScreen({}: Props) {
 					</View>
 					<View style={styles.pageSub}>
 						<PatientList
-							data={samplePatients}
+							data={patients}
 							onRowPress={goToPatientPage}
-							empty={<Text>{t("patientsList.empty")}</Text>}
+							empty={
+								loading ? <ActivityIndicator />
+									: loadError ? <Text>{t("patientsList.loadingError")}</Text>
+										: <Text>{t("patientsList.empty")}</Text>
+							}
 						/>
 					</View>
 				</View>
@@ -140,7 +185,7 @@ function PatientList({data, onRowPress, empty}: PatientListProps) {
 
 						<View style={LIST_SPACING.birthDate}>
 							<Text style={styles.text}>{p.birthDate}</Text>
-							<Text style={styles.muted}>{p.age} {t("patientsList.years")}</Text>
+							<Text style={styles.muted}>{getAge(p.birthDate)} {t("patientsList.years")}</Text>
 						</View>
 
 						<View style={LIST_SPACING.lastNote}>

@@ -6,11 +6,11 @@ import { Pressable, Text, View } from "react-native";
 import { styles } from "../../styles";
 
 interface Props<T extends string> {
-	options: readonly T[];
+	options: readonly string[];
 	/** The text of an option, e.g. `(f) => t(`journalField.${f}`)`. */
-	label: (value: T) => string;
-	value: T;
-	onChange: (value: T) => void;
+	label: (value: number) => string;
+	value: number;
+	onChange: (value: number) => void;
 }
 
 /** Segmented control: a small row of mutually exclusive tabs. */
@@ -22,16 +22,16 @@ export default function Seg<T extends string>({
 }: Props<T>) {
 	return (
 		<View style={styles.seg} accessibilityRole="tablist">
-			{options.map((o) => (
+			{options.map((o, i) => (
 				<Pressable
 					key={o}
-					onPress={() => onChange(o)}
+					onPress={() => onChange(i)}
 					accessibilityRole="tab"
-					accessibilityState={{ selected: o === value }}
-					style={[styles.segItem, o === value && styles.segItemOn]}
+					accessibilityState={{ selected: o === options[value] }}
+					style={[styles.segItem, o === options[value] && styles.segItemOn]}
 				>
-					<Text style={[styles.segText, o === value && styles.segTextOn]}>
-						{label(o)}
+					<Text style={[styles.segText, o === options[value] && styles.segTextOn]}>
+						{label(i)}
 					</Text>
 				</Pressable>
 			))}
