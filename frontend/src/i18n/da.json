@@ -13,7 +13,7 @@
 	"login.newUser": "Ny bruger?",
 	"login.introVideo": "Se introduktionsvideoen (4 min)",
 	"login.emailInvalid": "Email opfylder ikke kravene",
-	"login.passwordInvalid": "Adgangskode skal være minimum 8 karakterer og indeholde mindst 1 stort bogstav, 1 tal, og 1 special tegn",
+	"login.passwordInvalid": "Indtast din adgangskode",
 	"login.failed": "Login fejlede. Ukorrekt email eller adgangskode.",
 	"login.successTitle": "Succes",
 	"login.successMessage": "Velkommen {email}!",
