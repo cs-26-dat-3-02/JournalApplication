@@ -47,7 +47,7 @@ async function openNote(page: Page, date: string) {
  * approved notes, so "3 noteringer" is expected. Draft note 4 must not count.
  */
 test("shows the combined journal", async ({ page }) => {
-	await page.goto("/");
+	await logIn(page);
 	await expect(page.getByText("Subjektiv · samlet tekst")).toBeVisible();
 	await expect(page.getByText("3 noteringer")).toBeVisible();
 });
