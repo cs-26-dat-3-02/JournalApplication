@@ -45,6 +45,8 @@ public class AccessControl {
 				registerRequest.firstName(),
 				registerRequest.lastName(), registerRequest.address(), registerRequest.phone(),
 				registerRequest.dateOfBirth());
+		if (registerRequest.role() == null || registerRequest.role() == UserAccount.Role.SYSTEM_ADMIN)
+			throw new IllegalArgumentException("Role not allowed");
 
 		UserAccount fetchedUser = userRepository.findByEmail(userData.getEmail())
 				.orElseThrow(() -> new IllegalArgumentException("User credentials are incorrect"));
