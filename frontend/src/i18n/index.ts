@@ -34,7 +34,7 @@ export function getLanguage(): Language {
 export function setLanguage(language: Language): void {
 	if (language === currentLanguage) return;
 	currentLanguage = language;
-	listeners.forEach((listener) => listener(currentLanguage));
+	for (const listener of listeners) listener(currentLanguage);
 }
 
 /** Subscribes to language changes; returns an unsubscribe function. */

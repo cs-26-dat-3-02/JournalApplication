@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView } from "react-native";
-import { styles, colors, radius } from "../../../styles";
+import { colors, styles } from "../../../styles";
 import { logIn } from "../../api/accessControl";
 import { useLanguage, setLanguage, t, type Language } from "../../i18n";
 import StatusMessage from "../../components/StatusMessage";
@@ -17,7 +17,6 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 	const [emailError, setEmailError] = useState<string | null>(null);
 	const [passwordError, setPasswordError] = useState<string | null>(null);
 	const emailRegex = /^(?!.*\.\.)(?!\.)([A-Za-z0-9_+%-]+(?:\.[A-Za-z0-9_+%-]+)*)@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
-	const passwordRegex = /^(?=.*[0-9])(?=.*[A-ZÆØÅ])(?=.*[^a-zA-Z0-9æøåÆØÅ]).{8,}$/;
 	const [statusMessage, setStatusMessage] = useState<{
 		title: string;
 		text: string;
@@ -35,7 +34,7 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 			setEmailError(t("login.emailInvalid"));
 			hasValidationError = true;
 		}
-		if (!password || !passwordRegex.test(password)) {
+		if (!password) {
 			setPasswordError(t("login.passwordInvalid"));
 			hasValidationError = true;
 		}
@@ -46,11 +45,10 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 			setLoading(true);
 			const user = await logIn(trimmedEmail, password);
 			onLoginSuccess?.(user);
-		} catch (error: unknown) {
-			const detail = error instanceof Error ? error.message : "";
+		} catch {
 			setStatusMessage({
 				title: t("login.failed"),
-				text: detail && detail !== t("login.failed") ? detail : "",
+				text: "",
 				variant: "error",
 			});
 		} finally {
