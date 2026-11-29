@@ -44,12 +44,14 @@ public class SecurityConfig {
 	}
 
 	@Bean // only allows api calls to selected endpoints without an active session
+	@Profile("!dev") // dev uses DevSecurityConfig until #21
 	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		http
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/api/user/login").permitAll()
 						.requestMatchers("/api/**").authenticated()
 						.anyRequest().permitAll())
+				.cors(Customizer.withDefaults())
 				.csrf(csrf -> csrf.ignoringRequestMatchers("/api/user/login"));
 		return http.build();
 	}
