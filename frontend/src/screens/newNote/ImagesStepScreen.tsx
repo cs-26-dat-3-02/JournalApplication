@@ -1,3 +1,8 @@
+// The second step of creating a journal note.
+// Allows the practitioner to choose between photos and foot drawings for the top and sole of each foot.
+// Photos are captured using the device's camera and uploaded to the backend.
+// The overview images are saved to the current draft for later annotation
+
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useState } from "react";
 import {
