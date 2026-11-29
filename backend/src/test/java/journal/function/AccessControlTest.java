@@ -152,6 +152,29 @@ class AccessControlTest {
                     () -> accessControl.register(invalid, savedAdmin.getUserData())
             );
         }
+
+        @Test
+        void throwsWhenRegisteringSystemAdmin() {
+            RegisterRequest request = new RegisterRequest(
+                    UserAccount.Role.SYSTEM_ADMIN,
+                    "anna@fodklinik.dk",
+                    "SecurePass123!",
+                    "Anna",
+                    "Hansen",
+                    "Testergade 1",
+                    "12345678",
+                    LocalDate.of(1996, 8, 21),
+                    15
+            );
+
+            IllegalArgumentException ex = assertThrows(
+                    IllegalArgumentException.class,
+                    () -> accessControl.register(request, savedAdmin.getUserData())
+            );
+
+            assertEquals("Role not allowed", ex.getMessage());
+            assertTrue(userRepository.findByEmail("anna@fodklinik.dk").isEmpty());
+        }
     }
 
     @Nested
