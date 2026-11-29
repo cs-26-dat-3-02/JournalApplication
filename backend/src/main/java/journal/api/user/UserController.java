@@ -44,8 +44,8 @@ public class UserController {
 		final UserAccount account; 
 		try {
 			account = getUserAccount(loginRequest);
-		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).header("error", e.getMessage()).build();
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
 
 		if (account == null)
