@@ -49,7 +49,10 @@ export class ApiError extends Error {
  * @throws ApiError if the backend answers with an error status.
  */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-	const res = await fetch(`${base}/api${path}`, init);
+	const res = await fetch(`${base}/api${path}`, {
+		credentials: "include",
+		...init,
+	});
 	if (!res.ok) {
 		const body: { detail?: string } = await res.json().catch(() => ({}));
 		throw new ApiError(res.status, body.detail ?? res.statusText);
@@ -82,7 +85,6 @@ export function get<T>(path: string): Promise<T> {
 export function post<T>(path: string, body: unknown): Promise<T> {
 	return request<T>(path, {
 		method: "POST",
-		credentials: "include",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(body),
 	});
