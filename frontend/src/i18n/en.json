@@ -13,7 +13,7 @@
 	"login.newUser": "New user?",
 	"login.introVideo": "Watch the intro video (4 min)",
 	"login.emailInvalid": "Email doesn't match specifications",
-	"login.passwordInvalid": "Password must be at least 8 characters long and contain at least 1 uppercase letter, 1 number, and 1 special character",
+	"login.passwordInvalid": "Enter your password",
 	"login.failed": "Login failed. Incorrect email address or password.",
 	"login.successTitle": "Success",
 	"login.successMessage": "Welcome {email}!",
