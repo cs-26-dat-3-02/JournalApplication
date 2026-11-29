@@ -358,7 +358,12 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 		<View style={{ flex: 1 }}>
 			<ScrollView style={styles.screen}>
 				<View style={styles.page}>
-					<JournalStepper currentStep={1} />
+					<JournalStepper
+						currentStep={1}
+						onStepPress={() => {
+							//TODO: Implement navigation betweeen journal steps.
+						}}
+					/>
 
 					<View style={styles.flowhead}>
 						<Text style={styles.h1}>Gennemgå sidste konsultation</Text>
@@ -500,6 +505,9 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 				nextLabel="Fortsæt til billeder"
 				onBack={() => {
 					// TODO: Navigation back to patient
+				}}
+				onSkip={() => {
+					// TODO: Navigation will be implemented later.
 				}}
 				onNext={() => {
 					// TODO: Navigation to overview image step

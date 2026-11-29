@@ -292,7 +292,12 @@ export default function ImagesStepScreen({ patientId, noteId }: Props) {
 			>
 				<View style={styles.page}>
 					{/* The stepper */}
-					<JournalStepper currentStep={2} />
+					<JournalStepper
+						currentStep={2}
+						onStepPress={() => {
+							//TODO: Implement navigation betweeen journal steps.
+						}}
+					/>
 
 					<View style={localStyles.header}>
 						<Text style={styles.h1}>Foto eller fodgrafik</Text>
@@ -317,10 +322,13 @@ export default function ImagesStepScreen({ patientId, noteId }: Props) {
 				skipLabel="Spring til journaltekst"
 				nextLabel="Fortsæt til annotering"
 				onBack={() => {
-					Alert.alert("Tilbage", "Tilbage trin tilføjes senere.");
+					// TODO: Navigation will be implemeted later
+				}}
+				onSkip={() => {
+					// TODO: Navigation will be implemeted later
 				}}
 				onNext={() => {
-					Alert.alert("Næste trin", "Næste trin tilføjes senere.");
+					// TODO: Navigation will be implemeted later
 				}}
 			/>
 		</View>
