@@ -188,6 +188,55 @@ class AccessControlTest {
 
             assertEquals(savedAdmin.getId(), loggedIn.getId());
         }
+
+        @Test
+        void throwsWithWrongPassword() {
+            IllegalArgumentException ex = assertThrows(
+                    IllegalArgumentException.class,
+                    () -> accessControl.logIn(new LoginRequest("admin@fodklinik.dk", "WrongPass123!"))
+            );
+
+            assertEquals("Login failed", ex.getMessage());
+        }
+
+        @Test
+        void throwsWithUnknownEmailAndSameMessage() {
+            IllegalArgumentException ex = assertThrows(
+                    IllegalArgumentException.class,
+                    () -> accessControl.logIn(new LoginRequest("missing@fodklinik.dk", "AdminPass123!"))
+            );
+
+            assertEquals("Login failed", ex.getMessage());
+        }
+
+        @Test
+        void throwsWhenPasswordIsNull() {
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> accessControl.logIn(new LoginRequest("admin@fodklinik.dk", null))
+            );
+        }
+
+        @Test
+        void logsInWithPasswordOutsideCurrentPolicy() {
+            UserAccount legacy = userRepository.save(new UserAccount(
+                    savedClinic.getId(),
+                    UserAccount.Role.FCP,
+                    UserAccount.State.ACTIVE,
+                    "legacy@fodklinik.dk",
+                    UserAccount.hashPassword("kort"),
+                    "Gammel",
+                    "Bruger",
+                    "Gammelvej 1",
+                    "12345678",
+                    LocalDate.of(1980, 1, 1),
+                    15,
+                    UserAccount.EmploymentState.EMPLOYED));
+
+            UserAccount loggedIn = accessControl.logIn(new LoginRequest("legacy@fodklinik.dk", "kort"));
+
+            assertEquals(legacy.getId(), loggedIn.getId());
+        }
     }
 
     @Nested
