@@ -10,6 +10,18 @@ import { expect, type Page, test } from "@playwright/test";
 // ---------------------------------------------------------------------------
 
 /**
+ * Logs in as the dev seed's user, which opens the combined journal.
+ *
+ * @param page - The page Playwright gives the test.
+ */
+async function logIn(page: Page) {
+	await page.goto("/");
+	await page.getByPlaceholder("[e-mail]").fill("bruger@kliniknavn.dk");
+	await page.getByPlaceholder("••••••••••••").fill("Test1234!");
+	await page.getByText("Log ind →").click();
+}
+
+/**
  * Opens the journal, switches to the note history and opens the note from
  * `date`, the way a practitioner finds an earlier consultation.
  *
@@ -17,7 +29,7 @@ import { expect, type Page, test } from "@playwright/test";
  * @param date - The note's date as the list shows it, e.g. `"09.10.2026"`.
  */
 async function openNote(page: Page, date: string) {
-	await page.goto("/");
+	await logIn(page);
 	await page.getByRole("tab", { name: "Tidligere noteringer" }).click();
 	await page.getByRole("button", { name: new RegExp(date) }).click();
 }
