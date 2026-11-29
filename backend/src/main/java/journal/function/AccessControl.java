@@ -30,7 +30,8 @@ public class AccessControl {
 	@Transactional(readOnly = true)
 	public UserAccount logIn(LoginRequest loginRequest) {
 		UserAccount.validateEmail(loginRequest.email());
-		UserAccount.validatePassword(loginRequest.password());
+		if (loginRequest.password() == null)
+			throw new IllegalArgumentException("Login failed");
 		UserAccount user = userRepository.findByEmail(loginRequest.email())
 				.orElseThrow(() -> new IllegalArgumentException("Login failed"));
 		if (user.verifyPassword(loginRequest.password()))
