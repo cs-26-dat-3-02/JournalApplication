@@ -17,6 +17,7 @@
 	"login.failed": "Anmeldung fehlgeschlagen. Falsche E-Mail-Adresse oder Passwort.",
 	"login.successTitle": "Erfolg",
 	"login.successMessage": "Willkommen {email}!",
+	"login.clinicLabel": "KLINIK",
 
 	"journalField.subjective": "Subjektiv",
 	"journalField.objective": "Objektiv",

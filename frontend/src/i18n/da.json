@@ -17,6 +17,7 @@
 	"login.failed": "Login fejlede. Ukorrekt email eller adgangskode.",
 	"login.successTitle": "Succes",
 	"login.successMessage": "Velkommen {email}!",
+	"login.clinicLabel": "KLINIK",
 
 	"journalField.subjective": "Subjektiv",
 	"journalField.objective": "Objektiv",

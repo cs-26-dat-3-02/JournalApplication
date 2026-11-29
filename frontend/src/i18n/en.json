@@ -17,6 +17,7 @@
 	"login.failed": "Login failed. Incorrect email address or password.",
 	"login.successTitle": "Success",
 	"login.successMessage": "Welcome {email}!",
+	"login.clinicLabel": "CLINIC",
 
 	"journalField.subjective": "Subjective",
 	"journalField.objective": "Objective",

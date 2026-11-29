@@ -1,6 +1,7 @@
 import da from "./da.json";
 import en from "./en.json";
 import de from "./de.json";
+import { useSyncExternalStore } from "react";
 
 /** Every text key, taken from `da.json`, so a missing or misspelt key fails in `tsc`. */
 export type TextKey = keyof typeof da;
@@ -42,6 +43,10 @@ export function subscribeLanguage(listener: Listener): () => void {
 	return () => {
 		listeners.delete(listener);
 	};
+}
+
+export function useLanguage() {
+	return useSyncExternalStore(subscribeLanguage, getLanguage);
 }
 
 /**
