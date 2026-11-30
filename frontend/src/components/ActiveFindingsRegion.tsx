@@ -12,6 +12,7 @@ import type { patientConsent } from "../screens/patients/PatientOverviewScreen"
 import { formatDate } from "../utils/format"
 import { t } from "../i18n/index"
 import Icon from "./Icon"
+import { get } from "../api/http"
 
 
 // --------------------------------------------------------------------------
@@ -138,8 +139,12 @@ function FindingCard({
 	return (
 		<View style={[styles.card, styles.cardPad, styles.stack, css.card, resolved && css.cardResolved, {width: width}]}>
 			<View style={css.cardHead}>
-				{/* TODO: insert how we render the icons */}
-				<Icon name="edit" size={20}/>
+				{
+				finding.symbolType.icon ?
+				<Image style={{minWidth: "30%", minHeight: "30%", maxWidth: "30%",maxHeight: "30%"}} source={{uri: finding.symbolType.icon}}/>
+				:
+				<Icon name="alert" size={20}/>
+				}
 
 				<View style={css.cardHeadText}>
 					<H3>{finding.symbolType.name}</H3>
