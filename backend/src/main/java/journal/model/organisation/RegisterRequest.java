@@ -2,7 +2,6 @@ package journal.model.organisation;
 import java.time.LocalDate;
 
 public record RegisterRequest(
-        Long clinicId,
         UserAccount.Role role,
         String email,
         String password,
