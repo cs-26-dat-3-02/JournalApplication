@@ -8,7 +8,7 @@ export default function PatientListScreen() {
 				clinicName="Kliniknavn"
 				firstName="Bruger"
 				lastName="Brugersen"
-				role="clinicAdmin"
+				userRole="clinicAdmin"
 				onHomePress={() => console.log("hjem")}
 				onSettingsPress={() => console.log("indstillinger")}
 				onMenuSelect={(item) => console.log(item)}

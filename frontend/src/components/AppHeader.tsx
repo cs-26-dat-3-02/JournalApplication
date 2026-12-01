@@ -10,10 +10,18 @@ import {
 	User,
 	Video,
 } from "lucide-react-native";
-import { useState } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import {
+	Modal,
+	Pressable,
+	StyleSheet,
+	Text,
+	useWindowDimensions,
+	View,
+} from "react-native";
 import { palette, styles } from "../../styles";
 import type { Role } from "../types/organisation";
+import { fullName, initials } from "../utils/format";
 import Logo from "./Logo";
 
 export type HeaderTab = "patient" | "journal" | "newNote";
@@ -22,7 +30,7 @@ type AppHeaderProps = {
 	clinicName: string;
 	firstName: string;
 	lastName: string;
-	role: Role;
+	userRole: Role;
 	onHomePress: () => void;
 	onSettingsPress: () => void;
 	onMenuSelect: (item: ProfileMenuItem) => void;
@@ -40,9 +48,9 @@ const roleLabels: Record<Role, string> = {
 
 /** Menu tabs to pages that requires them */
 const tabs = [
-	{ key: "patient", label: "Patient", Icon: User },
-	{ key: "journal", label: "Samlet journal", Icon: Layers },
-	{ key: "newNote", label: "Ny notering", Icon: Plus },
+	{ key: "patient", label: "Patient", icon: User },
+	{ key: "journal", label: "Samlet journal", icon: Layers },
+	{ key: "newNote", label: "Ny notering", icon: Plus },
 ] as const;
 
 /** Profile menu items. */
@@ -55,17 +63,17 @@ export type ProfileMenuItem =
 
 /** Profile menu items above the divider with icons. */
 const menuItems = [
-	{ key: "profile", label: "Min profil", Icon: User },
-	{ key: "activity", label: "Min aktivitet", Icon: History },
-	{ key: "preferences", label: "Præferencer", Icon: Eye },
-	{ key: "help", label: "Hjælp og introvideo", Icon: Video },
+	{ key: "profile", label: "Min profil", icon: User },
+	{ key: "activity", label: "Min aktivitet", icon: History },
+	{ key: "preferences", label: "Præferencer", icon: Eye },
+	{ key: "help", label: "Hjælp og introvideo", icon: Video },
 ] as const;
 
 /**
  Example on how to use the header on pages
  * @example
  * <AppHeader
- * 	clinicName="Fodklinikken" firstName="Bruger" lastName="Brugersen" role="clinicAdmin"
+ * 	clinicName="Fodklinikken" firstName="Bruger" lastName="Brugersen" userRole="clinicAdmin"
  * 	onHomePress={...} onSettingsPress={...} onMenuSelect={(item) => ...}
  * 	activeTab="patient" onTabPress={(tab) => ...}
  * />
@@ -74,7 +82,7 @@ export default function AppHeader({
 	clinicName,
 	firstName,
 	lastName,
-	role,
+	userRole,
 	onHomePress,
 	onSettingsPress,
 	onMenuSelect,
@@ -82,9 +90,24 @@ export default function AppHeader({
 	onTabPress,
 	settingsActive,
 }: AppHeaderProps) {
-	const initials = firstName[0] + lastName[0];
-	const fullName = `${firstName} ${lastName}`;
+	const name = fullName({ firstName, lastName });
+	const userInitials = initials({ firstName, lastName });
 	const [menuOpen, setMenuOpen] = useState(false);
+	/** Where the menu opens, measured from the profile button so it fits any screen. */
+	const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 });
+	const profileRef = useRef<View>(null);
+	const { width } = useWindowDimensions();
+
+	/** Measures the profile button on screen and opens the menu right below it. */
+	function openMenu() {
+		profileRef.current?.measureInWindow((x, y, buttonWidth, buttonHeight) => {
+			setMenuPosition({
+				top: y + buttonHeight,
+				right: width - (x + buttonWidth),
+			});
+			setMenuOpen(true);
+		});
+	}
 
 	/** Closes the menu and reports the chosen item to the screen. */
 	function selectItem(item: ProfileMenuItem) {
@@ -108,16 +131,13 @@ export default function AppHeader({
 			</Pressable>
 			{activeTab && (
 				<View style={[styles.seg, { alignSelf: "center" }]}>
-					{tabs.map(({ key, label, Icon }) => {
+					{tabs.map(({ key, label, icon: Icon }) => {
 						const isActive = key === activeTab;
-						let color;
-						if (isActive) {
-							color = palette.black;
-						} else if (key === "newNote") {
-							color = palette.orangeDeep;
-						} else {
-							color = palette.ink;
-						}
+						const color = isActive
+							? palette.black
+							: key === "newNote"
+								? palette.orangeDeep
+								: palette.ink;
 						return (
 							<Pressable
 								style={({ hovered, pressed }) => [
@@ -166,20 +186,21 @@ export default function AppHeader({
 						color={settingsActive ? palette.orangeDeep : palette.ink}
 					/>
 				</Pressable>
-				<View style={{ position: "relative" }}>
+				<View>
 					<Pressable
+						ref={profileRef}
 						style={({ hovered }) => [
 							styles.profileBtn,
 							(hovered || menuOpen) && styles.iconBtnPressed,
 						]}
-						onPress={() => setMenuOpen(!menuOpen)}
+						onPress={openMenu}
 					>
 						<View style={styles.avatar}>
-							<Text style={styles.avatarText}>{initials}</Text>
+							<Text style={styles.avatarText}>{userInitials}</Text>
 						</View>
 						<View>
-							<Text style={styles.menuProfileName}>{fullName}</Text>
-							<Text style={styles.menuProfileRole}>{roleLabels[role]}</Text>
+							<Text style={styles.menuProfileName}>{name}</Text>
+							<Text style={styles.menuProfileRole}>{roleLabels[userRole]}</Text>
 						</View>
 						<ChevronDown size={16} color={palette.ink} />
 					</Pressable>
@@ -194,20 +215,20 @@ export default function AppHeader({
 							style={StyleSheet.absoluteFill}
 							onPress={() => setMenuOpen(false)}
 						/>
-						<View style={[styles.menu, { top: 60, right: 24 }]}>
+						<View style={[styles.menu, menuPosition]}>
 							<View style={styles.menuHead}>
 								<View style={styles.avatar}>
-									<Text style={styles.avatarText}>{initials}</Text>
+									<Text style={styles.avatarText}>{userInitials}</Text>
 								</View>
 								<View>
-									<Text style={styles.menuHeadName}>{fullName}</Text>
+									<Text style={styles.menuHeadName}>{name}</Text>
 									<Text style={styles.menuHeadSub}>
-										{roleLabels[role]} · {clinicName}
+										{roleLabels[userRole]} · {clinicName}
 									</Text>
 								</View>
 							</View>
 							<View style={styles.divider} />
-							{menuItems.map(({ key, label, Icon }) => (
+							{menuItems.map(({ key, label, icon: Icon }) => (
 								<Pressable
 									key={key}
 									style={({ hovered, pressed }) => [
