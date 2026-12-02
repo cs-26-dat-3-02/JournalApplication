@@ -1,27 +1,25 @@
-import type { UserAccount } from "../types/organisation";
+import { post } from "./http";
+import type { UserData } from "../types/organisation";
 
-export async function logIn(
-	email: string,
-	password: string,
-): Promise<UserAccount> {
-	throw new Error("Not implemented");
+export async function logIn(email: string, password: string,): Promise<UserData> {
+    return await post<UserData>("/user/login", {email, password})
 }
 
 export async function logOut(): Promise<void> {
-	throw new Error("Not implemented");
+    throw new Error("Not implemented");
 }
 
 export async function lockScreen(): Promise<void> {
-	throw new Error("Not implemented");
+    throw new Error("Not implemented");
 }
 
 export async function unlock(password: string): Promise<boolean> {
-	throw new Error("Not implemented");
+    throw new Error("Not implemented");
 }
 
 export async function acceptInvitation(
-	token: string,
-	password: string,
-): Promise<UserAccount> {
-	throw new Error("Not implemented");
+    token: string,
+    password: string,
+): Promise<UserData> {
+    throw new Error("Not implemented");
 }

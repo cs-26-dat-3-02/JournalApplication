@@ -1106,6 +1106,116 @@ export const styles = StyleSheet.create({
 		color: colors.textInverse,
 		opacity: 0.85,
 	},
+	/** Wrapper that floats a `StatusMessage` banner near the top of a screen. */
+	statusOverlay: {
+		position: "absolute",
+		top: 16,
+		left: 16,
+		right: 16,
+		zIndex: 50,
+		alignItems: "center",
+	},
+
+	// Split layout & centered forms
+
+	/** Left column in a split-screen layout with a soft surface and right border. */
+	splitLeft: {
+		flex: 1,
+		backgroundColor: colors.surfaceSoft,
+		padding: 32,
+		justifyContent: "space-between",
+		borderRightWidth: 1,
+		borderRightColor: colors.border,
+	},
+	/** Wider right column in a split-screen layout. */
+	splitRight: {
+		flex: 1.3,
+	},
+	/** Scrollable container that centers form content vertically and horizontally. */
+	centeredFormScroll: {
+		padding: 40,
+		justifyContent: "center",
+		alignItems: "center",
+		flexGrow: 1,
+	},
+	/** Constrains a form or card group to a comfortable max width. */
+	formBox: {
+		width: "100%",
+		maxWidth: 380,
+	},
+
+	// Icons & badges
+
+	/** Small circular badge for an icon or logo mark. */
+	iconCircle: {
+		width: 36,
+		height: 36,
+		borderRadius: radius.pill,
+		backgroundColor: colors.accentSoft,
+		justifyContent: "center",
+		alignItems: "center",
+		overflow: "hidden",
+	},
+	/** Image fill inside `iconCircle` or `iconBox` when a logo asset is rendered. */
+	iconImage: {
+		width: "100%",
+		height: "100%",
+	},
+	/** Text inside `iconCircle`, e.g. an italicized "i". */
+	iconCircleText: {
+		color: colors.textAccent,
+		fontStyle: "italic",
+		fontWeight: "700",
+	},
+	/** Rounded square icon container with right spacing before text. */
+	iconBox: {
+		width: 40,
+		height: 40,
+		backgroundColor: colors.surfaceSoft,
+		borderRadius: radius.sm,
+		justifyContent: "center",
+		alignItems: "center",
+		marginRight: 14,
+	},
+	/** Emoji or icon glyph inside `iconBox`. */
+	iconBoxEmoji: {
+		fontSize: 20,
+	},
+
+	// Language switcher
+
+	/** Pill button for selecting a language. */
+	langBtn: {
+		paddingVertical: 6,
+		paddingHorizontal: 12,
+		borderRadius: radius.sm,
+		backgroundColor: colors.surface,
+		borderWidth: 1,
+		borderColor: colors.borderStrong,
+	},
+	/** Add to `langBtn` for the currently active language. */
+	langBtnActive: {
+		backgroundColor: colors.accentSoft,
+		borderColor: colors.accent,
+	},
+	/** Label text inside `langBtn`. */
+	langText: {
+		color: colors.textMuted,
+		fontSize: 12,
+		fontWeight: "700",
+	},
+	/** Add to `langText` when `langBtn` is active. */
+	langTextActive: {
+		color: colors.textAccent,
+	},
+
+	// Form validation
+
+	/** Inline validation error message below a form field. */
+	fieldError: {
+		color: colors.textAccent,
+		marginTop: 6,
+	},
 
 	// Notice and empty state
 

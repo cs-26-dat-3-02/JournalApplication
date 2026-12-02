@@ -9,6 +9,7 @@ import type {
 } from "../types/organisation";
 import { get, post } from "./http";
 
+/** What a data export can contain, chosen when the patient asks for their data. */
 export type ExportContent =
 	| "masterAndHealthData"
 	| "journalNotes"
@@ -57,12 +58,18 @@ export async function searchPatient(
 	query: string,
 	filter: PatientFilter,
 ): Promise<Patient[]> {
+	// TODO: #23 (overview)
 	throw new Error("Not implemented");
 }
 
-export async function getPatientOverview(
-	patientId: Id,
-): Promise<PatientOverview> {
+/**
+ * Fetches everything the journal screen shows about the patient in one call.
+ *
+ * @param patientId - The patient to fetch.
+ * @returns The patient, the important health entries, the active findings and
+ * every note.
+ */
+export function getPatientOverview(patientId: Id): Promise<PatientOverview> {
 	return get(`/patients/${patientId}/overview`);
 }
 
