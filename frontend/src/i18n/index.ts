@@ -1,0 +1,82 @@
+import da from "./da.json";
+import en from "./en.json";
+import de from "./de.json";
+import { useSyncExternalStore } from "react";
+
+/** Every text key, taken from `da.json`, so a missing or misspelt key fails in `tsc`. */
+export type TextKey = keyof typeof da;
+
+/** `K` without `_one`, or `never` if `K` does not end in `_one`. */
+type WithoutOne<K> = K extends `${infer B}_one` ? B : never;
+
+/** The keys that have a `_one` and an `_other` form, without the suffix. */
+export type PluralKey = WithoutOne<TextKey>;
+
+export type TextParams = Record<string, string | number>;
+
+export type Language = "da" | "en" | "de";
+
+type Listener = (language: Language) => void;
+
+const dictionaries: Record<Language, Record<TextKey, string>> = {
+	da, en, de,
+};
+
+let currentLanguage: Language = "da";
+const listeners = new Set<Listener>();
+
+/** Returns the active UI language code. */
+export function getLanguage(): Language {
+	return currentLanguage;
+}
+
+/** Updates the active UI language and notifies any subscribers. */
+export function setLanguage(language: Language): void {
+	if (language === currentLanguage) return;
+	currentLanguage = language;
+	for (const listener of listeners) listener(currentLanguage);
+}
+
+/** Subscribes to language changes; returns an unsubscribe function. */
+export function subscribeLanguage(listener: Listener): () => void {
+	listeners.add(listener);
+	return () => {
+		listeners.delete(listener);
+	};
+}
+
+export function useLanguage() {
+	return useSyncExternalStore(subscribeLanguage, getLanguage);
+}
+
+/**
+ * Looks up a text shown in the app using the currently selected language.
+ *
+ * @param key - The text's key in `da.json`, e.g. `"note.save"`.
+ * @param params - Values for the `{name}` placeholders in the text.
+ * @returns The text with the placeholders filled in.
+ */
+export function t(key: TextKey, params: TextParams = {}): string {
+	const template =
+		dictionaries[currentLanguage][key] ?? dictionaries.da[key] ?? key;
+	return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+		name in params ? String(params[name]) : match,
+	);
+}
+
+/**
+ * Looks up a text that depends on a count, e.g. `1 notering` or `3 noteringer`.
+ *
+ * @param key - The key without `_one` or `_other`, e.g. `"combined.count"`.
+ * @param count - The count, also put into the text as `{count}`.
+ * @param params - Values for the other placeholders in the text.
+ * @returns The `_one` text when `count` is 1, otherwise the `_other` text.
+ */
+export function tn(
+	key: PluralKey,
+	count: number,
+	params: TextParams = {},
+): string {
+	const form = count === 1 ? "one" : "other";
+	return t(`${key}_${form}` as TextKey, { ...params, count });
+}

@@ -1,8 +1,18 @@
 package journal.model.finding;
 
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import journal.model.FileReference;
 
-/* Predefined symbol from the journal card. It describes what all findings of that type have in common. */
+/** A kind of finding, e.g. a hard corn, with the icon it is marked with. */
+@Entity
 public class SymbolType {
 
 	public enum Category {
@@ -11,14 +21,25 @@ public class SymbolType {
 		OTHER
 	}
 
-	private final String name;
-	private final Category category;
-	private final FileReference icon;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-	public SymbolType(String name, Category category, FileReference icon) {
-		this.name = name;
-		this.category = category;
-		this.icon = icon;
+	@Column(nullable = false)
+	private String name;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private Category category;
+
+	@Embedded
+	@AttributeOverride(name = "path", column = @Column(name = "icon_path"))
+	private FileReference icon;
+
+	protected SymbolType() {}
+
+	public Long getId() {
+		return id;
 	}
 
 	public String getName() {
@@ -33,4 +54,3 @@ public class SymbolType {
 		return icon;
 	}
 }
-

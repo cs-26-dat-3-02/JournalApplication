@@ -1,42 +1,44 @@
 package journal.model.foot;
 
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import journal.model.FileReference;
 import journal.model.View;
-import journal.model.journal.JournalNote;
 
-/** The image of one foot and view that findings are maked on. Without a photo, the drawing of the foot is shown. **/
+/** A photo of a whole foot from one view. Findings are marked on it. */
+@Entity
 public class OverviewImage extends Image {
 
-	private final View view;
-	private final Foot foot;
-	private final JournalNote note;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private View view;
+
+	@Embedded
+	@AttributeOverride(name = "path", column = @Column(name = "photo_path"))
 	private FileReference photo;
 
-	public OverviewImage(JournalNote note, Foot foot, View view, FileReference photo) {
-		this.note = note;
-		this.foot = foot;
-		this.view = view;
-		this.photo = photo;
-	}
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "foot_id")
+	private Foot foot;
 
-	public JournalNote getNote() {
-		return note;
-	}
-
-	public Foot getFoot() {
-		return foot;
-	}
+	protected OverviewImage() {}
 
 	public View getView() {
 		return view;
 	}
 
-	/* The photo, or null when the drawing of the foot is used. */
 	public FileReference getPhoto() {
 		return photo;
 	}
 
-	public void replacePhoto(FileReference photo) {
-		this.photo = photo;
+	public Foot getFoot() {
+		return foot;
 	}
 }

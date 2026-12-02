@@ -1,11 +1,20 @@
 package journal.model.foot;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import java.util.ArrayList;
 import java.util.List;
 import journal.model.View;
 import journal.model.finding.Finding;
 
-/** One of the patient's two feet. **/
+/** One of a patient's feet. Every finding belongs to a foot. */
+@Entity
 public class Foot {
 
 	public enum Side {
@@ -13,34 +22,35 @@ public class Foot {
 		RIGHT
 	}
 
-	// Left or right.
-	private final Side side;
-	// All findings on this foot, both top and sole.
-	private final List<Finding> findings = new ArrayList<>();
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-	public Foot(Side side) {
-		this.side = side;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false)
+	private Side side;
+
+	@OneToMany(mappedBy = "foot")
+	private List<Finding> findings = new ArrayList<>();
+
+	protected Foot() {}
+
+	public Long getId() {
+		return id;
 	}
 
 	public Side getSide() {
 		return side;
 	}
 
-	/* Called when a finding is first registered. (see registerFinding) */
-	public void addFinding(Finding finding) {
-		findings.add(finding);
+	public List<Finding> getFindings() {
+		return List.copyOf(findings);
 	}
 
-	/* Takes the finding off the foot. */
-	public void removeFinding(Finding finding) {
-		findings.remove(finding);
-	}
-
-	/* The findings that are still active for one view. Step 3 uses this to show what is "Mangler her" 
-	   on the picture and under "Andre steder på fødderne". Resolved findings are left out. */
+	/** The active findings seen from {@code view}. */
 	public List<Finding> getActiveFindings(View view) {
 		return findings.stream()
-			.filter(finding -> finding.getState() == Finding.State.ACTIVE && finding.getView() == view)
-			.toList();
+				.filter(f -> f.getState() == Finding.State.ACTIVE && f.getView() == view)
+				.toList();
 	}
 }
