@@ -93,10 +93,10 @@ public class Patient extends Person {
 		this.clinic = patient.clinic;
 		this.state = patient.state;
 		this.createdDate = patient.createdDate;
-		this.shortDescription = patient.shortDescription;
-		this.occupation = patient.occupation;
-		this.naturalRemedies = patient.naturalRemedies;
-		this.other = patient.other;
+		this.shortDescription = patient.shortDescription.trim();
+		this.occupation = patient.occupation.trim();
+		this.naturalRemedies = patient.naturalRemedies.trim();
+		this.other = patient.other.trim();
 		this.consentDate = patient.consentDate;
 		this.consentSignature = patient.consentSignature;
 		this.consentLanguage = patient.consentLanguage;
@@ -108,7 +108,7 @@ public class Patient extends Person {
 	public Patient(Clinic clinic, String firstName, String phone, String description) {
 		super(firstName, phone);
 		this.clinic = clinic;
-		this.shortDescription = description;
+		this.shortDescription = description.trim();
 		this.state = State.PENDING;
 		this.createdDate = LocalDate.now();
 	}
@@ -167,22 +167,21 @@ public class Patient extends Person {
 	public void registerConsent(FileReference signature, Language language, PatientData data) {
 		this.consentSignature = signature;
 		this.consentLanguage = language;
-		this.consentDate = signature != null ? LocalDate.now() : null;
+		this.consentDate = LocalDate.now();
+		this.state = State.ACTIVE;
+		updateMasterData(data);
+	}
 
-		// withdrawn
-		if (signature == null) {
-			this.occupation = null;
-			this.naturalRemedies = null;
-			this.other = null;
-			this.healthEntries = null;
-			this.state = State.PENDING;
-			this.log = null;
-			this.feet = null;
-			this.journalNotes = null;
-		}
-
-		// TODO: #28 (patient-rediger)
-		throw new UnsupportedOperationException("Not implemented");
+	public void withdrawConsent() {
+		this.consentSignature = null;
+		this.consentLanguage = null;
+		this.consentDate = null;
+		this.state = State.PENDING;
+		this.occupation = null;
+		this.naturalRemedies = null;
+		this.other = null;
+		this.healthEntries.clear();
+		this.feet.clear();
 	}
 
 	public void updateMasterData(PatientData data) {
