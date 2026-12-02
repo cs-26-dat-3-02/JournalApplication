@@ -30,12 +30,14 @@ public abstract class Person {
 
 	// Purpose: copy
 	public Person(Person person) {
+		this.id = person.id;
 		this.firstName = person.firstName;
 		this.lastName = person.lastName;
 
 		this.phone = person.phone;
 		this.email = person.email;
 		this.address = person.address;
+		this.dateOfBirth = person.dateOfBirth;
 	}
 
 	public Person(String firstName, String phone) {
