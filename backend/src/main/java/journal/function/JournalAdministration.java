@@ -4,7 +4,6 @@ import java.util.List;
 import journal.model.FileReference;
 import journal.model.JournalField;
 import journal.model.View;
-import journal.model.finding.FindingRegistration;
 import journal.model.foot.Foot;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.Correction;
@@ -57,13 +56,7 @@ public class JournalAdministration {
 	/* Deletes the draft with its images and the findings first registered in it. Earlier findings are kept. */
 	@Transactional 
 	public void discardDraft(JournalNote note) {
-		if (!note.isDraft()) {
-			throw new IllegalStateException("Only a draft can be discarded");
-		}
-		for (FindingRegistration registration : note.getRegistrations()) {
-			note.removeRegistration(registration);
-		}
-		note.getPatient().removeJournalNote(note);
+		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	@Transactional 

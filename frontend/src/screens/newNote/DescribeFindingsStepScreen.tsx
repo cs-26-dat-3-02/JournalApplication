@@ -250,7 +250,7 @@ export default function DescribeFindingsStepScreen({
 											]}
 										>
 											<SymbolIcon
-												iconKey={registration.finding.symbolType.icon}
+												icon={registration.finding.symbolType.icon}
 												size={20}
 											/>
 											<Text style={[styles.text, { fontWeight: "700" }]}>

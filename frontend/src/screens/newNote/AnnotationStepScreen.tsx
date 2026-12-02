@@ -788,8 +788,8 @@ export default function AnnotationStepScreen({
 									>
 										<SymbolIcon
 											icon={registration.finding.symbolType.icon}
-											color={resolved ? colors.textMuted : colors.textAccent}
 											size={28}
+											resolved={resolved}
 										/>
 										<View style={{ flex: 1 }}>
 											<Text style={[styles.text, { fontWeight: "700" }]}>

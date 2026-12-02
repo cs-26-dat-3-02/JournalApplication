@@ -13,7 +13,6 @@ import { composeJournalText, editDraftText } from "../../api/journalAdministrati
 import type { JournalField } from "../../types/common";
 import type { JournalNote } from "../../types/journal";
 import type { Patient } from "../../types/organisation";
-import { footDrawing } from "./footDrawing";
 import { fileUrl } from "../../api/http";
 import { 
 	PageHead,
@@ -21,6 +20,7 @@ import {
 	UiIcon,
 } from "./newNoteParts";
 import SymbolIcon from "../../components/SymbolIcon";
+import { footDrawing } from "../../assets/feet";
 
 interface JournalTextStepScreenProps {
 	patient: Patient;
