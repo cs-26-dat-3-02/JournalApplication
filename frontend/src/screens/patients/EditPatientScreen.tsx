@@ -54,7 +54,7 @@ function toMasterForm(p: Patient): MasterForm {
 	return {
 		firstName: p.firstName,
 		lastName: p.lastName,
-		dateOfBirth: formatDate(p.dateOfBirth),
+		dateOfBirth: p.dateOfBirth ? formatDate(p.dateOfBirth) : "",
 		phone: p.phone,
 		email: p.email,
 		occupation: p.occupation,
@@ -300,8 +300,8 @@ function EditPatientContent({
 					{/* Healthdata */}
 					<Card>
 						<CardHead>
-							<H3>{t("editPatient.mastertdata")}</H3>
-							<Text style={[styles.xs, css.cardHint]}>{t("editPatient.mastertdataHint")}</Text>
+							<H3>{t("editPatient.healthdata")}</H3>
+							<Text style={[styles.xs, css.cardHint]}>{t("editPatient.healthdataHint")}</Text>
 						</CardHead>
 
 						<CardBody>

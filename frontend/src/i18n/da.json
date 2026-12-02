@@ -123,6 +123,8 @@
 	"editPatient.subtitle": "Ændringer gemmes med dato og dit navn.",
 	"editPatient.mastertdata": "Stamdata",
 	"editPatient.mastertdataHint": "Klientens stamdata",
+	"editPatient.healthdata": "Sundhedsdata",
+	"editPatient.healthdataHint": "Klientens sundhedsdata",
 	"editPatient.newRowHint": "Et nyt felt kommer frem, når du skriver. Markér “Vigtig” for at vise det øverst på journalen.",
 	"editPatient.saveError": "Kunne ikke gemme. Prøv igen.",
 	"editPatient.save": "Gemt",

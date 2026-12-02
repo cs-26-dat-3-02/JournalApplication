@@ -76,7 +76,7 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 
 	const [exportModal, setExportModal] = useState(false);
 	const [exportContains, setExportContent] = useState<ExportContains>({contents: [], format: "pdf"});
-	const [exportFailed, setExportFailed] = useState(true);
+	const [exportFailed, setExportFailed] = useState(false);
 	const [exportedData, setExportedData] = useState<FileReference | null>(null);
 
 
@@ -85,8 +85,9 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 			const patient = await getPatientOverview(patientId);
 			setPatientOverview(patient);
 
-			if ((patient.patient.consentSignature ?? patient.patient.consentDate)?.trim() !== "")
-				setConsnet("Consented");
+
+			if (patient.patient.state == "active")
+					setConsnet("Consented");
 
 			const clinic = await getClinicOverview(clinicId);
 			setClinicOverview(clinic);
@@ -94,7 +95,7 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 		} catch {
 			setError(true);
 		}
-	}, [patientId]);
+	}, [patientId, clinicId]);
 
 	useEffect(() => {
 		load();
@@ -103,14 +104,14 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 	const handleExportData = async (patientId: Id, data: ExportContains) => {
 
 			try {
-				setExportFailed(true);
+				setExportFailed(false);
 
 				const file = await exportPersonalData(patientId, data.contents, data.format);
 				setExportedData(file);
 
 				/* TODO: what to do with a file refrence */
 			} catch {
-			setExportFailed(false);
+			setExportFailed(true);
 
 			}
 		};
@@ -165,7 +166,7 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 					<View style={[css.sidebar, styles.stack]}>
 						<MasterDataCard patient={patientOverview.patient} consent={consent} onEditPress={() => setPatientOverviewScreen("Edit")}/>
 						<HealthDataCard patient={patientOverview.patient} consent={consent} lastUpdatedAt={formatDate(patientOverview.patient.lastActivity)} onEditPress={() => setPatientOverviewScreen("Edit")}/>
-						<ConsentCard consent={consent} signedAt="12.01.2000" retentionYears={clinicOverview.retentionPeriod} onEditPress={() => setPatientOverviewScreen("Edit")} onExportPress={() => setExportModal(true)}/>
+						<ConsentCard consent={consent} signedAt={patientOverview.patient.consentDate as string} retentionYears={clinicOverview.retentionPeriod} onEditPress={() => setPatientOverviewScreen("Edit")} onExportPress={() => setExportModal(true)}/>
 					</View>
 					<View style={[css.content, styles.stack]}>
 						<ShortDescriptionCard mode={consent} description={patientOverview.patient.shortDescription} lastActivity={patientOverview.patient.lastActivity} />
@@ -231,7 +232,7 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 						/>
 
 						<CheckBox
-						label={t("patientOverview.exportDataNote")}
+						label={t("patientOverview.exportDataConsent")}
 						onChecked={() => setExportContent({...exportContains, contents: toggleElement(exportContains.contents, "consent") })}
 						isChecked={exportContains.contents.indexOf("consent") > -1}
 						/>
@@ -311,13 +312,11 @@ function incrementDateString(date: string, add: number){
 
 function toggleElement<T>(arr: T[], key: T): any[]{
 	let present = arr.indexOf(key);
-	if (present != -1) return [...arr, key];
+	if (present === -1) return [...arr, key];
 	return [...arr.filter((e,i)=> i != present)];
 }
 
 function CheckBox({label, onChecked, isChecked}:CheckBoxProps){
-	let checked = isChecked ? null : true;
-
 	return (
 						<Pressable
 							accessibilityRole="checkbox"
@@ -325,8 +324,8 @@ function CheckBox({label, onChecked, isChecked}:CheckBoxProps){
 							style={styles.check}
 						>
 							{
-							<View style={[styles.checkBox, checked && styles.checkBoxOn]}>
-								{checked &&  <Icon name="check" color={colors.textInverse} size={30}/>}
+							<View style={[styles.checkBox, isChecked && styles.checkBoxOn]}>
+								{isChecked &&  <Icon name="check" color={colors.textInverse} size={30}/>}
 							</View>
 							}
 							<H3 style={styles.checkText}>{label}</H3>

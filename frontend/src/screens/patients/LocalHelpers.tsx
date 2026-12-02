@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { t } from "../../i18n";
-import { PatientData, HealthCategory, HealthEntry } from "../../types/organisation";
+import { PatientData, HealthCategory, HealthEntry, HealthEntryInput } from "../../types/organisation";
 import { useState } from "react";
 import { validateBigtext, validateName } from "../../utils/validation";
 import Icon from "../../components/Icon";
@@ -89,14 +89,13 @@ export const CATEGORIES: {
   },
 ]
 
-export function collectEntries(drafts: Drafts): HealthEntry[] {
-  let tempId = -1;
+export function collectEntries(drafts: Drafts): HealthEntryInput[] {
 
   return CATEGORIES.flatMap(({ category }) =>
     drafts[category]
       .filter((d) => d.name.trim() !== "")
       .map((d) => ({
-        id: d.id ?? tempId--,
+        id: d.id,
         category,
         name: d.name.trim(),
         description: d.description.trim(),

@@ -57,7 +57,7 @@ export function MasterDataCard({ patient, consent, onEditPress, style }: Stamdat
 			{ key: "email", showNoConsent: false, label: t("masterDataCard.email"), value: orDash(patient.email) },
 			{ key: "address", showNoConsent: false, label: t("masterDataCard.address"), value: orDash(patient.address), },
 			{ key: "occupation", showNoConsent: false, label: t("masterDataCard.occupation"), value: orDash(patient.occupation) },
-			{ key: "birthDate", showNoConsent: false, label: t("masterDataCard.birthDate"), value: orDash(formatDate(patient.dateOfBirth)) },
+			{ key: "birthDate", showNoConsent: false, label: t("masterDataCard.birthDate"), value: patient.dateOfBirth ? orDash(formatDate(patient.dateOfBirth)) : "" },
 		],
 		[patient],
 	);

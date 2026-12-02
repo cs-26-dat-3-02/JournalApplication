@@ -104,6 +104,8 @@ export interface HealthEntry {
 	important: boolean;
 }
 
+export type HealthEntryInput = Omit<HealthEntry, "id"> & { id?: Id };
+
 export type LogAction = "created" | "updated" | "consentGiven" | "exported";
 
 /** A change to a patient's data, kept so it can be documented who did what. */

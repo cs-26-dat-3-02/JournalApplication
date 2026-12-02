@@ -1,6 +1,7 @@
 import type { FileReference, Id, ImageFile, Language } from "../types/common";
 import type {
 	HealthEntry,
+	HealthEntryInput,
 	Patient,
 	PatientData,
 	PatientFilter,
@@ -32,7 +33,7 @@ export async function registerConsent(
 	data: PatientData,
 ): Promise<void> {
 
-	return post(`/patients/${patientId}/consent`, {patientId, signature, language, data});
+	return post(`/patients/${patientId}/consentRegistration`, {patientId, signature, language, data});
 }
 
 export async function updateMasterData(
@@ -45,7 +46,7 @@ export async function updateMasterData(
 
 export async function updatePatientHealthData(
 	patientId: Id,
-	entries: HealthEntry[],
+	entries: HealthEntryInput[],
 ): Promise<void> {
 
 	return post(`/patients/${patientId}/health`, {patientId, entries});
@@ -74,7 +75,7 @@ export async function exportPersonalData(
 }
 
 export async function withdrawConsent(patientId: Id): Promise<void> {
-	return post(`/patients/${patientId}/consent`, {patientId});
+	return post(`/patients/${patientId}/consentWithdrawal`, {patientId});
 }
 
 export async function deletePatient(

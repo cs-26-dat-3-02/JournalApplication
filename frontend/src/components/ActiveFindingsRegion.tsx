@@ -12,7 +12,7 @@ import type { patientConsent } from "../screens/patients/PatientOverviewScreen"
 import { formatDate } from "../utils/format"
 import { t } from "../i18n/index"
 import Icon from "./Icon"
-import { get } from "../api/http"
+import { fileUrl, get } from "../api/http"
 
 
 // --------------------------------------------------------------------------
@@ -32,6 +32,7 @@ export interface ActiveFindingsProps {
 // --------------------------------------------------------------------------
 
 export function ActiveFindingsRegion({ journalHistory, consent: consent, onFindingPress, style }: ActiveFindingsProps) {
+	const [resolvedOpen, setResolvedOpen] = useState(true);
 
 	if (consent === "NoConsent") {
 		return (
@@ -41,7 +42,6 @@ export function ActiveFindingsRegion({ journalHistory, consent: consent, onFindi
 		);
 	}
 
-	const [resolvedOpen, setResolvedOpen] = useState(true);
 
 	const notes = journalHistory ?? [];
 
@@ -141,7 +141,7 @@ function FindingCard({
 			<View style={css.cardHead}>
 				{
 				finding.symbolType.icon ?
-				<Image style={{minWidth: "30%", minHeight: "30%", maxWidth: "30%",maxHeight: "30%"}} source={{uri: finding.symbolType.icon}}/>
+				<Image style={{minWidth: "30%", minHeight: "30%", maxWidth: "30%",maxHeight: "30%"}} source={{uri: fileUrl(finding.symbolType.icon)}}/>
 				:
 				<Icon name="alert" size={20}/>
 				}
