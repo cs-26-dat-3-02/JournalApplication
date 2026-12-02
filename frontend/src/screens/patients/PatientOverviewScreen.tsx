@@ -8,8 +8,6 @@ import { ExportContent, ExportFormat, exportPersonalData, getPatientOverview } f
 import { PatientOverview } from "../../types/organisation"
 import { FileReference, Id } from "../../types/common";
 import { t } from "../../i18n";
-import { patientPlaceholder, patientOverviewPlaceholder } from "../../Placeholders/Patients"
-import { clinicOverviewPlaceholder } from "../../Placeholders/Clinic"
 
 import { getClinicOverview } from "../../api/clinicAdministration"
 
@@ -17,7 +15,6 @@ import { formatDate } from "../../utils/format"
 import EditPatientScreen from "./EditPatientScreen";
 import { H2, H1, H3 } from "../../components/HTML";
 import Icon from "../../components/Icon";
-// import { DownloadSvg, PlusSvg, CloseCrossSvg, CheckSvg } from "../../components/Svg";
 
 
 
@@ -96,17 +93,6 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 
 		} catch {
 			setError(true);
-
-			//! Testing purposes only
-			setPatientOverview(patientOverviewPlaceholder)
-			setClinicOverview(clinicOverviewPlaceholder);
-
-			setConsnet("Consented");
-			// setMode("NoConsent");
-
-			setError(false);
-			// console.log("Debugging")
-			//!
 		}
 	}, [patientId]);
 

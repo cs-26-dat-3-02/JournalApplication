@@ -15,19 +15,6 @@ import { HealthCategory, HealthEntry, Patient, PatientData } from "../../types/o
 import { createPatient } from "../../api/patientAdministration"
 import { colors, styles } from "../../../styles"
 import { t } from "../../i18n"
-// import {
-// 	ArrowLeftSvg,
-// 	BinSvg,
-// 	CaveSvg,
-// 	CloseCrossSvg,
-// 	DiagnosisSvg,
-// 	FlagSvg,
-// 	InfoSvg,
-// 	LockSvg,
-// 	MedicationSvg,
-// 	PenSvg,
-// 	PhoneSvg,
-// } from "../../components/Svg"
 import { H1, H3 } from "../../components/HTML"
 import { Card, CardBody, CardHead } from "../../components/Card"
 import { Language } from "../../types/common"
