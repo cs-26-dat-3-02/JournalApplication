@@ -31,11 +31,6 @@ public class UserAccount {
 		FORMER
 	}
 
-	public enum EmploymentState {
-		EMPLOYED,
-		FORMER
-	}
-
 	public class UserData {
 		String email;
 		Role role;
