@@ -37,5 +37,5 @@ export default function AppHeader({
 	settingsActive,
 }: AppHeaderProps) {
 
-  return (<View> <Text>Ready for placement</Text></View>);
+  return (<View> <Text>PlaceHolder Header</Text></View>);
 }

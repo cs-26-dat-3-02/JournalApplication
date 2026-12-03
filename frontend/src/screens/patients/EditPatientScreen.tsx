@@ -21,6 +21,7 @@ import { Card, CardBody, CardHead } from "../../components/Card"
 import { collectEntries, CATEGORIES, MasterForm, toPatientData, Draft, Drafts, Field, HealthRow} from "./LocalHelpers"
 import { validateAddress, validateBigtext, validateDate, validateEmail, validateName, validatePhone } from "../../utils/validation"
 import Icon from "../../components/Icon"
+import AppHeader from "../../components/AppHeader"
 
 
 // --------------------------------------------------------------------------
@@ -262,7 +263,12 @@ function EditPatientContent({
 
 	return (
 		<View style={styles.screen}>
-		{/* TODO: insert app header */}
+			{/* TODO: insert app header */}
+			<AppHeader clinicName="PlaceHodler" firstName="So" lastName="Young" role="fcp"
+			onHomePress={()=>{/* Navigate to Home */}}
+			onSettingsPress={()=>{/* Navigate to Settings */}}
+			onMenuSelect={(e)=>{/* Navigate to 'e'' */}}/>
+
 			<ScrollView contentContainerStyle={styles.page}>
 				<View style={[styles.stack, css.column]}>
 					<View>

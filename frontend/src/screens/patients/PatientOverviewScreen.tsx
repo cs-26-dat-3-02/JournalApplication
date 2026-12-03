@@ -142,7 +142,13 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 
 	return (
 		<View style={styles.screen}>
-			 {/* <AppHeader clinicName={clinicOverview.name}  role="fcp"  /> */}
+
+			{/* TODO: insert app header */}
+			<AppHeader clinicName="PlaceHodler" firstName="So" lastName="Young" role="fcp"
+			onHomePress={()=>{/* Navigate to Home */}}
+			onSettingsPress={()=>{/* Navigate to Settings */}}
+			onMenuSelect={(e)=>{/* Navigate to 'e'' */}}/>
+
 			<ScrollView style={styles.page}>
 				{	/*Patient Header */}
 				<View style={[styles.pageHead,{alignItems: "center"}]}>

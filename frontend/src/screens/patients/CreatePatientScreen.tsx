@@ -21,6 +21,7 @@ import { Language } from "../../types/common"
 import { CATEGORIES, toIsoDate, Draft, MasterForm, Field, HealthRow, Input} from "./LocalHelpers"
 import { validateAddress, validateBigtext, validateDate, validateEmail, validateName, validatePhone } from "../../utils/validation"
 import Icon from "../../components/Icon"
+import AppHeader from "../../components/AppHeader"
 
 // --------------------------------------------------------------------------
 // TODO
@@ -171,7 +172,13 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 
 	return (
 		<View style={styles.screen}>
-			{/* TODO: insert app header */}
+
+			{/* TODO: insert app header*/}
+			<AppHeader clinicName="PlaceHodler" firstName="So" lastName="Young" role="fcp"
+			onHomePress={()=>{/* Navigate to Home */}}
+			onSettingsPress={()=>{/* Navigate to Settings */}}
+			onMenuSelect={(e)=>{/* Navigate to 'e'' */}}/>
+
 			<ScrollView contentContainerStyle={styles.page}>
 				<View style={[styles.stack, css.column]}>
 					<View>
