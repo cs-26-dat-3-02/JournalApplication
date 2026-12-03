@@ -1,5 +1,6 @@
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
+import LogInScreen from "./src/screens/login/LogInScreen";
 import FindingDevelopmentScreen from "./src/screens/journal/FindingDevelopmentScreen";
 import JournalScreen, {
 	type JournalMode,
@@ -11,20 +12,25 @@ const patientId: Id = 1;
 
 /** The screen shown. `from` is the note to return to from a finding. */
 type Route =
+	| { screen: "login" }
 	| { screen: "journal"; mode: JournalMode; noteId: Id | null }
 	| { screen: "finding"; findingId: Id; from: Id };
 
 /** Temporary navigation until a navigation library is added. */
 export default function App() {
 	const [route, setRoute] = useState<Route>({
-		screen: "journal",
-		mode: "combined",
-		noteId: null,
+		screen: "login",
 	});
 
 	return (
 		<>
-			{route.screen === "journal" ? (
+			{route.screen === "login" ? (
+				<LogInScreen
+					onLoginSuccess={() =>
+						setRoute({ screen: "journal", mode: "combined", noteId: null })
+					}
+				/>
+			) : route.screen === "journal" ? (
 				<JournalScreen
 					key={`${route.mode}-${route.noteId}`}
 					patientId={patientId}
