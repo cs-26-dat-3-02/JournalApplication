@@ -1,6 +1,5 @@
 package journal.api;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import journal.api.json.JournalNoteJson;
@@ -92,7 +91,7 @@ public class PatientController {
 	@PostMapping("/consentRegistration")
 	public void consentRegistration(@PathVariable long patientId, @RequestBody ConsentRequest body) {
 		var patient = find(patientId);
-
+		// TODO HELP upload file????
 		patient.registerConsent(body.signature, body.language, body.data);
 
 		patients.save(patient);
@@ -103,6 +102,7 @@ public class PatientController {
 		var patient = find(patientId);
 
 		patient.withdrawConsent();
+		// TODO HELP delete file????
 
 		patients.save(patient);
 	}
@@ -118,7 +118,7 @@ public class PatientController {
 		}
 	}
 
-	@PostMapping("/health")
+	@PostMapping("/master")
 	public void updateMasterData(@PathVariable long patientId, @RequestBody PatientData body) {
 		var patient = find(patientId);
 
