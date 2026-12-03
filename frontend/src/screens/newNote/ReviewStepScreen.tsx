@@ -197,6 +197,12 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 	// Keep track of the last successfully saved subjective text.
 	const savedText = useRef("");
 
+	// Keep track of the lastest text entered by the user.
+	const latestText = useRef("");
+
+	// Prevents multiple save requests from running simultaneously.
+	const isSaving = useRef(false);
+
 	// Load the patient overview whenever the patient or journal note changes.
 
 	useEffect(() => {
@@ -229,6 +235,7 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 
 				// Restore the previously saved subjective text and save timestamp.
 				savedText.current = currentNote.subjective ?? "";
+				latestText.current = savedText.current;
 
 				setPatientDescription(savedText.current);
 				setLastSaved(currentNote.lastSaved ?? null);
@@ -260,28 +267,46 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 		// Wait until the journal note has been loaded.
 		if (loading || !overview) return;
 
-		// Avoid unnecessary API requests when the text has not changed.
-		if (patientDescription === savedText.current) return;
+		// Avoid scheduling a save when the text is unchanges and no save request is currently running.
+		if (patientDescription === savedText.current && !isSaving.current) {
+			return;
+		}
 
-		// Debounce the save request to avoid sending a request for every keystroke.
-		const timeout = setTimeout(async () => {
+		async function saveLatestText() {
+			// Only allow one save request at a time.
+			if (isSaving.current) return;
+
+			// Avoid unnecessary API requests when the text has not changed.
+			if (latestText.current === savedText.current) return;
+
+			isSaving.current = true;
 			setSaving(true);
 			setSaveError(null);
 
 			try {
-				await editDraftText(noteId, "subjective", patientDescription);
+				// Continue saving until the latest text matches the saved text.
+				while (latestText.current !== savedText.current) {
+					const textToSave = latestText.current;
 
-				// Update the saved text and local save timestamp after a successful request.
-				savedText.current = patientDescription;
-				setLastSaved(new Date().toISOString());
+					await editDraftText(noteId, "subjective", textToSave);
+
+					// Only update the saved text and local save timestamp after a successful request.
+					savedText.current = textToSave;
+					setLastSaved(new Date().toISOString());
+				}
 			} catch {
 				setSaveError("Kunne ikke gemme journalteksten");
 			} finally {
+				isSaving.current = false;
 				setSaving(false);
 			}
+		}
+
+		// Debounce the initial save request.
+		const timeout = setTimeout(() => {
+			void saveLatestText();
 		}, 800);
 
-		// Cancel the pending save if the text changes again
 		return () => clearTimeout(timeout);
 	}, [patientDescription, noteId, loading, overview]);
 
@@ -452,7 +477,10 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 										style={[styles.input, styles.textarea]}
 										multiline
 										value={patientDescription}
-										onChangeText={setPatientDescription}
+										onChangeText={(text) => {
+											latestText.current = text;
+											setPatientDescription(text);
+										}}
 										placeholder="Skriv patientens beskrivelse..."
 										placeholderTextColor={colors.textPlaceholder}
 									/>

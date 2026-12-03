@@ -7,7 +7,6 @@ import * as ImagePicker from "expo-image-picker";
 import { useEffect, useState } from "react";
 import {
 	ActivityIndicator,
-	Alert,
 	Platform,
 	ScrollView,
 	StyleSheet,
@@ -17,6 +16,7 @@ import {
 import { styles } from "../../../styles";
 import { uploadPrimaryImage } from "../../api/journalAdministration";
 import { getPatientOverview } from "../../api/patientAdministration";
+import StatusMessage from "../../components/StatusMessage";
 import type {
 	FileReference,
 	View as FootView,
@@ -53,6 +53,7 @@ export default function ImagesStepScreen({ patientId, noteId }: Props) {
 
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
+	const [actionError, setActionError] = useState<string | null>(null);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -143,6 +144,8 @@ export default function ImagesStepScreen({ patientId, noteId }: Props) {
 	const takePhoto = async (position: keyof typeof photos) => {
 		if (!footIds) return;
 
+		setActionError(null);
+
 		const side: Side = position.startsWith("right") ? "right" : "left";
 		const view: FootView = position.endsWith("Top") ? "top" : "sole";
 
@@ -152,10 +155,7 @@ export default function ImagesStepScreen({ patientId, noteId }: Props) {
 				const permission = await ImagePicker.requestCameraPermissionsAsync();
 
 				if (!permission.granted) {
-					Alert.alert(
-						"Ingen kameraadgang",
-						"Du skal give adgang til kameraet.",
-					);
+					setActionError("Du skal give adgang til kameraet.");
 					return;
 				}
 			}
@@ -202,7 +202,7 @@ export default function ImagesStepScreen({ patientId, noteId }: Props) {
 		} catch (err) {
 			console.error("Fejl ved fotografering:", err);
 
-			Alert.alert("Fejl", "Kunne ikke tage eller gemme billedet.");
+			setActionError("Kunne ikke tage eller gemme billedet.");
 		}
 	};
 
@@ -227,7 +227,7 @@ export default function ImagesStepScreen({ patientId, noteId }: Props) {
 			}));
 		} catch (err) {
 			console.error("Fejl ved sift til fodgrafik:", err);
-			Alert.alert("Fejl", "Kunne ikke skifte til fodgrafik.");
+			setActionError("Kunne ikke skifte til fodgrafik.");
 		}
 	};
 
@@ -306,6 +306,15 @@ export default function ImagesStepScreen({ patientId, noteId }: Props) {
 							på fodgrafikken.
 						</Text>
 					</View>
+
+					{actionError && (
+						<StatusMessage
+							variant="error"
+							title="Fejl"
+							text={actionError}
+							onHide={() => setActionError(null)}
+						/>
+					)}
 
 					<View style={localStyles.feetRow}>
 						{renderFoot("right", "Højre fod")}

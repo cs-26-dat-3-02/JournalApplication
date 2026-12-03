@@ -182,7 +182,11 @@ public class JournalNote {
 		OverviewImage image = overviewImages.stream()
 			.filter(i -> i.getFoot() == foot && i.getView() == view)
 			.findFirst()
-			.orElseThrow();
+			.orElseGet(() -> {
+				OverviewImage newImage = new OverviewImage(foot, view);
+				overviewImages.add(newImage);
+				return newImage;
+			});
 
 	image.usePhoto(file, LocalDateTime.now());
 	return image;

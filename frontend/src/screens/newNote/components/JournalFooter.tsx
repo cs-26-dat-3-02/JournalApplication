@@ -49,7 +49,7 @@ export default function JournalFooter({
 				)}
 
 				{/* Draft actions available on the final step*/}
-				{isFinalStep && onSaveDraft && (
+				{isFinalStep && onDeleteDraft && (
 					<Pressable onPress={onDeleteDraft}>
 						<Text style={localStyles.deleteText}>Slet kladde</Text>
 					</Pressable>
