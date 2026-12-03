@@ -34,7 +34,7 @@ export async function registerConsent(
 	data: PatientData,
 ): Promise<void> {
 
-	return post(`/patients/${patientId}/consentRegistration`, {patientId, signature, language, data});
+	return post(`/patients/${patientId}/consentRegistration`, {signature, language, data});
 }
 
 export async function updateMasterData(
@@ -42,7 +42,7 @@ export async function updateMasterData(
 	data: PatientData,
 ): Promise<void> {
 
-	return post(`/patients/${patientId}/master`, {patientId, data});
+	return post(`/patients/${patientId}/master`, {data});
 }
 
 export async function updatePatientHealthData(
@@ -50,7 +50,7 @@ export async function updatePatientHealthData(
 	entries: HealthEntryInput[],
 ): Promise<void> {
 
-	return post(`/patients/${patientId}/health`, {patientId, entries});
+	return post(`/patients/${patientId}/health`, {entries});
 }
 
 export async function searchPatient(
@@ -78,16 +78,16 @@ export async function exportPersonalData(
 	contents: ExportContent[],
 	format: ExportFormat,
 ): Promise<FileReference> {
-	return post(`/patients/${patientId}/personalData`, {patientId, contents, format});
+	return post(`/patients/${patientId}/personalData`, {contents, format});
 }
 
 export async function withdrawConsent(patientId: Id): Promise<void> {
-	return post(`/patients/${patientId}/consentWithdrawal`, {patientId});
+	return post(`/patients/${patientId}/consentWithdrawal`, {});
 }
 
 export async function deletePatient(
 	patientId: Id,
 	requestedByPatient: boolean,
 ): Promise<void> {
-	return post(`/patients/${patientId}/deletion`, {patientId, requestedByPatient});
+	return post(`/patients/${patientId}/deletion?rBP=${requestedByPatient}`, {});
 }
