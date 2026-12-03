@@ -2,6 +2,7 @@ package journal.model.finding;
 
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -77,6 +78,7 @@ public class FindingRegistration {
 	/* markedOn and position are null for a resolved registration. */
 	public FindingRegistration(Finding finding, JournalNote note, Type type, OverviewImage markedOn, Point position) {
 		this.finding = finding;
+		this.note = note;
 		this.type = type;
 		this.markedOn = markedOn;
 		this.position = position;
@@ -145,6 +147,19 @@ public class FindingRegistration {
 		CloseUpImage closeUp = new CloseUpImage(file);
 		closeUps.add(closeUp);
 		return closeUp;
+	}
+	
+	void moveTo(OverviewImage image, Point position) {
+		requireDraft();
+		this.markedOn = image;
+		this.position = position;
+	}
+
+	void markResolved() {
+		requireDraft();
+		this.type = Type.RESOLVED;
+		this.markedOn = null;
+		this.position = null;
 	}
 
 	// Approved notes are locked. A registration with no note yet cannot be changed either.

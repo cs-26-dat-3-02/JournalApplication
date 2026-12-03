@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import journal.model.FileReference;
 import journal.model.JournalField;
 import journal.model.View;
@@ -161,13 +162,20 @@ public class JournalNote {
 	
 
 	public void addRegistration(FindingRegistration registration) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		requireDraft();
+		if (registration.getNote() != this) {
+			throw new IllegalArgumentException("The registration belongs to another note");
+		} 
+		boolean seen = registrations.stream().anyMatch(r -> r.getFinding() == registration.getFinding());
+		if (seen) {
+			throw new IllegalArgumentException("The finding is already registered in this note");
+		}
+		registrations.add(registration);
 	}
 
 	public void removeRegistration(FindingRegistration registration) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		requireDraft();
+		registrations.remove(registration);
 	}
 
 	/* Collects descriptions of findings into the objective text and treatment plan.
@@ -202,11 +210,20 @@ public class JournalNote {
 	}
 
 	public void correct(JournalField field, String text, FootCarePractitioner author) {
-		throw new UnsupportedOperationException("Not implemented");
+		if (state != State.APPROVED) {
+			throw new IllegalStateException("Only approved journal notes can be corrected");
+		}
+		Objects.requireNonNull(text, "text must not be null");
+		String previous = getText(field);
+		if (previous.equals(text)) {
+			return;
+		}
+		corrections.add(new Correction(LocalDateTime.now(), field, previous, author));
+		setText(field, text);
 	}
 
 	public List<Correction> getCorrections() {
-		throw new UnsupportedOperationException("Not implemented");
+		return List.copyOf(corrections);
 	}
 
 	/** The patient's oldest note is the first consultation, the rest are follow-ups. */

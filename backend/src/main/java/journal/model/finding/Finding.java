@@ -1,6 +1,8 @@
 package journal.model.finding;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
@@ -14,6 +16,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import journal.model.Point;
 import journal.model.View;
 import journal.model.foot.Foot;
@@ -42,7 +45,7 @@ public class Finding {
 	@Column(nullable = false)
 	private final View view;
 
-	private String placement = "";
+	private String placement;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "symbol_type_id")
@@ -54,12 +57,30 @@ public class Finding {
 
 	@OneToMany(mappedBy = "finding")
 	private List<FindingRegistration> registrations = new ArrayList<>();
-	
-	public Finding(View view, SymbolType symbolType) {
-		this.view = view;
-		this.symbolType = symbolType;
+
+	private Finding(SymbolType symbolType, Foot foot, View view) {
+		this.view = Objects.requireNonNull(view);
+		this.symbolType = Objects.requireNonNull(symbolType);
+		this.foot = Objects.requireNonNull(foot);
+		this.state = State.ACTIVE;
 	}
 
+	/**
+	 * A new finding, marked on image in the draft note. It is created together with its first
+	 * registration, so a finding never exists without having been seen at a consultation.
+	**/
+    public static Finding register(JournalNote note, OverviewImage image, SymbolType symbolType, Point position) {
+        requireMark(note, image, position);
+		Finding finding = new Finding(symbolType, image.getFoot(), image.getView());
+		FindingRegistration registration = new FindingRegistration(finding, note, FindingRegistration.Type.FIRST, image, position);
+		note.addRegistration(registration);
+		finding.registrations.add(registration);
+		return finding;
+    }
+
+	public long getId() {
+		return id;
+	}
 	public State getState() {
 		return state;
 	}
@@ -81,8 +102,20 @@ public class Finding {
 	}
 
 	public FindingRegistration reRegister(JournalNote note, OverviewImage image, Point position) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		if (state != State.ACTIVE) {
+			throw new IllegalStateException("Only and active finding can be marked again");
+		}
+		requireMark(note, image, position);
+		requireSameFootAndView(image);
+		FindingRegistration existing = registrationIn(note);
+		if (existing != null) {
+			existing.moveTo(image, position);
+			return existing;
+		}
+		FindingRegistration registration = new FindingRegistration(this, note, FindingRegistration.Type.FIRST, image, position);
+		note.addRegistration(registration);
+		registrations.add(registration);
+		return registration;
 	}
 
 	/* Where on the foot the finding is. Written by {@link FindingRegistration#describe} only. */
@@ -98,17 +131,74 @@ public class Finding {
 		if (!note.isDraft()) {
 			throw new IllegalStateException("Findings can only be resolved in a draft note");
 		}
-		FindingRegistration registration =
+		FindingRegistration existing = registrationIn(note);
+		if (existing == null) {
+			FindingRegistration registration =
 				new FindingRegistration(this, note, FindingRegistration.Type.RESOLVED, null, null);
-		note.addRegistration(registration);
-		registrations.add(registration);
+				note.addRegistration(registration);
+				registrations.add(registration);
+		} else if (existing.getType() == FindingRegistration.Type.FIRST) {
+			throw new IllegalStateException("A finding first seen in this note cannot be resolved in it, remove it instead");
+		} else {
+			existing.markResolved();
+		}
 		state = State.RESOLVED;
 	}
 
 	public FindingRegistration reopen(JournalNote note, OverviewImage image, Point position) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		if (state != State.RESOLVED) {
+			throw new IllegalStateException("Only a resolved finding can be reopened");
+		}
+		requireMark(note, image, position);
+		requireSameFootAndView(image);
+		FindingRegistration existing = registrationIn(note);
+		if (existing != null) {
+			existing.moveTo(image, position);
+			return reRegister(note, image, position);
+		}
+		FindingRegistration registration = new FindingRegistration(this, note, FindingRegistration.Type.RECURRED, image, position);
+		note.addRegistration(registration);
+		registrations.add(registration);
+		state = State.ACTIVE;
+		return registration;
 	}
+
+	public boolean unregister(FindingRegistration registration) {
+		if (registration.getFinding() != this || !registrations.contains(registration)) {
+			throw new IllegalStateException("The registration belongs to another finding");
+		}
+		registration.getNote().removeRegistration(registration);
+		registrations.remove(registration);
+		switch (registration.getType()) {
+			case RESOLVED -> state = State.ACTIVE;
+			case RECURRED -> state = State.RESOLVED;
+			default -> { }
+		}
+		return registrations.isEmpty();
+	}
+
+	private void requireSameFootAndView(OverviewImage image) {
+		if (image.getFoot() != foot || image.getView() != view) {
+			throw new IllegalStateException("The finding belongs to another foot not on this image.");
+		}
+	}
+
+	private FindingRegistration registrationIn(JournalNote note) {
+		return registrations.stream().filter(r -> r.getNote() == note).findFirst().orElse(null);
+	}
+
+	private static void requireMark(JournalNote note, OverviewImage image, Point position) {
+		if (!note.isDraft()) {
+			throw new IllegalStateException("Findings can only be marked in draft note");
+		}
+		Objects.requireNonNull(position, "position must not be null");
+		if (position.x() < 0 || position.x() > 1 || position.y() < 0 || position.y() > 1) {
+			throw new IllegalStateException("The position must be between 0 and 1");
+		}
+		if (!note.getOverviewImages().contains(image)) {
+			throw new IllegalStateException("This image belongs to another note");
+		}
+ 	}
 
 	/** Where the finding was last marked, or {@code null} if it never was. */
 	public Point lastPosition() {

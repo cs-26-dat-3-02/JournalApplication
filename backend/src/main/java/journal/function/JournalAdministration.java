@@ -4,6 +4,8 @@ import java.util.List;
 import journal.model.FileReference;
 import journal.model.JournalField;
 import journal.model.View;
+import journal.model.finding.Finding;
+import journal.model.finding.FindingRegistration;
 import journal.model.foot.Foot;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.Correction;
@@ -11,6 +13,8 @@ import journal.model.journal.JournalNote;
 import journal.model.journal.JournalPeriod;
 import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.Patient;
+import journal.repository.FindingRepository;
+import journal.repository.JournalNoteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,9 +24,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class JournalAdministration {
 
 	private final AccessControl accessControl;
+	private final JournalNoteRepository journalNoteRepository;
+	private final FindingRepository findings;
 
-	public JournalAdministration(AccessControl accessControl) {
+	public JournalAdministration(AccessControl accessControl, JournalNoteRepository journalNoteRepository, FindingRepository findings) {
 		this.accessControl = accessControl;
+		this.journalNoteRepository = journalNoteRepository; 
+		this.findings = findings;
 	}
 
 	public JournalNote createJournalNote(Patient patient, FootCarePractitioner author) {
@@ -56,7 +64,16 @@ public class JournalAdministration {
 	/* Deletes the draft with its images and the findings first registered in it. Earlier findings are kept. */
 	@Transactional 
 	public void discardDraft(JournalNote note) {
-		throw new UnsupportedOperationException("Not implemented");
+		if (!note.isDraft()) {
+			throw new IllegalStateException("Only a draft can be discarded.");
+		}
+		for (FindingRegistration registration : note.getRegistrations()) {
+			Finding finding = registration.getFinding();
+			if (finding.unregister(registration)) {
+				findings.delete(finding);
+			}
+		}
+		journalNoteRepository.delete(note);
 	}
 
 	@Transactional 
