@@ -9,9 +9,10 @@ TRUNCATE clinic, users, patient, health_entry, log_entry, foot, journal_note, co
 INSERT INTO clinic (id, name, address, phone, retention_years, state) OVERRIDING SYSTEM VALUE VALUES
     (1, 'Fodklinikken', 'Hovedgaden 1, 8000 Aarhus C', '86 12 34 56', 5, 'ACTIVE');
 
+-- The password is not-a-real-hash
 INSERT INTO users (id, clinic_id, role, state, email, password_hash, first_name, last_name, phone,
     date_of_birth, employment_state, employment_start) OVERRIDING SYSTEM VALUE VALUES
-    (1, 1, 'CLINIC_ADMIN', 'ACTIVE', 'bruger@kliniknavn.dk', 'not-a-real-hash', 'Bruger', 'Brugersen',
+    (1, 1, 'CLINIC_ADMIN', 'ACTIVE', 'bruger@kliniknavn.dk', '$2a$14$uYbRQ.Elyxgd0g3KYpR0cODCWCRrkbHV8aB6ig8g98QLsBP9UjroW', 'Bruger', 'Brugersen',
         '21 34 56 78', '1981-05-14', 'EMPLOYED', '2019-02-01');
 
 INSERT INTO patient (id, clinic_id, state, created_date, first_name, last_name, phone, email, address,
