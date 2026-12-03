@@ -45,6 +45,9 @@ public class PatientController {
 	private record ExportDataRequest(ExportContent[] content, ExportFormat format) {
 	}
 
+	private record CreatePatientRequest(long clinicId, String name, String phone, String description) {
+	}
+
 	private final PatientRepository patients;
 	private final PatientAdministration patientAdministration;
 	private final JournalAdministration journalAdministration;
@@ -134,6 +137,11 @@ public class PatientController {
 	@PostMapping("/personalData")
 	public void exportPersonalData(@PathVariable long patientId, @RequestBody ExportDataRequest body) {
 		var patient = find(patientId);
+		// TODO HELP
+	}
+
+	@PostMapping("/patient")
+	public void createPatient(@RequestBody CreatePatientRequest body) {
 		// TODO HELP
 	}
 
