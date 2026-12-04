@@ -304,6 +304,10 @@ export const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.text,
 	},
+	/** Add to `menuItemText` for the chosen item, e.g. in a `Dropdown`. */
+	menuItemTextOn: {
+		color: colors.textAccent,
+	},
 
 	// Segmented control
 
@@ -736,6 +740,52 @@ export const styles = StyleSheet.create({
 	/** `mic` while pressed or recording. */
 	micPressed: {
 		backgroundColor: colors.accentSoft,
+	},
+	/** Add to `input` for the field of a `Dropdown`: text, then a chevron. */
+	dropdown: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: 12,
+	},
+	/** The chosen option in `dropdown`. */
+	dropdownText: {
+		flexShrink: 1,
+		fontSize: 16,
+		color: colors.textStrong,
+	},
+	/** Add to `dropdownText` when nothing is chosen. */
+	dropdownPlaceholder: {
+		color: colors.textPlaceholder,
+	},
+	/** Chevron in `dropdown`, pointing down. */
+	dropdownChev: {
+		transform: [{ rotate: "90deg" }],
+	},
+	/** Chevron in `dropdown` while the menu is open, pointing up. */
+	dropdownChevOpen: {
+		transform: [{ rotate: "-90deg" }],
+	},
+	/** Invisible layer behind the menu of a `Dropdown`; pressing it closes the menu. */
+	dropdownBackdrop: {
+		position: "absolute",
+		top: 0,
+		right: 0,
+		bottom: 0,
+		left: 0,
+	},
+	/** Add to `menu` for the menu of a `Dropdown`, placed under its field. */
+	dropdownMenu: {
+		top: "auto",
+		right: "auto",
+		marginTop: 0,
+		maxHeight: 300,
+		padding: 6,
+	},
+	/** Add to `menuItem` in a `Dropdown`: label left, check mark right. */
+	dropdownItem: {
+		justifyContent: "space-between",
+		paddingVertical: 10,
 	},
 	/** Two-column form layout. Wrap each `field` in `formGridItem`. */
 	formGrid: {
