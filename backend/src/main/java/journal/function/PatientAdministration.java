@@ -7,7 +7,7 @@ import java.util.Set;
 import journal.model.FileReference;
 import journal.model.Language;
 import journal.model.organisation.Clinic;
-import journal.model.organisation.HealthEntry;
+import journal.model.organisation.HealthEntryData;
 import journal.model.organisation.Patient;
 import journal.model.organisation.PatientData;
 import journal.model.organisation.PatientFilter;
@@ -63,13 +63,14 @@ public class PatientAdministration {
 		return;
 	}
 
-	public void updatePatientHealthData(Patient patient, List<HealthEntry> entries) {
-		// TODO: sanitize data
-
-		var updatedPatient = new Patient(patient);
-		updatedPatient.updateHealthData(entries);
-		patientRepository.save(updatedPatient);
-		return;
+	@Transactional
+	public void updatePatientHealthData(Patient patient, List<HealthEntryData> entries) {
+		for (HealthEntryData entry : entries) {
+			if (entry.category() == null || entry.name() == null || entry.name().isBlank()) {
+				throw new IllegalArgumentException("A health entry needs a category and a name");
+			}
+		}
+		patient.updateHealthData(entries);
 	}
 
 	public List<Patient> searchPatient(Clinic clinic, String query, PatientFilter filter) {

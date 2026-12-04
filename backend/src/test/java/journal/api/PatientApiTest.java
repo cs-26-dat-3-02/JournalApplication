@@ -1,0 +1,126 @@
+package journal.api;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import jakarta.persistence.EntityManager;
+import java.util.List;
+import journal.TestcontainersConfiguration;
+import journal.model.organisation.HealthEntry;
+import journal.repository.PatientRepository;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * Calls the patient API through MockMvc against the dev seed (db/dev/R__dev_seed.sql) in a real
+ * Postgres. Each test is rolled back, so every test starts from the seed: patient 1 has health
+ * entries 1–5 (Bistik, Pollen, Diabetes mellitus type 2, Hjertemagnyl 75 mg, Metformin 500 mg).
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("dev")
+@Import(TestcontainersConfiguration.class)
+@Transactional
+class PatientApiTest {
+
+	@Autowired
+	private MockMvc mvc;
+
+	@Autowired
+	private PatientRepository patients;
+
+	@Autowired
+	private EntityManager em;
+
+	// ---------------------------------------------------------------------------
+	// Helpers
+	// ---------------------------------------------------------------------------
+
+	/** Sends the request the edit screen sends when health data is saved. */
+	private ResultActions postHealth(long patientId, String json) throws Exception {
+		return mvc.perform(post("/api/patients/" + patientId + "/health")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(json));
+	}
+
+	/** Patient 1's health entries as stored in the database, not as cached in the session. */
+	private List<HealthEntry> storedEntries() {
+		em.flush();
+		em.clear();
+		return patients.findById(1L).orElseThrow().getHealthEntries();
+	}
+
+	// ---------------------------------------------------------------------------
+	// Tests
+	// ---------------------------------------------------------------------------
+
+	/**
+	 * Purpose: Saving the edit screen makes the stored health data match what the practitioner sees,
+	 * so an edited allergy is not lost and a removed medication is not still shown as a warning.
+	 *
+	 * <p>Entry 1 is edited, entry 3 is sent unchanged, entries 2, 4 and 5 are left out, and a new
+	 * entry without an id is added. Expected are exactly three entries: the edited one and entry 3
+	 * keep their ids, and the new one gets an id from the database.
+	 */
+	@Test
+	void savingHealthDataUpdatesAddsAndRemoves() throws Exception {
+		postHealth(1, """
+				[
+				  {"id": 1, "category": "allergy", "name": "Bistik", "description": "Har altid adrenalinpen med.", "important": true},
+				  {"id": 3, "category": "diagnosis", "name": "Diabetes mellitus type 2", "description": "", "important": true},
+				  {"category": "medication", "name": "Marevan", "description": "", "important": true}
+				]
+				""")
+				.andExpect(status().isNoContent());
+
+		List<HealthEntry> entries = storedEntries();
+		assertThat(entries).extracting(HealthEntry::getName)
+				.containsExactly("Bistik", "Diabetes mellitus type 2", "Marevan");
+		assertThat(entries.get(0).getId()).isEqualTo(1L);
+		assertThat(entries.get(0).getDescription()).isEqualTo("Har altid adrenalinpen med.");
+		assertThat(entries.get(1).getId()).isEqualTo(3L);
+		assertThat(entries.get(2).getId()).isNotNull();
+		assertThat(entries.get(2).getCategory()).isEqualTo(HealthEntry.Category.MEDICATION);
+	}
+
+	/**
+	 * Purpose: A practitioner can remove the last health entry. An empty list is a valid answer,
+	 * not "nothing changed".
+	 */
+	@Test
+	void emptyListRemovesAllEntries() throws Exception {
+		postHealth(1, "[]").andExpect(status().isNoContent());
+
+		assertThat(storedEntries()).isEmpty();
+	}
+
+	/**
+	 * Purpose: An id that is not one of the patient's entries is rejected instead of being saved as a
+	 * new entry or changing another patient's data.
+	 */
+	@Test
+	void unknownIdIsRejected() throws Exception {
+		postHealth(1, """
+				[{"id": 999, "category": "allergy", "name": "Bistik", "description": "", "important": true}]
+				""")
+				.andExpect(status().isBadRequest());
+	}
+
+	/** Purpose: An entry without a name is rejected, since the edit screen never sends one. */
+	@Test
+	void entryWithoutNameIsRejected() throws Exception {
+		postHealth(1, """
+				[{"category": "allergy", "name": " ", "description": "", "important": false}]
+				""")
+				.andExpect(status().isBadRequest());
+	}
+}

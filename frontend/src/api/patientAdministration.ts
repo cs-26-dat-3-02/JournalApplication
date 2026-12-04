@@ -50,7 +50,7 @@ export async function updatePatientHealthData(
 	entries: HealthEntryInput[],
 ): Promise<void> {
 
-	return post(`/patients/${patientId}/health`, {entries});
+	return post(`/patients/${patientId}/health`, entries);
 }
 
 export async function searchPatient(
