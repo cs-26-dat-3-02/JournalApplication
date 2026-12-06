@@ -685,12 +685,6 @@ export const styles = StyleSheet.create({
 		fontSize: 13,
 		color: colors.textMuted,
 	},
-	/** Validation error text under an input. */
-	fieldError: {
-		fontSize: 14,
-		fontWeight: "600",
-		color: colors.textAccent,
-	},
 	/** Every `TextInput`. Also set `placeholderTextColor={colors.textPlaceholder}`. */
 	input: {
 		width: "100%",
@@ -1291,14 +1285,14 @@ export const styles = StyleSheet.create({
 		backgroundColor: colors.surfaceNeutral,
 	},
 	/** Text in `langItem`. */
-	langText: {
+	langItemText: {
 		fontSize: 13,
 		fontWeight: "700",
 		color: colors.text,
 		opacity: 0.75,
 	},
-	/** Add to `langText` for the active language. */
-	langTextOn: {
+	/** Add to `langItemText` for the active language. */
+	langItemTextOn: {
 		color: colors.textStrong,
 		opacity: 1,
 	},

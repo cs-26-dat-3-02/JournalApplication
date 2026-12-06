@@ -5,7 +5,7 @@
 //          └──(decline / "Nej tak")───────▶ "declined" ──(practitioner unlocks)──▶ onComplete("declined")
 //
 // Matches `frontend_demo/samtykke.html`, `samtykke-retur.html` and `samtykke-afvist.html`.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
 	Pressable,
 	ScrollView,
@@ -19,10 +19,16 @@ import Svg, { Circle, Rect } from "react-native-svg";
 import { colors, radius, styles } from "../../../styles";
 import { registerConsent } from "../../api/patientAdministration";
 import Icon from "../../components/Icon";
+import {
+	getLanguage,
+	setLanguage,
+	type TextKey,
+	t,
+	useLanguage,
+} from "../../i18n";
 import type { Id, ImageFile, Language } from "../../types/common";
 import type { PatientData, RetentionPeriod } from "../../types/organisation";
 import { formatDate } from "../../utils/format";
-import { consentLanguages, consentTexts } from "./consentTexts";
 import SignaturePad, {
 	exportSignatureImage,
 	type PadSize,
@@ -31,6 +37,19 @@ import SignaturePad, {
 
 export type ConsentOutcome = "accepted" | "declined";
 type ScreenStep = "sign" | "accepted" | "declined";
+
+const languages = [
+	{ code: "da", label: "DA" },
+	{ code: "en", label: "EN" },
+	{ code: "de", label: "DE" },
+] as const satisfies ReadonlyArray<{ code: Language; label: string }>;
+
+const pointKeys = [
+	"consent.point1",
+	"consent.point2",
+	"consent.point3",
+	"consent.point4",
+] as const satisfies ReadonlyArray<TextKey>;
 
 export interface ConsentScreenProps {
 	/** Database id of the pending patient giving consent. */
@@ -43,7 +62,10 @@ export interface ConsentScreenProps {
 	clinicName?: string;
 	/** Retention period in years shown in bullet 3 (5, 7, or 10). */
 	retentionYears?: RetentionPeriod;
-	/** Initial language chosen before handing the tablet to the patient. */
+	/**
+	 * Language to start in. Defaults to the app's current language, which is
+	 * restored when the consent screen closes.
+	 */
 	initialLanguage?: Language;
 	/** Optional master data saved together with the consent registration. */
 	patientData?: PatientData;
@@ -98,7 +120,7 @@ export default function ConsentScreen({
 	patientFullName,
 	clinicName = "Kliniknavn",
 	retentionYears = 5,
-	initialLanguage = "da",
+	initialLanguage,
 	patientData,
 	onSubmitConsent,
 	onDeclineConsent,
@@ -110,7 +132,7 @@ export default function ConsentScreen({
 	const compact = width < 720;
 
 	// --- Screen & accessibility state ---
-	const [language, setLanguage] = useState<Language>(initialLanguage);
+	const language = useLanguage();
 	const [largeText, setLargeText] = useState(false);
 	const [step, setStep] = useState<ScreenStep>("sign");
 	const [detailsOpen, setDetailsOpen] = useState(false);
@@ -134,13 +156,18 @@ export default function ConsentScreen({
 	const [unlocking, setUnlocking] = useState(false);
 	const [unlockError, setUnlockError] = useState<string | null>(null);
 
-	const copy = consentTexts[language];
 	// Scales all patient-facing typography up by 18% when "Aa Større tekst" is active.
 	const scale = largeText ? 1.18 : 1;
 	const sz = (base: number) => Math.round(base * scale);
 
 	const hasSignature = strokes.length > 0;
-	const points = copy.points(clinicName, retentionYears);
+	const points = pointKeys.map((key) => t(key, { clinicName, retentionYears }));
+
+	useEffect(() => {
+		const previous = getLanguage();
+		if (initialLanguage) setLanguage(initialLanguage);
+		return () => setLanguage(previous);
+	}, [initialLanguage]);
 
 	const handleClear = () => {
 		setStrokes([]);
@@ -150,7 +177,7 @@ export default function ConsentScreen({
 	/** Exports the drawn strokes to an image file, sends consent, then switches to the handback card. */
 	const handleAccept = async () => {
 		if (!hasSignature) {
-			setSignError(copy.signatureRequired);
+			setSignError(t("consent.signatureRequired"));
 			return;
 		}
 		if (submitting) return;
@@ -171,7 +198,7 @@ export default function ConsentScreen({
 			setSignedDate(formatDate(todayIso()));
 			setStep("accepted");
 		} catch {
-			setSignError(copy.saveError);
+			setSignError(t("consent.saveError"));
 		} finally {
 			setSubmitting(false);
 		}
@@ -186,7 +213,7 @@ export default function ConsentScreen({
 			await onDeclineConsent?.();
 			setStep("declined");
 		} catch {
-			setSignError(copy.saveError);
+			setSignError(t("consent.saveError"));
 		} finally {
 			setSubmitting(false);
 		}
@@ -196,7 +223,7 @@ export default function ConsentScreen({
 	const handleUnlock = async () => {
 		if (unlocking || step === "sign") return;
 		if (password.trim().length === 0) {
-			setUnlockError(copy.unlockEmptyError);
+			setUnlockError(t("consent.unlockEmptyError"));
 			return;
 		}
 		setUnlocking(true);
@@ -205,13 +232,13 @@ export default function ConsentScreen({
 			// Without an onUnlock callback, accept any non-empty password until #21 (accesscontrol) exists.
 			const ok = onUnlock ? await onUnlock(password, step) : true;
 			if (!ok) {
-				setUnlockError(copy.unlockError);
+				setUnlockError(t("consent.unlockError"));
 				return;
 			}
 			setPassword("");
 			onComplete?.(step);
 		} catch {
-			setUnlockError(copy.unlockError);
+			setUnlockError(t("consent.unlockError"));
 		} finally {
 			setUnlocking(false);
 		}
@@ -223,7 +250,7 @@ export default function ConsentScreen({
 			<View style={[local.lockedBar, compact && local.lockedBarCompact]}>
 				<View style={local.lockPill}>
 					<Icon name="lock" size={18} color={colors.textInverse} />
-					<Text style={local.lockPillText}>{copy.lockedMode}</Text>
+					<Text style={local.lockPillText}>{t("consent.lockedMode")}</Text>
 				</View>
 
 				<View style={styles.brand}>
@@ -251,12 +278,12 @@ export default function ConsentScreen({
 								styles.btnSmText,
 							]}
 						>
-							{largeText ? copy.normalText : copy.largerText}
+							{largeText ? t("consent.normalText") : t("consent.largerText")}
 						</Text>
 					</Pressable>
 
 					<View style={styles.lang} accessibilityRole="tablist">
-						{consentLanguages.map((item) => {
+						{languages.map((item) => {
 							const active = item.code === language;
 							return (
 								<Pressable
@@ -266,7 +293,12 @@ export default function ConsentScreen({
 									onPress={() => setLanguage(item.code)}
 									style={[styles.langItem, active && styles.langItemOn]}
 								>
-									<Text style={[styles.langText, active && styles.langTextOn]}>
+									<Text
+										style={[
+											styles.langItemText,
+											active && styles.langItemTextOn,
+										]}
+									>
 										{item.label}
 									</Text>
 								</Pressable>
@@ -294,7 +326,9 @@ export default function ConsentScreen({
 							compact && local.consentCardCompact,
 						]}
 					>
-						<Text style={[styles.label, local.consentLabel]}>{copy.label}</Text>
+						<Text style={[styles.label, local.consentLabel]}>
+							{t("consent.label")}
+						</Text>
 						<Text
 							accessibilityRole="header"
 							style={[
@@ -306,7 +340,7 @@ export default function ConsentScreen({
 								},
 							]}
 						>
-							{copy.title}
+							{t("consent.title")}
 						</Text>
 						<Text
 							style={[
@@ -314,7 +348,7 @@ export default function ConsentScreen({
 								{ fontSize: sz(22), lineHeight: sz(34) },
 							]}
 						>
-							{copy.lead(patientFirstName)}
+							{t("consent.lead", { firstName: patientFirstName })}
 						</Text>
 
 						<View style={local.bulletList}>
@@ -352,7 +386,9 @@ export default function ConsentScreen({
 										{ fontSize: sz(17), lineHeight: sz(24) },
 									]}
 								>
-									{detailsOpen ? copy.readFullOpen : copy.readFullClosed}
+									{detailsOpen
+										? t("consent.readFull.open")
+										: t("consent.readFull.closed")}
 								</Text>
 								<View
 									style={[
@@ -371,7 +407,7 @@ export default function ConsentScreen({
 											{ fontSize: sz(17), lineHeight: sz(27) },
 										]}
 									>
-										{copy.fullText(clinicName)}
+										{t("consent.fullText", { clinicName })}
 									</Text>
 								</View>
 							)}
@@ -382,7 +418,7 @@ export default function ConsentScreen({
 							<Text
 								style={[styles.h2, { fontSize: sz(22), lineHeight: sz(28) }]}
 							>
-								{copy.signatureHeading}
+								{t("consent.signatureHeading")}
 							</Text>
 
 							<SignaturePad
@@ -393,8 +429,8 @@ export default function ConsentScreen({
 								}}
 								onSizeChange={setPadSize}
 								onDrawingChange={setIsDrawing}
-								hint={copy.signatureHint}
-								accessibilityLabel={copy.signaturePadLabel}
+								hint={t("consent.signatureHint")}
+								accessibilityLabel={t("consent.signaturePadLabel")}
 								hintFontSize={sz(17)}
 								disabled={submitting}
 							/>
@@ -414,7 +450,7 @@ export default function ConsentScreen({
 									]}
 								>
 									<Text style={[styles.linkBtn, { fontSize: sz(17) }]}>
-										{copy.clearSignature}
+										{t("consent.clearSignature")}
 									</Text>
 								</Pressable>
 							</View>
@@ -462,7 +498,7 @@ export default function ConsentScreen({
 											{ fontSize: sz(21) },
 										]}
 									>
-										{copy.decline}
+										{t("consent.decline")}
 									</Text>
 								</Pressable>
 
@@ -488,7 +524,7 @@ export default function ConsentScreen({
 											{ fontSize: sz(21) },
 										]}
 									>
-										{submitting ? copy.saving : copy.accept}
+										{submitting ? t("consent.saving") : t("consent.accept")}
 									</Text>
 								</Pressable>
 							</View>
@@ -519,8 +555,8 @@ export default function ConsentScreen({
 							]}
 						>
 							{step === "accepted"
-								? copy.acceptedTitle(patientFirstName)
-								: copy.declinedTitle}
+								? t("consent.acceptedTitle", { firstName: patientFirstName })
+								: t("consent.declinedTitle")}
 						</Text>
 
 						<Text
@@ -530,8 +566,8 @@ export default function ConsentScreen({
 							]}
 						>
 							{step === "accepted"
-								? copy.acceptedDate(signedDate)
-								: copy.declinedBody}
+								? t("consent.acceptedDate", { date: signedDate })
+								: t("consent.declinedBody")}
 						</Text>
 
 						<Text
@@ -541,7 +577,7 @@ export default function ConsentScreen({
 								{ fontSize: sz(21), lineHeight: sz(30) },
 							]}
 						>
-							{copy.handbackPrompt}
+							{t("consent.handbackPrompt")}
 						</Text>
 
 						<View style={[styles.divider, local.handbackDivider]} />
@@ -549,7 +585,7 @@ export default function ConsentScreen({
 						<View style={[styles.stack, local.unlockForm]}>
 							<View style={styles.field}>
 								<Text style={[styles.fieldLabel, { fontSize: sz(14) }]}>
-									{copy.unlockLabel}
+									{t("consent.unlockLabel")}
 								</Text>
 								<TextInput
 									value={password}
@@ -560,7 +596,7 @@ export default function ConsentScreen({
 									onFocus={() => setPasswordFocused(true)}
 									onBlur={() => setPasswordFocused(false)}
 									onSubmitEditing={handleUnlock}
-									placeholder={copy.unlockPlaceholder}
+									placeholder={t("consent.unlockPlaceholder")}
 									placeholderTextColor={colors.textPlaceholder}
 									secureTextEntry
 									autoCapitalize="none"
@@ -590,7 +626,9 @@ export default function ConsentScreen({
 								<Text
 									style={[styles.btnText, styles.btnDarkText, styles.btnLgText]}
 								>
-									{unlocking ? copy.unlocking : copy.unlockButton}
+									{unlocking
+										? t("consent.unlocking")
+										: t("consent.unlockButton")}
 								</Text>
 							</Pressable>
 						</View>
