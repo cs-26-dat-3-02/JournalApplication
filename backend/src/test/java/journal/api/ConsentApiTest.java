@@ -72,7 +72,7 @@ class ConsentApiTest {
 
 	/** A patient created without consent, as "Gem uden samtykke" leaves it. */
 	private long pendingPatient() {
-		return patients.save(new Patient(clinics.getReferenceById(1L), "Anna", "12345678", ""))
+		return patients.save(new Patient(clinics.getReferenceById(1L), "Anna", "Testesen", "12345678", ""))
 				.getId();
 	}
 

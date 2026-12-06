@@ -40,8 +40,9 @@ public abstract class Person {
 		this.dateOfBirth = person.dateOfBirth;
 	}
 
-	public Person(String firstName, String phone) {
+	public Person(String firstName, String lastName, String phone) {
 		this.firstName = firstName;
+		this.lastName = lastName;
 		this.phone = phone;
 	}
 

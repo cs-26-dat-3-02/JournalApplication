@@ -148,7 +148,8 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 		try {
 			setNewPatient( await createPatient(
 				clinicId,
-				`${form.firstName.trim()} ${form.lastName.trim()}`,
+				form.firstName.trim(),
+				form.lastName.trim(),
 				form.phone.trim(),
 				shortDescription.trim(),
 			));

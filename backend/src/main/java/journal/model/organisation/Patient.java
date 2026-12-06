@@ -109,8 +109,8 @@ public class Patient extends Person {
 		this.journalNotes = patient.journalNotes;
 	}
 
-	public Patient(Clinic clinic, String firstName, String phone, String description) {
-		super(firstName, phone);
+	public Patient(Clinic clinic, String firstName, String lastName, String phone, String description) {
+		super(firstName, lastName, phone);
 		this.clinic = clinic;
 		this.shortDescription = description.trim();
 		this.state = State.PENDING;

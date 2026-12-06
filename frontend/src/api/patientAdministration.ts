@@ -17,14 +17,20 @@ export type ExportContent =
 	| "consent";
 export type ExportFormat = "pdf" | "zip";
 
+/**
+ * Creates a patient without consent; the rest of the data comes with the
+ * consent.
+ *
+ * @returns The new patient, with its id.
+ */
 export async function createPatient(
 	clinicId: Id,
-	name: string,
+	firstName: string,
+	lastName: string,
 	phone: string,
 	description: string,
 ): Promise<Patient> {
-
-	return post("/patient", {clinicId, name, phone, description});
+	return post(`/clinics/${clinicId}/patients`, { firstName, lastName, phone, description });
 }
 
 /**

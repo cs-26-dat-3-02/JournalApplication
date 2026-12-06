@@ -30,15 +30,25 @@ public class PatientAdministration {
 		this.fileStorage = fileStorage;
 	}
 
-	public Patient createPatient(Clinic clinic, String name, String phone, String description) {
-		if (!Sanitize.sanitizeName(name) || !Sanitize.sanitizePhone(phone) || !Sanitize.sanitizeBigtext(description))
-			throw new IllegalArgumentException("Phone, Name, or Desciption does not comply with sanitization");
-
-		// does this make the new id?
-		var newPatient = new Patient(clinic, name, phone, description);
-		patientRepository.save(newPatient);
-
-		return patientRepository.getReferenceById(newPatient.getId());
+	/**
+	 * Creates a patient without consent, with only what "Opret patient" asks for. The id is set by
+	 * the database when the patient is saved.
+	 *
+	 * @throws IllegalArgumentException if a name or the phone is missing or not valid
+	 */
+	@Transactional
+	public Patient createPatient(Clinic clinic, String firstName, String lastName, String phone, String description) {
+		if (firstName == null || lastName == null || phone == null) {
+			throw new IllegalArgumentException("A patient needs a first name, a last name and a phone number");
+		}
+		String text = description == null ? "" : description;
+		if (!Sanitize.sanitizeName(firstName.trim())
+				|| !Sanitize.sanitizeName(lastName.trim())
+				|| !Sanitize.sanitizePhone(phone.trim())
+				|| !Sanitize.sanitizeBigtext(text)) {
+			throw new IllegalArgumentException("Name, phone or description does not comply with sanitization");
+		}
+		return patientRepository.save(new Patient(clinic, firstName.trim(), lastName.trim(), phone.trim(), text));
 	}
 
 	/**

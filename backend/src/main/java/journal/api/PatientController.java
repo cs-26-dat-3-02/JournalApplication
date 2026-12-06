@@ -57,9 +57,6 @@ public class PatientController {
 	/** What the patient asked to get, e.g. {@code {"contents": ["consent"], "format": "pdf"}}. */
 	public record ExportRequest(List<String> contents, String format) {}
 
-	private record CreatePatientRequest(long clinicId, String name, String phone, String description) {
-	}
-
 	/** A health entry from the frontend; {@code id} is left out for a new entry. */
 	public record HealthEntryRequest(Long id, String category, String name, String description, boolean important) {
 
@@ -190,11 +187,6 @@ public class PatientController {
 								.build()
 								.toString())
 				.body(file.content());
-	}
-
-	@PostMapping("/patient")
-	public void createPatient(@RequestBody CreatePatientRequest body) {
-		// TODO HELP
 	}
 
 	private Patient find(long id) {
