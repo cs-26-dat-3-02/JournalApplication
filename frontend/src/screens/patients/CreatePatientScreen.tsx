@@ -18,7 +18,7 @@ import { t } from "../../i18n"
 import { H1, H3 } from "../../components/HTML"
 import { Card, CardBody, CardHead } from "../../components/Card"
 import { Language } from "../../types/common"
-import { CATEGORIES, toIsoDate, Draft, MasterForm, Field, HealthRow, Input} from "./LocalHelpers"
+import { CATEGORIES, toIsoDate, Draft, Drafts, MasterForm, Field, HealthRow, Input} from "./LocalHelpers"
 import { validateAddress, validateBigtext, validateDate, validateEmail, validateName, validatePhone } from "../../utils/validation"
 import Icon from "../../components/Icon"
 import AppHeader from "../../components/AppHeader"
@@ -44,8 +44,6 @@ interface CreatePatientScreenProps {
 	clinicId: Id,
 	onClose?: () => void,
 }
-
-type Drafts = Record<HealthCategory, Draft[]>
 
 const LANGUAGES: { code: Language, label: string }[] = [
 	{ code: "da", label: "Dansk" },
