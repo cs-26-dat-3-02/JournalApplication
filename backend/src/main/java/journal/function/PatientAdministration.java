@@ -22,10 +22,13 @@ public class PatientAdministration {
 
 	private final PatientRepository patientRepository;
 	private final AccessControl accessControl;
+	private final FileStorage fileStorage;
 
-	public PatientAdministration(AccessControl accessControl, PatientRepository patientRepository) {
+	public PatientAdministration(
+			AccessControl accessControl, PatientRepository patientRepository, FileStorage fileStorage) {
 		this.accessControl = accessControl;
 		this.patientRepository = patientRepository;
+		this.fileStorage = fileStorage;
 	}
 
 	public Patient createPatient(Clinic clinic, String name, String phone, String description) {
@@ -39,16 +42,23 @@ public class PatientAdministration {
 		return patientRepository.getReferenceById(newPatient.getId());
 	}
 
-	public void registerConsent(Patient patient, FileReference signature, Language language, PatientData data) {
-		if (Sanitize.sanitizePatientData(data))
-			throw new IllegalArgumentException("PatientData does not comply with sanitization");
-
-		var trimmedData = new PatientData(data.person(), data.occupation().trim(), data.naturalRemedies().trim(),
-				data.other().trim());
-		var consentedPatient = new Patient(patient);
-		consentedPatient.registerConsent(signature, language, trimmedData);
-		patientRepository.save(consentedPatient);
-		return;
+	/**
+	 * Saves the patient's signature and the master data given with the consent, and makes the
+	 * patient active. A signature from an earlier consent is deleted.
+	 *
+	 * @param signature the signature drawn on the tablet, as a PNG or JPEG image
+	 * @throws IllegalArgumentException if the language or data is missing, or the signature is not an image
+	 */
+	@Transactional
+	public void registerConsent(Patient patient, byte[] signature, Language language, PatientData data) {
+		if (language == null || data == null || data.person() == null) {
+			throw new IllegalArgumentException("A consent needs a language and the patient's data");
+		}
+		FileReference previous = patient.getConsentSignature();
+		patient.registerConsent(fileStorage.saveImage("consents", signature), language, data);
+		if (previous != null) {
+			fileStorage.delete(previous);
+		}
 	}
 
 	public void updateMasterData(Patient patient, PatientData data) {
@@ -88,10 +98,17 @@ public class PatientAdministration {
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
+	/**
+	 * Removes the consent and the data that needs it, and deletes the signature once the transaction
+	 * commits.
+	 */
+	@Transactional
 	public void withdrawConsent(Patient patient) {
-		var consentedPatient = new Patient(patient);
-		consentedPatient.registerConsent(null, null, null);
-		patientRepository.save(consentedPatient);
+		FileReference signature = patient.getConsentSignature();
+		patient.withdrawConsent();
+		if (signature != null) {
+			fileStorage.delete(signature);
+		}
 	}
 
 	public void deletePatient(Patient patient, boolean requestedByPatient) {

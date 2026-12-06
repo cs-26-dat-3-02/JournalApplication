@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
-import type { FileReference } from "../types/common";
+import type { FileReference, ImageFile } from "../types/common";
 
 const PORT = 8080;
 
@@ -88,6 +88,37 @@ export function post<T>(path: string, body: unknown): Promise<T> {
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(body),
 	});
+}
+
+/**
+ * Sends text fields and files to the backend as `multipart/form-data`.
+ *
+ * @typeParam T - The type of the answer, `void` when the backend answers 204.
+ * @param path - The path under `/api`, e.g. `/patients/1/consentRegistration`.
+ * @param fields - The parts to send: a string is a text field, an `ImageFile`
+ * is uploaded as a file.
+ * @returns The answer as `T`.
+ * @throws ApiError if the backend answers with an error status.
+ */
+export async function postForm<T>(
+	path: string,
+	fields: Record<string, string | ImageFile>,
+): Promise<T> {
+	const form = new FormData();
+	for (const [name, value] of Object.entries(fields)) {
+		if (typeof value === "string") {
+			form.append(name, value);
+		} else if (Platform.OS === "web") {
+			// The browser's FormData only takes a Blob, so read the file from its URI.
+			const blob = await (await fetch(value.uri)).blob();
+			form.append(name, blob, value.name);
+		} else {
+			// React Native's FormData uploads `{ uri, name, type }` itself.
+			form.append(name, value as unknown as Blob);
+		}
+	}
+	// No Content-Type header: fetch sets it with the multipart boundary.
+	return request<T>(path, { method: "POST", body: form });
 }
 
 /**

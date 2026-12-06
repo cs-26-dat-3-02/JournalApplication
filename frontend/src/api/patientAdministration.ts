@@ -7,7 +7,7 @@ import type {
 	PatientFilter,
 	PatientOverview,
 } from "../types/organisation";
-import { get, post } from "./http";
+import { get, post, postForm } from "./http";
 
 /** What a data export can contain, chosen when the patient asks for their data. */
 export type ExportContent =
@@ -27,14 +27,21 @@ export async function createPatient(
 	return post("/patient", {clinicId, name, phone, description});
 }
 
+/**
+ * Registers the patient's consent and the master data filled in with it.
+ *
+ * @param signature - The signature drawn on the tablet, as a PNG or JPEG.
+ */
 export async function registerConsent(
 	patientId: Id,
 	signature: ImageFile,
 	language: Language,
 	data: PatientData,
 ): Promise<void> {
-
-	return post(`/patients/${patientId}/consentRegistration`, {signature, language, data});
+	return postForm(`/patients/${patientId}/consentRegistration`, {
+		signature,
+		consent: JSON.stringify({ language, data }),
+	});
 }
 
 export async function updateMasterData(

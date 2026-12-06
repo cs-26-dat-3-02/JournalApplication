@@ -1,5 +1,6 @@
 package journal.api;
 
+import java.io.IOException;
 import java.util.List;
 import journal.api.json.JournalNoteJson;
 import journal.api.json.Names;
@@ -8,7 +9,6 @@ import journal.function.ExportContent;
 import journal.function.ExportFormat;
 import journal.function.JournalAdministration;
 import journal.function.PatientAdministration;
-import journal.model.FileReference;
 import journal.model.JournalField;
 import journal.model.Language;
 import journal.model.journal.JournalPeriod;
@@ -18,6 +18,7 @@ import journal.model.organisation.Patient;
 import journal.model.organisation.PatientData;
 import journal.repository.PatientRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,9 +26,13 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * A patient's overview and journal. Transactional because open-in-view is off:
@@ -39,8 +44,8 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional(readOnly = true)
 public class PatientController {
 
-	private record ConsentRequest(FileReference signature, Language language, PatientData data) {
-	}
+	/** The JSON part of a consent registration; the signature is sent as a file next to it. */
+	public record ConsentRequest(String language, PatientData data) {}
 
 	private record ExportDataRequest(ExportContent[] content, ExportFormat format) {
 	}
@@ -60,14 +65,17 @@ public class PatientController {
 	private final PatientRepository patients;
 	private final PatientAdministration patientAdministration;
 	private final JournalAdministration journalAdministration;
+	private final JsonMapper json;
 
 	public PatientController(
 			PatientRepository patients,
 			PatientAdministration patientAdministration,
-			JournalAdministration journalAdministration) {
+			JournalAdministration journalAdministration,
+			JsonMapper json) {
 		this.patients = patients;
 		this.patientAdministration = patientAdministration;
 		this.journalAdministration = journalAdministration;
+		this.json = json;
 	}
 
 	// remember gets put on top requestmapping so full address is
@@ -98,23 +106,35 @@ public class PatientController {
 				.toList();
 	}
 
-	@PostMapping("/consentRegistration")
-	public void consentRegistration(@PathVariable long patientId, @RequestBody ConsentRequest body) {
-		var patient = find(patientId);
-		// TODO HELP upload file????
-		patient.registerConsent(body.signature, body.language, body.data);
-
-		patients.save(patient);
+	/**
+	 * Registers the patient's consent. Sent as multipart because the signature is a file: the part
+	 * {@code signature} is the image and {@code consent} is a {@link ConsentRequest} as JSON. The
+	 * JSON is a plain text field, so React Native can send it without a content type per part.
+	 */
+	@PostMapping(path = "/consentRegistration", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Transactional
+	public void consentRegistration(
+			@PathVariable long patientId,
+			@RequestPart("signature") MultipartFile signature,
+			@RequestParam("consent") String consent)
+			throws IOException {
+		Patient patient = find(patientId);
+		ConsentRequest body;
+		try {
+			body = json.readValue(consent, ConsentRequest.class);
+		} catch (JacksonException e) {
+			throw new IllegalArgumentException("Invalid consent: " + e.getOriginalMessage());
+		}
+		patientAdministration.registerConsent(
+				patient, signature.getBytes(), Names.parse(Language.class, body.language()), body.data());
 	}
 
 	@PostMapping("/consentWithdrawal")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Transactional
 	public void consentWithdrawal(@PathVariable long patientId) {
-		var patient = find(patientId);
-
-		patient.withdrawConsent();
-		// TODO HELP delete file????
-
-		patients.save(patient);
+		patientAdministration.withdrawConsent(find(patientId));
 	}
 
 	/** Replaces the patient's health data with {@code body}; entries left out are deleted. */

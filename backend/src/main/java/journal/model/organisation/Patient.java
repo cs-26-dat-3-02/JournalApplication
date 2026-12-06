@@ -176,6 +176,11 @@ public class Patient extends Person {
 		updateMasterData(data);
 	}
 
+	/**
+	 * Removes the consent and the master and health data that needs it. The feet, with their
+	 * findings and images, are kept: they belong to the journal notes, which must be kept for the
+	 * clinic's retention period.
+	 */
 	public void withdrawConsent() {
 		this.consentSignature = null;
 		this.consentLanguage = null;
@@ -185,7 +190,6 @@ public class Patient extends Person {
 		this.naturalRemedies = null;
 		this.other = null;
 		this.healthEntries.clear();
-		this.feet.clear();
 	}
 
 	public void updateMasterData(PatientData data) {
