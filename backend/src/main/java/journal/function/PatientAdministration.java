@@ -3,7 +3,6 @@ package journal.function;
 import java.util.List;
 import util.Sanitize;
 
-import java.util.Set;
 import journal.model.FileReference;
 import journal.model.Language;
 import journal.model.organisation.Clinic;
@@ -91,11 +90,6 @@ public class PatientAdministration {
 	@Transactional(readOnly = true)
 	public PatientOverview getPatientOverview(Patient patient) {
 		return patient.getOverview();
-	}
-
-	public FileReference exportPersonalData(Patient patient, Set<ExportContent> contents, ExportFormat format) {
-		// TODO: #28 (patient-rediger)
-		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	/**

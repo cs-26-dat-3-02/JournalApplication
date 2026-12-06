@@ -1,4 +1,4 @@
-import type { FileReference, Id, ImageFile, Language } from "../types/common";
+import type { Id, ImageFile, Language } from "../types/common";
 import type {
 	HealthEntry,
 	HealthEntryInput,
@@ -7,7 +7,7 @@ import type {
 	PatientFilter,
 	PatientOverview,
 } from "../types/organisation";
-import { get, post, postForm } from "./http";
+import { get, post, postForBlob, postForm } from "./http";
 
 /** What a data export can contain, chosen when the patient asks for their data. */
 export type ExportContent =
@@ -80,12 +80,18 @@ export function getPatientOverview(patientId: Id): Promise<PatientOverview> {
 	return get(`/patients/${patientId}/overview`);
 }
 
+/**
+ * Builds the export a patient asked for.
+ *
+ * @param contents - The parts to include; at least one.
+ * @returns The PDF or ZIP. Save it with `saveFile`.
+ */
 export async function exportPersonalData(
 	patientId: Id,
 	contents: ExportContent[],
 	format: ExportFormat,
-): Promise<FileReference> {
-	return post(`/patients/${patientId}/personalData`, {contents, format});
+): Promise<Blob> {
+	return postForBlob(`/patients/${patientId}/personalData`, { contents, format });
 }
 
 export async function withdrawConsent(patientId: Id): Promise<void> {

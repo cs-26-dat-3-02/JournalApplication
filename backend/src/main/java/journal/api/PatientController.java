@@ -1,7 +1,11 @@
 package journal.api;
 
 import java.io.IOException;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
+import journal.api.export.PersonalDataExport;
+import journal.api.export.PersonalDataExport.ExportFile;
 import journal.api.json.JournalNoteJson;
 import journal.api.json.Names;
 import journal.api.json.PatientOverviewJson;
@@ -17,8 +21,11 @@ import journal.model.organisation.HealthEntryData;
 import journal.model.organisation.Patient;
 import journal.model.organisation.PatientData;
 import journal.repository.PatientRepository;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -47,8 +54,8 @@ public class PatientController {
 	/** The JSON part of a consent registration; the signature is sent as a file next to it. */
 	public record ConsentRequest(String language, PatientData data) {}
 
-	private record ExportDataRequest(ExportContent[] content, ExportFormat format) {
-	}
+	/** What the patient asked to get, e.g. {@code {"contents": ["consent"], "format": "pdf"}}. */
+	public record ExportRequest(List<String> contents, String format) {}
 
 	private record CreatePatientRequest(long clinicId, String name, String phone, String description) {
 	}
@@ -65,16 +72,19 @@ public class PatientController {
 	private final PatientRepository patients;
 	private final PatientAdministration patientAdministration;
 	private final JournalAdministration journalAdministration;
+	private final PersonalDataExport personalDataExport;
 	private final JsonMapper json;
 
 	public PatientController(
 			PatientRepository patients,
 			PatientAdministration patientAdministration,
 			JournalAdministration journalAdministration,
+			PersonalDataExport personalDataExport,
 			JsonMapper json) {
 		this.patients = patients;
 		this.patientAdministration = patientAdministration;
 		this.journalAdministration = journalAdministration;
+		this.personalDataExport = personalDataExport;
 		this.json = json;
 	}
 
@@ -162,10 +172,24 @@ public class PatientController {
 		patients.delete(patient);
 	}
 
+	/** Answers with the export as a file download, so nothing is left in storage afterwards. */
 	@PostMapping("/personalData")
-	public void exportPersonalData(@PathVariable long patientId, @RequestBody ExportDataRequest body) {
-		var patient = find(patientId);
-		// TODO HELP
+	public ResponseEntity<byte[]> exportPersonalData(@PathVariable long patientId, @RequestBody ExportRequest body) {
+		Set<ExportContent> contents = EnumSet.noneOf(ExportContent.class);
+		for (String content : body.contents() == null ? List.<String>of() : body.contents()) {
+			contents.add(Names.parse(ExportContent.class, content));
+		}
+		ExportFile file = personalDataExport.export(
+				find(patientId), contents, Names.parse(ExportFormat.class, body.format()));
+		return ResponseEntity.ok()
+				.contentType(MediaType.parseMediaType(file.contentType()))
+				.header(
+						HttpHeaders.CONTENT_DISPOSITION,
+						ContentDisposition.attachment()
+								.filename(file.name())
+								.build()
+								.toString())
+				.body(file.content());
 	}
 
 	@PostMapping("/patient")

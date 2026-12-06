@@ -40,15 +40,15 @@ export class ApiError extends Error {
 }
 
 /**
- * Calls the backend and parses its JSON answer.
+ * Calls the backend.
  *
  * @param path - The path under `/api`, e.g. `/patients/1/overview`.
  * @param init - The method, headers and body, as for `fetch`. Leave it out for
  * a GET.
- * @returns The JSON as `T`, or `undefined` for a 204 answer, which has no body.
+ * @returns The answer, with a successful status.
  * @throws ApiError if the backend answers with an error status.
  */
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function send(path: string, init?: RequestInit): Promise<Response> {
 	const res = await fetch(`${base}/api${path}`, {
 		credentials: "include",
 		...init,
@@ -57,6 +57,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 		const body: { detail?: string } = await res.json().catch(() => ({}));
 		throw new ApiError(res.status, body.detail ?? res.statusText);
 	}
+	return res;
+}
+
+/**
+ * Calls the backend and parses its JSON answer.
+ *
+ * @returns The JSON as `T`, or `undefined` for a 204 answer, which has no body.
+ * @throws ApiError if the backend answers with an error status.
+ */
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+	const res = await send(path, init);
 	return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
 
@@ -88,6 +99,23 @@ export function post<T>(path: string, body: unknown): Promise<T> {
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(body),
 	});
+}
+
+/**
+ * Sends data to the backend as JSON and gets a file back, e.g. an export.
+ *
+ * @param path - The path under `/api`, e.g. `/patients/1/personalData`.
+ * @param body - The data to send, turned into JSON with `JSON.stringify`.
+ * @returns The file's content. Save it with `saveFile`.
+ * @throws ApiError if the backend answers with an error status.
+ */
+export async function postForBlob(path: string, body: unknown): Promise<Blob> {
+	const res = await send(path, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(body),
+	});
+	return res.blob();
 }
 
 /**
