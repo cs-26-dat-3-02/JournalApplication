@@ -1,12 +1,14 @@
 import type { Id, ImageFile, Point, View } from "../types/common";
 import type { Finding, FindingRegistration } from "../types/finding";
 import type { CloseUpImage, Side } from "../types/foot";
+import { get } from "./http";
 
 export async function getActiveFinding(
 	patientId: Id,
 	side: Side,
 	view: View,
 ): Promise<Finding[]> {
+	// TODO: #26 (annotering step 1+2)
 	throw new Error("Not implemented");
 }
 
@@ -15,6 +17,7 @@ export async function registerFinding(
 	symbolTypeId: Id,
 	position: Point,
 ): Promise<Finding> {
+	// TODO: #26 (annotering step 1+2)
 	throw new Error("Not implemented");
 }
 
@@ -23,6 +26,7 @@ export async function reRegisterFinding(
 	imageId: Id,
 	position: Point,
 ): Promise<FindingRegistration> {
+	// TODO: #26 (annotering step 1+2)
 	throw new Error("Not implemented");
 }
 
@@ -32,10 +36,12 @@ export async function describeFinding(
 	objective: string,
 	plan: string,
 ): Promise<void> {
+	// TODO: #25 (annotering step3+4+5)
 	throw new Error("Not implemented");
 }
 
 export async function resolveFinding(findingId: Id, noteId: Id): Promise<void> {
+	// TODO: #25 (annotering step3+4+5)
 	throw new Error("Not implemented");
 }
 
@@ -45,10 +51,12 @@ export async function reopenFinding(
 	imageId: Id,
 	position: Point,
 ): Promise<FindingRegistration> {
+	// TODO: #26 (annotering step 1+2)
 	throw new Error("Not implemented");
 }
 
 export async function removeFinding(registrationId: Id): Promise<void> {
+	// TODO: #26 (annotering step 1+2)
 	throw new Error("Not implemented");
 }
 
@@ -56,11 +64,18 @@ export async function uploadSubImage(
 	registrationId: Id,
 	file: ImageFile,
 ): Promise<CloseUpImage> {
+	// TODO: #25 (annotering step3+4+5)
 	throw new Error("Not implemented");
 }
 
-export async function getFindingHistory(
+/**
+ * Fetches how a finding has developed.
+ *
+ * @param findingId - The finding whose registrations are fetched.
+ * @returns All registrations of the finding, newest first.
+ */
+export function getFindingHistory(
 	findingId: Id,
 ): Promise<FindingRegistration[]> {
-	throw new Error("Not implemented");
+	return get(`/findings/${findingId}/registrations`);
 }

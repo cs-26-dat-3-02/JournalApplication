@@ -8,6 +8,7 @@ import journal.repository.FootCarePractitionerRepository;
 import journal.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AccessControl {
@@ -26,22 +27,31 @@ public class AccessControl {
 		this.devUserId = devUserId;
 	}
 
+	@Transactional(readOnly = true)
 	public UserAccount logIn(LoginRequest loginRequest) {
-		UserAccount.validateUserInput(loginRequest.email());
+		UserAccount.validateEmail(loginRequest.email());
+		if (loginRequest.password() == null)
+			throw new IllegalArgumentException("Login failed");
 		UserAccount user = userRepository.findByEmail(loginRequest.email())
-				.orElseThrow(() -> new UnsupportedOperationException("Forkert email"));
-
+				.orElseThrow(() -> new IllegalArgumentException("Login failed"));
 		if (user.verifyPassword(loginRequest.password()))
 			return user;
-
-		throw new UnsupportedOperationException("Login fejlede");
+		throw new IllegalArgumentException("Login failed");
 	}
 
+	@Transactional
 	public UserAccount register(RegisterRequest registerRequest, UserAccount.UserData userData) {
-		UserAccount.validateUserInput(registerRequest.email());
-		UserAccount fetchedUser = userRepository.findByEmail(userData.getEmail()).orElseThrow(() -> new UnsupportedOperationException("Ikke tilladt"));
+		UserAccount.validateRegistration(registerRequest.email(), registerRequest.password(),
+				registerRequest.firstName(),
+				registerRequest.lastName(), registerRequest.address(), registerRequest.phone(),
+				registerRequest.dateOfBirth());
+		if (registerRequest.role() == null || registerRequest.role() == UserAccount.Role.SYSTEM_ADMIN)
+			throw new IllegalArgumentException("Role not allowed");
+
+		UserAccount fetchedUser = userRepository.findByEmail(userData.getEmail())
+				.orElseThrow(() -> new IllegalArgumentException("User credentials are incorrect"));
 		UserAccount newUser = new UserAccount(
-				registerRequest.clinicId(),
+				fetchedUser.getClinicId(),
 				registerRequest.role(),
 				UserAccount.State.ACTIVE,
 				registerRequest.email(),
@@ -55,6 +65,16 @@ public class AccessControl {
 				UserAccount.EmploymentState.EMPLOYED);
 		UserAccount savedUser = userRepository.save(newUser);
 		return savedUser;
+	}
+
+	@Transactional
+	public void changePassword(UserAccount.UserData userData, String oldPassword, String newPassword) {
+		UserAccount user = userRepository.findByEmail(userData.getEmail())
+				.orElseThrow(() -> new IllegalArgumentException("User not found"));
+		if (oldPassword == null || !user.verifyPassword(oldPassword))
+			throw new IllegalArgumentException("Current password is incorrect");
+		UserAccount.validatePassword(newPassword);
+		user.setPassword(newPassword);
 	}
 
 	public void logOut() {

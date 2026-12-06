@@ -1,5 +1,6 @@
-package com.innowell.journalingapp.users;
+package journal.api.user;
 
+import journal.TestcontainersConfiguration;
 import journal.function.AccessControl;
 import journal.model.organisation.LoginRequest;
 import journal.model.organisation.UserAccount;
@@ -19,7 +20,7 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import journal.TestcontainersConfiguration;
+
 import org.springframework.context.annotation.Import;
 
 @Import(TestcontainersConfiguration.class)
@@ -120,5 +121,20 @@ class UserControllerLoginTest {
 		controller.logIn(loginRequest, request, response);
 
 		assertNotEquals(oldId, request.getSession(false).getId());
+	}
+
+	@Test
+	void me_withoutSession() {
+		assertEquals(HttpStatus.UNAUTHORIZED, controller.me(null).getStatusCode());
+	}
+
+	@Test
+	void me_returnsPrincipal() {
+		UserAccount.UserData userData = mock(UserAccount.UserData.class);
+
+		ResponseEntity<UserAccount.UserData> result = controller.me(userData);
+
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertSame(userData, result.getBody());
 	}
 }

@@ -1,20 +1,21 @@
-package com.innowell.journalingapp.users;
+package journal.api.user;
 
 import java.util.List;
-import com.innowell.journalingapp.config.SecurityConfig.*;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import journal.SecurityConfig.*;
+import journal.function.AccessControl;
 import journal.model.organisation.LoginRequest;
-import journal.model.organisation.OrgAddress;
 import journal.model.organisation.RegisterRequest;
 import journal.model.organisation.UserAccount;
-import journal.function.AccessControl;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,30 +25,35 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/api/user/")
-class UserController {
+@RequestMapping("/api/user")
+public class UserController {
 
 	private final AccessControl accessControl;
 	private final SecurityContextRepository contextRepository;
 
-	public UserController(AccessControl accessControl, HttpSessionSecurityContextRepository contextRep) {
+	public UserController(AccessControl accessControl, SecurityContextRepository contextRep) {
 		this.accessControl = accessControl;
 		this.contextRepository = contextRep;
 	}
 
 	@PostMapping("/login")
 	ResponseEntity<UserAccount.UserData> logIn(
-		@RequestParam LoginRequest loginRequest,
+		@RequestBody LoginRequest loginRequest,
 		HttpServletRequest request,
 		HttpServletResponse response
 	) {
-		final UserAccount account = getUserAccount(loginRequest);
-
-		if (account == null) {
-			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-		} else if (account.getState() != UserAccount.State.ACTIVE) {
+		final UserAccount account; 
+		try {
+			account = getUserAccount(loginRequest);
+		} catch (IllegalArgumentException e) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
+
+		if (account == null)
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
+		
+		if (account.getState() != UserAccount.State.ACTIVE)
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
 		UserAccount.UserData userData = account.getUserData();
 		Authentication auth = UsernamePasswordAuthenticationToken.authenticated(
@@ -66,10 +72,17 @@ class UserController {
 		return ResponseEntity.ok(userData);
 	}
 
+	@GetMapping("/me")
+	ResponseEntity<UserAccount.UserData> me(@AuthenticationPrincipal UserAccount.UserData userData) {
+		if (userData == null)
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		return ResponseEntity.ok(userData);
+	}
+
 	@PutMapping("/register")
 	@IsClinicAdmin
 	ResponseEntity<UserAccount.UserData> register(
-		@RequestParam RegisterRequest registerRequest,
+		@RequestBody RegisterRequest registerRequest,
 		HttpServletRequest request
 	) {
 		final HttpSession session = request.getSession();
