@@ -45,10 +45,7 @@ interface CreatePatientScreenProps {
 	onClose?: () => void,
 }
 
-
-type DraftType = Omit<Draft, "id">;
-
-type Drafts = Record<HealthCategory, DraftType[]>
+type Drafts = Record<HealthCategory, Draft[]>
 
 const LANGUAGES: { code: Language, label: string }[] = [
 	{ code: "da", label: "Dansk" },
@@ -75,9 +72,9 @@ const EMPTY_FORM: MasterForm = {
 const isValidBirthDate = (input: string) => input.trim() === "" || /^\d{4}-\d{2}-\d{2}$/.test(toIsoDate(input))
 
 let nextKey = 0
-const blank = (): DraftType => ({ key: `new-${nextKey++}`, name: "", description: "", important: false })
+const blank = (): Draft => ({ key: `new-${nextKey++}`, name: "", description: "", important: false })
 
-const isBlank = (d: DraftType) => d.name === "" && d.description === ""
+const isBlank = (d: Draft) => d.name === "" && d.description === ""
 
 const emptyDrafts = (): Drafts => ({ allergy: [blank()], diagnosis: [blank()], medication: [blank()] })
 
