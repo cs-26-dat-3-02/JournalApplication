@@ -40,7 +40,7 @@ public class PatientAdministration {
 	}
 
 	public void registerConsent(Patient patient, FileReference signature, Language language, PatientData data) {
-		if (Sanitize.sanitizePatientData(data))
+		if (!Sanitize.sanitizePatientData(data))
 			throw new IllegalArgumentException("PatientData does not comply with sanitization");
 
 		var trimmedData = new PatientData(data.person(), data.occupation().trim(), data.naturalRemedies().trim(),
@@ -52,7 +52,7 @@ public class PatientAdministration {
 	}
 
 	public void updateMasterData(Patient patient, PatientData data) {
-		if (Sanitize.sanitizePatientData(data))
+		if (!Sanitize.sanitizePatientData(data))
 			throw new IllegalArgumentException("PatientData does not comply with sanitization");
 
 		var trimmedData = new PatientData(data.person(), data.occupation().trim(), data.naturalRemedies().trim(),
@@ -69,6 +69,7 @@ public class PatientAdministration {
 		var updatedPatient = new Patient(patient);
 		updatedPatient.updateHealthData(entries);
 		patientRepository.save(updatedPatient);
+
 		return;
 	}
 
@@ -89,7 +90,7 @@ public class PatientAdministration {
 
 	public void withdrawConsent(Patient patient) {
 		var consentedPatient = new Patient(patient);
-		consentedPatient.registerConsent(null, null, null);
+		consentedPatient.withdrawConsent();
 		patientRepository.save(consentedPatient);
 	}
 

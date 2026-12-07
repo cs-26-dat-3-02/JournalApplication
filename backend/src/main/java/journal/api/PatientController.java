@@ -91,8 +91,9 @@ public class PatientController {
 	@PostMapping("/consentRegistration")
 	public void consentRegistration(@PathVariable long patientId, @RequestBody ConsentRequest body) {
 		var patient = find(patientId);
+
 		// TODO HELP upload file????
-		patient.registerConsent(body.signature, body.language, body.data);
+		patientAdministration.registerConsent(patient, body.signature(), body.language(), body.data());
 
 		patients.save(patient);
 	}
@@ -101,16 +102,18 @@ public class PatientController {
 	public void consentWithdrawal(@PathVariable long patientId) {
 		var patient = find(patientId);
 
-		patient.withdrawConsent();
+		patientAdministration.withdrawConsent(patient);
+
 		// TODO HELP delete file????
 
-		patients.save(patient);
+		return;
 	}
 
 	@PostMapping("/health")
 	public void updateHealthData(@PathVariable long patientId, @RequestBody HealthEntry[] body) {
 		var patient = find(patientId);
 
+		// waiting for pr #56
 		if (body.length > 0) {
 			patient.updateHealthData(Arrays.asList(body));
 
@@ -122,7 +125,7 @@ public class PatientController {
 	public void updateMasterData(@PathVariable long patientId, @RequestBody PatientData body) {
 		var patient = find(patientId);
 
-		patient.updateMasterData(body);
+		patientAdministration.updateMasterData(patient, body);
 
 		patients.save(patient);
 	}
@@ -130,8 +133,7 @@ public class PatientController {
 	@PostMapping("/deletion")
 	public void deletePatient(@PathVariable long patientId, @RequestParam boolean requestedByPatient) {
 		var patient = find(patientId);
-
-		patients.delete(patient);
+		patientAdministration.deletePatient(patient, requestedByPatient);
 	}
 
 	@PostMapping("/personalData")
