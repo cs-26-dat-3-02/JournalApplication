@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.io.ByteArrayInputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.ZipEntry;
@@ -77,15 +76,21 @@ class ExportApiTest {
 		return names;
 	}
 
-	private static String zipEntry(byte[] zip, String name) throws Exception {
+	private static byte[] zipEntry(byte[] zip, String name) throws Exception {
 		try (ZipInputStream in = new ZipInputStream(new ByteArrayInputStream(zip))) {
 			for (ZipEntry e = in.getNextEntry(); e != null; e = in.getNextEntry()) {
 				if (e.getName().equals(name)) {
-					return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+					return in.readAllBytes();
 				}
 			}
 		}
 		throw new AssertionError(name + " is not in the ZIP");
+	}
+
+	private static String text(byte[] pdf) throws Exception {
+		try (PDDocument document = Loader.loadPDF(pdf)) {
+			return new PDFTextStripper().getText(document);
+		}
 	}
 
 	// ---------------------------------------------------------------------------
@@ -93,11 +98,11 @@ class ExportApiTest {
 	// ---------------------------------------------------------------------------
 
 	/**
-	 * Purpose: The ZIP holds the parts the patient chose, with the images and signature as files,
-	 * and nothing they did not choose.
+	 * Purpose: The ZIP holds the same PDF as the PDF format, and the images and signature of the
+	 * chosen parts as files.
 	 */
 	@Test
-	void zipContainsChosenPartsAndTheirFiles() throws Exception {
+	void zipContainsPdfAndImages() throws Exception {
 		byte[] zip = export("""
 						{"contents": ["masterAndHealthData", "imagesAndFindings", "consent"], "format": "zip"}
 						""")
@@ -108,19 +113,23 @@ class ExportApiTest {
 				.getResponse()
 				.getContentAsByteArray();
 
-		List<String> entries = zipEntries(zip);
-		assertThat(entries)
-				.contains(
-						"stamdata.json",
-						"fund.json",
-						"samtykke.json",
-						"filer/closeups/301-1.jpg",
-						"filer/closeups/301-2.jpg",
-						"filer/closeups/302-1.jpg")
-				.doesNotContain("journalnotater.json")
-				.anyMatch(e -> e.startsWith("filer/consents/") && e.endsWith(".png"))
+		assertThat(zipEntries(zip))
+				.startsWith("persondata.pdf")
+				.contains("closeups/301-1.jpg", "closeups/301-2.jpg", "closeups/302-1.jpg")
+				.anyMatch(e -> e.startsWith("consents/") && e.endsWith(".png"))
 				.doesNotHaveDuplicates();
-		assertThat(zipEntry(zip, "stamdata.json")).contains("Testesen", "Bistik");
+		assertThat(text(zipEntry(zip, "persondata.pdf"))).contains("Testesen", "Bistik", "Fund og billeder");
+	}
+
+	/** Purpose: Images belong to "Billeder og fund", so the ZIP has none when only master data is chosen. */
+	@Test
+	void zipWithoutImagesHoldsOnlyThePdf() throws Exception {
+		byte[] zip =
+				export("""
+						{"contents": ["masterAndHealthData"], "format": "zip"}
+						""").andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+
+		assertThat(zipEntries(zip)).containsExactly("persondata.pdf");
 	}
 
 	/** Purpose: The PDF can be read by a person: it contains the patient's data as text. */
@@ -136,10 +145,7 @@ class ExportApiTest {
 				.getResponse()
 				.getContentAsByteArray();
 
-		try (PDDocument document = Loader.loadPDF(pdf)) {
-			String text = new PDFTextStripper().getText(document);
-			assertThat(text).contains("Testesen", "Bistik", "Journalnotater", "Fund og billeder", "Samtykke");
-		}
+		assertThat(text(pdf)).contains("Testesen", "Bistik", "Journalnotater", "Fund og billeder", "Samtykke");
 	}
 
 	/** Purpose: An export without content or with an unknown format is answered with 400. */

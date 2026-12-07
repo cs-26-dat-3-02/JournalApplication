@@ -62,14 +62,13 @@ final class PdfWriter implements AutoCloseable {
 		write(text, regular, 10, 3);
 	}
 
-	/** Draws an image scaled to the page width, or a note if it cannot be read. */
-	void image(byte[] bytes, String name) throws IOException {
+	/** Draws an image scaled to the page width, or returns false if it cannot be read. */
+	boolean image(byte[] bytes, String name) throws IOException {
 		PDImageXObject image;
 		try {
 			image = PDImageXObject.createFromByteArray(document, bytes, name);
 		} catch (IOException | IllegalArgumentException e) {
-			paragraph("[Billedet " + name + " kunne ikke læses]");
-			return;
+			return false;
 		}
 		float scale = Math.min(1, Math.min(WIDTH / image.getWidth(), MAX_IMAGE_HEIGHT / image.getHeight()));
 		float width = image.getWidth() * scale;
@@ -77,6 +76,7 @@ final class PdfWriter implements AutoCloseable {
 		ensure(height);
 		content.drawImage(image, MARGIN, y - height, width, height);
 		y -= height + 6;
+		return true;
 	}
 
 	byte[] finish() throws IOException {

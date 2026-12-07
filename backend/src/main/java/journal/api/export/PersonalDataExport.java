@@ -6,15 +6,11 @@ import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
-import journal.api.json.FindingJson;
-import journal.api.json.FindingRegistrationJson;
-import journal.api.json.HealthEntryJson;
-import journal.api.json.JournalNoteJson;
 import journal.api.json.Names;
 import journal.function.ExportContent;
 import journal.function.ExportFormat;
@@ -22,25 +18,20 @@ import journal.function.FileStorage;
 import journal.model.FileReference;
 import journal.model.JournalField;
 import journal.model.Language;
-import journal.model.View;
 import journal.model.finding.Finding;
 import journal.model.finding.FindingRegistration;
 import journal.model.foot.CloseUpImage;
-import journal.model.foot.Foot;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.Correction;
 import journal.model.journal.JournalNote;
 import journal.model.organisation.HealthEntry;
 import journal.model.organisation.Patient;
 import org.springframework.stereotype.Component;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Builds the file a patient gets when they ask for their data: a ZIP with JSON and the original
- * images, or a PDF a person can read. Only the chosen parts are included.
- *
- * <p>Lives in the API layer because the ZIP reuses the API's JSON records, so the export has the
- * same fields as the app.
+ * Builds the file a patient gets when they ask for their data, as in the design's "Eksportér
+ * persondata": a PDF a person can read, or a ZIP with that PDF and the original images. Only the
+ * chosen parts are included, in the language the patient gave consent in.
  */
 @Component
 public class PersonalDataExport {
@@ -48,64 +39,12 @@ public class PersonalDataExport {
 	/** The finished export, ready to send as a download. */
 	public record ExportFile(String name, String contentType, byte[] content) {}
 
-	record MasterData(
-			String firstName,
-			String lastName,
-			String phone,
-			String email,
-			String address,
-			LocalDate dateOfBirth,
-			String state,
-			LocalDate createdDate,
-			String shortDescription,
-			String occupation,
-			String naturalRemedies,
-			String other,
-			List<HealthEntryJson> healthEntries) {
-
-		static MasterData of(Patient p) {
-			return new MasterData(
-					p.getFirstName(),
-					p.getLastName(),
-					p.getPhone(),
-					p.getEmail(),
-					p.getAddress(),
-					p.getDateOfBirth(),
-					Names.of(p.getState()),
-					p.getCreatedDate(),
-					p.getShortDescription(),
-					p.getOccupation(),
-					p.getNaturalRemedies(),
-					p.getOther(),
-					p.getHealthEntries().stream().map(HealthEntryJson::of).toList());
-		}
-	}
-
-	record FindingData(String foot, FindingJson finding, List<FindingRegistrationJson> history) {
-
-		static FindingData of(Finding f) {
-			return new FindingData(
-					Names.of(f.getFoot().getSide()),
-					FindingJson.of(f),
-					f.getHistory().stream().map(FindingRegistrationJson::of).toList());
-		}
-	}
-
-	record ConsentData(LocalDate date, String language, String signature) {
-
-		static ConsentData of(Patient p) {
-			FileReference signature = p.getConsentSignature();
-			return new ConsentData(
-					p.getConsentDate(), Names.of(p.getConsentLanguage()), signature == null ? null : signature.path());
-		}
-	}
-
 	private final FileStorage files;
-	private final JsonMapper json;
+	private final Texts texts;
 
-	public PersonalDataExport(FileStorage files, JsonMapper json) {
+	public PersonalDataExport(FileStorage files, Texts texts) {
 		this.files = files;
-		this.json = json;
+		this.texts = texts;
 	}
 
 	/**
@@ -115,58 +54,31 @@ public class PersonalDataExport {
 		if (contents.isEmpty()) {
 			throw new IllegalArgumentException("Choose at least one part to export");
 		}
+		Language language = patient.getConsentLanguage() == null ? Language.DA : patient.getConsentLanguage();
 		String name = "persondata-" + patient.getId() + "-" + LocalDate.now();
 		try {
+			byte[] pdf = new Document(patient, language).write(contents);
 			return switch (format) {
-				case ZIP -> new ExportFile(name + ".zip", "application/zip", zip(patient, contents));
-				case PDF -> new ExportFile(name + ".pdf", "application/pdf", pdf(patient, contents));
+				case PDF -> new ExportFile(name + ".pdf", "application/pdf", pdf);
+				case ZIP -> new ExportFile(name + ".zip", "application/zip", zip(pdf, images(patient, contents)));
 			};
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
-	// ---------------------------------------------------------------------------
-	// ZIP
-	// ---------------------------------------------------------------------------
-
-	private byte[] zip(Patient patient, Set<ExportContent> contents) throws IOException {
-		Set<FileReference> attached = new LinkedHashSet<>();
+	private byte[] zip(byte[] pdf, Set<FileReference> images) throws IOException {
 		ByteArrayOutputStream out = new ByteArrayOutputStream();
 		try (ZipOutputStream zip = new ZipOutputStream(out)) {
-			if (contents.contains(ExportContent.MASTER_AND_HEALTH_DATA)) {
-				entry(zip, "stamdata.json", json(MasterData.of(patient)));
-			}
-			if (contents.contains(ExportContent.JOURNAL_NOTES)) {
-				List<JournalNoteJson> notes = patient.getJournalHistory().stream()
-						.map(JournalNoteJson::of)
-						.toList();
-				entry(zip, "journalnotater.json", json(notes));
-			}
-			if (contents.contains(ExportContent.IMAGES_AND_FINDINGS)) {
-				List<FindingData> findings =
-						findings(patient).stream().map(FindingData::of).toList();
-				entry(zip, "fund.json", json(findings));
-				attached.addAll(images(patient));
-			}
-			if (contents.contains(ExportContent.CONSENT)) {
-				entry(zip, "samtykke.json", json(ConsentData.of(patient)));
-				if (patient.getConsentSignature() != null) {
-					attached.add(patient.getConsentSignature());
-				}
-			}
-			for (FileReference file : attached) {
+			entry(zip, "persondata.pdf", pdf);
+			for (FileReference file : images) {
 				Optional<byte[]> content = files.read(file);
 				if (content.isPresent()) {
-					entry(zip, "filer/" + file.path(), content.get());
+					entry(zip, file.path(), content.get());
 				}
 			}
 		}
 		return out.toByteArray();
-	}
-
-	private byte[] json(Object value) {
-		return json.writerWithDefaultPrettyPrinter().writeValueAsBytes(value);
 	}
 
 	private static void entry(ZipOutputStream zip, String name, byte[] content) throws IOException {
@@ -175,20 +87,25 @@ public class PersonalDataExport {
 		zip.closeEntry();
 	}
 
-	private static List<Finding> findings(Patient patient) {
-		return patient.getFeet().stream().flatMap(f -> f.getFindings().stream()).toList();
+	/** The images of the chosen parts, in the order they appear in the PDF. */
+	private static Set<FileReference> images(Patient patient, Set<ExportContent> contents) {
+		Set<FileReference> images = new LinkedHashSet<>();
+		if (contents.contains(ExportContent.IMAGES_AND_FINDINGS)) {
+			findings(patient).stream()
+					.flatMap(f -> f.getHistory().stream())
+					.flatMap(r -> r.getCloseUps().stream())
+					.map(CloseUpImage::getFile)
+					.forEach(images::add);
+			overviewImages(patient).stream().map(OverviewImage::getPhoto).forEach(images::add);
+		}
+		if (contents.contains(ExportContent.CONSENT) && patient.getConsentSignature() != null) {
+			images.add(patient.getConsentSignature());
+		}
+		return images;
 	}
 
-	/** The overview photos and close-ups, in the order they appear in the PDF. */
-	private static List<FileReference> images(Patient patient) {
-		List<FileReference> closeUps = findings(patient).stream()
-				.flatMap(f -> f.getHistory().stream())
-				.flatMap(r -> r.getCloseUps().stream())
-				.map(CloseUpImage::getFile)
-				.toList();
-		List<FileReference> overviews =
-				overviewImages(patient).stream().map(OverviewImage::getPhoto).toList();
-		return Stream.concat(closeUps.stream(), overviews.stream()).toList();
+	private static List<Finding> findings(Patient patient) {
+		return patient.getFeet().stream().flatMap(f -> f.getFindings().stream()).toList();
 	}
 
 	private static List<OverviewImage> overviewImages(Patient patient) {
@@ -198,181 +115,163 @@ public class PersonalDataExport {
 				.toList();
 	}
 
-	// ---------------------------------------------------------------------------
-	// PDF
-	// ---------------------------------------------------------------------------
+	/** The PDF for one patient, with the app's texts in one language. */
+	private final class Document {
 
-	private byte[] pdf(Patient patient, Set<ExportContent> contents) throws IOException {
-		try (PdfWriter pdf = new PdfWriter()) {
-			pdf.title("Persondata for " + patient.getFirstName() + " " + text(patient.getLastName()));
-			pdf.field("Udtrukket", LocalDate.now());
-			if (contents.contains(ExportContent.MASTER_AND_HEALTH_DATA)) {
-				masterData(pdf, patient);
-			}
-			if (contents.contains(ExportContent.JOURNAL_NOTES)) {
-				journalNotes(pdf, patient);
-			}
-			if (contents.contains(ExportContent.IMAGES_AND_FINDINGS)) {
-				findings(pdf, patient);
-			}
-			if (contents.contains(ExportContent.CONSENT)) {
-				consent(pdf, patient);
-			}
-			return pdf.finish();
-		}
-	}
+		private final Patient p;
+		private final Language language;
 
-	private static void masterData(PdfWriter pdf, Patient p) throws IOException {
-		pdf.heading("Stamdata");
-		pdf.field("Fornavn", p.getFirstName());
-		pdf.field("Efternavn", p.getLastName());
-		pdf.field("Telefon", p.getPhone());
-		pdf.field("E-mail", p.getEmail());
-		pdf.field("Adresse", p.getAddress());
-		pdf.field("Fødselsdato", p.getDateOfBirth());
-		pdf.field("Status", p.getState() == Patient.State.ACTIVE ? "Aktiv" : "Afventer samtykke");
-		pdf.field("Oprettet", p.getCreatedDate());
-		pdf.field("Kort beskrivelse", p.getShortDescription());
-		pdf.field("Stilling", p.getOccupation());
-		pdf.field("Naturlægemidler", p.getNaturalRemedies());
-		pdf.field("Øvrigt", p.getOther());
+		Document(Patient patient, Language language) {
+			this.p = patient;
+			this.language = language;
+		}
 
-		pdf.subheading("Sundhedsdata");
-		if (p.getHealthEntries().isEmpty()) {
-			pdf.paragraph("Ingen");
-		}
-		for (HealthEntry e : p.getHealthEntries()) {
-			String entry = label(e.getCategory()) + ": " + e.getName() + (e.isImportant() ? " (vigtig)" : "");
-			pdf.paragraph(text(e.getDescription()).isBlank() ? entry : entry + " – " + e.getDescription());
-		}
-	}
-
-	private static void journalNotes(PdfWriter pdf, Patient p) throws IOException {
-		pdf.heading("Journalnotater");
-		if (p.getJournalHistory().isEmpty()) {
-			pdf.paragraph("Ingen");
-		}
-		for (JournalNote n : p.getJournalHistory()) {
-			String title = n.title() == JournalNote.Title.FIRST_CONSULTATION ? "Første konsultation" : "Opfølgning";
-			pdf.subheading(title + ", " + n.getCreatedDate() + (n.isDraft() ? " (kladde)" : ""));
-			pdf.field(
-					"Behandler",
-					n.getAuthor().getFirstName() + " " + text(n.getAuthor().getLastName()));
-			for (JournalField field : JournalField.values()) {
-				pdf.field(label(field), n.getText(field));
+		byte[] write(Set<ExportContent> contents) throws IOException {
+			try (PdfWriter pdf = new PdfWriter()) {
+				pdf.title(t("export.title", Map.of("name", name(p.getFirstName(), p.getLastName()))));
+				pdf.field(t("export.created"), LocalDate.now());
+				if (contents.contains(ExportContent.MASTER_AND_HEALTH_DATA)) {
+					masterData(pdf);
+				}
+				if (contents.contains(ExportContent.JOURNAL_NOTES)) {
+					journalNotes(pdf);
+				}
+				if (contents.contains(ExportContent.IMAGES_AND_FINDINGS)) {
+					findings(pdf);
+				}
+				if (contents.contains(ExportContent.CONSENT)) {
+					consent(pdf);
+				}
+				return pdf.finish();
 			}
-			for (Correction c : n.getCorrections()) {
+		}
+
+		private void masterData(PdfWriter pdf) throws IOException {
+			pdf.heading(t("export.masterData"));
+			pdf.field(t("export.firstName"), p.getFirstName());
+			pdf.field(t("export.lastName"), p.getLastName());
+			pdf.field(t("export.phone"), p.getPhone());
+			pdf.field(t("export.email"), p.getEmail());
+			pdf.field(t("export.address"), p.getAddress());
+			pdf.field(t("export.dateOfBirth"), p.getDateOfBirth());
+			pdf.field(t("export.status"), t("export.state." + Names.of(p.getState())));
+			pdf.field(t("export.createdDate"), p.getCreatedDate());
+			pdf.field(t("export.shortDescription"), p.getShortDescription());
+			pdf.field(t("export.occupation"), p.getOccupation());
+			pdf.field(t("export.naturalRemedies"), p.getNaturalRemedies());
+			pdf.field(t("export.other"), p.getOther());
+
+			pdf.subheading(t("export.healthData"));
+			if (p.getHealthEntries().isEmpty()) {
+				pdf.paragraph(t("export.none"));
+			}
+			for (HealthEntry e : p.getHealthEntries()) {
+				String entry = t("export.category." + Names.of(e.getCategory())) + ": " + e.getName()
+						+ (e.isImportant() ? " " + t("export.important") : "");
+				pdf.paragraph(text(e.getDescription()).isBlank() ? entry : entry + " – " + e.getDescription());
+			}
+		}
+
+		private void journalNotes(PdfWriter pdf) throws IOException {
+			pdf.heading(t("export.journalNotes"));
+			if (p.getJournalHistory().isEmpty()) {
+				pdf.paragraph(t("export.none"));
+			}
+			for (JournalNote n : p.getJournalHistory()) {
+				pdf.subheading(t("noteTitle." + Names.of(n.title())) + ", " + n.getCreatedDate()
+						+ (n.isDraft() ? " " + t("export.draft") : ""));
 				pdf.field(
-						"Rettet " + c.getTimestamp().toLocalDate() + " (" + label(c.getField()) + "), tidligere tekst",
-						c.getPreviousText());
-			}
-		}
-	}
-
-	private void findings(PdfWriter pdf, Patient p) throws IOException {
-		pdf.heading("Fund og billeder");
-		if (findings(p).isEmpty()) {
-			pdf.paragraph("Ingen fund");
-		}
-		for (Finding f : findings(p)) {
-			pdf.subheading(
-					f.getSymbolType().getName() + ", " + label(f.getFoot().getSide()) + " fod, " + label(f.getView()));
-			pdf.field("Placering", f.getPlacement());
-			pdf.field("Status", f.getState() == Finding.State.ACTIVE ? "Aktiv" : "Afsluttet");
-			for (FindingRegistration r : f.getHistory()) {
-				pdf.paragraph(r.getDate() + ": " + label(r.getType()));
-				pdf.field("Objektivt", r.getObjective());
-				pdf.field("Behandlingsplan", r.getTreatmentPlan());
-				for (CloseUpImage closeUp : r.getCloseUps()) {
-					image(pdf, closeUp.getFile());
+						t("export.author"),
+						name(n.getAuthor().getFirstName(), n.getAuthor().getLastName()));
+				for (JournalField field : JournalField.values()) {
+					pdf.field(t(field), n.getText(field));
+				}
+				for (Correction c : n.getCorrections()) {
+					pdf.field(
+							t(
+									"export.corrected",
+									Map.of("date", c.getTimestamp().toLocalDate(), "field", t(c.getField()))),
+							c.getPreviousText());
 				}
 			}
 		}
-		if (!overviewImages(p).isEmpty()) {
-			pdf.subheading("Oversigtsbilleder");
-		}
-		for (JournalNote n : p.getJournalHistory()) {
-			for (OverviewImage i : n.getOverviewImages()) {
-				if (i.getPhoto() != null) {
-					pdf.paragraph(
-							n.getCreatedDate() + ", " + label(i.getFoot().getSide()) + " fod, " + label(i.getView()));
-					image(pdf, i.getPhoto());
+
+		private void findings(PdfWriter pdf) throws IOException {
+			pdf.heading(t("export.findings"));
+			List<Finding> findings = PersonalDataExport.findings(p);
+			if (findings.isEmpty()) {
+				pdf.paragraph(t("export.none"));
+			}
+			for (Finding f : findings) {
+				pdf.subheading(f.getSymbolType().getName() + ", "
+						+ t("side." + Names.of(f.getFoot().getSide())) + ", " + t("view." + Names.of(f.getView())));
+				pdf.field(t("export.placement"), f.getPlacement());
+				pdf.field(t("export.status"), t("findingState." + Names.of(f.getState())));
+				for (FindingRegistration r : f.getHistory()) {
+					pdf.paragraph(r.getDate() + ": " + t("registration.history." + Names.of(r.getType())));
+					pdf.field(t(JournalField.OBJECTIVE), r.getObjective());
+					pdf.field(t(JournalField.TREATMENT_PLAN), r.getTreatmentPlan());
+					for (CloseUpImage closeUp : r.getCloseUps()) {
+						image(pdf, closeUp.getFile());
+					}
+				}
+			}
+			if (!overviewImages(p).isEmpty()) {
+				pdf.subheading(t("export.overviewImages"));
+			}
+			for (JournalNote n : p.getJournalHistory()) {
+				for (OverviewImage i : n.getOverviewImages()) {
+					if (i.getPhoto() != null) {
+						pdf.paragraph(n.getCreatedDate() + ", "
+								+ t("side." + Names.of(i.getFoot().getSide())) + ", "
+								+ t("view." + Names.of(i.getView())));
+						image(pdf, i.getPhoto());
+					}
 				}
 			}
 		}
+
+		private void consent(PdfWriter pdf) throws IOException {
+			pdf.heading(t("export.consent"));
+			if (p.getConsentDate() == null) {
+				pdf.paragraph(t("export.noConsent"));
+				return;
+			}
+			pdf.field(t("export.consentGiven"), p.getConsentDate());
+			pdf.field(t("export.language"), t("export.language." + Names.of(p.getConsentLanguage())));
+			if (p.getConsentSignature() != null) {
+				pdf.paragraph(t("export.signature") + ":");
+				image(pdf, p.getConsentSignature());
+			}
+		}
+
+		private void image(PdfWriter pdf, FileReference file) throws IOException {
+			Optional<byte[]> content = files.read(file);
+			if (content.isEmpty()) {
+				pdf.paragraph(t("export.imageMissing", Map.of("file", file.path())));
+			} else if (!pdf.image(content.get(), file.path())) {
+				pdf.paragraph(t("export.imageUnreadable", Map.of("file", file.path())));
+			}
+		}
+
+		private String t(JournalField field) {
+			return t("journalField." + Names.of(field));
+		}
+
+		private String t(String key) {
+			return texts.get(language, key);
+		}
+
+		private String t(String key, Map<String, ?> params) {
+			return texts.get(language, key, params);
+		}
 	}
 
-	private void consent(PdfWriter pdf, Patient p) throws IOException {
-		pdf.heading("Samtykke");
-		if (p.getConsentDate() == null) {
-			pdf.paragraph("Der er ikke givet samtykke.");
-			return;
-		}
-		pdf.field("Givet", p.getConsentDate());
-		pdf.field("Sprog", label(p.getConsentLanguage()));
-		if (p.getConsentSignature() != null) {
-			pdf.paragraph("Underskrift:");
-			image(pdf, p.getConsentSignature());
-		}
-	}
-
-	private void image(PdfWriter pdf, FileReference file) throws IOException {
-		Optional<byte[]> content = files.read(file);
-		if (content.isPresent()) {
-			pdf.image(content.get(), file.path());
-		} else {
-			pdf.paragraph("[Billedet " + file.path() + " findes ikke]");
-		}
+	private static String name(String firstName, String lastName) {
+		return firstName + (text(lastName).isBlank() ? "" : " " + lastName);
 	}
 
 	private static String text(String text) {
 		return text == null ? "" : text;
-	}
-
-	private static String label(HealthEntry.Category category) {
-		return switch (category) {
-			case ALLERGY -> "Allergi";
-			case DIAGNOSIS -> "Diagnose";
-			case MEDICATION -> "Medicin";
-		};
-	}
-
-	private static String label(JournalField field) {
-		return switch (field) {
-			case SUBJECTIVE -> "Subjektivt";
-			case OBJECTIVE -> "Objektivt";
-			case TREATMENT_PLAN -> "Behandlingsplan";
-		};
-	}
-
-	private static String label(Foot.Side side) {
-		return switch (side) {
-			case LEFT -> "Venstre";
-			case RIGHT -> "Højre";
-		};
-	}
-
-	private static String label(View view) {
-		return switch (view) {
-			case TOP -> "oversiden";
-			case SOLE -> "sålen";
-		};
-	}
-
-	private static String label(FindingRegistration.Type type) {
-		return switch (type) {
-			case FIRST -> "Registreret første gang";
-			case CONTINUED -> "Set igen";
-			case RESOLVED -> "Afsluttet";
-			case RECURRED -> "Vendt tilbage";
-		};
-	}
-
-	private static String label(Language language) {
-		return switch (language) {
-			case DA -> "Dansk";
-			case EN -> "Engelsk";
-			case DE -> "Tysk";
-		};
 	}
 }

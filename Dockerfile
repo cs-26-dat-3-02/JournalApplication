@@ -11,6 +11,7 @@ COPY backend/.mvn .mvn
 COPY backend/mvnw backend/pom.xml ./
 RUN ./mvnw -q dependency:go-offline
 COPY backend/src src
+COPY frontend/src/i18n src/main/resources/i18n
 COPY --from=web /src/dist src/main/resources/static
 RUN ./mvnw -q package -DskipTests
 
