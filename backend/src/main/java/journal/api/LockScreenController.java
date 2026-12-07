@@ -15,7 +15,7 @@ import journal.function.AccessControl;
 import journal.model.organisation.UserAccount;
 
 @RestController
-@RequestMapping("/api/user")
+@RequestMapping("/api/user/access")
 public class LockScreenController {
 
     private final AccessControl accessControl;
@@ -30,7 +30,7 @@ public class LockScreenController {
     @PostMapping("/lock")
     public ResponseEntity<Void> lock(HttpServletRequest request) {
         accessControl.lockScreen(request);
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/unlock")
@@ -43,6 +43,6 @@ public class LockScreenController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
-        return ResponseEntity.ok().build();
+        return ResponseEntity.noContent().build();
     }
 }
