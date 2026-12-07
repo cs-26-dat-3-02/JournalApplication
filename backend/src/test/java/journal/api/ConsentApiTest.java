@@ -138,18 +138,19 @@ class ConsentApiTest {
 	}
 
 	/**
-	 * Purpose: Withdrawing consent removes the consent and the health data that needs it, and leaves
-	 * the patient pending. The journal, with its findings, is kept for the retention period.
+	 * Purpose: Withdrawing consent deletes the patient permanently, as the design says, with the
+	 * journal notes, feet and findings.
 	 */
 	@Test
-	void withdrawingConsentRemovesConsentAndHealthData() throws Exception {
+	void withdrawingConsentDeletesThePatient() throws Exception {
 		mvc.perform(post("/api/patients/1/consentWithdrawal")).andExpect(status().isNoContent());
 
-		Patient patient = stored(1);
-		assertThat(patient.getState()).isEqualTo(Patient.State.PENDING);
-		assertThat(patient.getConsentSignature()).isNull();
-		assertThat(patient.getHealthEntries()).isEmpty();
-		assertThat(patient.getFeet()).isNotEmpty();
-		assertThat(patient.getJournalHistory()).hasSize(4);
+		em.clear();
+		assertThat(patients.findById(1L)).isEmpty();
+		for (String table : new String[] {"journal_note", "foot", "health_entry"}) {
+			Object rows = em.createNativeQuery("SELECT count(*) FROM " + table + " WHERE patient_id = 1")
+					.getSingleResult();
+			assertThat(((Number) rows).longValue()).as(table).isZero();
+		}
 	}
 }

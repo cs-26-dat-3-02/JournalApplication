@@ -1,10 +1,16 @@
 package journal.function;
 
+import java.util.ArrayList;
 import java.util.List;
 import util.Sanitize;
 
 import journal.model.FileReference;
 import journal.model.Language;
+import journal.model.finding.Finding;
+import journal.model.finding.FindingRegistration;
+import journal.model.foot.Foot;
+import journal.model.foot.OverviewImage;
+import journal.model.journal.JournalNote;
 import journal.model.organisation.Clinic;
 import journal.model.organisation.HealthEntryData;
 import journal.model.organisation.Patient;
@@ -103,16 +109,31 @@ public class PatientAdministration {
 	}
 
 	/**
-	 * Removes the consent and the data that needs it, and deletes the signature once the transaction
-	 * commits.
+	 * Deletes the patient permanently, as the design says: master data, health data, journal notes,
+	 * findings, images and the signature. The files are deleted once the transaction commits.
 	 */
 	@Transactional
 	public void withdrawConsent(Patient patient) {
-		FileReference signature = patient.getConsentSignature();
-		patient.withdrawConsent();
-		if (signature != null) {
-			fileStorage.delete(signature);
+		List<FileReference> files = new ArrayList<>();
+		if (patient.getConsentSignature() != null) {
+			files.add(patient.getConsentSignature());
 		}
+		for (Foot foot : patient.getFeet()) {
+			for (Finding finding : foot.getFindings()) {
+				for (FindingRegistration registration : finding.getHistory()) {
+					registration.getCloseUps().forEach(c -> files.add(c.getFile()));
+				}
+			}
+		}
+		for (JournalNote note : patient.getJournalHistory()) {
+			for (OverviewImage image : note.getOverviewImages()) {
+				if (image.getPhoto() != null) {
+					files.add(image.getPhoto());
+				}
+			}
+		}
+		patientRepository.deletePermanently(patient.getId());
+		files.forEach(fileStorage::delete);
 	}
 
 	public void deletePatient(Patient patient, boolean requestedByPatient) {

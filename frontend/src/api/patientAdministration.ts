@@ -100,6 +100,7 @@ export async function exportPersonalData(
 	return postForBlob(`/patients/${patientId}/personalData`, { contents, format });
 }
 
+/** Deletes the patient permanently, with the journal, findings and images. */
 export async function withdrawConsent(patientId: Id): Promise<void> {
 	return post(`/patients/${patientId}/consentWithdrawal`, {});
 }
