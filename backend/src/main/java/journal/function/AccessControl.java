@@ -34,7 +34,7 @@ public class AccessControl {
 	@Transactional(readOnly = true)
 	public UserAccount logIn(LoginRequest loginRequest) {
 		UserAccount.validateEmail(loginRequest.email());
-		UserAccount user = findUser(loginRequest.email());
+		UserAccount user = findUser(loginRequest.email(), "Login failed");
 		if (user.verifyPassword(loginRequest.password())) {
 			return user;
 		}
@@ -44,10 +44,10 @@ public class AccessControl {
 	@Transactional
 	public UserAccount register(RegisterRequest registerRequest, UserAccount.UserData userData) {
 		UserAccount.validateRegistration(registerRequest.email(), registerRequest.password(),
-				registerRequest.firstName(),
-				registerRequest.lastName(), registerRequest.address(), registerRequest.phone(),
-				registerRequest.dateOfBirth());
-		UserAccount user = findUser(userData.getEmail());
+		registerRequest.firstName(),
+		registerRequest.lastName(), registerRequest.address(), registerRequest.phone(),
+		registerRequest.dateOfBirth(), registerRequest.lockAfterMinutes());
+		UserAccount user = findUser(userData.getEmail(), "User not found");
 		UserAccount newUser = new UserAccount(
 				user.getClinicId(),
 				registerRequest.role(),
@@ -68,12 +68,11 @@ public class AccessControl {
 	// We have role annotations, therefore it is only important to check for the
 	// user's clinic id and the patient's clinic id
 	@Transactional(readOnly = true)
-	public boolean checkAccess(UserAccount.UserData userData, Clinic patientClinic) {
-		UserAccount user = findUser(userData.getEmail());
+	public void checkAccess(UserAccount.UserData userData, Clinic patientClinic) {
+		UserAccount user = findUser(userData.getEmail(), "User not found");
 		if (!Objects.equals(user.getClinicId(), patientClinic.getId())) {
 			throw new AccessDeniedException("Patient does not belong to user's clinic");
 		}
-		return true;
 	}
 
 	public void lockScreen(HttpServletRequest request) {
@@ -85,7 +84,7 @@ public class AccessControl {
 
 	@Transactional(readOnly = true)
 	public void unlock(HttpServletRequest request, String password, UserAccount.UserData userData) {
-		UserAccount user = findUser(userData.getEmail());
+		UserAccount user = findUser(userData.getEmail(), "User not found");
 		if (!user.verifyPassword(password)) {
 			throw new IllegalArgumentException("Password is incorrect");
 		}
@@ -102,12 +101,12 @@ public class AccessControl {
 	}
 
 	public FootCarePractitioner currentPractitioner(UserAccount.UserData userData) {
-		UserAccount user = findUser(userData.getEmail());
+		UserAccount user = findUser(userData.getEmail(), "User not found");
 		return practitioners.findById(user.getId()).orElseThrow(NotLoggedInException::new);
 	}
 
-	public UserAccount findUser(String email) {
+	public UserAccount findUser(String email, String errMsg) {
 		return userRepository.findByEmail(email)
-				.orElseThrow(() -> new IllegalArgumentException("User not found"));
+				.orElseThrow(() -> new IllegalArgumentException(errMsg));
 	}
 }

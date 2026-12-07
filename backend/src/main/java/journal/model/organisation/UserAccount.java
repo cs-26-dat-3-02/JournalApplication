@@ -220,9 +220,15 @@ public class UserAccount {
 		}
 	}
 
+	public static void validateLockAfterMinutes(int lockAfterMinutes) {
+		if (!(lockAfterMinutes > 0)) {
+			throw new IllegalArgumentException("lockAfterMinutes must be greater than 0");
+		}
+	}
+
 	public static void validateRegistration(String email, String password,
 			String firstName, String lastName, String address, String phone,
-			LocalDate dateOfBirth) {
+			LocalDate dateOfBirth, int lockAfterMinutes) {
 		validateEmail(email);
 		validatePassword(password);
 		validateName(firstName, "First name");
@@ -230,6 +236,7 @@ public class UserAccount {
 		validateAddress(address);
 		validatePhone(phone);
 		validateDateOfBirth(dateOfBirth);
+		validateLockAfterMinutes(lockAfterMinutes);
 	}
 
 	public static String hashPassword(String password) {
@@ -258,12 +265,10 @@ public class UserAccount {
 	}
 
 	public void activate(String password) {
-		// Dont rly know what this is supposed to do?
-		throw new UnsupportedOperationException("Not implemented");
+		this.state = State.ACTIVE;
 	}
 
 	public void deactivate() {
-		// Dont rly know what this is supposed to do?
-		throw new UnsupportedOperationException("Not implemented");
+		this.state = State.INACTIVE;
 	}
 }

@@ -23,7 +23,7 @@ public class ProfileAdministration {
 
 	@Transactional 
 	public void changePassword(UserAccount.UserData userData, String currentPassword, String newPassword) {
-		UserAccount user = accessControl.findUser(userData.getEmail());
+		UserAccount user = accessControl.findUser(userData.getEmail(), "User not found");
 		if (!user.verifyPassword(currentPassword)) {
 			throw new IllegalArgumentException("Password is incorrect");
 		}

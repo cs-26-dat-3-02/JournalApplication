@@ -1,5 +1,5 @@
 package journal.api.user;
-import org.springframework.context.annotation.Profile;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,6 +31,6 @@ public class UserSettingsController {
 			@Valid @RequestBody ChangePasswordRequest request,
 			@AuthenticationPrincipal UserAccount.UserData userData) {
 		profileAdministration.changePassword(userData, request.currentPassword(), request.newPassword());
-		return ResponseEntity.ok().build();
+		return ResponseEntity.noContent().build();
 	}
 }

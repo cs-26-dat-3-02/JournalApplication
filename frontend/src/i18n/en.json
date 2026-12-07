@@ -107,5 +107,13 @@
 	"closeUps.show_one": "Show close-up",
 	"closeUps.show_other": "Show {count} close-ups",
 	"closeUps.close": "Close",
-	"closeUps.taken": "Taken {date}"
+	"closeUps.taken": "Taken {date}",
+
+	"lock.title": "Screen locked",
+	"lock.subtitle": "Enter your password to unlock.",
+	"lock.passwordLabel": "Password",
+	"lock.passwordPlaceholder": "Enter password",
+	"lock.unlock": "Unlock",
+	"lock.unlocking": "Unlocking…",
+	"lock.wrongPassword": "Incorrect password"
 }

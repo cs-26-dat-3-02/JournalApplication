@@ -107,5 +107,13 @@
 	"closeUps.show_one": "Vis nærbillede",
 	"closeUps.show_other": "Vis {count} nærbilleder",
 	"closeUps.close": "Luk",
-	"closeUps.taken": "Taget {date}"
+	"closeUps.taken": "Taget {date}",
+
+	"lock.title": "Skærm låst", 
+	"lock.subtitle": "Indtast din adgangskode for at låse op.", 
+	"lock.passwordLabel": "Adgangskode", 
+	"lock.passwordPlaceholder": "Indtast adgangskode", 
+	"lock.unlock": "Lås op", 
+	"lock.unlocking": "Låser op…", 
+	"lock.wrongPassword": "Forkert adgangskode"
 }
