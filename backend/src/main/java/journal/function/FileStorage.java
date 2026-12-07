@@ -33,6 +33,12 @@ public class FileStorage {
 	/**
 	 * Saves a PNG or JPEG image in {@code folder} under a new random name.
 	 *
+	 * <p>The name is random so an upload never overwrites another file. If the surrounding
+	 * transaction rolls back, the file is deleted again.
+	 *
+	 * @param folder the folder below the storage directory, e.g. {@code consents}
+	 * @param content the image's bytes; the type is decided from them, not from the client
+	 * @return the reference to store in the database
 	 * @throws IllegalArgumentException if the content is not a PNG or JPEG image
 	 */
 	public FileReference saveImage(String folder, byte[] content) {
@@ -57,7 +63,13 @@ public class FileStorage {
 		return file;
 	}
 
-	/** The content of {@code file}, or empty if it does not exist. */
+	/**
+	 * Reads a stored file, e.g. to put it in an export.
+	 *
+	 * @param file the file to read
+	 * @return the content, or empty if the file does not exist
+	 * @throws IllegalArgumentException if the path points outside the storage directory
+	 */
 	public Optional<byte[]> read(FileReference file) {
 		Path path = resolve(file);
 		if (!Files.isRegularFile(path)) {
@@ -70,7 +82,15 @@ public class FileStorage {
 		}
 	}
 
-	/** Deletes {@code file} once the surrounding transaction commits. A missing file is ignored. */
+	/**
+	 * Deletes a stored file once the surrounding transaction commits.
+	 *
+	 * <p>Waiting for the commit means a rollback still has the file. Without a transaction the file
+	 * is deleted at once. A missing file is ignored.
+	 *
+	 * @param file the file to delete
+	 * @throws IllegalArgumentException if the path points outside the storage directory
+	 */
 	public void delete(FileReference file) {
 		Path path = resolve(file);
 		if (TransactionSynchronizationManager.isSynchronizationActive()) {

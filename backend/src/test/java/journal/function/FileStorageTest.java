@@ -39,16 +39,32 @@ class FileStorageTest {
 		}
 	}
 
+	// ---------------------------------------------------------------------------
+	// Helpers
+	// ---------------------------------------------------------------------------
+
+	/** The file's place on disk, to check it directly and not through {@link FileStorage}. */
 	private Path path(FileReference file) {
 		return root.resolve(file.path());
 	}
 
+	/** Ends the simulated transaction with {@code status}, as Spring does after a commit or rollback. */
 	private static void complete(int status) {
 		TransactionSynchronizationUtils.invokeAfterCompletion(
 				TransactionSynchronizationManager.getSynchronizations(), status);
 	}
 
-	/** Purpose: An uploaded signature is kept when the consent is saved. */
+	// ---------------------------------------------------------------------------
+	// Tests
+	// ---------------------------------------------------------------------------
+
+	/**
+	 * Purpose: An uploaded signature is kept when the consent is saved, since it is the patient's
+	 * documentation of the consent.
+	 *
+	 * <p>Saves a PNG in {@code consents} and commits. The file must have a random name with the
+	 * {@code .png} extension and the same bytes, both on disk and through {@link FileStorage#read}.
+	 */
 	@Test
 	void savedImageIsKeptWhenTransactionCommits() throws Exception {
 		TransactionSynchronizationManager.initSynchronization();
@@ -66,6 +82,8 @@ class FileStorageTest {
 	/**
 	 * Purpose: If saving the consent fails after the signature is written, the file is removed, so no
 	 * signature is left that no patient points to.
+	 *
+	 * <p>Saves a PNG and rolls back. The file exists until the rollback and is gone after it.
 	 */
 	@Test
 	void savedImageIsDeletedWhenTransactionRollsBack() {
@@ -79,8 +97,11 @@ class FileStorageTest {
 	}
 
 	/**
-	 * Purpose: A withdrawn consent's signature is only deleted once the withdrawal is saved, so a
-	 * failed withdrawal does not leave the patient pointing to a deleted file.
+	 * Purpose: A file is only deleted once the change that removes it is saved, so a failed
+	 * withdrawal does not leave the patient pointing to a deleted file.
+	 *
+	 * <p>Saves a PNG outside a transaction, then deletes it inside one. The file must still exist
+	 * after {@link FileStorage#delete} and be gone after the commit.
 	 */
 	@Test
 	void deleteWaitsForCommit() {
@@ -94,7 +115,13 @@ class FileStorageTest {
 		assertThat(path(file)).doesNotExist();
 	}
 
-	/** Purpose: Only images are stored, whatever content type the client claims. */
+	/**
+	 * Purpose: Only images are stored, whatever content type the client claims, so the storage cannot
+	 * be used to serve e.g. HTML from the app's address.
+	 *
+	 * <p>Saves HTML as a signature. Expects an {@link IllegalArgumentException} from {@link
+	 * FileStorage#saveImage}, and nothing written to disk.
+	 */
 	@Test
 	void contentThatIsNotAnImageIsRejected() {
 		byte[] text = "<html></html>".getBytes(StandardCharsets.UTF_8);
@@ -103,7 +130,13 @@ class FileStorageTest {
 		assertThat(root).isEmptyDirectory();
 	}
 
-	/** Purpose: A path from the database cannot read files outside the storage directory. */
+	/**
+	 * Purpose: A path from the database cannot read files outside the storage directory, so a wrong
+	 * or tampered reference cannot expose other files on the server.
+	 *
+	 * <p>Reads {@code ../secret.txt}. Expects an {@link IllegalArgumentException} from {@link
+	 * FileStorage#read}.
+	 */
 	@Test
 	void pathOutsideStorageIsRejected() {
 		assertThatThrownBy(() -> storage.read(new FileReference("../secret.txt")))

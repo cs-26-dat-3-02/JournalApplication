@@ -24,6 +24,13 @@ public class Texts {
 
 	private final Map<Language, Map<String, String>> dictionaries = new EnumMap<>(Language.class);
 
+	/**
+	 * Reads the i18n files of all languages once, at startup.
+	 *
+	 * @param json the mapper that reads the files
+	 * @throws IllegalStateException if a file is missing, so a broken build fails at startup and
+	 *     not at the first export
+	 */
 	public Texts(JsonMapper json) {
 		for (Language language : Language.values()) {
 			String file = "i18n/" + language.name().toLowerCase(Locale.ROOT) + ".json";
@@ -35,12 +42,27 @@ public class Texts {
 		}
 	}
 
-	/** The text for {@code key}, in Danish if the language does not have it, as the app does. */
+	/**
+	 * Looks up a text as {@code t(key)} does in the app.
+	 *
+	 * @param language the language to write in
+	 * @param key the key in the i18n files, e.g. {@code side.left}
+	 * @return the text, in Danish if the language does not have it, or the key if no file has it
+	 */
 	public String get(Language language, String key) {
 		return get(language, key, Map.of());
 	}
 
-	/** The text for {@code key} with its {@code {name}} placeholders filled in from {@code params}. */
+	/**
+	 * Looks up a text as {@code t(key, params)} does in the app.
+	 *
+	 * @param language the language to write in
+	 * @param key the key in the i18n files, e.g. {@code export.title}
+	 * @param params the values for the text's {@code {name}} placeholders; a placeholder without a
+	 *     value is left as it is
+	 * @return the text with its placeholders filled in, in Danish if the language does not have it,
+	 *     or the key if no file has it
+	 */
 	public String get(Language language, String key, Map<String, ?> params) {
 		String template = dictionaries.get(language).get(key);
 		if (template == null) {
@@ -55,7 +77,12 @@ public class Texts {
 		return m.appendTail(text).toString();
 	}
 
-	/** Every key in the language's file, for checking that the files have the same keys. */
+	/**
+	 * Lists every text in a language, so a test can check that the files have the same keys.
+	 *
+	 * @param language the language whose file is read
+	 * @return the texts by key
+	 */
 	Map<String, String> all(Language language) {
 		return dictionaries.get(language);
 	}

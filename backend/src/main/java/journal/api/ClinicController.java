@@ -39,7 +39,14 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional(readOnly = true)
 public class ClinicController {
 
-  /** What "Opret patient" sends; the rest is filled in when the patient consents. */
+  /**
+   * What "Opret patient" sends; the rest is filled in when the patient consents.
+   *
+   * @param firstName the first name
+   * @param lastName the last name
+   * @param phone the phone number the clinic contacts the patient on
+   * @param description a short note on why the patient came; may be empty or left out
+   */
   public record CreatePatientRequest(String firstName, String lastName, String phone, String description) {}
 
   private final ClinicRepository clinics;
@@ -60,7 +67,18 @@ public class ClinicController {
     return ClinicOverviewJson.of(clinicAdministration.getClinicOverview(find(clinicId)));
   }
 
-  /** Creates a pending patient in the clinic and answers with it, including its new id. */
+  /**
+   * Creates a patient in the clinic before the patient has consented, as "Opret patient" does.
+   *
+   * <p>The patient is created under the clinic, since a patient always belongs to one. The answer
+   * includes the new id, which the app needs to register the consent.
+   *
+   * @param clinicId the clinic the patient is created in
+   * @param body the names, phone and description
+   * @return the new patient, pending consent
+   * @throws IllegalArgumentException if a name or the phone is missing or invalid, answered with 400
+   * @throws ResponseStatusException with 404 if the clinic does not exist
+   */
   @PostMapping("/patients")
   @ResponseStatus(HttpStatus.CREATED)
   @Transactional

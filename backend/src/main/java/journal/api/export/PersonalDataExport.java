@@ -36,7 +36,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class PersonalDataExport {
 
-	/** The finished export, ready to send as a download. */
+	/**
+	 * The finished export, ready to send as a download.
+	 *
+	 * @param name the file name to suggest, e.g. {@code persondata-1-2026-12-07.pdf}
+	 * @param contentType {@code application/pdf} or {@code application/zip}
+	 * @param content the file's bytes
+	 */
 	public record ExportFile(String name, String contentType, byte[] content) {}
 
 	private final FileStorage files;
@@ -48,6 +54,15 @@ public class PersonalDataExport {
 	}
 
 	/**
+	 * Builds the export of the chosen parts of the patient's data.
+	 *
+	 * <p>The PDF is written in the patient's consent language, or Danish if the patient has not
+	 * consented. Images that are missing in storage are left out of the ZIP and noted in the PDF.
+	 *
+	 * @param patient the patient whose data is exported
+	 * @param contents the parts to include
+	 * @param format a PDF, or a ZIP with the PDF and the original images
+	 * @return the file with its name and content type
 	 * @throws IllegalArgumentException if no content is chosen
 	 */
 	public ExportFile export(Patient patient, Set<ExportContent> contents, ExportFormat format) {
@@ -87,7 +102,11 @@ public class PersonalDataExport {
 		zip.closeEntry();
 	}
 
-	/** The images of the chosen parts, in the order they appear in the PDF. */
+	/**
+	 * Finds the images that belong to the chosen parts, for the ZIP.
+	 *
+	 * @return the close-ups, overview photos and signature, in the order they appear in the PDF
+	 */
 	private static Set<FileReference> images(Patient patient, Set<ExportContent> contents) {
 		Set<FileReference> images = new LinkedHashSet<>();
 		if (contents.contains(ExportContent.IMAGES_AND_FINDINGS)) {
@@ -115,7 +134,10 @@ public class PersonalDataExport {
 				.toList();
 	}
 
-	/** The PDF for one patient, with the app's texts in one language. */
+	/**
+	 * The PDF for one patient, with the app's texts in one language. A class of its own so the
+	 * sections do not have to pass the patient and language around.
+	 */
 	private final class Document {
 
 		private final Patient p;

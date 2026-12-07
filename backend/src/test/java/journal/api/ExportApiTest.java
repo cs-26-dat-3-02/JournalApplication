@@ -98,8 +98,12 @@ class ExportApiTest {
 	// ---------------------------------------------------------------------------
 
 	/**
-	 * Purpose: The ZIP holds the same PDF as the PDF format, and the images and signature of the
-	 * chosen parts as files.
+	 * Purpose: The ZIP is "PDF + Billeder" as in the design: the same PDF as the PDF format, plus the
+	 * original images of the chosen parts, so the patient gets them in full quality.
+	 *
+	 * <p>Exports master data, images and consent as ZIP. Expects {@code persondata.pdf} first with the
+	 * patient's name and health entry, the seed's three close-ups, and the signature under {@code
+	 * consents/}, with no file twice.
 	 */
 	@Test
 	void zipContainsPdfAndImages() throws Exception {
@@ -121,7 +125,12 @@ class ExportApiTest {
 		assertThat(text(zipEntry(zip, "persondata.pdf"))).contains("Testesen", "Bistik", "Fund og billeder");
 	}
 
-	/** Purpose: Images belong to "Billeder og fund", so the ZIP has none when only master data is chosen. */
+	/**
+	 * Purpose: Only the chosen parts are exported, so the ZIP has no images when "Billeder og fund"
+	 * and "Samtykke" are not chosen.
+	 *
+	 * <p>Exports only master data as ZIP. Expects {@code persondata.pdf} and nothing else.
+	 */
 	@Test
 	void zipWithoutImagesHoldsOnlyThePdf() throws Exception {
 		byte[] zip =
@@ -132,7 +141,13 @@ class ExportApiTest {
 		assertThat(zipEntries(zip)).containsExactly("persondata.pdf");
 	}
 
-	/** Purpose: The PDF can be read by a person: it contains the patient's data as text. */
+	/**
+	 * Purpose: The PDF can be read by a person: it contains the patient's data as text, with the
+	 * app's headings in the consent language.
+	 *
+	 * <p>Exports all parts as PDF for a patient who consented in Danish. Expects the name, a health
+	 * entry and the Danish headings from {@code da.json} in the extracted text.
+	 */
 	@Test
 	void pdfContainsReadableText() throws Exception {
 		byte[] pdf = export("""
@@ -148,7 +163,13 @@ class ExportApiTest {
 		assertThat(text(pdf)).contains("Testesen", "Bistik", "Journalnotater", "Fund og billeder", "Samtykke");
 	}
 
-	/** Purpose: An export without content or with an unknown format is answered with 400. */
+	/**
+	 * Purpose: An export without content or with an unknown format is answered with 400, so the app
+	 * can show that the choice was wrong.
+	 *
+	 * <p>Sends an empty list of parts, and the format {@code docx}. Both are answered with 400 by the
+	 * {@link IllegalArgumentException} from {@code PersonalDataExport} and {@code Names.parse}.
+	 */
 	@Test
 	void invalidExportIsRejected() throws Exception {
 		export("""

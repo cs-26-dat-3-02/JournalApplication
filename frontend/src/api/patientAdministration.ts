@@ -18,10 +18,20 @@ export type ExportContent =
 export type ExportFormat = "pdf" | "zip";
 
 /**
- * Creates a patient without consent; the rest of the data comes with the
- * consent.
+ * Creates a patient from "Opret patient", before the patient has consented.
  *
- * @returns The new patient, with its id.
+ * @remarks
+ * Only what may be stored without consent is sent. The master and health data
+ * are sent later with `registerConsent`, which needs the id from the answer.
+ *
+ * @param clinicId - The clinic the patient is created in.
+ * @param firstName - The first name, without surrounding spaces.
+ * @param lastName - The last name, without surrounding spaces.
+ * @param phone - The phone number the clinic contacts the patient on.
+ * @param description - A short note on why the patient came; may be empty.
+ * @returns The new patient, pending consent, with the id the backend gave it.
+ * @throws ApiError with status 400 if a name or the phone is missing or
+ * invalid, or 404 if the clinic does not exist.
  */
 export async function createPatient(
 	clinicId: Id,
@@ -34,9 +44,22 @@ export async function createPatient(
 }
 
 /**
- * Registers the patient's consent and the master data filled in with it.
+ * Registers the patient's consent and saves the master data filled in with
+ * it, so the patient becomes active.
  *
+ * @remarks
+ * Sent as `multipart/form-data` because the signature is a file. The language
+ * and data go along as JSON in a text field. A signature from an earlier
+ * consent is replaced.
+ *
+ * @param patientId - The patient who consents.
  * @param signature - The signature drawn on the tablet, as a PNG or JPEG.
+ * @param language - The language the consent was shown in. The data export
+ * is written in it too.
+ * @param data - The master data from the consent form.
+ * @returns Nothing; the backend answers 204.
+ * @throws ApiError with status 400 if the signature is not a PNG or JPEG or
+ * the data is missing, or 404 if the patient does not exist.
  */
 export async function registerConsent(
 	patientId: Id,
@@ -87,10 +110,20 @@ export function getPatientOverview(patientId: Id): Promise<PatientOverview> {
 }
 
 /**
- * Builds the export a patient asked for.
+ * Builds the export of personal data the patient has asked for, as in
+ * "Eksportér persondata".
  *
+ * @remarks
+ * The PDF is written in the language the patient consented in. The ZIP holds
+ * the same PDF and the original images of the chosen parts. Nothing is kept
+ * on the backend afterwards.
+ *
+ * @param patientId - The patient whose data is exported.
  * @param contents - The parts to include; at least one.
+ * @param format - `pdf` for one document, `zip` for the PDF plus the images.
  * @returns The PDF or ZIP. Save it with `saveFile`.
+ * @throws ApiError with status 400 if no part is chosen, or 404 if the patient
+ * does not exist.
  */
 export async function exportPersonalData(
 	patientId: Id,
@@ -100,7 +133,19 @@ export async function exportPersonalData(
 	return postForBlob(`/patients/${patientId}/personalData`, { contents, format });
 }
 
-/** Deletes the patient permanently, with the journal, findings and images. */
+/**
+ * Withdraws the patient's consent, which deletes the patient permanently, as
+ * in "Træk samtykke tilbage".
+ *
+ * @remarks
+ * The journal, notes, findings, images and signature are deleted too, and it
+ * cannot be undone. Leave the patient's screens afterwards, since the patient
+ * no longer exists.
+ *
+ * @param patientId - The patient who withdraws consent.
+ * @returns Nothing; the backend answers 204.
+ * @throws ApiError with status 404 if the patient does not exist.
+ */
 export async function withdrawConsent(patientId: Id): Promise<void> {
 	return post(`/patients/${patientId}/consentWithdrawal`, {});
 }

@@ -35,34 +35,66 @@ final class PdfWriter implements AutoCloseable {
 		newPage();
 	}
 
+	/**
+	 * Writes the document's title.
+	 *
+	 * @param text the title
+	 */
 	void title(String text) throws IOException {
 		write(text, bold, 18, 8);
 	}
 
+	/**
+	 * Writes the heading of a section, on a new page if it would otherwise end up alone at the
+	 * bottom.
+	 *
+	 * @param text the heading
+	 */
 	void heading(String text) throws IOException {
 		y -= 12;
 		ensure(KEEP_WITH_NEXT);
 		write(text, bold, 14, 6);
 	}
 
+	/**
+	 * Writes the heading of an item in a section, e.g. a journal note or a finding.
+	 *
+	 * @param text the heading
+	 */
 	void subheading(String text) throws IOException {
 		y -= 4;
 		ensure(KEEP_WITH_NEXT);
 		write(text, bold, 11, 2);
 	}
 
-	/** Writes "label: value", or nothing if the value is empty. */
+	/**
+	 * Writes "label: value", or nothing if the value is empty, so empty fields take no room.
+	 *
+	 * @param label the field's name
+	 * @param value the value, written with {@code toString}; may be {@code null}
+	 */
 	void field(String label, Object value) throws IOException {
 		if (value != null && !value.toString().isBlank()) {
 			paragraph(label + ": " + value);
 		}
 	}
 
+	/**
+	 * Writes plain text, wrapped to the page width. Line breaks in the text are kept.
+	 *
+	 * @param text the text
+	 */
 	void paragraph(String text) throws IOException {
 		write(text, regular, 10, 3);
 	}
 
-	/** Draws an image scaled to the page width, or returns false if it cannot be read. */
+	/**
+	 * Draws an image, scaled down to fit the page width and a maximum height.
+	 *
+	 * @param bytes the image's content
+	 * @param name the file name, which PDFBox uses to tell the image type
+	 * @return {@code false} if the image cannot be read, so the caller can write a note instead
+	 */
 	boolean image(byte[] bytes, String name) throws IOException {
 		PDImageXObject image;
 		try {
@@ -79,6 +111,11 @@ final class PdfWriter implements AutoCloseable {
 		return true;
 	}
 
+	/**
+	 * Ends the document. Nothing can be written afterwards.
+	 *
+	 * @return the PDF's bytes
+	 */
 	byte[] finish() throws IOException {
 		content.close();
 		ByteArrayOutputStream out = new ByteArrayOutputStream();

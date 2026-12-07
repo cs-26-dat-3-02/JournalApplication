@@ -59,6 +59,10 @@ class ClinicApiTest {
 	/**
 	 * Purpose: A patient can be created with only name, phone and a short description, and is
 	 * pending until consent is given. The answer has the new id, so the app can go on to the consent.
+	 *
+	 * <p>Creates Anna Hansen in clinic 1 with a space around the first name. Expects 201 with the
+	 * trimmed name and state {@code pending}, and the patient stored in clinic 1 with the phone and
+	 * description.
 	 */
 	@Test
 	void creatingPatientSavesItAsPending() throws Exception {
@@ -84,7 +88,13 @@ class ClinicApiTest {
 		assertThat(patient.getState()).isEqualTo(Patient.State.PENDING);
 	}
 
-	/** Purpose: Invalid or missing fields are answered with 400, as the form's own validation. */
+	/**
+	 * Purpose: Invalid or missing fields are answered with 400, as the form's own validation, so the
+	 * backend never stores a patient the form would not accept.
+	 *
+	 * <p>Sends a phone with spaces, and a patient without a last name. Both are answered with 400 by
+	 * the {@link IllegalArgumentException} from {@code PatientAdministration.createPatient}.
+	 */
 	@Test
 	void invalidPatientIsRejected() throws Exception {
 		createPatient(1, """
@@ -95,7 +105,13 @@ class ClinicApiTest {
 						""").andExpect(status().isBadRequest());
 	}
 
-	/** Purpose: A patient cannot be created in a clinic that does not exist. */
+	/**
+	 * Purpose: A patient cannot be created in a clinic that does not exist, so no patient is left
+	 * without a clinic.
+	 *
+	 * <p>Creates a valid patient in clinic 999, which the seed does not have. Expects 404 from {@code
+	 * ClinicController}.
+	 */
 	@Test
 	void unknownClinicIsNotFound() throws Exception {
 		createPatient(999, """

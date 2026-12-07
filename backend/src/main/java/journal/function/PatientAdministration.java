@@ -37,9 +37,17 @@ public class PatientAdministration {
 	}
 
 	/**
-	 * Creates a patient without consent, with only what "Opret patient" asks for. The id is set by
-	 * the database when the patient is saved.
+	 * Creates a patient without consent, with only what "Opret patient" asks for.
 	 *
+	 * <p>The text is trimmed and checked with {@link Sanitize}. The id is set by the database when
+	 * the patient is saved.
+	 *
+	 * @param clinic the clinic the patient belongs to
+	 * @param firstName the first name
+	 * @param lastName the last name
+	 * @param phone the phone number the clinic contacts the patient on
+	 * @param description a short note on why the patient came; {@code null} is stored as empty
+	 * @return the saved patient, pending consent
 	 * @throws IllegalArgumentException if a name or the phone is missing or not valid
 	 */
 	@Transactional
@@ -59,9 +67,15 @@ public class PatientAdministration {
 
 	/**
 	 * Saves the patient's signature and the master data given with the consent, and makes the
-	 * patient active. A signature from an earlier consent is deleted.
+	 * patient active.
 	 *
+	 * <p>The signature is saved as a file and the patient stores a reference to it. A signature from
+	 * an earlier consent is deleted when the transaction commits.
+	 *
+	 * @param patient the patient who consents
 	 * @param signature the signature drawn on the tablet, as a PNG or JPEG image
+	 * @param language the language the consent was shown in; the data export uses it too
+	 * @param data the master data from the consent form
 	 * @throws IllegalArgumentException if the language or data is missing, or the signature is not an image
 	 */
 	@Transactional
@@ -109,8 +123,14 @@ public class PatientAdministration {
 	}
 
 	/**
-	 * Deletes the patient permanently, as the design says: master data, health data, journal notes,
-	 * findings, images and the signature. The files are deleted once the transaction commits.
+	 * Withdraws the patient's consent by deleting the patient permanently, as the design's "Træk
+	 * samtykke tilbage" says.
+	 *
+	 * <p>Master data, health data, journal notes and findings are deleted by the database, and the
+	 * images and signature from storage once the transaction commits. The file references are
+	 * collected first, since they are gone from the database after the delete.
+	 *
+	 * @param patient the patient who withdraws consent
 	 */
 	@Transactional
 	public void withdrawConsent(Patient patient) {

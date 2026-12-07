@@ -51,10 +51,20 @@ import tools.jackson.databind.json.JsonMapper;
 @Transactional(readOnly = true)
 public class PatientController {
 
-	/** The JSON part of a consent registration; the signature is sent as a file next to it. */
+	/**
+	 * The JSON part of a consent registration; the signature is sent as a file next to it.
+	 *
+	 * @param language the language the consent was shown in, e.g. {@code "da"}
+	 * @param data the master data from the consent form
+	 */
 	public record ConsentRequest(String language, PatientData data) {}
 
-	/** What the patient asked to get, e.g. {@code {"contents": ["consent"], "format": "pdf"}}. */
+	/**
+	 * What the patient asked to get, e.g. {@code {"contents": ["consent"], "format": "pdf"}}.
+	 *
+	 * @param contents the parts to include, as {@link ExportContent} names in the frontend's form
+	 * @param format {@code "pdf"} or {@code "zip"}
+	 */
 	public record ExportRequest(List<String> contents, String format) {}
 
 	/** A health entry from the frontend; {@code id} is left out for a new entry. */
@@ -114,9 +124,17 @@ public class PatientController {
 	}
 
 	/**
-	 * Registers the patient's consent. Sent as multipart because the signature is a file: the part
-	 * {@code signature} is the image and {@code consent} is a {@link ConsentRequest} as JSON. The
-	 * JSON is a plain text field, so React Native can send it without a content type per part.
+	 * Registers the patient's consent, so the patient becomes active.
+	 *
+	 * <p>Sent as multipart because the signature is a file: the part {@code signature} is the image
+	 * and {@code consent} is a {@link ConsentRequest} as JSON. The JSON is a plain text field, so
+	 * React Native can send it without a content type per part.
+	 *
+	 * @param patientId the patient who consents
+	 * @param signature the signature drawn on the tablet, as a PNG or JPEG
+	 * @param consent a {@link ConsentRequest} as JSON
+	 * @throws IllegalArgumentException if the JSON, language or signature is invalid, answered with 400
+	 * @throws ResponseStatusException with 404 if the patient does not exist
 	 */
 	@PostMapping(path = "/consentRegistration", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	@ResponseStatus(HttpStatus.NO_CONTENT)
@@ -137,6 +155,13 @@ public class PatientController {
 				patient, signature.getBytes(), Names.parse(Language.class, body.language()), body.data());
 	}
 
+	/**
+	 * Withdraws the patient's consent, which deletes the patient permanently, as the design's "Træk
+	 * samtykke tilbage" says.
+	 *
+	 * @param patientId the patient who withdraws consent
+	 * @throws ResponseStatusException with 404 if the patient does not exist
+	 */
 	@PostMapping("/consentWithdrawal")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
@@ -169,7 +194,18 @@ public class PatientController {
 		patients.delete(patient);
 	}
 
-	/** Answers with the export as a file download, so nothing is left in storage afterwards. */
+	/**
+	 * Exports the patient's personal data, as the design's "Eksportér persondata".
+	 *
+	 * <p>Answers with the file itself as a download instead of storing it, so no copy of the data is
+	 * left behind on the server.
+	 *
+	 * @param patientId the patient whose data is exported
+	 * @param body the parts to include and the format
+	 * @return the PDF or ZIP, with its content type and a file name in {@code Content-Disposition}
+	 * @throws IllegalArgumentException if no part is chosen or a name is unknown, answered with 400
+	 * @throws ResponseStatusException with 404 if the patient does not exist
+	 */
 	@PostMapping("/personalData")
 	public ResponseEntity<byte[]> exportPersonalData(@PathVariable long patientId, @RequestBody ExportRequest body) {
 		Set<ExportContent> contents = EnumSet.noneOf(ExportContent.class);

@@ -104,6 +104,10 @@ export function post<T>(path: string, body: unknown): Promise<T> {
 /**
  * Sends data to the backend as JSON and gets a file back, e.g. an export.
  *
+ * @remarks
+ * Use it instead of `post` when the answer is a file and not JSON, so the
+ * content is not parsed.
+ *
  * @param path - The path under `/api`, e.g. `/patients/1/personalData`.
  * @param body - The data to send, turned into JSON with `JSON.stringify`.
  * @returns The file's content. Save it with `saveFile`.
@@ -120,6 +124,12 @@ export async function postForBlob(path: string, body: unknown): Promise<Blob> {
 
 /**
  * Sends text fields and files to the backend as `multipart/form-data`.
+ *
+ * @remarks
+ * Use it when a request includes a file, e.g. the consent signature. JSON
+ * data goes along as a text field with `JSON.stringify`, since React Native
+ * cannot set a content type per part. The browser and React Native build the
+ * form differently, so a file is added in the way the platform expects.
  *
  * @typeParam T - The type of the answer, `void` when the backend answers 204.
  * @param path - The path under `/api`, e.g. `/patients/1/consentRegistration`.
