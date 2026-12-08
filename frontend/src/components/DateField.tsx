@@ -271,8 +271,8 @@ export default function DateField({
 					accessibilityLabel={t("datePicker.openCalendar")}
 					onPress={openPicker}
 					style={({ pressed }) => [
-						css.calendarBtn,
-						pressed && css.calendarBtnPressed,
+						styles.iconBtn,
+						pressed && styles.iconBtnPressed,
 					]}
 				>
 					<Icon name="calendar" size={20} color={colors.textMuted} />
@@ -280,7 +280,7 @@ export default function DateField({
 			</View>
 
 			{showError && (
-				<Text style={[styles.text, { color: colors.borderWarning }]}>
+				<Text style={[styles.text, styles.small, styles.fieldError]}>
 					{validationError}
 				</Text>
 			)}
@@ -308,9 +308,9 @@ export default function DateField({
 									disabled={!canGoPrevMonth}
 									onPress={() => shiftMonth(-1)}
 									style={({ pressed }) => [
-										css.navBtn,
-										pressed && css.navBtnPressed,
-										!canGoPrevMonth && css.disabledBtn,
+										styles.iconBtn,
+										pressed && styles.iconBtnPressed,
+										!canGoPrevMonth && styles.btnDisabled,
 									]}
 								>
 									<Icon name="left" size={18} color={colors.textStrong} />
@@ -326,8 +326,10 @@ export default function DateField({
 									setPickerView((prev) => (prev === "days" ? "years" : "days"))
 								}
 								style={({ pressed }) => [
-									css.titleBtn,
-									pressed && css.navBtnPressed,
+									styles.btn,
+									styles.btnGhost,
+									styles.btnSm,
+									pressed && styles.btnGhostPressed,
 								]}
 							>
 								<Text style={[styles.h3, css.headerTitle]}>
@@ -337,7 +339,9 @@ export default function DateField({
 											? `${viewYear} · ${t("datePicker.chooseMonth")}`
 											: `${MONTHS[lang][viewMonth - 1]} ${viewYear}`}
 								</Text>
-								<Text style={css.caret}>{pickerView === "days" ? "▾" : "▴"}</Text>
+								<Text style={[styles.xs, styles.muted]}>
+									{pickerView === "days" ? "▾" : "▴"}
+								</Text>
 							</Pressable>
 
 							{pickerView === "days" ? (
@@ -347,9 +351,9 @@ export default function DateField({
 									disabled={!canGoNextMonth}
 									onPress={() => shiftMonth(1)}
 									style={({ pressed }) => [
-										css.navBtn,
-										pressed && css.navBtnPressed,
-										!canGoNextMonth && css.disabledBtn,
+										styles.iconBtn,
+										pressed && styles.iconBtnPressed,
+										!canGoNextMonth && styles.btnDisabled,
 									]}
 								>
 									<Icon name="right" size={18} color={colors.textStrong} />
@@ -399,7 +403,7 @@ export default function DateField({
 														isToday && !isSelected && css.todayCell,
 														isSelected && css.selectedCell,
 														pressed && !isSelected && !disabled && css.pressedCell,
-														disabled && css.disabledCell,
+														disabled && styles.btnDisabled,
 													]}
 												>
 													<Text
@@ -407,7 +411,7 @@ export default function DateField({
 															styles.text,
 															styles.small,
 															isSelected && css.selectedText,
-															disabled && css.disabledText,
+															disabled && styles.muted,
 														]}
 													>
 														{day}
@@ -482,7 +486,7 @@ export default function DateField({
 												css.monthOption,
 												isSelected && css.selectedCell,
 												pressed && !isSelected && !disabled && css.pressedCell,
-												disabled && css.disabledCell,
+												disabled && styles.btnDisabled,
 											]}
 										>
 											<Text
@@ -490,7 +494,7 @@ export default function DateField({
 													styles.text,
 													styles.small,
 													isSelected && css.selectedText,
-													disabled && css.disabledText,
+													disabled && styles.muted,
 												]}
 											>
 												{labelMonth}
@@ -502,7 +506,8 @@ export default function DateField({
 						)}
 
 						{/* Footer */}
-						<View style={css.footer}>
+						<View style={styles.divider} />
+						<View style={[styles.row, css.footer]}>
 							{value.trim() !== "" ? (
 								<Pressable
 									accessibilityRole="button"
@@ -568,16 +573,6 @@ const css = StyleSheet.create({
 		// Remove browser default focus outline on web since the wrapper shows `inputFocus`.
 		outlineStyle: "none" as never,
 	},
-	calendarBtn: {
-		width: 44,
-		height: 44,
-		borderRadius: radius.sm,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	calendarBtnPressed: {
-		backgroundColor: colors.surfaceSoft,
-	},
 	modalPanel: {
 		maxWidth: 380,
 		padding: 20,
@@ -588,36 +583,11 @@ const css = StyleSheet.create({
 		justifyContent: "space-between",
 		marginBottom: 14,
 	},
-	navBtn: {
-		width: 38,
-		height: 38,
-		borderRadius: radius.pill,
-		alignItems: "center",
-		justifyContent: "center",
-	},
-	navBtnPressed: {
-		backgroundColor: colors.surfaceSoft,
-	},
 	navSpacer: {
-		width: 38,
-	},
-	disabledBtn: {
-		opacity: 0.3,
-	},
-	titleBtn: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 6,
-		paddingHorizontal: 12,
-		paddingVertical: 8,
-		borderRadius: radius.sm,
+		width: 44,
 	},
 	headerTitle: {
 		textAlign: "center",
-	},
-	caret: {
-		fontSize: 13,
-		color: colors.textMuted,
 	},
 	grid: {
 		gap: 4,
@@ -649,12 +619,6 @@ const css = StyleSheet.create({
 	pressedCell: {
 		backgroundColor: colors.accentSoft,
 	},
-	disabledCell: {
-		opacity: 0.35,
-	},
-	disabledText: {
-		color: colors.textMuted,
-	},
 	yearScroll: {
 		maxHeight: 264,
 	},
@@ -679,12 +643,6 @@ const css = StyleSheet.create({
 		justifyContent: "center",
 	},
 	footer: {
-		flexDirection: "row",
 		justifyContent: "space-between",
-		alignItems: "center",
-		marginTop: 16,
-		paddingTop: 12,
-		borderTopWidth: 1,
-		borderTopColor: colors.border,
 	},
 });

@@ -8,7 +8,7 @@ import {
 	Text,
 	View,
 } from "react-native";
-import { colors, radius, styles } from "../../styles";
+import { colors, styles } from "../../styles";
 import { fileUrl } from "../api/http";
 import { type Language, t } from "../i18n";
 import type { Patient } from "../types/organisation";
@@ -62,7 +62,7 @@ export default function ConsentViewModal({
 		>
 			<Pressable style={styles.dialog} onPress={onClose}>
 				<Pressable
-					style={[styles.dialogPanel, css.panel]}
+					style={styles.dialogPanel}
 					onPress={(e) => e.stopPropagation()}
 				>
 					<Pressable
@@ -78,22 +78,21 @@ export default function ConsentViewModal({
 						<Icon name="x" color={colors.textStrong} size={24} />
 					</Pressable>
 
-					<View style={css.headerRow}>
-						<View style={css.badge}>
-							<Icon name="shield" color={colors.accent} size={24} />
-						</View>
-						<View style={css.headerText}>
-							<Text style={styles.h2}>{t("consentCard.title")}</Text>
-							<Text style={[styles.text, styles.small, styles.muted]}>
-								{fullName(patient)}
-								{signedAt ? ` · ${t("consentCard.signed", { date: signedAt })}` : ""}
-								{langLabel ? ` · ${t("consentView.language")}: ${langLabel}` : ""}
-							</Text>
-						</View>
+					<View style={styles.iconHero}>
+						<Icon name="shield" color={colors.textAccent} size={26} />
 					</View>
 
-					<ScrollView style={css.scroll} contentContainerStyle={css.body}>
-						<View style={css.points}>
+					<Text style={[styles.h2, styles.dialogTitle]}>
+						{t("consentCard.title")}
+					</Text>
+					<Text style={[styles.text, styles.small, styles.muted, css.subtitle]}>
+						{fullName(patient)}
+						{signedAt ? ` · ${t("consentCard.signed", { date: signedAt })}` : ""}
+						{langLabel ? ` · ${t("consentView.language")}: ${langLabel}` : ""}
+					</Text>
+
+					<ScrollView style={css.scroll} contentContainerStyle={styles.stack}>
+						<View style={[styles.card, styles.cardPastel, styles.cardPad, css.points]}>
 							<Text style={[styles.text, styles.small]}>• {t("consent.point1", params)}</Text>
 							<Text style={[styles.text, styles.small]}>• {t("consent.point2", params)}</Text>
 							<Text style={[styles.text, styles.small]}>• {t("consent.point3", params)}</Text>
@@ -104,9 +103,9 @@ export default function ConsentViewModal({
 							{t("consent.fullText", params)}
 						</Text>
 
-						<View style={css.signatureSection}>
+						<View style={styles.field}>
 							<Text style={styles.fieldLabel}>{t("consentView.signature")}</Text>
-							<View style={css.signatureBox}>
+							<View style={[styles.card, css.signatureBox]}>
 								{signatureUri && !imageError ? (
 									<Image
 										source={{ uri: signatureUri }}
@@ -145,53 +144,22 @@ export default function ConsentViewModal({
 }
 
 const css = StyleSheet.create({
-	panel: {
-		maxWidth: 600,
-	},
-	headerRow: {
-		flexDirection: "row",
-		alignItems: "center",
-		gap: 14,
-		paddingRight: 36,
+	subtitle: {
 		marginBottom: 16,
 	},
-	headerText: {
-		flex: 1,
-		gap: 2,
-	},
-	badge: {
-		width: 44,
-		height: 44,
-		borderRadius: 22,
-		backgroundColor: colors.accentSoft,
-		alignItems: "center",
-		justifyContent: "center",
-	},
 	scroll: {
-		maxHeight: 420,
-	},
-	body: {
-		gap: 14,
+		maxHeight: 400,
 	},
 	points: {
 		gap: 6,
-		padding: 14,
-		borderRadius: radius.md,
-		backgroundColor: colors.surfaceSoft,
-	},
-	signatureSection: {
-		gap: 8,
+		boxShadow: "none",
 	},
 	signatureBox: {
 		height: 160,
-		borderWidth: 1,
-		borderColor: colors.borderStrong,
-		borderRadius: radius.md,
-		backgroundColor: colors.surface,
+		padding: 12,
 		alignItems: "center",
 		justifyContent: "center",
-		padding: 12,
-		overflow: "hidden",
+		boxShadow: "none",
 	},
 	signatureImage: {
 		width: "100%",
