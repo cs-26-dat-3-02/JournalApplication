@@ -61,17 +61,16 @@ export function JournalHistoryRegion({
 	style,
 }: JournalHistoryProps) {
 
-	if (consent == "NoConsent"){
-		return (<RequireConsentCard label={t("journalHistory.title")}>{t("journalHistory.emptyDescription")}</RequireConsentCard>);
-
-	}
-
 	// Removed sorting logic, since it's already sorted
-	const sorted = useMemo(
-		() =>
-			[...(notes ?? [])],
-		[notes],
-	);
+	const sorted = useMemo(() => [...(notes ?? [])], [notes]);
+
+	if (consent == "NoConsent") {
+		return (
+			<RequireConsentCard label={t("journalHistory.title")}>
+				{t("journalHistory.emptyDescription")}
+			</RequireConsentCard>
+		);
+	}
 
 	const isEmpty = sorted.length === 0;
 

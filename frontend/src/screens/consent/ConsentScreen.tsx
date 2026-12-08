@@ -17,6 +17,7 @@ import {
 } from "react-native";
 import Svg, { Circle, Rect } from "react-native-svg";
 import { colors, radius, styles } from "../../../styles";
+import { unlock } from "../../api/accessControl";
 import { registerConsent } from "../../api/patientAdministration";
 import Icon from "../../components/Icon";
 import {
@@ -229,8 +230,12 @@ export default function ConsentScreen({
 		setUnlocking(true);
 		setUnlockError(null);
 		try {
-			// Without an onUnlock callback, accept any non-empty password until #21 (accesscontrol) exists.
-			const ok = onUnlock ? await onUnlock(password, step) : true;
+			const ok = onUnlock
+				? await onUnlock(password, step)
+				: await unlock(password).then(
+						() => true,
+						() => false,
+					);
 			if (!ok) {
 				setUnlockError(t("consent.unlockError"));
 				return;

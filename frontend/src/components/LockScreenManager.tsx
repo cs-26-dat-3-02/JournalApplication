@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
-import { setOnLockScreen, unlock } from "../api/accessControl";
+import { getMe, setOnLockScreen, unlock } from "../api/accessControl";
+import { useAuth } from "../auth/AuthContext";
 import { t } from "../i18n";
 import { colors, styles } from "../../styles";
 
 export function LockScreenManager() {
+    const { me, setMe } = useAuth();
     const [locked, setLocked] = useState(false);
     const [password, setPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
@@ -27,6 +29,10 @@ export function LockScreenManager() {
         setError(null);
         try {
             await unlock(password);
+            if (!me) {
+                const user = await getMe().catch(() => null);
+                if (user) setMe(user);
+            }
             setPassword("");
             setLocked(false);
         } catch {

@@ -1,12 +1,12 @@
-import { use, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, Text, View, ScrollView, StyleSheet, Pressable, Modal } from "react-native"
 
-import { PatientBar, HealthDataCard, MasterDataCard, ConsentBanner, ConsentCard, ShortDescriptionCard, AppHeader, JournalHistoryRegion, ActiveFindingsRegion } from "../../components/Components"
+import { PatientBar, HealthDataCard, MasterDataCard, ConsentBanner, ConsentCard, ShortDescriptionCard, JournalHistoryRegion, ActiveFindingsRegion } from "../../components/Components"
 import { styles, colors } from "../../../styles"
-import { ClinicOverview, Patient } from "../../types/organisation"
+import { ClinicOverview, Patient, PatientOverview, RetentionPeriod } from "../../types/organisation"
 import { ExportContent, ExportFormat, exportPersonalData, getPatientOverview } from "../../api/patientAdministration"
-import { PatientOverview } from "../../types/organisation"
 import { Id } from "../../types/common";
+import type { JournalNote } from "../../types/journal";
 import { t } from "../../i18n";
 
 import { getClinicOverview } from "../../api/clinicAdministration"
@@ -14,25 +14,8 @@ import { getClinicOverview } from "../../api/clinicAdministration"
 import { formatDate } from "../../utils/format"
 import { saveFile } from "../../utils/saveFile";
 import EditPatientScreen from "./EditPatientScreen";
-import { H2, H1, H3 } from "../../components/HTML";
+import { H2, H3 } from "../../components/HTML";
 import Icon from "../../components/Icon";
-
-
-
-// --------------------------------------------------------------------------
-// TODO
-// --------------------------------------------------------------------------
-
-// TODO: figure out what fonts to use
-
-// TODO: Fix getClinicOverview in the backend. FIXED?
-// TODO: Figure out how to get the lastActivity author
-
-
-// TODO: add behavior to findings. Requires other screens
-// TODO: add behavior to journalhistory. Requires other screens
-// TODO: add the header bar
-// TODO: Make export of personal data
 
 // --------------------------------------------------------------------------
 // Types
@@ -46,6 +29,15 @@ interface Props {
 	patientId: Id,
 	clinicId: Id,
 	onDeleted?: () => void,
+	onNewNote?: (patientId: Id) => void,
+	onRequestConsent?: (
+		patient: Patient,
+		clinicName: string,
+		retentionYears: RetentionPeriod,
+	) => void,
+	onOpenFinding?: (findingId: Id, fromNoteId: Id | null) => void,
+	onOpenNote?: (noteId: Id, state: JournalNote["state"]) => void,
+	onOpenCombined?: () => void,
 }
 
 
@@ -64,7 +56,16 @@ interface ExportContains{
 // Screen
 // --------------------------------------------------------------------------
 
-export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}: Props) {
+export default function PatientOverviewScreen({
+	patientId,
+	clinicId,
+	onDeleted,
+	onNewNote,
+	onRequestConsent,
+	onOpenFinding,
+	onOpenNote,
+	onOpenCombined,
+}: Props) {
 
 
 	const [patientOverview, setPatientOverview] = useState<PatientOverview | null>(null);
@@ -82,16 +83,14 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 
 	const load = useCallback(async () => {
 		try {
-			const patient = await getPatientOverview(patientId);
+			setError(false);
+			const [patient, clinic] = await Promise.all([
+				getPatientOverview(patientId),
+				getClinicOverview(clinicId),
+			]);
 			setPatientOverview(patient);
-
-
-			if (patient.patient.state == "active")
-					setConsnet("Consented");
-
-			const clinic = await getClinicOverview(clinicId);
+			setConsnet(patient.patient.state === "active" ? "Consented" : "NoConsent");
 			setClinicOverview(clinic);
-
 		} catch {
 			setError(true);
 		}
@@ -137,17 +136,22 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 	}
 
 	if (patientOverviewScreen === "Edit")
-	return (<EditPatientScreen patientId={patientId} patient={patientOverview} onClose={() => setPatientOverviewScreen("Overview")}/>)
+		return (
+			<EditPatientScreen
+				patientId={patientId}
+				patient={patientOverview}
+				onClose={() => {
+					setPatientOverviewScreen("Overview");
+					void load();
+				}}
+				onDeleted={onDeleted}
+			/>
+		);
+
+	const canStartNote = consent === "Consented";
 
 	return (
 		<View style={styles.screen}>
-
-			{/* TODO: insert app header */}
-			<AppHeader clinicName="PlaceHodler" firstName="So" lastName="Young" userRole="fcp"
-			onHomePress={()=>{/* Navigate to Home */}}
-			onSettingsPress={()=>{/* Navigate to Settings */}}
-			onMenuSelect={(e)=>{/* Navigate to 'e'' */}}/>
-
 			<ScrollView style={styles.page}>
 				{	/*Patient Header */}
 				<View style={[styles.pageHead,{alignItems: "center"}]}>
@@ -155,30 +159,67 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 						<PatientBar overview={patientOverview} />
 					</View>
 					<Pressable
-					accessibilityRole="button"
-					accessibilityLabel={t("patientOverview.newNote")}
-					style={({pressed}) => [styles.btn, styles.btnPrimary, styles.btnLg, pressed && styles.btnPrimaryPressed]}>
+						accessibilityRole="button"
+						accessibilityLabel={t("patientOverview.newNote")}
+						disabled={!canStartNote}
+						onPress={() => onNewNote?.(patientId)}
+						style={({pressed}) => [
+							styles.btn,
+							styles.btnPrimary,
+							styles.btnLg,
+							pressed && styles.btnPrimaryPressed,
+							!canStartNote && styles.btnDisabled,
+						]}
+					>
 						<Icon name="plus" color={styles.btnPrimaryText.color} size={25}/>
 						<H2 style={[styles.btnLgText, styles.btnPrimaryText]}>{t("patientOverview.newNote")}</H2>
 					</Pressable>
 				</View>
 
 
-				<ConsentBanner patientName={patientOverview.patient.firstName + " " + patientOverview.patient.lastName} deletionDate={incrementDateString(patientOverview.patient.lastActivity, clinicOverview.retentionPeriod)} consent={consent} />
+				<ConsentBanner
+					patientName={patientOverview.patient.firstName + " " + patientOverview.patient.lastName}
+					deletionDate={incrementDateString(patientOverview.patient.lastActivity, clinicOverview.retentionPeriod)}
+					consent={consent}
+					onRequestConsent={() =>
+						onRequestConsent?.(
+							patientOverview.patient,
+							clinicOverview.name,
+							clinicOverview.retentionPeriod,
+						)
+					}
+				/>
 
 				{/*Left side Cards*/}
 				<View style={css.gSide}>
 					<View style={[css.sidebar, styles.stack]}>
 						<MasterDataCard patient={patientOverview.patient} consent={consent} onEditPress={() => setPatientOverviewScreen("Edit")}/>
 						<HealthDataCard patient={patientOverview.patient} consent={consent} lastUpdatedAt={formatDate(patientOverview.patient.lastActivity)} onEditPress={() => setPatientOverviewScreen("Edit")}/>
-						<ConsentCard consent={consent} signedAt={patientOverview.patient.consentDate as string} retentionYears={clinicOverview.retentionPeriod} onEditPress={() => setPatientOverviewScreen("Edit")} onExportPress={() => setExportModal(true)}/>
+						<ConsentCard
+							consent={consent}
+							signedAt={patientOverview.patient.consentDate ? formatDate(patientOverview.patient.consentDate) : ""}
+							retentionYears={clinicOverview.retentionPeriod}
+							onEditPress={() => setPatientOverviewScreen("Edit")}
+							onExportPress={() => setExportModal(true)}
+						/>
 					</View>
 					<View style={[css.content, styles.stack]}>
 						<ShortDescriptionCard mode={consent} description={patientOverview.patient.shortDescription} lastActivity={patientOverview.patient.lastActivity} />
 
-						<ActiveFindingsRegion consent={consent} journalHistory={patientOverview.journalHistory}/>
+						<ActiveFindingsRegion
+							consent={consent}
+							journalHistory={patientOverview.journalHistory}
+							onFindingPress={(f) => onOpenFinding?.(f.id, null)}
+						/>
 
-						<JournalHistoryRegion notes={patientOverview.journalHistory} patientName={patientOverview.patient.firstName + " " + patientOverview.patient.lastName} consent={consent}/>
+						<JournalHistoryRegion
+							notes={patientOverview.journalHistory}
+							patientName={patientOverview.patient.firstName + " " + patientOverview.patient.lastName}
+							consent={consent}
+							onNotePress={(note) => onOpenNote?.(note.id, note.state)}
+							onOpenCombined={onOpenCombined}
+							onStartFirstNote={() => onNewNote?.(patientId)}
+						/>
 					</View>
 
 				</View>
@@ -309,8 +350,13 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 // Helper
 // --------------------------------------------------------------------------
 
-function incrementDateString(date: string, add: number){
-	let d: Date = new Date(date);
+function incrementDateString(date: string, add: number) {
+	const d = date ? new Date(date) : new Date();
+	if (Number.isNaN(d.getTime())) {
+		const fallback = new Date();
+		fallback.setFullYear(fallback.getFullYear() + add);
+		return fallback.toISOString().substring(0, 10);
+	}
 	d.setFullYear(d.getFullYear() + add);
 	return d.toISOString().substring(0, 10);
 }
