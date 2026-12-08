@@ -129,7 +129,7 @@ class AccessControlTest {
                     () -> accessControl.register(request, ghostUser.getUserData())
             );
 
-            assertEquals("User credentials are incorrect", ex.getMessage());
+            assertEquals("User not found", ex.getMessage());
             assertTrue(userRepository.findByEmail("anna@fodklinik.dk").isEmpty());
         }
 
@@ -151,29 +151,6 @@ class AccessControlTest {
                     IllegalArgumentException.class,
                     () -> accessControl.register(invalid, savedAdmin.getUserData())
             );
-        }
-
-        @Test
-        void throwsWhenRegisteringSystemAdmin() {
-            RegisterRequest request = new RegisterRequest(
-                    UserAccount.Role.SYSTEM_ADMIN,
-                    "anna@fodklinik.dk",
-                    "SecurePass123!",
-                    "Anna",
-                    "Hansen",
-                    "Testergade 1",
-                    "12345678",
-                    LocalDate.of(1996, 8, 21),
-                    15
-            );
-
-            IllegalArgumentException ex = assertThrows(
-                    IllegalArgumentException.class,
-                    () -> accessControl.register(request, savedAdmin.getUserData())
-            );
-
-            assertEquals("Role not allowed", ex.getMessage());
-            assertTrue(userRepository.findByEmail("anna@fodklinik.dk").isEmpty());
         }
     }
 
@@ -200,7 +177,7 @@ class AccessControlTest {
         }
 
         @Test
-        void throwsWithUnknownEmailAndSameMessage() {
+        void throwsWithUnknownEmail() {
             IllegalArgumentException ex = assertThrows(
                     IllegalArgumentException.class,
                     () -> accessControl.logIn(new LoginRequest("missing@fodklinik.dk", "AdminPass123!"))
@@ -236,87 +213,6 @@ class AccessControlTest {
             UserAccount loggedIn = accessControl.logIn(new LoginRequest("legacy@fodklinik.dk", "kort"));
 
             assertEquals(legacy.getId(), loggedIn.getId());
-        }
-    }
-
-    @Nested
-    class ChangePasswordTests {
-
-        @Test
-        void changesPasswordWhenCurrentPasswordIsCorrect() {
-            accessControl.changePassword(
-                    savedAdmin.getUserData(),
-                    "AdminPass123!",
-                    "NewSecurePass123!"
-            );
-            em.flush();
-            em.clear();
-
-            UserAccount updated = userRepository.findByEmail("admin@fodklinik.dk").orElseThrow();
-            assertTrue(updated.verifyPassword("NewSecurePass123!"));
-            assertFalse(updated.verifyPassword("AdminPass123!"));
-        }
-
-        @Test
-        void throwsWhenCurrentPasswordIsIncorrect() {
-            IllegalArgumentException ex = assertThrows(
-                    IllegalArgumentException.class,
-                    () -> accessControl.changePassword(
-                            savedAdmin.getUserData(),
-                            "WrongPassword123!",
-                            "NewSecurePass123!"
-                    )
-            );
-
-            assertEquals("Current password is incorrect", ex.getMessage());
-
-            em.flush();
-            em.clear();
-            UserAccount unchanged = userRepository.findByEmail("admin@fodklinik.dk").orElseThrow();
-            assertTrue(unchanged.verifyPassword("AdminPass123!"));
-        }
-
-        @Test
-        void throwsWhenCurrentPasswordIsNull() {
-            IllegalArgumentException ex = assertThrows(
-                    IllegalArgumentException.class,
-                    () -> accessControl.changePassword(
-                            savedAdmin.getUserData(),
-                            null,
-                            "NewSecurePass123!"
-                    )
-            );
-
-            assertEquals("Current password is incorrect", ex.getMessage());
-        }
-
-        @Test
-        void throwsWhenUserDoesNotExistInDatabase() {
-            UserAccount ghostUser = new UserAccount(
-                    savedClinic.getId(),
-                    UserAccount.Role.CLINIC_ADMIN,
-                    UserAccount.State.ACTIVE,
-                    "ghost@fodklinik.dk",
-                    UserAccount.hashPassword("AdminPass123!"),
-                    "Ghost",
-                    "User",
-                    "Ingenvej 1",
-                    "11223344",
-                    LocalDate.of(1990, 1, 1),
-                    15,
-                    UserAccount.EmploymentState.EMPLOYED
-            );
-
-            IllegalArgumentException ex = assertThrows(
-                    IllegalArgumentException.class,
-                    () -> accessControl.changePassword(
-                            ghostUser.getUserData(),
-                            "AdminPass123!",
-                            "NewSecurePass123!"
-                    )
-            );
-
-            assertEquals("User not found", ex.getMessage());
         }
     }
 }

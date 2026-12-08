@@ -1,13 +1,17 @@
 package journal.model.organisation;
 import java.time.LocalDate;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 public record RegisterRequest(
-        UserAccount.Role role,
-        String email,
-        String password,
-        String firstName,
-        String lastName,
+        @NotNull UserAccount.Role role,
+        @NotBlank String email,
+        @NotBlank String password,
+        @NotBlank String firstName,
+        @NotBlank String lastName,
         String address,
         String phone,
         LocalDate dateOfBirth,
-        int lockAfterMinutes) {}
+        @Min(0) int lockAfterMinutes) {}
