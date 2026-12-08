@@ -8,6 +8,7 @@ import JournalScreen, {
 	type JournalMode,
 } from "./src/screens/journal/JournalScreen";
 import LogInScreen from "./src/screens/login/LogInScreen";
+import SystemAdministrationScreen from "./src/screens/system/SystemAdministrationScreen";
 import type { Id } from "./src/types/common";
 
 // Until patient search exists, the app opens the seeded example patient.
@@ -81,6 +82,7 @@ function Screens() {
 
 	if (loading) return null;
 	if (!me) return <LogInScreen onLoginSuccess={setMe} />;
+	if (me.role === "systemAdmin") return <SystemAdministrationScreen />;
 
 	return route.screen === "journal" ? (
 		<JournalScreen

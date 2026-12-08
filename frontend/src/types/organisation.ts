@@ -66,6 +66,37 @@ export type ClinicState = "setup" | "active" | "deactivated";
 export type RetentionPeriod = 5 | 7 | 10;
 
 /** A foot care clinic using the system. */
+/** One row in the system administrator's list of clinics. */
+export interface ClinicListItem {
+	id: Id;
+	name: string;
+	address: string;
+	adminName: string | null;
+	userCount: number;
+	retentionPeriod: RetentionPeriod;
+	state: ClinicState;
+}
+
+/** What the "Opret klinik" dialog sends. */
+export interface CreateClinicRequest {
+	name: string;
+	address: string;
+	phone: string | null;
+	retentionPeriod: RetentionPeriod;
+	adminFirstName: string;
+	adminLastName: string;
+	adminEmail: string;
+	adminPassword: string;
+}
+
+/** What the "Rediger klinik" dialog sends. */
+export interface UpdateClinicRequest {
+	name: string;
+	address: string;
+	phone: string | null;
+	retentionPeriod: RetentionPeriod;
+}
+
 export interface Clinic {
 	id: Id;
 	name: string;
