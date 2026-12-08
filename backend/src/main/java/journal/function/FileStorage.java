@@ -1,47 +1,149 @@
 package journal.function;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.Optional;
 import java.util.UUID;
 import journal.model.FileReference;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+/**
+ * Stores files under {@code journal.storage-dir}. A {@link FileReference} is the path below that
+ * directory, which {@code FileController} serves on {@code /api/files/{path}}.
+ *
+ * <p>Changes follow the surrounding transaction: a saved file is deleted again if it rolls back, and
+ * a deleted file is only removed once it commits. So the database never points to a missing file,
+ * and no file is left without a reference.
+ */
 @Service
 public class FileStorage {
-    private final Path root;
 
-    public FileStorage(@Value("${journal.storage-dir}") Path root) {
-        this.root = root.toAbsolutePath().normalize();
-    } 
-    public FileReference saveOverviewImage(MultipartFile file)
-        throws IOException {
-            if (file == null || file.isEmpty()) {
-                throw new IllegalArgumentException("Image file is required");
-            }
-            String extension = switch (
-                file.getContentType() == null ? "" : file.getContentType()
-            ) {
-                case "image/jpeg" -> ".jpg";
-                case "image/png" -> ".png";
-                default -> throw new IllegalArgumentException(
-                    "Unsupported image type"
-                );
-            };
-            if  (file.getSize() > 10 * 1024 * 1024) {
-                throw new IllegalArgumentException("Image file is too large");
-            }
+	private final Path root;
 
-            String filename = UUID.randomUUID() + extension;
-            Path directory = root.resolve("overview-images");
-            Files.createDirectories(directory);
-            Path destination = directory.resolve(filename);
+	public FileStorage(@Value("${journal.storage-dir}") Path root) {
+		this.root = root.toAbsolutePath().normalize();
+	}
 
-            try (var input = file.getInputStream()) {
-                Files.copy(input, destination);
-            }
-            return new FileReference("overview-images/" + filename);
-        }
-    }
+	/**
+	 * Saves a PNG or JPEG image in {@code folder} under a new random name.
+	 *
+	 * <p>The name is random so an upload never overwrites another file. If the surrounding
+	 * transaction rolls back, the file is deleted again.
+	 *
+	 * @param folder the folder below the storage directory, e.g. {@code consents}
+	 * @param content the image's bytes; the type is decided from them, not from the client
+	 * @return the reference to store in the database
+	 * @throws IllegalArgumentException if the content is not a PNG or JPEG image
+	 */
+	public FileReference saveImage(String folder, byte[] content) {
+		FileReference file = new FileReference(folder + "/" + UUID.randomUUID() + "." + imageExtension(content));
+		Path path = resolve(file);
+		try {
+			Files.createDirectories(path.getParent());
+			Files.write(path, content, StandardOpenOption.CREATE_NEW);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+		if (TransactionSynchronizationManager.isSynchronizationActive()) {
+			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+				@Override
+				public void afterCompletion(int status) {
+					if (status != STATUS_COMMITTED) {
+						deleteNow(path);
+					}
+				}
+			});
+		}
+		return file;
+	}
+
+	/**
+	 * Reads a stored file, e.g. to put it in an export.
+	 *
+	 * @param file the file to read
+	 * @return the content, or empty if the file does not exist
+	 * @throws IllegalArgumentException if the path points outside the storage directory
+	 */
+	public Optional<byte[]> read(FileReference file) {
+		Path path = resolve(file);
+		if (!Files.isRegularFile(path)) {
+			return Optional.empty();
+		}
+		try {
+			return Optional.of(Files.readAllBytes(path));
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	/**
+	 * Deletes a stored file once the surrounding transaction commits.
+	 *
+	 * <p>Waiting for the commit means a rollback still has the file. Without a transaction the file
+	 * is deleted at once. A missing file is ignored.
+	 *
+	 * @param file the file to delete
+	 * @throws IllegalArgumentException if the path points outside the storage directory
+	 */
+	public void delete(FileReference file) {
+		Path path = resolve(file);
+		if (TransactionSynchronizationManager.isSynchronizationActive()) {
+			TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+				@Override
+				public void afterCommit() {
+					deleteNow(path);
+				}
+			});
+		} else {
+			deleteNow(path);
+		}
+	}
+
+	private Path resolve(FileReference file) {
+		Path path = root.resolve(file.path()).normalize();
+		if (!path.startsWith(root) || path.equals(root)) {
+			throw new IllegalArgumentException("Invalid file path: " + file.path());
+		}
+		return path;
+	}
+
+	private static void deleteNow(Path path) {
+		try {
+			Files.deleteIfExists(path);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	/** Decided from the first bytes, since the content type the client sends can be anything. */
+	private static String imageExtension(byte[] content) {
+		// PNG file signature starts with 0x89 followed by ASCII "PNG".
+		if (startsWith(content, 0x89, 'P', 'N', 'G')) {
+			return "png";
+		}
+		// JPEG files start with the SOI marker (0xFF 0xD8) followed by a segment marker (0xFF).
+		if (startsWith(content, 0xFF, 0xD8, 0xFF)) {
+			return "jpg";
+		}
+		throw new IllegalArgumentException("Only PNG and JPEG images can be uploaded");
+	}
+
+	private static boolean startsWith(byte[] content, int... prefix) {
+		if (content.length < prefix.length) {
+			return false;
+		}
+		for (int i = 0; i < prefix.length; i++) {
+			// Mask with 0xFF to convert signed Java bytes (-128..127) to unsigned values (0..255).
+			if ((content[i] & 0xFF) != prefix[i]) {
+				return false;
+			}
+		}
+		return true;
+	}
+}

@@ -1,57 +1,55 @@
 package journal.function;
 
+import journal.model.organisation.Clinic;
 import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.LoginRequest;
 import journal.model.organisation.RegisterRequest;
 import journal.model.organisation.UserAccount;
 import journal.repository.FootCarePractitionerRepository;
 import journal.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Value;
+
+import java.util.Objects;
+
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 @Service
 public class AccessControl {
 
 	private final UserRepository userRepository;
 	private final FootCarePractitionerRepository practitioners;
-	// TODO: must be deleted when login is implemented.
-	private final Long devUserId;
+	public static final String SCREEN_LOCKED_ATTR = "SCREEN_LOCKED";
 
 	public AccessControl(
 			UserRepository userRepository,
-			FootCarePractitionerRepository practitioners,
-			@Value("${journal.dev.user-id:#{null}}") Long devUserId) {
+			FootCarePractitionerRepository practitioners) {
 		this.userRepository = userRepository;
 		this.practitioners = practitioners;
-		this.devUserId = devUserId;
 	}
 
 	@Transactional(readOnly = true)
 	public UserAccount logIn(LoginRequest loginRequest) {
 		UserAccount.validateEmail(loginRequest.email());
-		if (loginRequest.password() == null)
-			throw new IllegalArgumentException("Login failed");
-		UserAccount user = userRepository.findByEmail(loginRequest.email())
-				.orElseThrow(() -> new IllegalArgumentException("Login failed"));
-		if (user.verifyPassword(loginRequest.password()))
+		UserAccount user = findUser(loginRequest.email(), "Login failed");
+		if (user.verifyPassword(loginRequest.password())) {
 			return user;
+		}
 		throw new IllegalArgumentException("Login failed");
 	}
 
 	@Transactional
 	public UserAccount register(RegisterRequest registerRequest, UserAccount.UserData userData) {
 		UserAccount.validateRegistration(registerRequest.email(), registerRequest.password(),
-				registerRequest.firstName(),
-				registerRequest.lastName(), registerRequest.address(), registerRequest.phone(),
-				registerRequest.dateOfBirth());
-		if (registerRequest.role() == null || registerRequest.role() == UserAccount.Role.SYSTEM_ADMIN)
-			throw new IllegalArgumentException("Role not allowed");
-
-		UserAccount fetchedUser = userRepository.findByEmail(userData.getEmail())
-				.orElseThrow(() -> new IllegalArgumentException("User credentials are incorrect"));
+		registerRequest.firstName(),
+		registerRequest.lastName(), registerRequest.address(), registerRequest.phone(),
+		registerRequest.dateOfBirth(), registerRequest.lockAfterMinutes());
+		UserAccount user = findUser(userData.getEmail(), "User not found");
 		UserAccount newUser = new UserAccount(
-				fetchedUser.getClinicId(),
+				user.getClinicId(),
 				registerRequest.role(),
 				UserAccount.State.ACTIVE,
 				registerRequest.email(),
@@ -67,52 +65,48 @@ public class AccessControl {
 		return savedUser;
 	}
 
-	@Transactional
-	public void changePassword(UserAccount.UserData userData, String oldPassword, String newPassword) {
-		UserAccount user = userRepository.findByEmail(userData.getEmail())
-				.orElseThrow(() -> new IllegalArgumentException("User not found"));
-		if (oldPassword == null || !user.verifyPassword(oldPassword))
-			throw new IllegalArgumentException("Current password is incorrect");
-		UserAccount.validatePassword(newPassword);
-		user.setPassword(newPassword);
+	// We have role annotations, therefore it is only important to check for the
+	// user's clinic id and the patient's clinic id
+	@Transactional(readOnly = true)
+	public void checkAccess(UserAccount.UserData userData, Clinic patientClinic) {
+		UserAccount user = findUser(userData.getEmail(), "User not found");
+		if (!Objects.equals(user.getClinicId(), patientClinic.getId())) {
+			throw new AccessDeniedException("Patient does not belong to user's clinic");
+		}
 	}
 
-	public void logOut() {
-		// TODO: #21 (accesscontrol)
-		throw new UnsupportedOperationException("Not implemented");
+	public void lockScreen(HttpServletRequest request) {
+		HttpSession session = request.getSession(false);
+		if (session != null) {
+			session.setAttribute(SCREEN_LOCKED_ATTR, Boolean.TRUE);
+		}
 	}
 
-	public boolean checkAccess(UserAccount user, String function) {
-		// TODO: #21 (accesscontrol) also check that the patient belongs to the user's clinic, and call it
-		// from every function in journal.function, so no endpoint can return another clinic's data. Throw
-		// Spring Security's AccessDeniedException, which it answers with 403.
-		throw new UnsupportedOperationException("Not implemented");
-	}
-
-	public void lockScreen() {
-		// TODO: #21 (accesscontrol)
-		throw new UnsupportedOperationException("Not implemented");
-	}
-
-	public boolean unlock(UserAccount user, String password) {
-		// TODO: #21 (accesscontrol)
-		throw new UnsupportedOperationException("Not implemented");
+	@Transactional(readOnly = true)
+	public void unlock(HttpServletRequest request, String password, UserAccount.UserData userData) {
+		UserAccount user = findUser(userData.getEmail(), "User not found");
+		if (!user.verifyPassword(password)) {
+			throw new IllegalArgumentException("Password is incorrect");
+		}
+		HttpSession session = request.getSession(false);
+		if (session != null) {
+			session.setAttribute(SCREEN_LOCKED_ATTR, Boolean.FALSE);
+		}
 	}
 
 	public UserAccount acceptInvitation(String token, String password) {
 		// TODO: #21 (accesscontrol)
+		//What is this for?
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
-	/**
-	 * The practitioner using the system. Until login is built this is the user set in
-	 * {@code journal.dev.user-id}, which only the dev profile sets.
-	 */
-	public FootCarePractitioner currentPractitioner() {
-		// TODO: #21 (accesscontrol) return the logged-in user and remove journal.dev.user-id
-		if (devUserId == null) {
-			throw new NotLoggedInException();
-		}
-		return practitioners.findById(devUserId).orElseThrow(NotLoggedInException::new);
+	public FootCarePractitioner currentPractitioner(UserAccount.UserData userData) {
+		UserAccount user = findUser(userData.getEmail(), "User not found");
+		return practitioners.findById(user.getId()).orElseThrow(NotLoggedInException::new);
+	}
+
+	public UserAccount findUser(String email, String errMsg) {
+		return userRepository.findByEmail(email)
+				.orElseThrow(() -> new IllegalArgumentException(errMsg));
 	}
 }

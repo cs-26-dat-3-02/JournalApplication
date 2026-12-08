@@ -7,6 +7,7 @@ import journal.function.AccessControl;
 import journal.function.JournalAdministration;
 import journal.model.JournalField;
 import journal.model.journal.JournalNote;
+import journal.model.organisation.UserAccount;
 import journal.repository.JournalNoteRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,7 +19,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.bind.annotation.PatchMapping;
 import java.io.IOException;
 import journal.api.json.OverviewImageJson;
 import journal.function.FileStorage;
@@ -27,6 +27,8 @@ import journal.model.View;
 import journal.model.foot.Foot;
 import journal.model.foot.OverviewImage;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -56,7 +58,7 @@ public class JournalNoteController {
 	@PostMapping("/corrections")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
-	public void correct(@PathVariable long noteId, @RequestBody CorrectionRequest request) {
+	public void correct(@PathVariable long noteId, @RequestBody CorrectionRequest request, @AuthenticationPrincipal UserAccount.UserData userData) {
 		if (request.text() == null) {
 			throw new IllegalArgumentException("text is required");
 		}
@@ -64,7 +66,7 @@ public class JournalNoteController {
 				find(noteId),
 				Names.parse(JournalField.class, request.field()),
 				request.text(),
-				accessControl.currentPractitioner());
+				accessControl.currentPractitioner(userData));
 	}
 
 	@GetMapping("/corrections")
@@ -117,7 +119,16 @@ public class JournalNoteController {
 			));
 			View imageView = Names.parse(View.class, view);
 
-			FileReference reference = file == null ? null : fileStorage.saveOverviewImage(file);
+			FileReference reference = null;
+			if (file != null) {
+				if (file.isEmpty()) {
+					throw new IllegalArgumentException("Image file is required");
+				}
+				if (file.getSize() > 10L * 1024 * 1024) {
+					throw new IllegalArgumentException("Image file is too large");
+				}
+				reference = fileStorage.saveImage("overview-images", file.getBytes());
+			}
 
 			OverviewImage image = journalAdministration.uploadPrimaryImage(note, foot, imageView, reference);
 

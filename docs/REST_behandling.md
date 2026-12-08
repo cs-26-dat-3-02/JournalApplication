@@ -68,4 +68,13 @@ public class Rest {
 }
 ```
 
+## Projekt Api Endpoints
+Det antages at alle endpoints har prefixen "/api", så det ikke bør skrives for hvert endpoint.
 
+### Bruger Behandling
+
+
+| Endpoint | Request type | Parametre | Retur værdi | Beskrivelse |
+| --- | --- | --- | --- | --- |
+| /user/login | POST | [LoginRequest](../backend/src/main/java/journal/model/organisation/LoginRequest.java) | [UserData](../backend/src/main/java/journal/model/organisation/UserAccount.java) | login til konto. Har ingen adgangskrav, og skaber en session token i backend |
+| /user/register | PUT | [RegisterRequest](../backend/src/main/java/journal/model/organisation/RegisterRequest.java) | [UserData](../backend/src/main/java/journal/model/organisation/UserAccount.java) | Opretter bruger til en given klinik. Kræver klinik administrator clearance |
