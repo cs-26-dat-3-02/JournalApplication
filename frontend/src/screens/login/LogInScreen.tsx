@@ -181,9 +181,6 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 						>
 							<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("login.submit")}</Text>
 						</TouchableOpacity>
-						<Text style={[styles.text, styles.muted, localStyles.registerSubText]}>
-							{t("login.newUser")} <Text style={styles.linkBtn}>{t("login.introVideo")}</Text>
-						</Text>
 					</View>
 				</ScrollView>
 			</View>
@@ -212,10 +209,5 @@ const localStyles = StyleSheet.create({
 	},
 	loginSub: {
 		marginBottom: 24,
-	},
-	registerSubText: {
-		textAlign: "center",
-		marginTop: 20,
-		marginBottom: 30,
 	},
 });

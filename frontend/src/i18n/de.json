@@ -10,8 +10,6 @@
 	"login.passwordPlaceholder": "••••••••••••",
 	"login.forgotPassword": "Passwort vergessen?",
 	"login.submit": "Anmelden →",
-	"login.newUser": "Neuer Benutzer?",
-	"login.introVideo": "Einführungsvideo ansehen (4 Min.)",
 	"login.emailInvalid": "Die E-Mail-Adresse entspricht nicht den Anforderungen",
 	"login.passwordInvalid": "Geben Sie Ihr Passwort ein",
 	"login.failed": "Anmeldung fehlgeschlagen. Falsche E-Mail-Adresse oder Passwort.",
