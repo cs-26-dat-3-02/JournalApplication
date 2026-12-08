@@ -1,8 +1,8 @@
 package journal.model.organisation;
 
-import journal.model.Language;
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import journal.model.Language;
 import org.mindrot.jbcrypt.BCrypt;
 
 @Entity
@@ -114,11 +114,20 @@ public class UserAccount {
 	private LocalDate employmentEnd;
 
 	// Tom konstruktør påkrævet af Hibernate/JPA
-	protected UserAccount() {
-	}
+	protected UserAccount() {}
 
-	public UserAccount(Long clinicId, Role role, State state, String email, String passwordHash, String firstName,
-			String lastName, String address, String phone, LocalDate dateOfBirth, int lockAfterMinutes,
+	public UserAccount(
+			Long clinicId,
+			Role role,
+			State state,
+			String email,
+			String passwordHash,
+			String firstName,
+			String lastName,
+			String address,
+			String phone,
+			LocalDate dateOfBirth,
+			int lockAfterMinutes,
 			EmploymentState employmentState) {
 		this.clinicId = clinicId;
 		this.role = role;
@@ -179,8 +188,9 @@ public class UserAccount {
 	}
 
 	public static void validateEmail(String email) {
-		if (email == null || !email.matches(
-				"^(?!.*\\.\\.)(?!\\.)([A-Za-z0-9_+%-]+(?:\\.[A-Za-z0-9_+%-]+)*)@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+$"))
+		if (email == null
+				|| !email.matches(
+						"^(?!.*\\.\\.)(?!\\.)([A-Za-z0-9_+%-]+(?:\\.[A-Za-z0-9_+%-]+)*)@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+$"))
 			throw new IllegalArgumentException("Email doesn't match specifications");
 	}
 
@@ -220,8 +230,13 @@ public class UserAccount {
 		}
 	}
 
-	public static void validateRegistration(String email, String password,
-			String firstName, String lastName, String address, String phone,
+	public static void validateRegistration(
+			String email,
+			String password,
+			String firstName,
+			String lastName,
+			String address,
+			String phone,
 			LocalDate dateOfBirth) {
 		validateEmail(email);
 		validatePassword(password);

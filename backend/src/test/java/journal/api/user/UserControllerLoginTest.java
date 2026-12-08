@@ -1,5 +1,8 @@
 package journal.api.user;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import journal.TestcontainersConfiguration;
 import journal.function.AccessControl;
 import journal.model.organisation.LoginRequest;
@@ -8,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -17,11 +21,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
-import org.springframework.context.annotation.Import;
 
 @Import(TestcontainersConfiguration.class)
 class UserControllerLoginTest {
@@ -36,17 +35,14 @@ class UserControllerLoginTest {
 
 	@BeforeEach
 	void setUp() {
-		controller = spy(new UserController(new AccessControl(null, null, null), new HttpSessionSecurityContextRepository()));
+		controller = spy(
+				new UserController(new AccessControl(null, null, null), new HttpSessionSecurityContextRepository()));
 		request = new MockHttpServletRequest();
 		response = new MockHttpServletResponse();
 		SecurityContextHolder.clearContext();
 	}
 
-	private UserAccount mockAccount (
-		UserAccount.State state,
-		UserAccount.Role role,
-		UserAccount.UserData userData
-	) {
+	private UserAccount mockAccount(UserAccount.State state, UserAccount.Role role, UserAccount.UserData userData) {
 		UserAccount account = mock(UserAccount.class);
 		when(account.getState()).thenReturn(state);
 		when(account.getRole()).thenReturn(role);
@@ -59,8 +55,7 @@ class UserControllerLoginTest {
 	void unknownCredentials() {
 		doReturn(null).when(controller).getUserAccount(loginRequest);
 
-		ResponseEntity<UserAccount.UserData> result =
-			controller.logIn(loginRequest, request, response);
+		ResponseEntity<UserAccount.UserData> result = controller.logIn(loginRequest, request, response);
 
 		assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
 		assertNull(result.getBody());
@@ -72,8 +67,7 @@ class UserControllerLoginTest {
 	void inactiveAccount(UserAccount.State state) {
 		mockAccount(state, UserAccount.Role.SYSTEM_ADMIN, mock(UserAccount.UserData.class));
 
-		ResponseEntity<UserAccount.UserData> result =
-			controller.logIn(loginRequest, request, response);
+		ResponseEntity<UserAccount.UserData> result = controller.logIn(loginRequest, request, response);
 
 		assertEquals(HttpStatus.UNAUTHORIZED, result.getStatusCode());
 		assertNull(request.getSession(false));
@@ -81,10 +75,10 @@ class UserControllerLoginTest {
 
 	@Test
 	void activeAccountLogin() {
-		UserAccount account = mockAccount(UserAccount.State.ACTIVE, UserAccount.Role.FCP, mock(UserAccount.UserData.class));
+		UserAccount account =
+				mockAccount(UserAccount.State.ACTIVE, UserAccount.Role.FCP, mock(UserAccount.UserData.class));
 
-		ResponseEntity<UserAccount.UserData> result =
-			controller.logIn(loginRequest, request, response);
+		ResponseEntity<UserAccount.UserData> result = controller.logIn(loginRequest, request, response);
 
 		assertNotNull(result.getBody());
 		assertSame(result.getBody(), account.getUserData());
@@ -101,16 +95,15 @@ class UserControllerLoginTest {
 		MockHttpSession session = (MockHttpSession) request.getSession(false);
 		assertNotNull(session, "a session should have been created");
 
-		SecurityContext saved = (SecurityContext) session.getAttribute(
-			HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+		SecurityContext saved = (SecurityContext)
+				session.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
 		assertNotNull(saved);
 
 		Authentication auth = saved.getAuthentication();
 		assertTrue(auth.isAuthenticated());
 		assertSame(userData, auth.getPrincipal());
 		assertNull(auth.getCredentials());
-		assertTrue(auth.getAuthorities().stream()
-			.anyMatch(a -> a.getAuthority().equals("ROLE_SYSTEM_ADMIN")));
+		assertTrue(auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_SYSTEM_ADMIN")));
 	}
 
 	@Test

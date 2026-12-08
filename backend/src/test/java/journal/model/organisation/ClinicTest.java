@@ -68,4 +68,43 @@ class ClinicTest {
 	void rejectsUnsupportedRetention() {
 		assertThatThrownBy(() -> new Clinic("K", null, null, 1826)).isInstanceOf(IllegalArgumentException.class);
 	}
+	/** Purpose: Editing a clinic changes its details. */
+	@Test
+	void updateChangesDetails() {
+		Clinic clinic = new Clinic("K", "Gade 1", "11 11 11 11", 5);
+
+		clinic.update("Ny klinik", "Vej 2", "22 22 22 22", 7);
+
+		assertThat(clinic.getName()).isEqualTo("Ny klinik");
+		assertThat(clinic.getRetentionYears()).isEqualTo(7);
+	}
+
+	/** Purpose: An invalid retention period is refused, and nothing is changed. */
+	@Test
+	void updateRejectsInvalidRetention() {
+		Clinic clinic = new Clinic("K", null, null, 5);
+
+		assertThatThrownBy(() -> clinic.update("Ny", "Vej 2", null, 6)).isInstanceOf(IllegalArgumentException.class);
+		assertThat(clinic.getName()).isEqualTo("K");
+	}
+
+	/** Purpose: A clinic can be deactivated once, but not twice. */
+	@Test
+	void deactivateOnlyOnce() {
+		Clinic clinic = new Clinic("K", null, null, 5);
+
+		clinic.deactivate();
+
+		assertThat(clinic.getState()).isEqualTo(Clinic.State.DEACTIVATED);
+		assertThatThrownBy(clinic::deactivate).isInstanceOf(IllegalStateException.class);
+	}
+
+	/** Purpose: An invalid phone number is refused, and nothing is changed. */
+	@Test
+	void updateRejectsInvalidPhone() {
+		Clinic clinic = new Clinic("K", "Gade 1", null, 5);
+
+		assertThatThrownBy(() -> clinic.update("Ny", "Vej 2", "22", 5)).isInstanceOf(IllegalArgumentException.class);
+		assertThat(clinic.getName()).isEqualTo("K");
+	}
 }
