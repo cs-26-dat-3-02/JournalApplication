@@ -371,6 +371,11 @@
 	"datePicker.clear": "Clear",
 	"datePicker.cancel": "Cancel",
 
+	"consentView.language": "Language",
+	"consentView.signature": "Signature",
+	"consentView.signatureMissing": "Signature image could not be loaded.",
+	"consentView.close": "Close",
+
 	"system.organisation": "Innowell",
 	"system.title": "System settings",
 	"system.sub": "Clinics that use Fodpleje Journal. The system administrator has no access to patient data.",
