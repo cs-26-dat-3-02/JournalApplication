@@ -144,7 +144,7 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 		<View style={styles.screen}>
 
 			{/* TODO: insert app header */}
-			<AppHeader clinicName="PlaceHodler" firstName="So" lastName="Young" role="fcp"
+			<AppHeader clinicName="PlaceHodler" firstName="So" lastName="Young" userRole="fcp"
 			onHomePress={()=>{/* Navigate to Home */}}
 			onSettingsPress={()=>{/* Navigate to Settings */}}
 			onMenuSelect={(e)=>{/* Navigate to 'e'' */}}/>

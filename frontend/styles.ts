@@ -304,6 +304,10 @@ export const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.text,
 	},
+	/** Add to `menuItemText` for the chosen item, e.g. in a `Dropdown`. */
+	menuItemTextOn: {
+		color: colors.textAccent,
+	},
 	/** Top of the profile `menu`: avatar, name, role and clinic. */
 	menuHead: {
 		flexDirection: "row",
@@ -509,6 +513,8 @@ export const styles = StyleSheet.create({
 		paddingHorizontal: 24,
 		paddingBottom: 24,
 	},
+	/** Footer row of a card, below `cardBody`. */
+	cardFoot: {},
 	/** Heading row above a group of cards: `h2` on the left, action on the right. */
 	sectionTitle: {
 		flexDirection: "row",
