@@ -5,7 +5,6 @@ import java.lang.annotation.Retention;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Profile;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -14,6 +13,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 
@@ -44,7 +44,6 @@ public class SecurityConfig {
 	}
 
 	@Bean // only allows api calls to selected endpoints without an active session
-	@Profile("!dev") // dev uses DevSecurityConfig until #21
 	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		http
 				.authorizeHttpRequests(auth -> auth
@@ -52,7 +51,8 @@ public class SecurityConfig {
 						.requestMatchers("/api/**").authenticated()
 						.anyRequest().permitAll())
 				.cors(Customizer.withDefaults())
-				.csrf(csrf -> csrf.ignoringRequestMatchers("/api/user/login"));
+				.csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+				.addFilterAfter(new ScreenLockFilter(), AuthorizationFilter.class);
 		return http.build();
 	}
 

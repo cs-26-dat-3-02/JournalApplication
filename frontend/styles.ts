@@ -21,7 +21,7 @@
  */
 import { StyleSheet } from "react-native";
 
-const palette = {
+export const palette = {
 	orange: "#e96e00",
 	orangeDeep: "#c25b00",
 	orangeSoft: "#fde7d3",
@@ -304,6 +304,51 @@ export const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.text,
 	},
+	/** Add to `menuItemText` for the chosen item, e.g. in a `Dropdown`. */
+	menuItemTextOn: {
+		color: colors.textAccent,
+	},
+	/** Top of the profile `menu`: avatar, name, role and clinic. */
+	menuHead: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		paddingTop: 10,
+		paddingHorizontal: 12,
+		paddingBottom: 8,
+	},
+	/** Name in `menuHead`. */
+	menuHeadName: {
+		fontSize: 16,
+		fontWeight: "700",
+		color: palette.black,
+	},
+	/** Role and clinic in `menuHead`. */
+	menuHeadSub: {
+		fontSize: 12,
+		color: palette.muted,
+	},
+	/** Profile button in `appbarRight`: avatar plus name and role. Add `iconBtnPressed` on hover/press. */
+	profileBtn: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
+		paddingVertical: 4,
+		paddingLeft: 4,
+		paddingRight: 12,
+		borderRadius: radius.pill,
+	},
+	/**Name Text in header */
+	menuProfileName: {
+		fontSize: 14,
+		fontWeight: "600",
+		color: palette.ink,
+	},
+	/**Role Text in header */
+	menuProfileRole: {
+		fontSize: 12,
+		color: palette.muted,
+	},
 
 	// Segmented control
 
@@ -332,6 +377,10 @@ export const styles = StyleSheet.create({
 	segItemOn: {
 		backgroundColor: colors.surface,
 		boxShadow: shadows.selected,
+	},
+	/** `segItem` while hovered or pressed. */
+	segItemPressed: {
+		backgroundColor: "rgba(255, 255, 255, 0.7)",
 	},
 	/** Text in `segItem`. */
 	segText: {
@@ -464,6 +513,8 @@ export const styles = StyleSheet.create({
 		paddingHorizontal: 24,
 		paddingBottom: 24,
 	},
+	/** Footer row of a card, below `cardBody`. */
+	cardFoot: {},
 	/** Heading row above a group of cards: `h2` on the left, action on the right. */
 	sectionTitle: {
 		flexDirection: "row",
@@ -736,6 +787,52 @@ export const styles = StyleSheet.create({
 	/** `mic` while pressed or recording. */
 	micPressed: {
 		backgroundColor: colors.accentSoft,
+	},
+	/** Add to `input` for the field of a `Dropdown`: text, then a chevron. */
+	dropdown: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: 12,
+	},
+	/** The chosen option in `dropdown`. */
+	dropdownText: {
+		flexShrink: 1,
+		fontSize: 16,
+		color: colors.textStrong,
+	},
+	/** Add to `dropdownText` when nothing is chosen. */
+	dropdownPlaceholder: {
+		color: colors.textPlaceholder,
+	},
+	/** Chevron in `dropdown`, pointing down. */
+	dropdownChev: {
+		transform: [{ rotate: "90deg" }],
+	},
+	/** Chevron in `dropdown` while the menu is open, pointing up. */
+	dropdownChevOpen: {
+		transform: [{ rotate: "-90deg" }],
+	},
+	/** Invisible layer behind the menu of a `Dropdown`; pressing it closes the menu. */
+	dropdownBackdrop: {
+		position: "absolute",
+		top: 0,
+		right: 0,
+		bottom: 0,
+		left: 0,
+	},
+	/** Add to `menu` for the menu of a `Dropdown`, placed under its field. */
+	dropdownMenu: {
+		top: "auto",
+		right: "auto",
+		marginTop: 0,
+		maxHeight: 300,
+		padding: 6,
+	},
+	/** Add to `menuItem` in a `Dropdown`: label left, check mark right. */
+	dropdownItem: {
+		justifyContent: "space-between",
+		paddingVertical: 10,
 	},
 	/** Two-column form layout. Wrap each `field` in `formGridItem`. */
 	formGrid: {

@@ -99,22 +99,28 @@ public class PatientController {
 	}
 
 	@PostMapping("/consentRegistration")
+	@Transactional
 	public void consentRegistration(@PathVariable long patientId, @RequestBody ConsentRequest body) {
 		var patient = find(patientId);
+		// waiting for pr #57
+
 		// TODO HELP upload file????
-		patient.registerConsent(body.signature, body.language, body.data);
+		patientAdministration.registerConsent(patient, body.signature(), body.language(), body.data());
 
 		patients.save(patient);
 	}
 
 	@PostMapping("/consentWithdrawal")
+	@Transactional
 	public void consentWithdrawal(@PathVariable long patientId) {
 		var patient = find(patientId);
 
-		patient.withdrawConsent();
+		patientAdministration.withdrawConsent(patient);
+		// waiting for pr #57
+
 		// TODO HELP delete file????
 
-		patients.save(patient);
+		return;
 	}
 
 	/** Replaces the patient's health data with {@code body}; entries left out are deleted. */
@@ -127,29 +133,29 @@ public class PatientController {
 	}
 
 	@PostMapping("/master")
+	@Transactional
 	public void updateMasterData(@PathVariable long patientId, @RequestBody PatientData body) {
 		var patient = find(patientId);
 
-		patient.updateMasterData(body);
-
-		patients.save(patient);
+		patientAdministration.updateMasterData(patient, body);
 	}
 
 	@PostMapping("/deletion")
 	public void deletePatient(@PathVariable long patientId, @RequestParam boolean requestedByPatient) {
 		var patient = find(patientId);
-
-		patients.delete(patient);
+		patientAdministration.deletePatient(patient, requestedByPatient);
 	}
 
 	@PostMapping("/personalData")
 	public void exportPersonalData(@PathVariable long patientId, @RequestBody ExportDataRequest body) {
 		var patient = find(patientId);
+		// waiting for pr #57
 		// TODO HELP
 	}
 
 	@PostMapping("/patient")
 	public void createPatient(@RequestBody CreatePatientRequest body) {
+		// waiting for pr #57
 		// TODO HELP
 	}
 

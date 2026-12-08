@@ -32,34 +32,43 @@ public class PatientAdministration {
 		if (!Sanitize.sanitizeName(name) || !Sanitize.sanitizePhone(phone) || !Sanitize.sanitizeBigtext(description))
 			throw new IllegalArgumentException("Phone, Name, or Desciption does not comply with sanitization");
 
-		// does this make the new id?
 		var newPatient = new Patient(clinic, name, phone, description);
 		patientRepository.save(newPatient);
 
 		return patientRepository.getReferenceById(newPatient.getId());
 	}
 
+	@Transactional
 	public void registerConsent(Patient patient, FileReference signature, Language language, PatientData data) {
-		if (Sanitize.sanitizePatientData(data))
+		if (!Sanitize.sanitizePatientData(data))
 			throw new IllegalArgumentException("PatientData does not comply with sanitization");
 
-		var trimmedData = new PatientData(data.person(), data.occupation().trim(), data.naturalRemedies().trim(),
-				data.other().trim());
-		var consentedPatient = new Patient(patient);
-		consentedPatient.registerConsent(signature, language, trimmedData);
-		patientRepository.save(consentedPatient);
+		var trimmedData = new PatientData(data.person(),
+				data.occupation() != null ? data.occupation().trim() : null,
+				data.naturalRemedies() != null ? data.naturalRemedies().trim() : null,
+				data.other() != null ? data.other().trim() : null);
+
+		patient.registerConsent(signature, language, trimmedData);
+
+		// Hibernate makes sure that the entry in the database gets updated
+
 		return;
 	}
 
+	@Transactional
 	public void updateMasterData(Patient patient, PatientData data) {
-		if (Sanitize.sanitizePatientData(data))
+		if (!Sanitize.sanitizePatientData(data))
 			throw new IllegalArgumentException("PatientData does not comply with sanitization");
 
-		var trimmedData = new PatientData(data.person(), data.occupation().trim(), data.naturalRemedies().trim(),
-				data.other().trim());
-		var updatedPatient = new Patient(patient);
-		updatedPatient.updateMasterData(trimmedData);
-		patientRepository.save(updatedPatient);
+		var trimmedData = new PatientData(data.person(),
+				data.occupation() != null ? data.occupation().trim() : null,
+				data.naturalRemedies() != null ? data.naturalRemedies().trim() : null,
+				data.other() != null ? data.other().trim() : null);
+
+		patient.updateMasterData(trimmedData);
+
+		// Hibernate makes sure that the entry in the database gets updated
+
 		return;
 	}
 
@@ -89,9 +98,8 @@ public class PatientAdministration {
 	}
 
 	public void withdrawConsent(Patient patient) {
-		var consentedPatient = new Patient(patient);
-		consentedPatient.registerConsent(null, null, null);
-		patientRepository.save(consentedPatient);
+		patient.withdrawConsent();
+		// Hibernate makes sure that the entry in the database gets updated
 	}
 
 	public void deletePatient(Patient patient, boolean requestedByPatient) {

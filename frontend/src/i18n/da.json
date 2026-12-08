@@ -277,6 +277,13 @@
 	"journalHistory.followUp": "Opfølgning",
 	"journalHistory.firstConsultation": "Første konsultation",
 	"journalHistory.approved": "Godkendt",
-	"journalHistory.draft": "Kladde"
+	"journalHistory.draft": "Kladde",
 
+	"lock.title": "Skærm låst",
+	"lock.subtitle": "Indtast din adgangskode for at låse op.",
+	"lock.passwordLabel": "Adgangskode",
+	"lock.passwordPlaceholder": "Indtast adgangskode",
+	"lock.unlock": "Lås op",
+	"lock.unlocking": "Låser op…",
+	"lock.wrongPassword": "Forkert adgangskode"
 }
