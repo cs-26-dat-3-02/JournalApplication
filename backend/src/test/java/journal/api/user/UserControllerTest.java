@@ -1,30 +1,36 @@
 package journal.api.user;
 
+import jakarta.servlet.http.Cookie;
 import journal.TestcontainersConfiguration;
 import journal.function.AccessControl;
 import journal.model.organisation.LoginRequest;
+import journal.model.organisation.RegisterRequest;
 import journal.model.organisation.UserAccount;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
+import java.time.LocalDate;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import org.springframework.context.annotation.Import;
-
 @Import(TestcontainersConfiguration.class)
-class UserControllerLoginTest {
+class UserControllerTest {
 
 	private static final String EMAIL = "test@testing.dk";
 	private static final String PASSWORD = "password";
@@ -36,13 +42,13 @@ class UserControllerLoginTest {
 
 	@BeforeEach
 	void setUp() {
-		controller = spy(new UserController(new AccessControl(null, null, null), new HttpSessionSecurityContextRepository()));
+		controller = spy(new UserController(new AccessControl(null, null), new HttpSessionSecurityContextRepository()));
 		request = new MockHttpServletRequest();
 		response = new MockHttpServletResponse();
 		SecurityContextHolder.clearContext();
 	}
 
-	private UserAccount mockAccount (
+	private UserAccount mockAccount(
 		UserAccount.State state,
 		UserAccount.Role role,
 		UserAccount.UserData userData
@@ -53,6 +59,20 @@ class UserControllerLoginTest {
 		when(account.getUserData()).thenReturn(userData);
 		doReturn(account).when(controller).getUserAccount(loginRequest);
 		return account;
+	}
+
+	private RegisterRequest sampleRegisterRequest() {
+		return new RegisterRequest(
+				UserAccount.Role.FCP,
+				"anna@fodklinik.dk",
+				"SecurePass123!",
+				"Anna",
+				"Hansen",
+				"Testergade 1",
+				"12345678",
+				LocalDate.of(1996, 8, 21),
+				15
+		);
 	}
 
 	@Test
@@ -136,5 +156,83 @@ class UserControllerLoginTest {
 
 		assertEquals(HttpStatus.OK, result.getStatusCode());
 		assertSame(userData, result.getBody());
+	}
+
+	@Test
+	void logOut_invalidatesSessionClearsContextAndDeletesCookie() {
+		MockHttpSession session = (MockHttpSession) request.getSession(true);
+		UserAccount.UserData principal = mock(UserAccount.UserData.class);
+		SecurityContext context = SecurityContextHolder.createEmptyContext();
+		context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+				principal,
+				null,
+				List.of(new SimpleGrantedAuthority("ROLE_CLINIC_ADMIN"))
+		));
+		SecurityContextHolder.setContext(context);
+
+		ResponseEntity<Void> result = controller.logOut(request, response);
+
+		assertEquals(HttpStatus.NO_CONTENT, result.getStatusCode());
+		assertNull(result.getBody());
+		assertTrue(session.isInvalid());
+		assertNull(SecurityContextHolder.getContext().getAuthentication());
+
+		Cookie cookie = response.getCookie("JSESSIONID");
+		assertNotNull(cookie);
+		assertEquals("/", cookie.getPath());
+		assertTrue(cookie.isHttpOnly());
+		assertEquals(0, cookie.getMaxAge());
+		assertNull(cookie.getValue());
+	}
+
+	@Test
+	void logOut_withoutExistingSession_returnsNoContent() {
+		ResponseEntity<Void> result = controller.logOut(request, response);
+
+		assertEquals(HttpStatus.NO_CONTENT, result.getStatusCode());
+		assertNull(request.getSession(false));
+		assertNotNull(response.getCookie("JSESSIONID"));
+		assertEquals(0, response.getCookie("JSESSIONID").getMaxAge());
+	}
+
+	@Test
+	void register_returnsOkWithCreatedUserData() {
+		RegisterRequest registerRequest = sampleRegisterRequest();
+		UserAccount.UserData caller = mock(UserAccount.UserData.class);
+		UserAccount.UserData createdUserData = mock(UserAccount.UserData.class);
+
+		UserAccount createdAccount = mock(UserAccount.class);
+		when(createdAccount.getUserData()).thenReturn(createdUserData);
+		doReturn(createdAccount).when(controller).registerAccount(registerRequest, caller);
+
+		ResponseEntity<UserAccount.UserData> result = controller.register(registerRequest, caller);
+
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertSame(createdUserData, result.getBody());
+	}
+
+	@Test
+	void register_returnsNotFoundWhenAccountIsNull() {
+		RegisterRequest registerRequest = sampleRegisterRequest();
+		UserAccount.UserData caller = mock(UserAccount.UserData.class);
+		doReturn(null).when(controller).registerAccount(registerRequest, caller);
+
+		ResponseEntity<UserAccount.UserData> result = controller.register(registerRequest, caller);
+
+		assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
+		assertNull(result.getBody());
+	}
+
+	@Test
+	void register_returnsBadRequestWhenRegistrationThrows() {
+		RegisterRequest registerRequest = sampleRegisterRequest();
+		UserAccount.UserData caller = mock(UserAccount.UserData.class);
+		doThrow(new IllegalArgumentException("Role not allowed"))
+				.when(controller).registerAccount(registerRequest, caller);
+
+		ResponseEntity<UserAccount.UserData> result = controller.register(registerRequest, caller);
+
+		assertEquals(HttpStatus.BAD_REQUEST, result.getStatusCode());
+		assertNull(result.getBody());
 	}
 }
