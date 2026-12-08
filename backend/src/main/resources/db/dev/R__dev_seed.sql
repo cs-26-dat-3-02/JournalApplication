@@ -15,6 +15,13 @@ INSERT INTO users (id, clinic_id, role, state, email, password_hash, first_name,
     (1, 1, 'CLINIC_ADMIN', 'ACTIVE', 'bruger@kliniknavn.dk', '$2a$14$uYbRQ.Elyxgd0g3KYpR0cODCWCRrkbHV8aB6ig8g98QLsBP9UjroW', 'Bruger', 'Brugersen',
         '21 34 56 78', '1981-05-14', 'EMPLOYED', '2019-02-01');
 
+-- System administrator for the system settings page (#31). Logs in with system@innowell.dk / Test1234!
+-- A system administrator belongs to no clinic, so clinic_id is NULL.
+INSERT INTO users (id, clinic_id, role, state, email, password_hash, first_name, last_name)
+    OVERRIDING SYSTEM VALUE VALUES
+    (2, NULL, 'SYSTEM_ADMIN', 'ACTIVE', 'system@innowell.dk',
+        '$2a$10$cR.8GF6Ib7JRHgiyMKJKQ.2QqRRg4yP66/rIfPocxJJ9JvjYhkA1e', 'System', 'Systemsen');
+
 INSERT INTO patient (id, clinic_id, state, created_date, first_name, last_name, phone, email, address,
     date_of_birth, occupation, natural_remedies, other, consent_date, consent_signature_path, consent_language)
     OVERRIDING SYSTEM VALUE VALUES

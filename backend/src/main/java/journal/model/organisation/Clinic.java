@@ -128,7 +128,30 @@ public class Clinic {
 	}
 
 	public void setRetentionYears(int years) {
-		throw new UnsupportedOperationException("Not implemented");
+		if (!RETENTION_YEARS.contains(years)) {
+			throw new IllegalArgumentException("Retention must be one of " + RETENTION_YEARS + " years");
+		}
+		this.retentionYears = years;
+	}
+
+	/**Validating  the details of a clinic*/
+	public static void validateDetails(String name, String address, String phone) {
+		if (name == null || name.isBlank()) {
+			throw new IllegalArgumentException("Clinic name is required");
+		}
+		if (address == null || address.isBlank()) {
+			throw new IllegalArgumentException("Clinic address is required");
+		}
+		UserAccount.validatePhone(phone);
+	}
+
+	/**For updating the details of a clinic*/
+	public void update(String name, String address, String phone, int retentionYears) {
+		validateDetails(name, address, phone);
+		setRetentionYears(retentionYears);
+		this.name = name;
+		this.address = address;
+		this.phone = phone;
 	}
 
 	public List<Patient> getUpcomingDeletions() {
@@ -136,6 +159,9 @@ public class Clinic {
 	}
 
 	public void deactivate() {
-		throw new UnsupportedOperationException("Not implemented");
+		if (state == State.DEACTIVATED) {
+			throw new IllegalStateException("Clinic is already deactivated");
+		}
+		this.state = State.DEACTIVATED;
 	}
 }
