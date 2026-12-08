@@ -14,6 +14,7 @@ import journal.model.journal.JournalPeriod;
 import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.Patient;
 import journal.repository.FindingRepository;
+import journal.repository.FindingRegistrationRepository;
 import journal.repository.JournalNoteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,11 +27,13 @@ public class JournalAdministration {
 	private final AccessControl accessControl;
 	private final JournalNoteRepository journalNoteRepository;
 	private final FindingRepository findings;
+	private final FindingRegistrationRepository registrations;
 
-	public JournalAdministration(AccessControl accessControl, JournalNoteRepository journalNoteRepository, FindingRepository findings) {
+	public JournalAdministration(AccessControl accessControl, JournalNoteRepository journalNoteRepository, FindingRepository findings, FindingRegistrationRepository registrations) {
 		this.accessControl = accessControl;
 		this.journalNoteRepository = journalNoteRepository; 
 		this.findings = findings;
+		this.registrations = registrations;
 	}
 
 	public JournalNote createJournalNote(Patient patient, FootCarePractitioner author) {
@@ -48,7 +51,7 @@ public class JournalAdministration {
 	public OverviewImage uploadPrimaryImage(JournalNote note, Foot foot, View view, FileReference file) {
 		return note.addOverviewImage(foot, view, file);
 	}
-
+i
 	/* Write the findings' descriptions into the objective text and the treatment plan. */
 	@Transactional 
 	public void composeJournalText(JournalNote note) {
@@ -67,9 +70,11 @@ public class JournalAdministration {
 		if (!note.isDraft()) {
 			throw new IllegalStateException("Only a draft can be discarded.");
 		}
-		for (FindingRegistration registration : note.getRegistrations()) {
+		for (FindingRegistration registration : new java.util.ArrayList<>(note.getRegistrations())) {
 			Finding finding = registration.getFinding();
-			if (finding.unregister(registration)) {
+			boolean empty = finding.unregister(registration);
+			registrations.delete(registration);
+			if (empty) {
 				findings.delete(finding);
 			}
 		}

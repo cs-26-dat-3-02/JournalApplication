@@ -75,7 +75,7 @@ public class JournalNote {
 	@OrderBy("timestamp")
 	private List<Correction> corrections = new ArrayList<>();
 
-	@OneToMany(cascade = CascadeType.PERSIST)
+	@OneToMany(cascade = CascadeType.ALL)
 	@JoinColumn(name = "journal_note_id", nullable = false)
 	@OrderBy("id")
 	private List<OverviewImage> overviewImages = new ArrayList<>();
@@ -259,7 +259,7 @@ public class JournalNote {
 
 	/* Adds a line to a text, unless the exact line is already in it. */
 	public static String appendLine(String text, String line) {
-		if (text.contains(line)) {
+		if (text.lines().anyMatch(line::equals)) {
 			return text;
 		}
 		return text.isEmpty() ? line : text + "\n" + line;
