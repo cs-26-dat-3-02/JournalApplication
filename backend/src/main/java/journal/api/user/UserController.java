@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -68,6 +69,13 @@ public class UserController {
 		}
 		contextRepository.saveContext(context, request, response);
 
+		return ResponseEntity.ok(userData);
+	}
+
+	@GetMapping("/me")
+	ResponseEntity<UserAccount.UserData> me(@AuthenticationPrincipal UserAccount.UserData userData) {
+		if (userData == null)
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		return ResponseEntity.ok(userData);
 	}
 

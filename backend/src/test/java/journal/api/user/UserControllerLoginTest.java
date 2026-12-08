@@ -122,4 +122,19 @@ class UserControllerLoginTest {
 
 		assertNotEquals(oldId, request.getSession(false).getId());
 	}
+
+	@Test
+	void me_withoutSession() {
+		assertEquals(HttpStatus.UNAUTHORIZED, controller.me(null).getStatusCode());
+	}
+
+	@Test
+	void me_returnsPrincipal() {
+		UserAccount.UserData userData = mock(UserAccount.UserData.class);
+
+		ResponseEntity<UserAccount.UserData> result = controller.me(userData);
+
+		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertSame(userData, result.getBody());
+	}
 }
