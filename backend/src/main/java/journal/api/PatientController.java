@@ -89,8 +89,10 @@ public class PatientController {
 	}
 
 	@PostMapping("/consentRegistration")
+	@Transactional
 	public void consentRegistration(@PathVariable long patientId, @RequestBody ConsentRequest body) {
 		var patient = find(patientId);
+		// waiting for pr #57
 
 		// TODO HELP upload file????
 		patientAdministration.registerConsent(patient, body.signature(), body.language(), body.data());
@@ -99,10 +101,12 @@ public class PatientController {
 	}
 
 	@PostMapping("/consentWithdrawal")
+	@Transactional
 	public void consentWithdrawal(@PathVariable long patientId) {
 		var patient = find(patientId);
 
 		patientAdministration.withdrawConsent(patient);
+		// waiting for pr #57
 
 		// TODO HELP delete file????
 
@@ -110,6 +114,7 @@ public class PatientController {
 	}
 
 	@PostMapping("/health")
+	@Transactional
 	public void updateHealthData(@PathVariable long patientId, @RequestBody HealthEntry[] body) {
 		var patient = find(patientId);
 
@@ -122,12 +127,11 @@ public class PatientController {
 	}
 
 	@PostMapping("/master")
+	@Transactional
 	public void updateMasterData(@PathVariable long patientId, @RequestBody PatientData body) {
 		var patient = find(patientId);
 
 		patientAdministration.updateMasterData(patient, body);
-
-		patients.save(patient);
 	}
 
 	@PostMapping("/deletion")
@@ -139,11 +143,13 @@ public class PatientController {
 	@PostMapping("/personalData")
 	public void exportPersonalData(@PathVariable long patientId, @RequestBody ExportDataRequest body) {
 		var patient = find(patientId);
+		// waiting for pr #57
 		// TODO HELP
 	}
 
 	@PostMapping("/patient")
 	public void createPatient(@RequestBody CreatePatientRequest body) {
+		// waiting for pr #57
 		// TODO HELP
 	}
 
