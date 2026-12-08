@@ -67,6 +67,18 @@ public class ClinicController {
     return ClinicOverviewJson.of(clinicAdministration.getClinicOverview(find(clinicId)));
   }
 
+  @GetMapping("/patients")
+  public List<PatientJson> searchPatients(
+      @PathVariable long clinicId,
+      @RequestParam(defaultValue = "") String query,
+      @RequestParam(defaultValue = "all") String filter) {
+    return patientAdministration
+        .searchPatient(find(clinicId), query, Names.parse(journal.model.organisation.PatientFilter.class, filter))
+        .stream()
+        .map(PatientJson::of)
+        .toList();
+  }
+
   /**
    * Creates a patient in the clinic before the patient has consented, as "Opret patient" does.
    *

@@ -35,6 +35,10 @@ public class Foot {
 
 	protected Foot() {}
 
+	public Foot(Side side) {
+		this.side = side;
+	}
+
 	public Long getId() {
 		return id;
 	}
