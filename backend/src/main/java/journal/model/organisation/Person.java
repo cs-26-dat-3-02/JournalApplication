@@ -28,8 +28,9 @@ public abstract class Person {
 	@Column(name = "date_of_birth")
 	private LocalDate dateOfBirth;
 
-	public Person(String firstName, String phone) {
+	public Person(String firstName, String lastName, String phone) {
 		this.firstName = firstName;
+		this.lastName = lastName;
 		this.phone = phone;
 	}
 

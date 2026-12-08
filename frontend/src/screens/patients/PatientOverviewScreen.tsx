@@ -6,12 +6,13 @@ import { styles, colors } from "../../../styles"
 import { ClinicOverview, Patient } from "../../types/organisation"
 import { ExportContent, ExportFormat, exportPersonalData, getPatientOverview } from "../../api/patientAdministration"
 import { PatientOverview } from "../../types/organisation"
-import { FileReference, Id } from "../../types/common";
+import { Id } from "../../types/common";
 import { t } from "../../i18n";
 
 import { getClinicOverview } from "../../api/clinicAdministration"
 
 import { formatDate } from "../../utils/format"
+import { saveFile } from "../../utils/saveFile";
 import EditPatientScreen from "./EditPatientScreen";
 import { H2, H1, H3 } from "../../components/HTML";
 import Icon from "../../components/Icon";
@@ -77,7 +78,6 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 	const [exportModal, setExportModal] = useState(false);
 	const [exportContains, setExportContent] = useState<ExportContains>({contents: [], format: "pdf"});
 	const [exportFailed, setExportFailed] = useState(false);
-	const [exportedData, setExportedData] = useState<FileReference | null>(null);
 
 
 	const load = useCallback(async () => {
@@ -107,9 +107,8 @@ export default function PatientOverviewScreen({ patientId, clinicId, onDeleted}:
 				setExportFailed(false);
 
 				const file = await exportPersonalData(patientId, data.contents, data.format);
-				setExportedData(file);
-
-				/* TODO: what to do with a file refrence */
+				await saveFile(file, `persondata-${patientId}.${data.format}`);
+				setExportModal(false);
 			} catch {
 			setExportFailed(true);
 

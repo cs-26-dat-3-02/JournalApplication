@@ -91,8 +91,8 @@ public class Patient extends Person {
 	@OneToMany(mappedBy = "patient")
 	private List<JournalNote> journalNotes = new ArrayList<>();
 
-	public Patient(Clinic clinic, String firstName, String phone, String description) {
-		super(firstName, phone);
+	public Patient(Clinic clinic, String firstName, String lastName, String phone, String description) {
+		super(firstName, lastName, phone);
 		this.clinic = clinic;
 		this.shortDescription = description != null ? description.trim() : null;
 		this.state = State.PENDING;
@@ -156,18 +156,6 @@ public class Patient extends Person {
 		this.consentDate = LocalDate.now();
 		this.state = State.ACTIVE;
 		updateMasterData(data);
-	}
-
-	public void withdrawConsent() {
-		this.consentSignature = null;
-		this.consentLanguage = null;
-		this.consentDate = null;
-		this.state = State.PENDING;
-		this.occupation = null;
-		this.naturalRemedies = null;
-		this.other = null;
-		this.healthEntries.clear();
-		this.feet.clear();
 	}
 
 	public void updateMasterData(PatientData data) {
