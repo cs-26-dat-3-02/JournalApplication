@@ -45,7 +45,7 @@ export const registrationNames: Record<
 function formatTime(iso: string): string {
     const date = new Date(iso);
     const pad = (value: number) => String(value).padStart(2, "0");
-    return `${pad(date.getHours())}.${pad(date.getMinutes() + 1)}`;
+    return `${pad(date.getHours())}.${pad(date.getMinutes())}`;
 }
 
 /* The small icons of the wireframe. They take the color of the 'color' prop. */

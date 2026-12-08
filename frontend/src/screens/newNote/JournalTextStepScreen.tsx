@@ -6,9 +6,8 @@ import {
 	TextInput, 
 	Image 
 } from "react-native";
-import { useState, useEffect, useRef } from "react";
+import { type MutableRefObject, useState, useEffect, useRef } from "react";
 import { colors, styles } from "../../../styles";
-import { SvgXml } from "react-native-svg";
 import { composeJournalText, editDraftText } from "../../api/journalAdministration";
 import type { JournalField } from "../../types/common";
 import type { JournalNote } from "../../types/journal";
@@ -23,6 +22,8 @@ import SymbolIcon from "../../components/SymbolIcon";
 import { footDrawing } from "../../assets/feet";
 
 interface JournalTextStepScreenProps {
+	/* Filled with a function that saves unsaved text and once, so the flow can call it before approving. */
+	flushRef?: MutableRefObject<(() => Promise<void>) | null>;
 	patient: Patient;
 	/* The draft being written */
 	note: JournalNote;
@@ -48,6 +49,7 @@ const fields: { field: JournalField; label: string; composed: boolean }[] = [
 export default function JournalTextStepScreen({
 	note,
 	patient,
+	flushRef,
 }: JournalTextStepScreenProps) {
 	const[text, setText] = useState<Record<JournalField, string>>({
 		// The text in the three fields.
@@ -73,22 +75,46 @@ export default function JournalTextStepScreen({
 		setError(failure instanceof Error ? failure.message : String(failure));
 	}
 
+	// The newest text, read when a queued save runs, so an older save never writes over a newer text.
+	const latest = useRef(text);
+	latest.current = text;
+	// The save wait for each other.
+	const queue = useRef<Promise<void>>(Promise.resolve());
+	const composing = useRef(false);
+
 	// Sends the fields that has been changed since the last save.
-	async function save() {
-		for(const { field } of fields) {
-			if (text[field] !== saved.current[field]) {
-				await editDraftText(note.id, field, text[field]);
-				saved.current[field] = text[field];
-				setSavedAt(new Date().toISOString());
+	async function save(): Promise<void> {
+		const run = queue.current.then(async () => {
+			for(const { field } of fields) {
+				const current = latest.current[field];
+				if (current !== saved.current[field]) {
+					await editDraftText(note.id, field, current);
+					saved.current[field] = current;
+					setSavedAt(new Date().toISOString());
+				}
 			}
-		}
+		});
+		// A failed save must not stop the ones after it. The caller of this save still gets the error.
+		queue.current = run.catch(() => undefined);
+		return run;
 	}
 
+	if (flushRef) {
+		flushRef.current = save;
+	}
 	// Autosave. Saves half a second after the user stops typing.
 	useEffect(() => {
 		const timer = setTimeout(() => save().catch(fail), 500);
 		return () => clearTimeout(timer);
 	}, [text]);
+
+	const saveRef = useRef(save);
+	saveRef.current = save;
+	useEffect(() => {
+		return () => {
+			saveRef.current().catch(() => undefined);
+		};
+	}, []);
 
 	// Saves what is typed and lets the backend collect the descriptions of the findings into 
 	// objective text and treatment plan, and shows the result. Lines already there are not repeated.
@@ -107,6 +133,8 @@ export default function JournalTextStepScreen({
 			setSavedAt(new Date().toISOString());
 		} catch (failure) {
 			fail(failure);
+		} finally {
+			composing.current = false;
 		}
 	}
 
@@ -212,7 +240,7 @@ export default function JournalTextStepScreen({
 												style={{ width: "100%", height: "100%" }}
 											/>
 										) : (
-											< Image
+											<Image
 												source={footDrawing(
 													shownFoot?.side ?? "right",
 													shown?.view ?? "top",
@@ -233,8 +261,7 @@ export default function JournalTextStepScreen({
 										</Text>
 									</View>
 								</View>
-								
-								{/* The findings placed in this note, each with its type. */}
+
 								<Text style={styles.label}>Fund i denne notering</Text>
 								{findings.length === 0 && (
 									<Text style={[styles.text, styles.small, styles.muted]}>

@@ -6,7 +6,7 @@ import {
 	TextInput, 
 	Image, 
 } from "react-native";
-import { useState } from "react";
+import { useState, useRef, useEffect} from "react";
 import { colors, styles } from "../../../styles";
 import {
 	describeFinding,
@@ -84,6 +84,7 @@ export default function DescribeFindingsStepScreen({
 	// Which of the four pictures is shown.
 	const [side, setSide] = useState<Side>(locate(first).side);
 	const [view, setView] = useState<FootView>(locate(first).view);
+	const busy = useRef(false);
 	// The finding that is open on the right, and its text.
 	const [selectedId, setSelectedId] = useState<number | null>(
 		first?.id ?? null,
@@ -96,7 +97,7 @@ export default function DescribeFindingsStepScreen({
 
 	// The open registration, found again in the note so it always shows the last latest saved data.
 	const selected = describable.find(
-		(registration => registration.id === selectedId)
+		(registration) => registration.id === selectedId,
 	);
 
 	// True if something has been typed that is not saved yet.
@@ -132,14 +133,84 @@ export default function DescribeFindingsStepScreen({
 		setError(failure instanceof Error ? failure.message : String(failure))
 	}
 
+	const latest = useRef({ selected, placement, objective, plan });
+	latest.current = { selected, placement, objective, plan };
+
+	const sent = useRef<{
+		id: number;
+		placement: string;
+		objective: string;
+		plan: string;
+	} | null>(null);
+	// The saves wait for each other: autosave, opening another finding and leaving the step can all call save().
+	const queue = useRef<Promise<void>>(Promise.resolve());
+
+
 	// Saves the open finding, but only if something has changed. 
-	async function save() {
-		if(!selected || !dirty ) {
+	async function save(): Promise<void> {
+		const run = queue.current.then(async () => {
+			const now = latest.current;
+			if (!now.selected) {
+				return;
+			}
+			const known = 
+				sent.current?.id === now.selected.id
+				? sent.current
+				: {
+					id: now.selected.id,
+					placement: now.selected.finding.placement,
+					objective: now.selected.objective,
+					plan: now.selected.treatmentPlan,
+				};
+		if (now.placement === known.placement && now.objective === known.objective && now.plan === known.plan) {
 			return;
 		}
-		await describeFinding(selected.id, placement, objective, plan);
+		sent.current = {
+			id: now.selected.id,
+			placement: now.selected.finding.placement,
+			objective: now.selected.objective,
+			plan: now.selected.treatmentPlan,
+		};
+		try {
+			await describeFinding(
+				now.selected.id,
+				now.placement,
+				now.objective,
+				now.plan,
+			);
+		} catch(failure) {
+			sent.current = null;
+			throw failure;
+		}
 		await refreshNote();
 		setSavedAt(new Date().toISOString());
+		});
+		queue.current = run.catch(() => undefined);
+		return run;
+	}
+
+	useEffect(() => {
+		if (!dirty) {
+			return;
+		}
+		const timer = setTimeout(() => save().catch(fail), 1000);
+		return () => clearTimeout(timer);
+	}, [placement, objective, plan, selectedId]);
+
+	const saveRef = useRef(save);
+	saveRef.current = save;
+	useEffect(() => {
+		return () => {
+			saveRef.current().catch(() => undefined);
+		};
+	}, []);
+
+	// Shows a finding in the form. Nothing is saved, so it is safe after the open finding was removed.
+	function show(registration: FindingRegistration | undefined) {
+		setSelectedId(registration?.id ?? null);
+		setPlacement(registration?.finding.placement ?? "");
+		setObjective(registration?.objective ?? "");
+		setPlan(registration?.treatmentPlan ?? "");
 	}
 
 	// Opens a finding (or none). The finding that was open is saved first.
@@ -151,10 +222,7 @@ export default function DescribeFindingsStepScreen({
 			fail(failure);
 			return;
 		}
-		setSelectedId(registration?.id ?? null);
-		setPlacement(registration?.finding.placement ?? "");
-		setObjective(registration?.objective ?? "");
-		setPlan(registration?.treatmentPlan ?? "");
+		show(registration);
 	}
 
 	// Switches picture and opens the first finding on it.
@@ -166,6 +234,10 @@ export default function DescribeFindingsStepScreen({
 
 	// Runs a change, reloads the note, and updates the saved time.
 	async function run(action: () => Promise<void>) {
+		if (busy.current) {
+			return;
+		}
+		busy.current = true;
 		setError(null);
 		try {
 			await action();
@@ -173,6 +245,8 @@ export default function DescribeFindingsStepScreen({
 			setSavedAt(new Date().toISOString());
 		} catch (failure) {
 			fail(failure);
+		} finally {
+			busy.current = false;
 		}
 	}
 
@@ -341,8 +415,7 @@ export default function DescribeFindingsStepScreen({
 											: registrationNames[selected.type].long}
 									</Text>
 								</View>
-								
-								{/* The three texts of the findings */}
+
 								<View style={styles.field}>
 									<Text style={styles.fieldLabel}>Placering</Text>
 									<TextInput
@@ -373,7 +446,6 @@ export default function DescribeFindingsStepScreen({
 									/>
 								</View>
 
-								{/* Close-up photos already taken, and a button to take another. */}
 								<View style={styles.field}>
 									<Text style={styles.fieldLabel}>Nærbilleder</Text>
 									<View style={styles.row}>
@@ -467,7 +539,8 @@ export default function DescribeFindingsStepScreen({
 									onPress={() =>
 										run(async () => {
 											await removeFinding(selected.id);
-											await open(
+											// The removed finding is not saved, as open() would do; the next one is just shown.
+											show(
 												describable.find(
 													(registration) => registration.id !== selected.id,
 												),

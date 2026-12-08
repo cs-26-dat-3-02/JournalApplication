@@ -5,7 +5,8 @@ import {
 	Pressable, 
 	ScrollView, 
 	Text, 
-	View } from "react-native";
+	View 
+} from "react-native";
 import { colors, shadows, styles } from "../../../styles";
 import {
     getActiveFinding,
@@ -149,6 +150,8 @@ export default function AnnotationStepScreen({
     const [view, setView] = useState<FootView>("top");
 	// The item chosen by tapping.
     const [armed, setArmed] = useState<Item | null>(null);
+	// True while a request is running, so a second tap cannot send the same thing twice.
+	const busy = useRef(false);
 	// The item being dragged and where the finger is.
 	const [dragging, setDragging] = useState<{
 		item: Item;
@@ -199,7 +202,7 @@ export default function AnnotationStepScreen({
 	// Values for the picture that is shown now.
 	const foot = patient.feet.find((candidate) => candidate.side === side);
 	const image = imageOf(note, side, view);
-	const photoUrl = image?.photo && fileUrl ? fileUrl(image.photo) : null;
+	const photoUrl = image?.photo ? fileUrl(image.photo) : null;
 	const onThisImage = markedOn(note, side, view);
 	// A finding already placed in this note should not be offered again under "Mangler her".
 	const isRegistered = (finding : Finding) =>
@@ -249,10 +252,13 @@ export default function AnnotationStepScreen({
 	// Places an item on the picture at a position (fractions 0-1). A new symbol becomes a new finding.
 	// A new finding from an earlier note is registered again. The picture's overview image is created first.
     async function place(item: Item, position: Point) {
-        if (!foot) {
+        if (!foot || busy.current) {
             return;
         }
+		busy.current = true;
         setError(null);
+		// Cleared at once, given back below if the placement fails, so it can be tried again.
+		setArmed(null);
         try {
             const target = 
                 image ?? (await uploadPrimaryImage(note.id, foot.id, view, null));
@@ -261,16 +267,22 @@ export default function AnnotationStepScreen({
             } else {
                 await reRegisterFinding(item.finding.id, target.id, position);
             }
-            setArmed(null);
             await refreshNote();
 			setSavedAt(new Date().toISOString());
         } catch (failure) {
+			setArmed(item);
             fail(failure);
-        }
+        } finally {
+			busy.current = false;
+		}
     }
 
 	// Runs a change (resolve or remove a finding), reloads the note, and updates the saved time.
     async function run(action: () => Promise<void>) {
+		if (busy.current) {
+			return;
+		}
+		busy.current = true;
         setError(null);
         try {
             await action();
@@ -278,7 +290,9 @@ export default function AnnotationStepScreen({
 			setSavedAt(new Date().toISOString());
         } catch (failure) {
             fail(failure);
-        }
+        } finally {
+			busy.current = false;
+		}
     }
 
 	// Starts a drag. The item is also "armed", and the positions of the screen and the picture are measured.
@@ -313,11 +327,15 @@ export default function AnnotationStepScreen({
 				x: (x - rect.x) / rect.width,
 				y: (y - rect.y) / rect.height,
 			});
+		} else {
+			// Dropped outside the picture: nothing is placed and nothing stays elected.
+			setArmed(null);
 		}
 	}
 
 	// Switches picture. Used by the picture tabs and by "Andre steder på fødderne".
 	function selectImage(imageSide: Side, imageView: FootView) {
+		setArmed(null);
 		setSide(imageSide);
 		setView(imageView);
 	}
@@ -371,7 +389,7 @@ export default function AnnotationStepScreen({
 										backgroundColor: colors.accentSoft,
 									}}	
 								>
-									<Text style={[styles.label, {color: colors.textAccent }]}>
+									<Text style={[styles.label, { color: colors.textAccent }]}>
 										Mangler her · {missingHere.length}
 									</Text>
 									<Text style={[styles.xs, styles.muted]}>
@@ -380,7 +398,7 @@ export default function AnnotationStepScreen({
 									{missingHere.map((finding) => {
 										const item: Item = { kind: "finding", finding };
 										return (
-											<View key={finding.id} style={{ gap: 6}}>
+											<View key={finding.id} style={{ gap: 6 }}>
 												<DragSource
 													onStart={() => startDrag(item)}
 													onMove={(x, y) => moveDrag(item, x, y)}
@@ -524,7 +542,7 @@ export default function AnnotationStepScreen({
 																			color: colors.text,
 																		},
 																	]}
-																	>
+																>
 																	{symbol.name}
 																</Text>
 															</Pressable>
@@ -537,7 +555,7 @@ export default function AnnotationStepScreen({
 								},
 							)}
 							{/* Explains the symbols: the shape shows the type, the color shows the status. */}
-							<View style={[styles.row, { gap: 8}]}>
+							<View style={[styles.row, { gap: 8 }]}>
 								<Text style={[styles.xs, styles.muted]}>
 									Formen viser typen. Farve viser status:
 								</Text>
