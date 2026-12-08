@@ -19,10 +19,13 @@ import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
  */
 final class PdfWriter implements AutoCloseable {
 
+	/** Page margin on all four sides, in PDF points (1 pt = 1/72 inch, so ~18 mm). */
 	private static final float MARGIN = 50;
+	/** Printable width across an A4 page, after left and right margins (2 * MARGIN). */
 	private static final float WIDTH = PDRectangle.A4.getWidth() - 2 * MARGIN;
+	/** Maximum image height in pt (~35% of an A4 page), so one photo does not fill a page. */
 	private static final float MAX_IMAGE_HEIGHT = 300;
-	/** Room for a heading and a couple of lines, so a heading is not left alone at the bottom. */
+	/** Minimum space in pt for a heading and a couple of lines, so it is not left alone at the bottom. */
 	private static final float KEEP_WITH_NEXT = 60;
 
 	private final PDDocument document = new PDDocument();
@@ -41,6 +44,7 @@ final class PdfWriter implements AutoCloseable {
 	 * @param text the title
 	 */
 	void title(String text) throws IOException {
+		// 18 pt bold title with 8 pt spacing below.
 		write(text, bold, 18, 8);
 	}
 
@@ -51,8 +55,10 @@ final class PdfWriter implements AutoCloseable {
 	 * @param text the heading
 	 */
 	void heading(String text) throws IOException {
+		// 12 pt breathing room above a new section.
 		y -= 12;
 		ensure(KEEP_WITH_NEXT);
+		// 14 pt section heading with 6 pt spacing below.
 		write(text, bold, 14, 6);
 	}
 
@@ -62,8 +68,10 @@ final class PdfWriter implements AutoCloseable {
 	 * @param text the heading
 	 */
 	void subheading(String text) throws IOException {
+		// 4 pt spacing above an item heading.
 		y -= 4;
 		ensure(KEEP_WITH_NEXT);
+		// 11 pt subheading with 2 pt spacing below.
 		write(text, bold, 11, 2);
 	}
 
@@ -85,6 +93,7 @@ final class PdfWriter implements AutoCloseable {
 	 * @param text the text
 	 */
 	void paragraph(String text) throws IOException {
+		// 10 pt body text with 3 pt spacing after the paragraph.
 		write(text, regular, 10, 3);
 	}
 
@@ -102,11 +111,13 @@ final class PdfWriter implements AutoCloseable {
 		} catch (IOException | IllegalArgumentException e) {
 			return false;
 		}
+		// Cap scale at 1 so small images (e.g. signatures) are not enlarged and blurred.
 		float scale = Math.min(1, Math.min(WIDTH / image.getWidth(), MAX_IMAGE_HEIGHT / image.getHeight()));
 		float width = image.getWidth() * scale;
 		float height = image.getHeight() * scale;
 		ensure(height);
 		content.drawImage(image, MARGIN, y - height, width, height);
+		// 6 pt gap below the image.
 		y -= height + 6;
 		return true;
 	}
@@ -129,6 +140,7 @@ final class PdfWriter implements AutoCloseable {
 	}
 
 	private void write(String text, PDFont font, float size, float after) throws IOException {
+		// Line height at 1.3x the font size (30% spacing between baselines).
 		float leading = size * 1.3f;
 		for (String line : wrap(encodable(text, font), font, size)) {
 			ensure(leading);
@@ -161,6 +173,7 @@ final class PdfWriter implements AutoCloseable {
 	/** Splits the text into lines that fit the page; a word too long for a line is broken. */
 	private static List<String> wrap(String text, PDFont font, float size) throws IOException {
 		List<String> lines = new ArrayList<>();
+		// Limit -1 preserves trailing empty lines instead of discarding them.
 		for (String paragraph : text.split("\n", -1)) {
 			StringBuilder line = new StringBuilder();
 			for (String word : paragraph.split(" ")) {
@@ -187,6 +200,7 @@ final class PdfWriter implements AutoCloseable {
 	}
 
 	private static float width(String text, PDFont font, float size) throws IOException {
+		// PDFBox reports string width in 1/1000ths of a font unit (1000 = 1 em).
 		return font.getStringWidth(text) / 1000 * size;
 	}
 

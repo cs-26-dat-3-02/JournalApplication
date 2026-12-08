@@ -123,9 +123,11 @@ public class FileStorage {
 
 	/** Decided from the first bytes, since the content type the client sends can be anything. */
 	private static String imageExtension(byte[] content) {
+		// PNG file signature starts with 0x89 followed by ASCII "PNG".
 		if (startsWith(content, 0x89, 'P', 'N', 'G')) {
 			return "png";
 		}
+		// JPEG files start with the SOI marker (0xFF 0xD8) followed by a segment marker (0xFF).
 		if (startsWith(content, 0xFF, 0xD8, 0xFF)) {
 			return "jpg";
 		}
@@ -137,6 +139,7 @@ public class FileStorage {
 			return false;
 		}
 		for (int i = 0; i < prefix.length; i++) {
+			// Mask with 0xFF to convert signed Java bytes (-128..127) to unsigned values (0..255).
 			if ((content[i] & 0xFF) != prefix[i]) {
 				return false;
 			}

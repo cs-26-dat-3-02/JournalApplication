@@ -33,6 +33,7 @@ export async function saveFile(blob: Blob, name: string): Promise<void> {
 function toBase64(blob: Blob): Promise<string> {
 	return new Promise((resolve, reject) => {
 		const reader = new FileReader();
+		// Index 1 is the base64 payload after the "data:<mime>;base64," prefix.
 		reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
 		reader.onerror = () => reject(reader.error);
 		reader.readAsDataURL(blob);

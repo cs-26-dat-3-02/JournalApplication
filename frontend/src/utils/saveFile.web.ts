@@ -16,6 +16,6 @@ export async function saveFile(blob: Blob, name: string): Promise<void> {
 	link.href = url;
 	link.download = name;
 	link.click();
-	// Revoked later, since some browsers start the download after `click` returns.
+	// Wait 10 seconds (10_000 ms) before revoking, since some browsers start the download after `click` returns.
 	setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
