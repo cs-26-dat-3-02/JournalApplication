@@ -25,6 +25,7 @@ import journal.model.journal.JournalNote;
 
 /** A condition on one foot. It lives across several notes. Every time it is seen, resolved or recurs,
     a new FindingRegistration is added, and earlier registrations are never changed. **/
+@Entity
 public class Finding {
 
 	/* A resolved finding is no longer active but can be reopened if it comes back. */
@@ -43,13 +44,13 @@ public class Finding {
 
 	@Enumerated(EnumType.STRING)
 	@Column(nullable = false)
-	private final View view;
+	private View view;
 
 	private String placement;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "symbol_type_id")
-	private final SymbolType symbolType;
+	private SymbolType symbolType;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "foot_id")
@@ -112,7 +113,7 @@ public class Finding {
 			existing.moveTo(image, position);
 			return existing;
 		}
-		FindingRegistration registration = new FindingRegistration(this, note, FindingRegistration.Type.FIRST, image, position);
+		FindingRegistration registration = new FindingRegistration(this, note, FindingRegistration.Type.CONTINUED, image, position);
 		note.addRegistration(registration);
 		registrations.add(registration);
 		return registration;
@@ -133,8 +134,7 @@ public class Finding {
 		}
 		FindingRegistration existing = registrationIn(note);
 		if (existing == null) {
-			FindingRegistration registration =
-				new FindingRegistration(this, note, FindingRegistration.Type.RESOLVED, null, null);
+			FindingRegistration registration = new FindingRegistration(this, note, FindingRegistration.Type.RESOLVED, null, null);
 				note.addRegistration(registration);
 				registrations.add(registration);
 		} else if (existing.getType() == FindingRegistration.Type.FIRST) {
@@ -153,8 +153,10 @@ public class Finding {
 		requireSameFootAndView(image);
 		FindingRegistration existing = registrationIn(note);
 		if (existing != null) {
-			existing.moveTo(image, position);
-			return reRegister(note, image, position);
+			// Resolved in the same draft, the resolution is undone and the registration is marked again.
+			existing.resumeAt(image, position);
+			state = State.ACTIVE;
+			return existing;
 		}
 		FindingRegistration registration = new FindingRegistration(this, note, FindingRegistration.Type.RECURRED, image, position);
 		note.addRegistration(registration);

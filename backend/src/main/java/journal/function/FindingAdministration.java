@@ -12,6 +12,7 @@ import journal.model.foot.Foot;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
 import journal.model.organisation.Patient;
+import journal.repository.FindingRegistrationRepository;
 import journal.repository.FindingRepository;
 import journal.repository.SymbolTypeRepository;
 import org.springframework.stereotype.Service;
@@ -23,11 +24,13 @@ public class FindingAdministration {
 	private final AccessControl accessControl;
 	private final FindingRepository findings;
 	private final SymbolTypeRepository symbolTypes;
+	private final FindingRegistrationRepository registrations;
 
-	public FindingAdministration(AccessControl accessControl, FindingRepository findings, SymbolTypeRepository symbolTypes) {
+	public FindingAdministration(AccessControl accessControl, FindingRepository findings, SymbolTypeRepository symbolTypes, FindingRegistrationRepository registrations) {
 		this.accessControl = accessControl;
 		this.findings = findings;
 		this.symbolTypes = symbolTypes;
+		this.registrations = registrations;
 	}
 
 	@Transactional(readOnly = true)
@@ -72,10 +75,14 @@ public class FindingAdministration {
 		return finding.reopen(note, image, position);
 	}
 
+	/* Takes a registration back out of its draft. A finding that was first seen there is deleted with it. */
 	@Transactional 
 	public void removeFinding(FindingRegistration registration) {
 		Finding finding = registration.getFinding();
-		if (finding.unregister(registration)) {
+		boolean empty = finding.unregister(registration);
+		// The registration is deleted before the finding, so no row is left that refers to a deleted finding.
+		registrations.delete(registration);
+		if (empty) {
 			findings.delete(finding);
 		}
 	}

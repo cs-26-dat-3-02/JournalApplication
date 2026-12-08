@@ -24,6 +24,7 @@ import journal.model.Point;
 import journal.model.foot.CloseUpImage;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
+
 /** One occurence of a finding in one note: where it was marked, and what the practitioner wrote about it. 
     The type, image, and position are fixed when it is created. Only the text and the close-up photos 
 	can change afterwards, and only while in draft. **/
@@ -68,7 +69,7 @@ public class FindingRegistration {
 	@JoinColumn(name = "marked_on_id")
 	private OverviewImage markedOn;
 
-	@OneToMany
+	@OneToMany(cascade = CascadeType.ALL)
 	@JoinColumn(name = "finding_registration_id", nullable = false)
 	@OrderBy("timestamp")
 	private List<CloseUpImage> closeUps = new ArrayList<>();
@@ -124,7 +125,7 @@ public class FindingRegistration {
 	}
 
 	/* A copy is returned, so the list can only be changed through addCloseUp. */
-	public List<CloseUpImage> getCloseUp() {
+	public List<CloseUpImage> getCloseUps() {
 		return List.copyOf(closeUps);
 	}
 
@@ -160,6 +161,13 @@ public class FindingRegistration {
 		this.type = Type.RESOLVED;
 		this.markedOn = null;
 		this.position = null;
+	}
+
+	void resumeAt(OverviewImage image, Point position) {
+		requireDraft();
+		this.type = Type.CONTINUED;
+		this.markedOn = image;
+		this.position = position;
 	}
 
 	// Approved notes are locked. A registration with no note yet cannot be changed either.
