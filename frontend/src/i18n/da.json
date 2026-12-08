@@ -124,8 +124,8 @@
 
 	"editPatient.allergies": "Cave · allergier og overfølsomhed",
 	"editPatient.addAllergy":"Tilføj allergi",
-	"editPatient.addDiagnosis":"Tilføj medicin",
-	"editPatient.addMedication":"Tilføj diagnose",
+	"editPatient.addDiagnosis":"Tilføj diagnose",
+	"editPatient.addMedication":"Tilføj medicin",
 	"editPatient.descriptionOptional": "beskrivelse (valgfri)",
 	"editPatient.deletionTitle": "Slet patient",
 	"editPatient.delete": "Slet patient",
@@ -373,5 +373,14 @@
 	"patientsList.openJournal": "Åben journal",
 	"patientsList.empty": "Kunne ikke finde patienter",
 	"patientsList.loadingError": "Patient data indlæsning fejlede",
-	"disclaimer.accessFCP": "Alle fodplejere i klinikken har adgang til alle patienter."
+	"disclaimer.accessFCP": "Alle fodplejere i klinikken har adgang til alle patienter.",
+
+	"datePicker.placeholder": "DD-MM-ÅÅÅÅ",
+	"datePicker.openCalendar": "Åbn kalender",
+	"datePicker.prevMonth": "Forrige måned",
+	"datePicker.nextMonth": "Næste måned",
+	"datePicker.chooseYear": "Vælg år",
+	"datePicker.chooseMonth": "Vælg måned",
+	"datePicker.clear": "Ryd",
+	"datePicker.cancel": "Annullér"
 }

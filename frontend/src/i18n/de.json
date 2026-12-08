@@ -361,5 +361,14 @@
 	"patientsList.openJournal": "Journal öffnen",
 	"patientsList.empty": "Keine Patienten gefunden",
 	"patientsList.loadingError": "Patientendaten konnten nicht geladen werden",
-	"disclaimer.accessFCP": "Alle Fußpflegekräfte in der Klinik haben Zugriff auf alle Patienten."
+	"disclaimer.accessFCP": "Alle Fußpflegekräfte in der Klinik haben Zugriff auf alle Patienten.",
+
+	"datePicker.placeholder": "TT-MM-JJJJ",
+	"datePicker.openCalendar": "Kalender öffnen",
+	"datePicker.prevMonth": "Vorheriger Monat",
+	"datePicker.nextMonth": "Nächster Monat",
+	"datePicker.chooseYear": "Jahr wählen",
+	"datePicker.chooseMonth": "Monat wählen",
+	"datePicker.clear": "Leeren",
+	"datePicker.cancel": "Abbrechen"
 }

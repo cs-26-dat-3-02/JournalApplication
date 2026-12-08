@@ -361,5 +361,14 @@
 	"patientsList.openJournal": "Open journal",
 	"patientsList.empty": "Could not find any patients",
 	"patientsList.loadingError": "Failed to load patient data",
-	"disclaimer.accessFCP": "All foot care practitioners in the clinic have access to all patients."
+	"disclaimer.accessFCP": "All foot care practitioners in the clinic have access to all patients.",
+
+	"datePicker.placeholder": "DD-MM-YYYY",
+	"datePicker.openCalendar": "Open calendar",
+	"datePicker.prevMonth": "Previous month",
+	"datePicker.nextMonth": "Next month",
+	"datePicker.chooseYear": "Choose year",
+	"datePicker.chooseMonth": "Choose month",
+	"datePicker.clear": "Clear",
+	"datePicker.cancel": "Cancel"
 }
