@@ -39,6 +39,12 @@ export class ApiError extends Error {
 	}
 }
 
+let onLocked: (() => void) | null = null;
+
+export function setOnLocked(handler: (() => void) | null): void {
+	onLocked = handler;
+}
+
 /**
  * Calls the backend.
  *
@@ -54,6 +60,9 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
 		...init,
 	});
 	if (!res.ok) {
+		if (res.status === 423) {
+			onLocked?.();
+		}
 		const body: { detail?: string } = await res.json().catch(() => ({}));
 		throw new ApiError(res.status, body.detail ?? res.statusText);
 	}

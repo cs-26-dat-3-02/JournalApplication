@@ -95,6 +95,9 @@ export interface UserData {
 	email: string;
 	role: Role;
 	address: string;
+	firstName?: string;
+	lastName?: string;
+	clinicId?: Id | null;
 }
 
 export type HealthCategory = "allergy" | "diagnosis" | "medication";

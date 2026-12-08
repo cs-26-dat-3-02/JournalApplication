@@ -40,7 +40,12 @@ export async function createPatient(
 	phone: string,
 	description: string,
 ): Promise<Patient> {
-	return post(`/clinics/${clinicId}/patients`, { firstName, lastName, phone, description });
+	return post(`/clinics/${clinicId}/patients`, {
+		firstName,
+		lastName,
+		phone,
+		description,
+	});
 }
 
 /**
@@ -77,25 +82,23 @@ export async function updateMasterData(
 	patientId: Id,
 	data: PatientData,
 ): Promise<void> {
-
-	return post(`/patients/${patientId}/master`, {data});
+	return post(`/patients/${patientId}/master`, data);
 }
 
 export async function updatePatientHealthData(
 	patientId: Id,
 	entries: HealthEntryInput[],
 ): Promise<void> {
-
 	return post(`/patients/${patientId}/health`, entries);
 }
 
 export async function searchPatient(
 	clinicId: Id,
 	query: string,
-	filter: PatientFilter,
+	filter: PatientFilter = "all",
 ): Promise<Patient[]> {
-	// TODO: #23 (overview)
-	throw new Error("Not implemented");
+	const params = new URLSearchParams({ query, filter });
+	return get(`/clinics/${clinicId}/patients?${params.toString()}`);
 }
 
 /**
@@ -130,7 +133,10 @@ export async function exportPersonalData(
 	contents: ExportContent[],
 	format: ExportFormat,
 ): Promise<Blob> {
-	return postForBlob(`/patients/${patientId}/personalData`, { contents, format });
+	return postForBlob(`/patients/${patientId}/personalData`, {
+		contents,
+		format,
+	});
 }
 
 /**
@@ -154,5 +160,8 @@ export async function deletePatient(
 	patientId: Id,
 	requestedByPatient: boolean,
 ): Promise<void> {
-	return post(`/patients/${patientId}/deletion?rBP=${requestedByPatient}`, {});
+	return post(
+		`/patients/${patientId}/deletion?requestedByPatient=${requestedByPatient}`,
+		{},
+	);
 }
