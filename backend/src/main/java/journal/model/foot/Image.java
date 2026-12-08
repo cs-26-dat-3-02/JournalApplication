@@ -33,4 +33,8 @@ public abstract class Image {
 	public LocalDateTime getTimestamp() {
 		return timestamp;
 	}
+	protected void setTimestamp(LocalDateTime timestamp) {
+    this.timestamp = timestamp;
 }
+}
+

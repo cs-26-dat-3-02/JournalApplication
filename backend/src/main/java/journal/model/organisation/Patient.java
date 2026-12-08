@@ -210,8 +210,23 @@ public class Patient extends Person {
 	}
 
 	public JournalNote createJournalNote(FootCarePractitioner author) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+
+		if (state != State.ACTIVE) {
+			throw new IllegalStateException(
+				"The patient must give consent before creating a journal note"
+			);
+		}
+
+		if (author == null) {
+			throw new IllegalArgumentException(
+				"Author can not be null"
+			);
+		}
+
+		JournalNote note = new JournalNote(this, author);
+		journalNotes.add(note);
+
+		return note;
 	}
 
 	/** All notes, newest first. */
@@ -245,4 +260,9 @@ public class Patient extends Person {
 				.max(Comparator.naturalOrder())
 				.orElseThrow();
 	}
+
+	public void setState(State state) {
+		this.state = state;
+	}
+
 }

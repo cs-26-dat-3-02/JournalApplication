@@ -38,9 +38,11 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import journal.function.AccessControl;
+import journal.model.organisation.UserAccount;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
-
 /**
  * A patient's overview and journal. Transactional because open-in-view is off:
  * lazy
@@ -79,6 +81,7 @@ public class PatientController {
 	private final PatientRepository patients;
 	private final PatientAdministration patientAdministration;
 	private final JournalAdministration journalAdministration;
+	private final AccessControl accessControl;
 	private final PersonalDataExport personalDataExport;
 	private final JsonMapper json;
 
@@ -86,11 +89,13 @@ public class PatientController {
 			PatientRepository patients,
 			PatientAdministration patientAdministration,
 			JournalAdministration journalAdministration,
+			AccessControl accessControl,
 			PersonalDataExport personalDataExport,
 			JsonMapper json) {
 		this.patients = patients;
 		this.patientAdministration = patientAdministration;
 		this.journalAdministration = journalAdministration;
+		this.accessControl = accessControl;
 		this.personalDataExport = personalDataExport;
 		this.json = json;
 	}
@@ -226,5 +231,16 @@ public class PatientController {
 	private Patient find(long id) {
 		return patients.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+	}
+
+	@PostMapping("/journal-notes")
+	@ResponseStatus(HttpStatus.CREATED)
+	@Transactional
+	public JournalNoteJson createJournalNote(
+			@PathVariable long patientId,
+			@AuthenticationPrincipal UserAccount.UserData userData) {
+		return JournalNoteJson.of(
+				journalAdministration.createJournalNote(
+						find(patientId), accessControl.currentPractitioner(userData)));
 	}
 }

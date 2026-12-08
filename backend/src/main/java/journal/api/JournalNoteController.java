@@ -19,7 +19,18 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import java.io.IOException;
+import journal.api.json.OverviewImageJson;
+import journal.function.FileStorage;
+import journal.model.FileReference;
+import journal.model.View;
+import journal.model.foot.Foot;
+import journal.model.foot.OverviewImage;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 
 /** Corrections of a journal note. */
 @RestController
@@ -29,15 +40,19 @@ public class JournalNoteController {
 
 	public record CorrectionRequest(String field, String text) {}
 
+	public record DraftTextrequest(String field, String text) {}
+
 	private final JournalNoteRepository notes;
 	private final JournalAdministration journalAdministration;
 	private final AccessControl accessControl;
+	private final FileStorage fileStorage;
 
 	public JournalNoteController(
-			JournalNoteRepository notes, JournalAdministration journalAdministration, AccessControl accessControl) {
+			JournalNoteRepository notes, JournalAdministration journalAdministration, AccessControl accessControl, FileStorage fileStorage) {
 		this.notes = notes;
 		this.journalAdministration = journalAdministration;
 		this.accessControl = accessControl;
+		this.fileStorage = fileStorage;
 	}
 
 	@PostMapping("/corrections")
@@ -59,6 +74,65 @@ public class JournalNoteController {
 		return journalAdministration.getJournalNoteCorrections(find(noteId)).stream()
 				.map(CorrectionJson::of)
 				.toList();
+	}
+
+	@PatchMapping("/text")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Transactional
+	public void editDraftText(@PathVariable long noteId, @RequestBody DraftTextrequest request) {
+		if (request.text() == null) {
+			throw new IllegalArgumentException("text is required");
+		}
+		journalAdministration.editDraftText(
+				find(noteId),
+				Names.parse(JournalField.class, request.field()),
+				request.text()
+			);
+	}
+
+	@PostMapping (
+		value = "/images/{footId}/{view}",
+		consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+	)
+	@Transactional 
+	public OverviewImageJson uploadPrimaryImage(
+		@PathVariable long noteId,
+		@PathVariable long footId,
+		@PathVariable String view,
+		@RequestParam(value = "file", required = false)
+		MultipartFile file) throws IOException {
+
+			JournalNote note = find(noteId);
+
+			if(!note.isDraft()) {
+				throw new ResponseStatusException(
+					HttpStatus.CONFLICT,
+					"Only draft journal notes can be edited"
+				);
+			}
+			Foot foot = note.getPatient().getFeet().stream()
+				.filter(f -> f.getId().equals(footId))
+				.findFirst()
+				.orElseThrow(() -> new ResponseStatusException(
+					HttpStatus.NOT_FOUND,
+					"Foot registration not found"
+			));
+			View imageView = Names.parse(View.class, view);
+
+			FileReference reference = null;
+			if (file != null) {
+				if (file.isEmpty()) {
+					throw new IllegalArgumentException("Image file is required");
+				}
+				if (file.getSize() > 10L * 1024 * 1024) {
+					throw new IllegalArgumentException("Image file is too large");
+				}
+				reference = fileStorage.saveImage("overview-images", file.getBytes());
+			}
+
+			OverviewImage image = journalAdministration.uploadPrimaryImage(note, foot, imageView, reference);
+
+		return OverviewImageJson.of(image);
 	}
 
 	private JournalNote find(long id) {

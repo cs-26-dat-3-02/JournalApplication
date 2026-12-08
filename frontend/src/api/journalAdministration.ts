@@ -1,11 +1,10 @@
 import type { Id, ImageFile, JournalField, View } from "../types/common";
 import type { OverviewImage } from "../types/foot";
 import type { Correction, JournalNote, JournalPeriod } from "../types/journal";
-import { get, post } from "./http";
+import { get, patch, post, postForm } from "./http";
 
 export async function createJournalNote(patientId: Id): Promise<JournalNote> {
-	// TODO: #26 (annotering step 1+2)
-	throw new Error("Not implemented");
+	return post<JournalNote>(`/patients/${patientId}/journal-notes`, null);
 }
 
 export async function editDraftText(
@@ -13,8 +12,7 @@ export async function editDraftText(
 	field: JournalField,
 	text: string,
 ): Promise<void> {
-	// TODO: #25 (annotering step3+4+5)
-	throw new Error("Not implemented");
+	return patch<void>(`/journal-notes/${noteId}/text`, { field, text });
 }
 
 export async function uploadPrimaryImage(
@@ -23,10 +21,11 @@ export async function uploadPrimaryImage(
 	view: View,
 	file: ImageFile | null,
 ): Promise<OverviewImage> {
-	// TODO: #26 (annotering step 1+2)
-	throw new Error("Not implemented");
+	return postForm<OverviewImage>(
+		`/journal-notes/${noteId}/images/${footId}/${view}`,
+		file != null ? { file } : { useDrawing: "true" },
+	);
 }
-
 export async function composeJournalText(noteId: Id): Promise<JournalNote> {
 	// TODO: #25 (annotering step3+4+5)
 	throw new Error("Not implemented");
