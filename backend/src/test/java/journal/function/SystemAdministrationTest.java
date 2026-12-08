@@ -195,19 +195,19 @@ class SystemAdministrationTest {
 	 */
 	@Test
 	void takenEmailIsRefused() {
-		assertThatThrownBy(() -> createNord("admin@aarhus.dk", "Hemmelig1!"))
-				.isInstanceOf(IllegalStateException.class);
+		assertThatThrownBy(() -> createNord("admin@aarhus.dk", "Hemmelig1!")).isInstanceOf(IllegalStateException.class);
 
-		assertThat(clinicRepository.findByNameContainingIgnoreCase("Fodklinikken Nord")).isEmpty();
+		assertThat(clinicRepository.findByNameContainingIgnoreCase("Fodklinikken Nord"))
+				.isEmpty();
 	}
 
 	/** Purpose: A weak password is refused before anything is saved. */
 	@Test
 	void weakPasswordIsRefused() {
-		assertThatThrownBy(() -> createNord("karen@nord.dk", "kort"))
-				.isInstanceOf(IllegalArgumentException.class);
+		assertThatThrownBy(() -> createNord("karen@nord.dk", "kort")).isInstanceOf(IllegalArgumentException.class);
 
-		assertThat(clinicRepository.findByNameContainingIgnoreCase("Fodklinikken Nord")).isEmpty();
+		assertThat(clinicRepository.findByNameContainingIgnoreCase("Fodklinikken Nord"))
+				.isEmpty();
 		assertThat(userRepository.existsByEmail("karen@nord.dk")).isFalse();
 	}
 
@@ -215,7 +215,12 @@ class SystemAdministrationTest {
 	@Test
 	void missingAddressIsRefused() {
 		assertThatThrownBy(() -> systemAdministration.createClinic(
-						new ClinicData("Uden adresse", "", null, null), 5, "Karen", "Blixen", "karen@nord.dk", "Hemmelig1!"))
+						new ClinicData("Uden adresse", "", null, null),
+						5,
+						"Karen",
+						"Blixen",
+						"karen@nord.dk",
+						"Hemmelig1!"))
 				.isInstanceOf(IllegalArgumentException.class);
 	}
 
@@ -223,9 +228,66 @@ class SystemAdministrationTest {
 	@Test
 	void invalidRetentionIsRefused() {
 		assertThatThrownBy(() -> systemAdministration.createClinic(
-						new ClinicData("Forkert", "Vej 1", null, null), 6, "Karen", "Blixen", "karen@nord.dk", "Hemmelig1!"))
+						new ClinicData("Forkert", "Vej 1", null, null),
+						6,
+						"Karen",
+						"Blixen",
+						"karen@nord.dk",
+						"Hemmelig1!"))
 				.isInstanceOf(IllegalArgumentException.class);
 
 		assertThat(userRepository.existsByEmail("karen@nord.dk")).isFalse();
+	}
+
+	// ---------------------------------------------------------------------------
+	// Editing and deactivating a clinic
+	// ---------------------------------------------------------------------------
+
+	/** Purpose: Editing a clinic saves its new details. */
+	@Test
+	void editSavesNewDetails() {
+		systemAdministration.editClinic(
+				aarhus, new ClinicData("Fodklinikken Aarhus Nord", "Ny vej 5, 8200 Aarhus N", "86 00 00 00", null), 10);
+		em.flush();
+		em.clear();
+
+		Clinic saved = clinicRepository.findById(aarhus.getId()).orElseThrow();
+		assertThat(saved.getName()).isEqualTo("Fodklinikken Aarhus Nord");
+		assertThat(saved.getAddress()).isEqualTo("Ny vej 5, 8200 Aarhus N");
+		assertThat(saved.getRetentionYears()).isEqualTo(10);
+	}
+
+	/** Purpose: Invalid details are refused, and the clinic keeps its old details. */
+	@Test
+	void editRejectsInvalidDetails() {
+		assertThatThrownBy(() -> systemAdministration.editClinic(aarhus, new ClinicData("", "Vej 1", null, null), 5))
+				.isInstanceOf(IllegalArgumentException.class);
+		em.clear();
+
+		assertThat(clinicRepository.findById(aarhus.getId()).orElseThrow().getName())
+				.isEqualTo("Fodklinikken Aarhus");
+	}
+
+	/** Purpose: A deactivated clinic is saved as deactivated and shows so in the list. */
+	@Test
+	void deactivateSavesState() {
+		systemAdministration.deactivateClinic(aarhus);
+		em.flush();
+		em.clear();
+
+		assertThat(clinicRepository.findById(aarhus.getId()).orElseThrow().getState())
+				.isEqualTo(Clinic.State.DEACTIVATED);
+		assertThat(rowFor(systemAdministration.getClinics(null), "Fodklinikken Aarhus")
+						.state())
+				.isEqualTo(Clinic.State.DEACTIVATED);
+	}
+
+	/** Purpose: Deactivating a clinic twice is refused, so a double click does not hide a mistake. */
+	@Test
+	void deactivateTwiceIsRefused() {
+		systemAdministration.deactivateClinic(aarhus);
+
+		assertThatThrownBy(() -> systemAdministration.deactivateClinic(aarhus))
+				.isInstanceOf(IllegalStateException.class);
 	}
 }

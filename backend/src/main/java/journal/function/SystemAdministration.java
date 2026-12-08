@@ -45,7 +45,7 @@ public class SystemAdministration {
 		String adminName =
 				admin.map(a -> a.getFirstName() + " " + a.getLastName()).orElse(null);
 
-		// Counts the acrive users of the clinc.
+		// Counts the active users of the clinc.
 		long userCount = userRepository.countByClinicIdAndState(clinic.getId(), UserAccount.State.ACTIVE);
 
 		return new ClinicListItem(
@@ -59,10 +59,7 @@ public class SystemAdministration {
 	}
 
 	/**
-	 * Creates a clinic together with its first clinic administrator, who logs in with the e-mail and
-	 * password given here. Everything is checked before anything is saved, and both are saved in one
-	 * transaction, so a clinic is never left without an administrator.
-	 */
+	 * Creates a clinic together with its first clinic administrator*/
 	@Transactional
 	public Clinic createClinic(
 			ClinicData data,
@@ -103,16 +100,21 @@ public class SystemAdministration {
 		return clinic;
 	}
 
-	public void editClinic(Clinic clinic, ClinicData data) {
-		// TODO: #31 (systemadministratorindstillinger)
-		throw new UnsupportedOperationException("Not implemented");
+	/** Changes a clinic's details.*/
+	@Transactional
+	public void editClinic(Clinic clinic, ClinicData data, int retentionYears) {
+		clinic.update(data.name(), data.address(), data.phone(), retentionYears);
+		clinicRepository.save(clinic);
 	}
 
+	/** Deactivates a clinic. Its data is kept. */
+	@Transactional
 	public void deactivateClinic(Clinic clinic) {
-		// TODO: #31 (systemadministratorindstillinger)
-		throw new UnsupportedOperationException("Not implemented");
+		clinic.deactivate();
+		clinicRepository.save(clinic);
 	}
 
+	/**Disse 3 giver som udgangspunkt ikke mening og er derfor ikke lavet. */
 	public SystemAdministrator createSystemAdministrator(PersonData data) {
 		// TODO: #31 (systemadministratorindstillinger)
 		throw new UnsupportedOperationException("Not implemented");

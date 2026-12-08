@@ -7,6 +7,7 @@ import java.util.List;
 import journal.TestcontainersConfiguration;
 import journal.api.json.ClinicListItemJson;
 import journal.api.json.CreateClinicRequest;
+import journal.api.json.UpdateClinicRequest;
 import journal.model.organisation.Clinic;
 import journal.model.organisation.UserAccount;
 import journal.repository.ClinicRepository;
@@ -15,12 +16,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Calls {@link SystemController} as different users. The controller is annotated with
@@ -103,7 +106,9 @@ class SystemControllerTest {
 
 		controller.create(NEW_CLINIC);
 
-		assertThat(controller.list("syd")).extracting(ClinicListItemJson::adminName).containsExactly("Hans Hansen");
+		assertThat(controller.list("syd"))
+				.extracting(ClinicListItemJson::adminName)
+				.containsExactly("Hans Hansen");
 	}
 
 	/** Purpose: A clinic administrator cannot create clinics. */
@@ -112,5 +117,40 @@ class SystemControllerTest {
 		logInAs(UserAccount.Role.CLINIC_ADMIN);
 
 		assertThatThrownBy(() -> controller.create(NEW_CLINIC)).isInstanceOf(AccessDeniedException.class);
+	}
+
+	/** Purpose: A system administrator can edit a clinic by its id. */
+	@Test
+	void systemAdminEditsClinic() {
+		Clinic clinic = clinicRepository.save(new Clinic("Fodklinikken Gammel", "Vej 1, 9000 Aalborg", null, 5));
+		logInAs(UserAccount.Role.SYSTEM_ADMIN);
+
+		controller.edit(clinic.getId(), new UpdateClinicRequest("Fodklinikken Ny", "Vej 2, 9000 Aalborg", null, 7));
+
+		assertThat(controller.list("Fodklinikken Ny"))
+				.extracting(ClinicListItemJson::retentionPeriod)
+				.containsExactly(7);
+	}
+
+	/** Purpose: An unknown clinic id is answered with 404 Not Found. */
+	@Test
+	void unknownClinicIsNotFound() {
+		logInAs(UserAccount.Role.SYSTEM_ADMIN);
+
+		assertThatThrownBy(() -> controller.deactivate(-1))
+				.isInstanceOfSatisfying(
+						ResponseStatusException.class,
+						e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+	}
+
+	/** Purpose: A clinic administrator can neither edit nor deactivate clinics. */
+	@Test
+	void clinicAdminCannotEditOrDeactivate() {
+		Clinic clinic = clinicRepository.save(new Clinic("Fodklinikken Fremmed", "Vej 3", null, 5));
+		logInAs(UserAccount.Role.CLINIC_ADMIN);
+
+		assertThatThrownBy(() -> controller.edit(clinic.getId(), new UpdateClinicRequest("X", "Y", null, 5)))
+				.isInstanceOf(AccessDeniedException.class);
+		assertThatThrownBy(() -> controller.deactivate(clinic.getId())).isInstanceOf(AccessDeniedException.class);
 	}
 }
