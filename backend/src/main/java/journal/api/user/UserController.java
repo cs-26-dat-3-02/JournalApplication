@@ -5,6 +5,8 @@ import java.util.List;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
+import jakarta.servlet.http.Cookie;
 import journal.SecurityConfig.*;
 import journal.function.AccessControl;
 import journal.model.organisation.LoginRequest;
@@ -19,10 +21,9 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
-
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 @RestController
 @RequestMapping("/api/user")
@@ -38,29 +39,29 @@ public class UserController {
 
 	@PostMapping("/login")
 	ResponseEntity<UserAccount.UserData> logIn(
-		@RequestBody LoginRequest loginRequest,
-		HttpServletRequest request,
-		HttpServletResponse response
-	) {
-		final UserAccount account; 
+			@Valid @RequestBody LoginRequest loginRequest,
+			HttpServletRequest request,
+			HttpServletResponse response) {
+		final UserAccount account;
 		try {
 			account = getUserAccount(loginRequest);
 		} catch (IllegalArgumentException e) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
 
-		if (account == null)
+		if (account == null){
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
-		
-		if (account.getState() != UserAccount.State.ACTIVE)
+		}
+
+		if (account.getState() != UserAccount.State.ACTIVE){
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		}
 
 		UserAccount.UserData userData = account.getUserData();
 		Authentication auth = UsernamePasswordAuthenticationToken.authenticated(
-			userData,
-			null,
-			List.of(new SimpleGrantedAuthority("ROLE_" + account.getRole().name()))
-		);
+				userData,
+				null,
+				List.of(new SimpleGrantedAuthority("ROLE_" + account.getRole().name())));
 
 		SecurityContext context = SecurityContextHolder.createEmptyContext();
 		context.setAuthentication(auth);
@@ -79,28 +80,32 @@ public class UserController {
 		return ResponseEntity.ok(userData);
 	}
 
-	@PutMapping("/register")
+	@PostMapping("/logout")
+	ResponseEntity<Void> logOut(HttpServletRequest request, HttpServletResponse response) {
+		HttpSession session = request.getSession(false);
+		if (session != null) {
+			session.invalidate();
+		}
+		SecurityContextHolder.clearContext();
+		SecurityContext emptyContext = SecurityContextHolder.createEmptyContext();
+		contextRepository.saveContext(emptyContext, request, response);
+		Cookie cookie = new Cookie("JSESSIONID", null);
+		cookie.setPath("/");
+		cookie.setHttpOnly(true);
+		cookie.setMaxAge(0);
+		response.addCookie(cookie);
+		return ResponseEntity.noContent().build();
+	}
+
+	@PostMapping("/register")
 	@IsClinicAdmin
 	ResponseEntity<UserAccount.UserData> register(
-		@RequestBody RegisterRequest registerRequest,
-		HttpServletRequest request
-	) {
-		final HttpSession session = request.getSession();
-		final SecurityContext context = (SecurityContext) session.getAttribute(
-			HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY
-		);
-
-		final UserAccount.UserData userData;
-		try {
-			userData = (UserAccount.UserData) context.getAuthentication().getPrincipal();
-		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-		}
-
+			@Valid @RequestBody RegisterRequest registerRequest,
+			@AuthenticationPrincipal UserAccount.UserData userData) {
 		final UserAccount account;
 		try {
 			account = registerAccount(registerRequest, userData);
-		} catch(Exception e) {
+		} catch (Exception e) {
 			return ResponseEntity.badRequest().build();
 		}
 
