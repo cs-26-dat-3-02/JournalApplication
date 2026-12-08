@@ -370,5 +370,10 @@
 	"datePicker.chooseYear": "Choose year",
 	"datePicker.chooseMonth": "Choose month",
 	"datePicker.clear": "Clear",
-	"datePicker.cancel": "Cancel"
+	"datePicker.cancel": "Cancel",
+
+	"consentView.language": "Language",
+	"consentView.signature": "Signature",
+	"consentView.signatureMissing": "Signature image could not be loaded.",
+	"consentView.close": "Close"
 }

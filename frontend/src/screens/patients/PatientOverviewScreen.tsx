@@ -14,6 +14,7 @@ import { getClinicOverview } from "../../api/clinicAdministration"
 import { formatDate } from "../../utils/format"
 import { saveFile } from "../../utils/saveFile";
 import EditPatientScreen from "./EditPatientScreen";
+import ConsentViewModal from "../../components/ConsentViewModal";
 import { H2, H3 } from "../../components/HTML";
 import Icon from "../../components/Icon";
 
@@ -76,6 +77,7 @@ export default function PatientOverviewScreen({
 	const [error, setError] = useState(false);
 	const [consent, setConsnet] = useState<patientConsent>("NoConsent");
 
+	const [consentViewModal, setConsentViewModal] = useState(false);
 	const [exportModal, setExportModal] = useState(false);
 	const [exportContains, setExportContent] = useState<ExportContains>({contents: [], format: "pdf"});
 	const [exportFailed, setExportFailed] = useState(false);
@@ -199,6 +201,7 @@ export default function PatientOverviewScreen({
 							consent={consent}
 							signedAt={patientOverview.patient.consentDate ? formatDate(patientOverview.patient.consentDate) : ""}
 							retentionYears={clinicOverview.retentionPeriod}
+							onViewPress={() => setConsentViewModal(true)}
 							onEditPress={() => setPatientOverviewScreen("Edit")}
 							onExportPress={() => setExportModal(true)}
 						/>
@@ -224,6 +227,14 @@ export default function PatientOverviewScreen({
 
 				</View>
 			</ScrollView>
+
+			<ConsentViewModal
+				visible={consentViewModal}
+				patient={patientOverview.patient}
+				clinicName={clinicOverview.name}
+				retentionYears={clinicOverview.retentionPeriod}
+				onClose={() => setConsentViewModal(false)}
+			/>
 
 		{/* export */}
 			<Modal transparent animationType="fade" visible={exportModal} onRequestClose={() => setExportModal(false)}>

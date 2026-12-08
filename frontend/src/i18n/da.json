@@ -209,7 +209,7 @@
 	"masterDataCard.edit": "Rediger stamdata",
 	"masterDataCard.noConsentTitle": "Kontakt",
 	"masterDataCard.name": "Navn",
-	"masterDataCard.phone": "Telegon",
+	"masterDataCard.phone": "Telefon",
 	"masterDataCard.email": "E-mail",
 	"masterDataCard.address": "Adresse",
 	"masterDataCard.occupation": "Stilling",
@@ -382,5 +382,10 @@
 	"datePicker.chooseYear": "Vælg år",
 	"datePicker.chooseMonth": "Vælg måned",
 	"datePicker.clear": "Ryd",
-	"datePicker.cancel": "Annullér"
+	"datePicker.cancel": "Annullér",
+
+	"consentView.language": "Sprog",
+	"consentView.signature": "Underskrift",
+	"consentView.signatureMissing": "Underskriftsbilledet kunne ikke indlæses.",
+	"consentView.close": "Luk"
 }

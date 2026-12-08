@@ -370,5 +370,10 @@
 	"datePicker.chooseYear": "Jahr wählen",
 	"datePicker.chooseMonth": "Monat wählen",
 	"datePicker.clear": "Leeren",
-	"datePicker.cancel": "Abbrechen"
+	"datePicker.cancel": "Abbrechen",
+
+	"consentView.language": "Sprache",
+	"consentView.signature": "Unterschrift",
+	"consentView.signatureMissing": "Das Unterschriftsbild konnte nicht geladen werden.",
+	"consentView.close": "Schließen"
 }
