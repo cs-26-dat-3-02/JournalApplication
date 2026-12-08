@@ -38,10 +38,10 @@ import {
 	HealthRow,
 	Input,
 	MasterForm,
-	toIsoDate,
 	toPatientData,
 } from "./LocalHelpers"
 import { validateAddress, validateBigtext, validateDate, validateEmail, validateName, validatePhone } from "../../utils/validation"
+import DateField from "../../components/DateField"
 import Icon from "../../components/Icon"
 import ConsentScreen from "../consent/ConsentScreen"
 
@@ -90,8 +90,6 @@ const EMPTY_FORM: MasterForm = {
 	other: "",
 }
 
-const isValidBirthDate = (input: string) => input.trim() === "" || /^\d{4}-\d{2}-\d{2}$/.test(toIsoDate(input))
-
 let nextKey = 0
 const blank = (): Draft => ({ key: `new-${nextKey++}`, name: "", description: "", important: false })
 
@@ -129,7 +127,7 @@ export default function CreatePatientScreen({
 
 
 
-	const dateInvalid = !isValidBirthDate(form.dateOfBirth)
+	const dateInvalid = validateDate(form.dateOfBirth) !== null
 
 	const canSubmit =
 			form.firstName.trim() !== "" &&
@@ -294,7 +292,7 @@ export default function CreatePatientScreen({
 							{showMore ? (
 								<View style={styles.stack}>
 									<View style={styles.formGrid}>
-										<Field dashed label={t("createPatient.birthDate")} value={form.dateOfBirth} onChangeText={set("dateOfBirth")} placeholder={t("createPatient.optional")} validateFunc={validateDate} />
+										<DateField dashed label={t("createPatient.birthDate")} value={form.dateOfBirth} onChangeText={set("dateOfBirth")} validateFunc={validateDate} />
 										<Field dashed label={t("createPatient.email")} value={form.email} onChangeText={set("email")} keyboardType="email-address" autoCapitalize="none" placeholder={t("createPatient.optional")} validateFunc={validateEmail} />
 										<Field dashed label={t("createPatient.address")} value={form.address} onChangeText={set("address")} placeholder={t("createPatient.optional")} validateFunc={validateAddress} />
 										<Field dashed label={t("createPatient.occupation")} value={form.occupation} onChangeText={set("occupation")} placeholder={t("createPatient.optional")} validateFunc={validateName} />

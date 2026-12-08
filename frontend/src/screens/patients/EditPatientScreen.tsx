@@ -20,6 +20,7 @@ import { H1, H3 } from "../../components/HTML"
 import { Card, CardBody, CardHead } from "../../components/Card"
 import { collectEntries, CATEGORIES, MasterForm, toPatientData, Draft, Drafts, Field, HealthRow} from "./LocalHelpers"
 import { validateAddress, validateBigtext, validateDate, validateEmail, validateName, validatePhone } from "../../utils/validation"
+import DateField from "../../components/DateField"
 import Icon from "../../components/Icon"
 
 
@@ -287,7 +288,7 @@ function EditPatientContent({
 							<View style={styles.formGrid}>
 								<Field label={t("editPatient.firstName")} value={form.firstName} onChangeText={set("firstName")} placeholder={t("editPatient.optional")} validateFunc={validateName} />
 								<Field label={t("editPatient.lastName")} value={form.lastName} onChangeText={set("lastName")} placeholder={t("editPatient.optional")} validateFunc={validateName} />
-								<Field label={t("editPatient.birthDate")} value={form.dateOfBirth} onChangeText={set("dateOfBirth")} placeholder={t("editPatient.optional")} validateFunc={validateDate} />
+								<DateField label={t("editPatient.birthDate")} value={form.dateOfBirth} onChangeText={set("dateOfBirth")} validateFunc={validateDate} />
 								<Field label={t("editPatient.phone")} value={form.phone} onChangeText={set("phone")} keyboardType="phone-pad" placeholder={t("editPatient.optional")} validateFunc={validatePhone} />
 								<Field label={t("editPatient.email")} value={form.email} onChangeText={set("email")} keyboardType="email-address" autoCapitalize="none" placeholder={t("editPatient.optional")} validateFunc={validateEmail} />
 								<Field label={t("editPatient.occupation")} value={form.occupation} onChangeText={set("occupation")} placeholder={t("editPatient.optional")} validateFunc={validateName} />

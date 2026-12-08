@@ -3,7 +3,7 @@ import { colors, styles } from "../../../styles";
 import { t } from "../../i18n";
 import { PatientData, HealthCategory, HealthEntry, HealthEntryInput } from "../../types/organisation";
 import { useState } from "react";
-import { validateBigtext, validateName } from "../../utils/validation";
+import { toIsoDate, validateBigtext, validateName } from "../../utils/validation";
 import Icon from "../../components/Icon";
 
 // --------------------------------------------------------------------------
@@ -40,6 +40,8 @@ export type validateFailFuncType = () => void;
 // Helpers
 // --------------------------------------------------------------------------
 
+export { toIsoDate };
+
 export function toPatientData(f: MasterForm): PatientData {
   return {
     person: {
@@ -54,13 +56,6 @@ export function toPatientData(f: MasterForm): PatientData {
     naturalRemedies: f.naturalRemedies,
     other: f.other,
   };
-}
-
-/** "dd.MM.yyyy" -> "yyyy-MM-dd" */
-export function toIsoDate(input: string): string {
-  const m = input.trim().match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/);
-  if (!m) return input;
-  return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
 }
 
 export const CATEGORIES: {
