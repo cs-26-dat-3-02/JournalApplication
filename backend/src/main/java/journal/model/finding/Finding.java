@@ -56,8 +56,10 @@ public class Finding {
 	@JoinColumn(name = "foot_id")
 	private Foot foot;
 
-	@OneToMany(mappedBy = "finding")
+	@OneToMany(mappedBy = "finding", cascade = CascadeType.ALL, orphanRemoval = true)
 	private List<FindingRegistration> registrations = new ArrayList<>();
+
+	protected Finding() {}
 
 	private Finding(SymbolType symbolType, Foot foot, View view) {
 		this.view = Objects.requireNonNull(view);
