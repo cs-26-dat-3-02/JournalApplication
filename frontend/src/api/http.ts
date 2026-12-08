@@ -101,14 +101,6 @@ export function post<T>(path: string, body: unknown): Promise<T> {
 	});
 }
 
-export function patch<T>(path: string, body: unknown): Promise<T> {
-	return request<T>(path, {
-		method: "PATCH",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(body),
-	});
-}
-
 /**
  * Sends data to the backend as JSON and gets a file back, e.g. an export.
  *
