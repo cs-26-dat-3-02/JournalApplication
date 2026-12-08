@@ -51,7 +51,7 @@ public class JournalAdministration {
 	public OverviewImage uploadPrimaryImage(JournalNote note, Foot foot, View view, FileReference file) {
 		return note.addOverviewImage(foot, view, file);
 	}
-i
+	
 	/* Write the findings' descriptions into the objective text and the treatment plan. */
 	@Transactional 
 	public void composeJournalText(JournalNote note) {
