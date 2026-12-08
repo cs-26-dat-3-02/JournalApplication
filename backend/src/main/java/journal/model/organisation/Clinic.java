@@ -47,14 +47,16 @@ public class Clinic {
 	@Column(nullable = false)
 	private State state;
 
-	// TODO: map as @OneToMany(mappedBy = "clinic") once Patient/FootCarePractitioner are entities
+	// TODO: map as @OneToMany(mappedBy = "clinic") once
+	// Patient/FootCarePractitioner are entities
 	@Transient
 	private List<Patient> patients = new ArrayList<>();
 
 	@Transient
 	private List<FootCarePractitioner> employees = new ArrayList<>();
 
-	protected Clinic() {}
+	protected Clinic() {
+	}
 
 	public Clinic(String name, String address, String phone, int retentionYears) {
 		if (!RETENTION_YEARS.contains(retentionYears)) {
@@ -89,6 +91,10 @@ public class Clinic {
 
 	public int getRetentionYears() {
 		return retentionYears;
+	}
+
+	public ClinicOverview getClinicOverview() {
+		return new ClinicOverview(name, address, phone, retentionYears);
 	}
 
 	public LocalDate deletionDate(LocalDate lastActivity) {

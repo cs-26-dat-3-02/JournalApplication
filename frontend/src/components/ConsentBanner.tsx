@@ -1,0 +1,76 @@
+import React from "react"
+import {
+	Pressable,
+	Text,
+	View,
+	type StyleProp,
+	type ViewStyle,
+} from "react-native"
+
+import { styles } from "../../styles"
+
+import { t } from "../i18n/index"
+
+import { patientConsent } from "../screens/patients/PatientOverviewScreen"
+import { formatDate } from "../utils/format"
+import Icon from "./Icon"
+
+
+// --------------------------------------------------------------------------
+// Types
+// --------------------------------------------------------------------------
+
+export interface ConsentBannerProps {
+	patientName: string,
+	deletionDate: string,
+	consent: patientConsent,
+	onRequestConsent?: () => void,
+	style?: StyleProp<ViewStyle>,
+}
+
+
+// --------------------------------------------------------------------------
+// Component
+// --------------------------------------------------------------------------
+
+export function ConsentBanner({
+	patientName,
+	deletionDate,
+	consent,
+	onRequestConsent,
+	style,
+}: ConsentBannerProps) {
+	if (consent === "NoConsent")
+		return (
+			<View style={[styles.notice, styles.noticeWarn, { marginBottom: 16 }, style]} accessibilityRole="alert">
+				<View>
+					<Icon name="lock" size={25}/>
+				</View>
+
+				<View style={{ flex: 1, flexBasis: 280, gap: 2, }}>
+					<Text style={styles.noticeText}>
+						<Text style={[styles.noticeText, styles.noticeStrong]}>{t("consentBanner.title")}</Text>{" "}
+						{t("consentBanner.description", { name: patientName })}
+					</Text>
+					<Text style={styles.fieldHint}>
+						{t("consentBanner.deletion", { date: formatDate(deletionDate)})}
+					</Text>
+				</View>
+
+				<Pressable
+					accessibilityRole="button"
+					accessibilityLabel={t("consentBanner.requestConsent")}
+					onPress={onRequestConsent}
+					style={({ pressed }) => [
+						styles.btn,
+						styles.btnPrimary,
+						pressed && styles.btnPrimaryPressed,
+					]}
+				>
+					<Icon name="phone" size={25}/>
+					<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("consentBanner.requestConsent")}</Text>
+				</Pressable>
+			</View>
+		);
+	return null;
+}

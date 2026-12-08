@@ -16,7 +16,11 @@ import jakarta.persistence.Transient;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import journal.model.FileReference;
 import journal.model.JournalField;
@@ -26,7 +30,9 @@ import journal.model.foot.Foot;
 import journal.model.journal.JournalNote;
 import journal.model.journal.JournalPeriod;
 
-/** A patient at a clinic, with master data, health data, feet and journal notes. */
+/**
+ * A patient at a clinic, with master data, health data, feet and journal notes.
+ */
 @Entity
 public class Patient extends Person {
 
@@ -35,10 +41,13 @@ public class Patient extends Person {
 		PENDING,
 		ACTIVE
 	}
-	/* can become a problem a note has not yet been saved to database because then
-	 * it is null and therefore thenComparing will throw a NullPointerException */
-	private static final Comparator<JournalNote> OLDEST_FIRST =
-			Comparator.comparing(JournalNote::getCreatedDate).thenComparing(JournalNote::getId);
+
+	/*
+	 * can become a problem a note has not yet been saved to database because then
+	 * it is null and therefore thenComparing will throw a NullPointerException
+	 */
+	private static final Comparator<JournalNote> OLDEST_FIRST = Comparator.comparing(JournalNote::getCreatedDate)
+			.thenComparing(JournalNote::getId);
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "clinic_id")
@@ -73,7 +82,7 @@ public class Patient extends Person {
 	@Transient
 	private List<LogEntry> log = new ArrayList<>();
 
-	/*Patient owns his own two feet */
+	/* Patient owns his own two feet */
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JoinColumn(name = "patient_id", nullable = false)
 	@OrderBy("side DESC")
@@ -82,7 +91,16 @@ public class Patient extends Person {
 	@OneToMany(mappedBy = "patient")
 	private List<JournalNote> journalNotes = new ArrayList<>();
 
-	protected Patient() {}
+	public Patient(Clinic clinic, String firstName, String lastName, String phone, String description) {
+		super(firstName, lastName, phone);
+		this.clinic = clinic;
+		this.shortDescription = description != null ? description.trim() : null;
+		this.state = State.PENDING;
+		this.createdDate = LocalDate.now();
+	}
+
+	protected Patient() {
+	}
 
 	public Clinic getClinic() {
 		return clinic;
@@ -133,24 +151,55 @@ public class Patient extends Person {
 	}
 
 	public void registerConsent(FileReference signature, Language language, PatientData data) {
-		// TODO: #28 (patient-rediger)
-		throw new UnsupportedOperationException("Not implemented");
+		this.consentSignature = signature;
+		this.consentLanguage = language;
+		this.consentDate = LocalDate.now();
+		this.state = State.ACTIVE;
+		updateMasterData(data);
 	}
 
 	public void updateMasterData(PatientData data) {
+
+		this.updatePersonData(data.person());
+		this.occupation = data.occupation() != null ? data.occupation() : occupation;
+		this.naturalRemedies = data.naturalRemedies() != null ? data.naturalRemedies() : naturalRemedies;
+		this.other = data.other() != null ? data.other() : other;
+
 		// TODO: #28 (patient-rediger)
-		throw new UnsupportedOperationException("Not implemented");
 	}
 
-	public void updateHealthData(List<HealthEntry> entries) {
-		// TODO: #28 (patient-rediger)
-		throw new UnsupportedOperationException("Not implemented");
+	/**
+	 * Makes the health data match {@code entries}: entries with an id are updated, entries without
+	 * one are added, and entries left out are removed. The list is changed in place because
+	 * {@code orphanRemoval} does not allow replacing it; removed entries are deleted by Hibernate.
+	 *
+	 * @throws IllegalArgumentException if an id is not one of this patient's entries, or appears twice
+	 */
+	public void updateHealthData(List<HealthEntryData> entries) {
+		Map<Long, HealthEntryData> kept = new HashMap<>();
+		for (HealthEntryData data : entries) {
+			if (data.id() != null && kept.put(data.id(), data) != null) {
+				throw new IllegalArgumentException("Health entry " + data.id() + " appears twice");
+			}
+		}
+		Set<Long> existing = healthEntries.stream().map(HealthEntry::getId).collect(Collectors.toSet());
+		for (Long id : kept.keySet()) {
+			if (!existing.contains(id)) {
+				throw new IllegalArgumentException("Health entry " + id + " does not belong to the patient");
+			}
+		}
+
+		healthEntries.removeIf(e -> !kept.containsKey(e.getId()));
+		healthEntries.forEach(e -> e.update(kept.get(e.getId())));
+		entries.stream().filter(d -> d.id() == null).map(HealthEntry::new).forEach(healthEntries::add);
 	}
 
-	/** What the patient overview shows: important health entries, active findings and all notes. */
+	/**
+	 * What the patient overview shows: important health entries, active findings
+	 * and all notes.
+	 */
 	public PatientOverview getOverview() {
-		List<HealthEntry> important =
-				healthEntries.stream().filter(HealthEntry::isImportant).toList();
+		List<HealthEntry> important = healthEntries.stream().filter(HealthEntry::isImportant).toList();
 		List<Finding> active = feet.stream()
 				.flatMap(f -> f.getFindings().stream())
 				.filter(f -> f.getState() == Finding.State.ACTIVE)
@@ -168,7 +217,10 @@ public class Patient extends Person {
 		return journalNotes.stream().sorted(OLDEST_FIRST.reversed()).toList();
 	}
 
-	/** Approved notes with text in {@code field} within {@code period}, oldest first. */
+	/**
+	 * Approved notes with text in {@code field} within {@code period}, oldest
+	 * first.
+	 */
 	public List<JournalNote> getCombinedJournal(JournalField field, JournalPeriod period) {
 		LocalDate start = period.start(LocalDate.now());
 		return journalNotes.stream()
@@ -180,8 +232,10 @@ public class Patient extends Person {
 	}
 
 	/**
-	 * The date the retention period is counted from, see {@link Clinic#deletionDate}: the latest of
-	 * the patient's creation date and the consultation dates of their notes, drafts included. Edits of
+	 * The date the retention period is counted from, see
+	 * {@link Clinic#deletionDate}: the latest of
+	 * the patient's creation date and the consultation dates of their notes, drafts
+	 * included. Edits of
 	 * master data, consent or images do not count.
 	 */
 	public LocalDate lastActivity() {

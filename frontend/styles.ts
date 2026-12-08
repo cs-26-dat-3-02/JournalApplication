@@ -304,6 +304,10 @@ export const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.text,
 	},
+	/** Add to `menuItemText` for the chosen item, e.g. in a `Dropdown`. */
+	menuItemTextOn: {
+		color: colors.textAccent,
+	},
 	/** Top of the profile `menu`: avatar, name, role and clinic. */
 	menuHead: {
 		flexDirection: "row",
@@ -509,6 +513,8 @@ export const styles = StyleSheet.create({
 		paddingHorizontal: 24,
 		paddingBottom: 24,
 	},
+	/** Footer row of a card, below `cardBody`. */
+	cardFoot: {},
 	/** Heading row above a group of cards: `h2` on the left, action on the right. */
 	sectionTitle: {
 		flexDirection: "row",
@@ -1352,5 +1358,91 @@ export const styles = StyleSheet.create({
 	emptyText: {
 		textAlign: "center",
 		color: colors.textMuted,
+	},
+
+
+	// Helpers
+
+	/** Horizontal group with an icon and a label, 6px apart (`.hlabel`). */
+	hlabel: {
+		flexDirection: "row",
+		alignItems: "center",
+		alignSelf: "flex-start",
+		gap: 6,
+	},
+
+	// Hearing view
+
+	/** Vertical list of read-only items (`.hview`). Each item is a `hviewItem`. */
+	hview: {
+		flexDirection: "column",
+		gap: 10,
+	},
+	/** One item in `hview` (`.hview li`). */
+	hviewItem: {},
+	/** Row with the name and an optional chip in `hviewItem`. */
+	hviewTitleRow: {
+		flexDirection: "row",
+		flexWrap: "wrap",
+		alignItems: "center",
+		gap: 8,
+	},
+	/** Bold name in `hviewItem` (`.hview li b`). */
+	hviewStrong: {
+		fontWeight: "600",
+		color: colors.textStrong,
+	},
+	/** Small chip inside `hviewItem` (`.hview li .chip`). */
+	hviewChip: {
+		height: 22,
+		paddingHorizontal: 8,
+	},
+	/** Text in `hviewChip`. */
+	hviewChipText: {
+		fontSize: 11,
+	},
+	/** Secondary line under the main line in `hviewItem`. */
+	hviewSub: {
+		fontSize: 14,
+		color: colors.textMuted,
+	},
+
+	/** Vertical list of editable rows (`.hlist`). Contains `hrow`s. */
+	hlist: {
+		flexDirection: "column",
+		gap: 8,
+	},
+	/** One editable row in `hlist`: two inputs, a toggle and a small button (`.hrow`). */
+	hrow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+	},
+	/** First column in `hrow` (`minmax(0, 1fr)`). */
+	hrowCol1: {
+		flex: 1,
+		minWidth: 0,
+	},
+	/** Second column in `hrow` (`minmax(0, 1.4fr)`). */
+	hrowCol2: {
+		flex: 1.4,
+		minWidth: 0,
+	},
+	/** Third column in `hrow` (`auto`). Sizes to its content. */
+	hrowCol3: {
+		flexGrow: 0,
+		flexShrink: 0,
+	},
+	/** Fourth column in `hrow` (`44px`). */
+	hrowCol4: {
+		width: 44,
+	},
+	/** Add to `input` in the "add new" row (`.hrow.add .input`). */
+	hrowAddInput: {
+		borderStyle: "dashed",
+	},
+	/** Add to `flagtoggle` in the "add new" row (`.hrow.add .flagtoggle`). */
+	hrowAddToggle: {
+		opacity: 0.5,
 	},
 });

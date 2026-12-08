@@ -1,9 +1,436 @@
-import { Text, View } from "react-native";
+import {
+	Modal,
+	Pressable,
+	ScrollView,
+	StyleSheet,
+	Text,
+	TextInput,
+	View,
+	type TextInputProps,
+} from "react-native"
+import { useState } from "react"
 
-export default function CreatePatientScreen() {
-	return (
-		<View>
-			<Text>Opret patient</Text>
-		</View>
-	);
+import { Id } from "../../types/common"
+import { HealthCategory, HealthEntry, Patient, PatientData } from "../../types/organisation"
+import { createPatient } from "../../api/patientAdministration"
+import { colors, styles } from "../../../styles"
+import { t } from "../../i18n"
+import { H1, H3 } from "../../components/HTML"
+import { Card, CardBody, CardHead } from "../../components/Card"
+import { Language } from "../../types/common"
+import { CATEGORIES, toIsoDate, Draft, Drafts, MasterForm, Field, HealthRow, Input} from "./LocalHelpers"
+import { validateAddress, validateBigtext, validateDate, validateEmail, validateName, validatePhone } from "../../utils/validation"
+import Icon from "../../components/Icon"
+import AppHeader from "../../components/AppHeader"
+
+// --------------------------------------------------------------------------
+// TODO
+// --------------------------------------------------------------------------
+
+// TODO: add insert app header
+
+// TODO: sanitze
+
+// --------------------------------------------------------------------------
+// Types
+// --------------------------------------------------------------------------
+
+export interface ExtraPatientValues {
+	patient: PatientData,
+	healthEntries: HealthEntry[],
 }
+
+interface CreatePatientScreenProps {
+	clinicId: Id,
+	onClose?: () => void,
+}
+
+const LANGUAGES: { code: Language, label: string }[] = [
+	{ code: "da", label: "Dansk" },
+	{ code: "en", label: "English" },
+	{ code: "de", label: "Deutsch" },
+]
+
+// --------------------------------------------------------------------------
+// Helpers
+// --------------------------------------------------------------------------
+
+const EMPTY_FORM: MasterForm = {
+	firstName: "",
+	lastName: "",
+	dateOfBirth: "",
+	phone: "",
+	email: "",
+	occupation: "",
+	address: "",
+	naturalRemedies: "",
+	other: "",
+}
+
+const isValidBirthDate = (input: string) => input.trim() === "" || /^\d{4}-\d{2}-\d{2}$/.test(toIsoDate(input))
+
+let nextKey = 0
+const blank = (): Draft => ({ key: `new-${nextKey++}`, name: "", description: "", important: false })
+
+const isBlank = (d: Draft) => d.name === "" && d.description === ""
+
+const emptyDrafts = (): Drafts => ({ allergy: [blank()], diagnosis: [blank()], medication: [blank()] })
+
+
+// --------------------------------------------------------------------------
+// Screen
+// --------------------------------------------------------------------------
+
+export default function CreatePatientScreen({ clinicId, onClose }: CreatePatientScreenProps) {
+	const [form, setForm] = useState<MasterForm>(EMPTY_FORM)
+	const [drafts, setDrafts] = useState<Drafts>(emptyDrafts)
+	const [shortDescription, setShortDescription] = useState("")
+
+	const [showMore, setShowMore] = useState(false)
+
+	const [isModalOpen, setIsModalOpen] = useState(false)
+	const [consentLanguage, setConsentLanguage] = useState<Language>("da")
+
+	const [saving, setSaving] = useState(false)
+	const [saveFailed, setSaveFailed] = useState(false)
+
+	const [consentScreen, setConsentScreen] = useState(false)
+	const [newPatient, setNewPatient] = useState<Patient | null>(null);
+
+
+
+	const dateInvalid = !isValidBirthDate(form.dateOfBirth)
+
+	const canSubmit =
+			form.firstName.trim() !== "" &&
+			form.lastName.trim() !== "" &&
+			form.phone.trim() !== "" &&
+			validateName(form.firstName) === null &&
+			validateName(form.lastName) === null &&
+			validatePhone(form.phone) === null &&
+			validateDate(form.dateOfBirth) === null &&
+			validateEmail(form.email) === null &&
+			validateAddress(form.address) === null &&
+			validateName(form.occupation) === null &&
+			validateBigtext(form.naturalRemedies) === null &&
+			validateBigtext(form.other) === null &&
+			validateBigtext(shortDescription) === null;
+
+
+
+	const disabled = !canSubmit || saving
+
+	const set = (key: keyof MasterForm) => (value: string) => setForm((f) => ({ ...f, [key]: value }))
+
+	function updateDraft(category: HealthCategory, key: string, patch: Partial<Draft>) {
+		setDrafts((prev) => {
+			const list = prev[category].map((d) => (d.key === key ? { ...d, ...patch } : d));
+			if (!isBlank(list[list.length - 1])) list.push(blank())
+			return { ...prev, [category]: list };
+		})
+	}
+
+	function removeDraft(category: HealthCategory, key: string) {
+		setDrafts((prev) => ({ ...prev, [category]: prev[category].filter((d) => d.key !== key) }));
+	}
+
+	async function submit(language: Language | null) {
+		if (disabled) return;
+
+		setSaving(true);
+		setSaveFailed(false);
+
+		try {
+			setNewPatient( await createPatient(
+				clinicId,
+				form.firstName.trim(),
+				form.lastName.trim(),
+				form.phone.trim(),
+				shortDescription.trim(),
+			));
+
+
+			setConsentScreen(true);
+			setIsModalOpen(false);
+		} catch {
+			setSaveFailed(true);
+		} finally {
+			setSaving(false);
+		}
+	}
+
+	if (consentScreen){
+
+		// TODO: insert consent screen
+		/* use setConsentScreen() to toggle screen. Given consentLanguage, newPatient and setConsentScreen() */
+
+	}
+
+	return (
+		<View style={styles.screen}>
+
+			{/* TODO: insert app header*/}
+			<AppHeader clinicName="PlaceHodler" firstName="So" lastName="Young" userRole="fcp"
+			onHomePress={()=>{/* Navigate to Home */}}
+			onSettingsPress={()=>{/* Navigate to Settings */}}
+			onMenuSelect={(e)=>{/* Navigate to 'e'' */}}/>
+
+			<ScrollView contentContainerStyle={styles.page}>
+				<View style={[styles.stack, css.column]}>
+					<View>
+						<Pressable accessibilityRole="button" onPress={onClose} style={styles.hlabel}>
+							<Icon name="left" size={20} color={colors.textAccent} />
+							<Text style={[styles.linkBtn, styles.xs]}>{t("createPatient.back")}</Text>
+						</Pressable>
+
+						<H1>{t("createPatient.title")}</H1>
+						<Text style={[styles.pageSub, styles.small]}>{t("createPatient.subtitle")}</Text>
+					</View>
+
+					{/* Master data */}
+					<Card>
+						<CardHead>
+							<H3>{t("createPatient.masterFormTitle")}</H3>
+							<Text style={[styles.xs, css.cardHint]}>{t("createPatient.masterFormHint")}</Text>
+						</CardHead>
+
+						<CardBody>
+							<View style={styles.stack}>
+								<View style={styles.formGrid}>
+									<Field label={t("createPatient.firstName")} value={form.firstName} onChangeText={set("firstName")} validateFunc={validateName} />
+									<Field label={t("createPatient.lastName")} value={form.lastName} onChangeText={set("lastName")} validateFunc={validateName} />
+									<Field label={t("createPatient.phone")} value={form.phone} onChangeText={set("phone")} keyboardType="phone-pad" validateFunc={validatePhone} />
+								</View>
+
+								<View style={styles.field}>
+									<Text style={styles.fieldLabel}>{t("createPatient.description")}</Text>
+									<Input
+										multiline
+										value={shortDescription}
+										onChangeText={setShortDescription}
+										style={styles.textarea}
+										validateFunc={validateBigtext}
+									/>
+									<Text style={styles.fieldHint}>{t("createPatient.descriptionHint")}</Text>
+								</View>
+							</View>
+						</CardBody>
+					</Card>
+
+					{/* Optional cave data */}
+					<Card style={css.dashedCard}>
+						<CardHead style={css.dashedHead}>
+							<H3>{t("createPatient.healthForm")}</H3>
+
+							<View style={[styles.chip, styles.chipActive]}>
+								<Icon name="lock" size={15}  color={colors.textAccent} />
+								<Text style={[styles.chipText, styles.chipActiveText]}>{t("createPatient.healthFormBadge")}</Text>
+							</View>
+						</CardHead>
+
+						<CardBody>
+							{showMore ? (
+								<View style={styles.stack}>
+									<View style={styles.formGrid}>
+										<Field dashed label={t("createPatient.birthDate")} value={form.dateOfBirth} onChangeText={set("dateOfBirth")} placeholder={t("createPatient.optional")} validateFunc={validateDate} />
+										<Field dashed label={t("createPatient.email")} value={form.email} onChangeText={set("email")} keyboardType="email-address" autoCapitalize="none" placeholder={t("createPatient.optional")} validateFunc={validateEmail} />
+										<Field dashed label={t("createPatient.address")} value={form.address} onChangeText={set("address")} placeholder={t("createPatient.optional")} validateFunc={validateAddress} />
+										<Field dashed label={t("createPatient.occupation")} value={form.occupation} onChangeText={set("occupation")} placeholder={t("createPatient.optional")} validateFunc={validateName} />
+									</View>
+
+									{CATEGORIES.map(({ category, label, addPlaceholder, icon }) => (
+										<View key={category} style={css.group}>
+											<View style={styles.hlabel}>
+												{icon}
+												<Text style={styles.fieldLabel}>{label}</Text>
+											</View>
+
+											<View style={styles.hlist}>
+												{drafts[category].map((draft) => (
+													<HealthRow
+														key={draft.key}
+														draft={draft}
+														addPlaceholder={addPlaceholder}
+														onChange={(patch) => updateDraft(category, draft.key, patch)}
+														onRemove={() => removeDraft(category, draft.key)}
+
+													/>
+												))}
+											</View>
+
+											<Text style={styles.fieldHint}>{t("createPatient.newRowHint")}</Text>
+										</View>
+									))}
+
+									<View style={styles.formGrid}>
+										<Field dashed label={t("createPatient.naturalMedication")} value={form.naturalRemedies} onChangeText={set("naturalRemedies")} placeholder={t("createPatient.optional")} validateFunc={validateBigtext} />
+										<Field dashed label={t("createPatient.other")} value={form.other} onChangeText={set("other")} placeholder={t("createPatient.optional")} validateFunc={validateBigtext} />
+									</View>
+								</View>
+							) : (
+								<View style={[styles.row, css.consentRow]}>
+									<Text style={[styles.text, styles.muted, css.consentText]}>{t("createPatient.healthFormDisclaimer")}</Text>
+
+									<Pressable
+										accessibilityRole="button"
+										onPress={() => setShowMore(true)}
+										style={({ pressed }) => [styles.btn, styles.btnSecondary, pressed && styles.btnSecondaryPressed]}
+									>
+										<Icon name="edit" size={25} color={colors.textStrong} />
+										<Text style={[styles.btnText, styles.btnSecondaryText]}>{t("createPatient.fillNow")}</Text>
+									</Pressable>
+								</View>
+							)}
+						</CardBody>
+					</Card>
+
+					<View style={styles.notice}>
+						<Icon name="info" size={20} color={colors.textWarning} />
+						<Text style={styles.noticeText}>{t("createPatient.savingDisclaimer")}</Text>
+					</View>
+				</View>
+			</ScrollView>
+
+			<View style={styles.actionbar}>
+				<View style={styles.actionbarInner}>
+					<Pressable
+						accessibilityRole="button"
+						onPress={onClose}
+						style={({ pressed }) => [styles.btn, styles.btnGhost, pressed && styles.btnGhostPressed]}
+					>
+						<Text style={[styles.btnText, styles.btnGhostText]}>{t("createPatient.cancel")}</Text>
+					</Pressable>
+
+					<View style={styles.spacer} />
+
+					{dateInvalid ? (
+						<Text style={styles.actionbarHint}>{t("createPatient.invalidDate")}</Text>
+					) : (
+						saveFailed && !isModalOpen && <Text style={styles.actionbarHint}>{t("createPatient.saveError")}</Text>
+					)}
+
+					<Pressable
+						accessibilityRole="button"
+						disabled={disabled}
+						onPress={() => submit(null)}
+						style={({ pressed }) => [
+							styles.btn,
+							styles.btnSecondary,
+							pressed && styles.btnSecondaryPressed,
+							disabled && styles.btnDisabled,
+						]}
+					>
+						<Text style={[styles.btnText, styles.btnSecondaryText]}>{t("createPatient.saveWithoutConsent")}</Text>
+					</Pressable>
+
+					<Pressable
+						accessibilityRole="button"
+						disabled={disabled}
+						onPress={() => setIsModalOpen(true)}
+						style={({ pressed }) => [
+							styles.btn,
+							styles.btnPrimary,
+							pressed && styles.btnPrimaryPressed,
+							disabled && styles.btnDisabled,
+						]}
+					>
+						<Icon name="phone" size={25} color={colors.textInverse} />
+						<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("createPatient.saveAndRequestConsent")}</Text>
+					</Pressable>
+				</View>
+			</View>
+
+			{/* Modal */}
+			<Modal transparent animationType="fade" visible={isModalOpen} onRequestClose={() => setIsModalOpen(false)}>
+				<View style={styles.dialog}>
+					<View style={styles.dialogPanel}>
+						<Pressable
+							accessibilityRole="button"
+							accessibilityLabel={t("createPatient.cancel")}
+							onPress={() => setIsModalOpen(false)}
+							style={({ pressed }) => [styles.iconBtn, styles.dialogClose, pressed && styles.iconBtnPressed]}
+						>
+							<Icon name="x" size={25} color={colors.textStrong} />
+						</Pressable>
+
+						<View style={styles.iconHero}>
+							<Icon name="phone" size={25} color={colors.textWarning}/>
+						</View>
+
+						<Text style={[styles.h2, styles.dialogTitle]}>{t("createPatientModal.consentDialogTitle")}</Text>
+						<Text style={[styles.text, styles.muted]}>{t("createPatientModal.consentDialogText")}</Text>
+
+						<View style={css.language}>
+							<Text style={styles.fieldLabel}>{t("createPatientModal.consentLanguage")}</Text>
+
+							<View style={[styles.seg, css.seg]}>
+								{LANGUAGES.map(({ code, label }) => {
+									const on = code === consentLanguage
+
+									return (
+										<Pressable
+											key={code}
+											accessibilityRole="radio"
+											accessibilityState={{ selected: on }}
+											onPress={() => setConsentLanguage(code)}
+											style={[styles.segItem, css.segItem, on && styles.segItemOn]}
+										>
+											<Text style={[styles.segText, on && styles.segTextOn]}>{label}</Text>
+										</Pressable>
+									)
+								})}
+							</View>
+
+							<Text style={styles.fieldHint}>{t("createPatientModal.consentUnlockHint")}</Text>
+						</View>
+
+						{saveFailed && <Text style={styles.fieldHint}>{t("createPatient.saveError")}</Text>}
+
+						<View style={styles.dialogActions}>
+							<Pressable
+								accessibilityRole="button"
+								onPress={() => setIsModalOpen(false)}
+								style={({ pressed }) => [styles.btn, styles.btnSecondary, pressed && styles.btnSecondaryPressed]}
+							>
+								<Text style={[styles.btnText, styles.btnSecondaryText]}>{t("createPatientModal.cancel")}</Text>
+							</Pressable>
+
+							<Pressable
+								accessibilityRole="button"
+								disabled={saving}
+								onPress={() => submit(consentLanguage)}
+								style={({ pressed }) => [
+									styles.btn,
+									styles.btnPrimary,
+									pressed && styles.btnPrimaryPressed,
+									saving && styles.btnDisabled,
+								]}
+							>
+								<Icon name="lock" size={25} color={styles.btnDarkText.color} />
+								<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("createPatientModal.consentLockAndShow")}</Text>
+							</Pressable>
+						</View>
+					</View>
+				</View>
+			</Modal>
+		</View>
+	)
+}
+
+
+// --------------------------------------------------------------------------
+// Styles
+// --------------------------------------------------------------------------
+
+const css = StyleSheet.create({
+	column: { width: "100%", maxWidth: 680, alignSelf: "center" },
+	cardHint: { color: colors.textMuted },
+	dashedCard: { borderStyle: "dashed", borderColor: colors.borderWarning, backgroundColor: colors.background },
+	dashedHead: { borderStyle: "dashed" },
+	consentRow: { alignItems: "center", justifyContent: "space-between", gap: 16 },
+	consentText: { flex: 1, flexBasis: 240 },
+	group: { gap: 12 },
+	language: { gap: 8, marginTop: 20 },
+	seg: { alignSelf: "stretch" },
+	segItem: { flex: 1, justifyContent: "center" },
+})
