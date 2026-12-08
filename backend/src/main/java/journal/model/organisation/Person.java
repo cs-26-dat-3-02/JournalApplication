@@ -28,6 +28,15 @@ public abstract class Person {
 	@Column(name = "date_of_birth")
 	private LocalDate dateOfBirth;
 
+	public Person(String firstName, String lastName, String phone) {
+		this.firstName = firstName;
+		this.lastName = lastName;
+		this.phone = phone;
+	}
+
+	protected Person() {
+	}
+
 	public Long getId() {
 		return id;
 	}
@@ -56,17 +65,12 @@ public abstract class Person {
 		return dateOfBirth;
 	}
 
-	protected void updateDetails(PersonData data) {
-		if (data == null) {
-			return;
-		}
-		if (data.firstName() != null && !data.firstName().isBlank()) {
-			this.firstName = data.firstName();
-		}
-		this.lastName = data.lastName();
-		this.phone = data.phone();
-		this.email = data.email();
-		this.address = data.address();
-		this.dateOfBirth = data.dateOfBirth();
+	public void updatePersonData(PersonData data) {
+		this.firstName = data.firstName() != null ? data.firstName() : firstName;
+		this.lastName = data.lastName() != null ? data.lastName() : lastName;
+		this.phone = data.phone() != null ? data.phone() : phone;
+		this.email = data.email() != null ? data.email() : email;
+		this.address = data.address() != null ? data.address() : address;
+		this.dateOfBirth = data.dateOfBirth() != null ? data.dateOfBirth() : dateOfBirth;
 	}
 }

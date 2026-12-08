@@ -21,7 +21,7 @@
  */
 import { StyleSheet } from "react-native";
 
-const palette = {
+export const palette = {
 	orange: "#e96e00",
 	orangeDeep: "#c25b00",
 	orangeSoft: "#fde7d3",
@@ -304,6 +304,51 @@ export const styles = StyleSheet.create({
 		fontWeight: "600",
 		color: colors.text,
 	},
+	/** Add to `menuItemText` for the chosen item, e.g. in a `Dropdown`. */
+	menuItemTextOn: {
+		color: colors.textAccent,
+	},
+	/** Top of the profile `menu`: avatar, name, role and clinic. */
+	menuHead: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 12,
+		paddingTop: 10,
+		paddingHorizontal: 12,
+		paddingBottom: 8,
+	},
+	/** Name in `menuHead`. */
+	menuHeadName: {
+		fontSize: 16,
+		fontWeight: "700",
+		color: palette.black,
+	},
+	/** Role and clinic in `menuHead`. */
+	menuHeadSub: {
+		fontSize: 12,
+		color: palette.muted,
+	},
+	/** Profile button in `appbarRight`: avatar plus name and role. Add `iconBtnPressed` on hover/press. */
+	profileBtn: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 10,
+		paddingVertical: 4,
+		paddingLeft: 4,
+		paddingRight: 12,
+		borderRadius: radius.pill,
+	},
+	/**Name Text in header */
+	menuProfileName: {
+		fontSize: 14,
+		fontWeight: "600",
+		color: palette.ink,
+	},
+	/**Role Text in header */
+	menuProfileRole: {
+		fontSize: 12,
+		color: palette.muted,
+	},
 
 	// Segmented control
 
@@ -332,6 +377,10 @@ export const styles = StyleSheet.create({
 	segItemOn: {
 		backgroundColor: colors.surface,
 		boxShadow: shadows.selected,
+	},
+	/** `segItem` while hovered or pressed. */
+	segItemPressed: {
+		backgroundColor: "rgba(255, 255, 255, 0.7)",
 	},
 	/** Text in `segItem`. */
 	segText: {
@@ -464,6 +513,8 @@ export const styles = StyleSheet.create({
 		paddingHorizontal: 24,
 		paddingBottom: 24,
 	},
+	/** Footer row of a card, below `cardBody`. */
+	cardFoot: {},
 	/** Heading row above a group of cards: `h2` on the left, action on the right. */
 	sectionTitle: {
 		flexDirection: "row",
@@ -736,6 +787,52 @@ export const styles = StyleSheet.create({
 	/** `mic` while pressed or recording. */
 	micPressed: {
 		backgroundColor: colors.accentSoft,
+	},
+	/** Add to `input` for the field of a `Dropdown`: text, then a chevron. */
+	dropdown: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: 12,
+	},
+	/** The chosen option in `dropdown`. */
+	dropdownText: {
+		flexShrink: 1,
+		fontSize: 16,
+		color: colors.textStrong,
+	},
+	/** Add to `dropdownText` when nothing is chosen. */
+	dropdownPlaceholder: {
+		color: colors.textPlaceholder,
+	},
+	/** Chevron in `dropdown`, pointing down. */
+	dropdownChev: {
+		transform: [{ rotate: "90deg" }],
+	},
+	/** Chevron in `dropdown` while the menu is open, pointing up. */
+	dropdownChevOpen: {
+		transform: [{ rotate: "-90deg" }],
+	},
+	/** Invisible layer behind the menu of a `Dropdown`; pressing it closes the menu. */
+	dropdownBackdrop: {
+		position: "absolute",
+		top: 0,
+		right: 0,
+		bottom: 0,
+		left: 0,
+	},
+	/** Add to `menu` for the menu of a `Dropdown`, placed under its field. */
+	dropdownMenu: {
+		top: "auto",
+		right: "auto",
+		marginTop: 0,
+		maxHeight: 300,
+		padding: 6,
+	},
+	/** Add to `menuItem` in a `Dropdown`: label left, check mark right. */
+	dropdownItem: {
+		justifyContent: "space-between",
+		paddingVertical: 10,
 	},
 	/** Two-column form layout. Wrap each `field` in `formGridItem`. */
 	formGrid: {
@@ -1295,5 +1392,89 @@ export const styles = StyleSheet.create({
 	langItemTextOn: {
 		color: colors.textStrong,
 		opacity: 1,
+	},
+	// Helpers
+
+	/** Horizontal group with an icon and a label, 6px apart (`.hlabel`). */
+	hlabel: {
+		flexDirection: "row",
+		alignItems: "center",
+		alignSelf: "flex-start",
+		gap: 6,
+	},
+
+	// Hearing view
+
+	/** Vertical list of read-only items (`.hview`). Each item is a `hviewItem`. */
+	hview: {
+		flexDirection: "column",
+		gap: 10,
+	},
+	/** One item in `hview` (`.hview li`). */
+	hviewItem: {},
+	/** Row with the name and an optional chip in `hviewItem`. */
+	hviewTitleRow: {
+		flexDirection: "row",
+		flexWrap: "wrap",
+		alignItems: "center",
+		gap: 8,
+	},
+	/** Bold name in `hviewItem` (`.hview li b`). */
+	hviewStrong: {
+		fontWeight: "600",
+		color: colors.textStrong,
+	},
+	/** Small chip inside `hviewItem` (`.hview li .chip`). */
+	hviewChip: {
+		height: 22,
+		paddingHorizontal: 8,
+	},
+	/** Text in `hviewChip`. */
+	hviewChipText: {
+		fontSize: 11,
+	},
+	/** Secondary line under the main line in `hviewItem`. */
+	hviewSub: {
+		fontSize: 14,
+		color: colors.textMuted,
+	},
+
+	/** Vertical list of editable rows (`.hlist`). Contains `hrow`s. */
+	hlist: {
+		flexDirection: "column",
+		gap: 8,
+	},
+	/** One editable row in `hlist`: two inputs, a toggle and a small button (`.hrow`). */
+	hrow: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 8,
+	},
+	/** First column in `hrow` (`minmax(0, 1fr)`). */
+	hrowCol1: {
+		flex: 1,
+		minWidth: 0,
+	},
+	/** Second column in `hrow` (`minmax(0, 1.4fr)`). */
+	hrowCol2: {
+		flex: 1.4,
+		minWidth: 0,
+	},
+	/** Third column in `hrow` (`auto`). Sizes to its content. */
+	hrowCol3: {
+		flexGrow: 0,
+		flexShrink: 0,
+	},
+	/** Fourth column in `hrow` (`44px`). */
+	hrowCol4: {
+		width: 44,
+	},
+	/** Add to `input` in the "add new" row (`.hrow.add .input`). */
+	hrowAddInput: {
+		borderStyle: "dashed",
+	},
+	/** Add to `flagtoggle` in the "add new" row (`.hrow.add .flagtoggle`). */
+	hrowAddToggle: {
+		opacity: 0.5,
 	},
 });

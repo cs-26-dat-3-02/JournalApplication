@@ -40,15 +40,15 @@ export class ApiError extends Error {
 }
 
 /**
- * Calls the backend and parses its JSON answer.
+ * Calls the backend.
  *
  * @param path - The path under `/api`, e.g. `/patients/1/overview`.
  * @param init - The method, headers and body, as for `fetch`. Leave it out for
  * a GET.
- * @returns The JSON as `T`, or `undefined` for a 204 answer, which has no body.
+ * @returns The answer, with a successful status.
  * @throws ApiError if the backend answers with an error status.
  */
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function send(path: string, init?: RequestInit): Promise<Response> {
 	const res = await fetch(`${base}/api${path}`, {
 		credentials: "include",
 		...init,
@@ -57,6 +57,17 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 		const body: { detail?: string } = await res.json().catch(() => ({}));
 		throw new ApiError(res.status, body.detail ?? res.statusText);
 	}
+	return res;
+}
+
+/**
+ * Calls the backend and parses its JSON answer.
+ *
+ * @returns The JSON as `T`, or `undefined` for a 204 answer, which has no body.
+ * @throws ApiError if the backend answers with an error status.
+ */
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+	const res = await send(path, init);
 	return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
 }
 
@@ -91,42 +102,61 @@ export function post<T>(path: string, body: unknown): Promise<T> {
 }
 
 /**
- * Sends multipart form data (e.g. an uploaded image plus fields) to the backend.
+ * Sends data to the backend as JSON and gets a file back, e.g. an export.
  *
- * @typeParam T - The type of the answer, `void` when the backend answers 204.
- * @param path - The path under `/api`, e.g. `/patients/1/consent`.
- * @param form - The `FormData` to send. `Content-Type` is left unset so `fetch`
- * writes the multipart boundary.
- * @returns The answer as `T`.
+ * @remarks
+ * Use it instead of `post` when the answer is a file and not JSON, so the
+ * content is not parsed.
+ *
+ * @param path - The path under `/api`, e.g. `/patients/1/personalData`.
+ * @param body - The data to send, turned into JSON with `JSON.stringify`.
+ * @returns The file's content. Save it with `saveFile`.
  * @throws ApiError if the backend answers with an error status.
  */
-export function postForm<T>(path: string, form: FormData): Promise<T> {
-	return request<T>(path, {
+export async function postForBlob(path: string, body: unknown): Promise<Blob> {
+	const res = await send(path, {
 		method: "POST",
-		body: form,
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(body),
 	});
+	return res.blob();
 }
 
 /**
- * Appends an `ImageFile` to a `FormData` in a way that works on both web
- * (`Blob`) and React Native (`{ uri, name, type }`).
+ * Sends text fields and files to the backend as `multipart/form-data`.
+ *
+ * @remarks
+ * Use it when a request includes a file, e.g. the consent signature. JSON
+ * data goes along as a text field with `JSON.stringify`, since React Native
+ * cannot set a content type per part. The browser and React Native build the
+ * form differently, so a file is added in the way the platform expects.
+ *
+ * @typeParam T - The type of the answer, `void` when the backend answers 204.
+ * @param path - The path under `/api`, e.g. `/patients/1/consentRegistration`.
+ * @param fields - The parts to send: a string is a text field, an `ImageFile`
+ * is uploaded as a file.
+ * @returns The answer as `T`.
+ * @throws ApiError if the backend answers with an error status.
  */
-export async function appendImageFile(
-	form: FormData,
-	field: string,
-	file: ImageFile,
-): Promise<void> {
-	if (Platform.OS === "web") {
-		const res = await fetch(file.uri);
-		const blob = await res.blob();
-		form.append(field, blob, file.name);
-		return;
+export async function postForm<T>(
+	path: string,
+	fields: Record<string, string | ImageFile>,
+): Promise<T> {
+	const form = new FormData();
+	for (const [name, value] of Object.entries(fields)) {
+		if (typeof value === "string") {
+			form.append(name, value);
+		} else if (Platform.OS === "web") {
+			// The browser's FormData only takes a Blob, so read the file from its URI.
+			const blob = await (await fetch(value.uri)).blob();
+			form.append(name, blob, value.name);
+		} else {
+			// React Native's FormData uploads `{ uri, name, type }` itself.
+			form.append(name, value as unknown as Blob);
+		}
 	}
-	form.append(field, {
-		uri: file.uri,
-		name: file.name,
-		type: file.type,
-	} as unknown as Blob);
+	// No Content-Type header: fetch sets it with the multipart boundary.
+	return request<T>(path, { method: "POST", body: form });
 }
 
 /**
