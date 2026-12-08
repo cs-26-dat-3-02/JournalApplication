@@ -1,0 +1,103 @@
+import { useMemo } from "react"
+import { Pressable, Text, type StyleProp, type ViewStyle } from "react-native"
+
+import { Patient } from "../types/organisation"
+
+import { styles } from "../../styles"
+import { H3, Dl, DlRow, DlLabel, DlDescription } from "./HTML"
+import { Card, CardHead, CardBody } from "./Card"
+
+import { t } from "../i18n/index"
+import { patientConsent } from "../screens/patients/PatientOverviewScreen"
+import { formatDate } from "../utils/format"
+import Icon from "./Icon"
+
+
+// --------------------------------------------------------------------------
+// Types
+// --------------------------------------------------------------------------
+
+export interface StamdataCardProps {
+	patient: Patient,
+	consent: patientConsent,
+	onEditPress?: () => void,
+	style?: StyleProp<ViewStyle>,
+}
+
+type Row = {
+	key: string,
+	showNoConsent: boolean,
+	label: string,
+	value: string,
+};
+
+
+// --------------------------------------------------------------------------
+// Helpers
+// --------------------------------------------------------------------------
+
+const EMPTY = "–";
+
+function orDash(value?: string | null): string {
+	const v = value?.trim();
+	return v ? v : EMPTY;
+}
+
+// --------------------------------------------------------------------------
+// Component
+// --------------------------------------------------------------------------
+
+export function MasterDataCard({ patient, consent, onEditPress, style }: StamdataCardProps) {
+
+
+	const rows = useMemo<Row[]>(
+		() => [
+			{ key: "name", showNoConsent: true, label: t("masterDataCard.name"), value: orDash(patient.firstName + " " + patient.lastName) },
+			{ key: "phone", showNoConsent: true, label: t("masterDataCard.phone"), value: orDash(patient.phone) },
+			{ key: "email", showNoConsent: false, label: t("masterDataCard.email"), value: orDash(patient.email) },
+			{ key: "address", showNoConsent: false, label: t("masterDataCard.address"), value: orDash(patient.address), },
+			{ key: "occupation", showNoConsent: false, label: t("masterDataCard.occupation"), value: orDash(patient.occupation) },
+			{ key: "birthDate", showNoConsent: false, label: t("masterDataCard.birthDate"), value: patient.dateOfBirth ? orDash(formatDate(patient.dateOfBirth)) : "" },
+		],
+		[patient],
+	);
+
+	return (
+		<Card style={style}>
+			<CardHead>
+				<H3>{consent == "Consented" ? t("masterDataCard.title") : t("masterDataCard.noConsentTitle")}</H3>
+				<Pressable
+					accessibilityRole="button"
+					accessibilityLabel={t("masterDataCard.edit")}
+					hitSlop={12}
+					onPress={onEditPress}
+					style={({ pressed }) => pressed && styles.btnSecondaryPressed}
+				>
+					<Icon name="edit" size={20} />
+				</Pressable>
+			</CardHead>
+
+			<CardBody>
+				<Dl>
+					{rows.filter(e => {
+						if (consent == "NoConsent" && e.showNoConsent)
+							return e;
+						else if (consent == "Consented")
+							return e;
+						return null;
+					}).map((row) => (
+						<DlRow key={row.key}>
+							<DlLabel>
+								<Text style={styles.dt}>{row.label}</Text>
+							</DlLabel>
+
+							<DlDescription>
+								<Text style={styles.dd}>{row.value}</Text>
+							</DlDescription>
+						</DlRow>
+					))}
+				</Dl>
+			</CardBody>
+		</Card>
+	);
+}

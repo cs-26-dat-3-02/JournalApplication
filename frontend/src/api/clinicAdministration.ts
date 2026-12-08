@@ -1,5 +1,6 @@
 import type { Id } from "../types/common";
 import type {
+	ClinicOverview,
 	ClinicData,
 	FootCarePractitioner,
 	Patient,
@@ -7,6 +8,12 @@ import type {
 	RetentionPeriod,
 	Role,
 } from "../types/organisation";
+import { get } from "./http";
+
+
+export async function getClinicOverview(clinicId: Id): Promise<ClinicOverview> {
+	return get(`/clinic/${clinicId}/overview`);
+}
 
 export async function editClinicInfo(
 	clinicId: Id,

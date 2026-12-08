@@ -34,8 +34,8 @@ public class JournalAdministration {
 	}
 
 	public JournalNote createJournalNote(Patient patient, FootCarePractitioner author) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		JournalNote note = patient.createJournalNote(author);
+		return journalNoteRepository.save(note);
 	}
 
 	/* Saved the text of one field (subjective, objective or treatment plan) in the draft. */
@@ -43,10 +43,10 @@ public class JournalAdministration {
 	public void editDraftText(JournalNote note, JournalField field, String text) {
 		note.editDraftText(field, text);
 	}
-
+	
+	@Transactional
 	public OverviewImage uploadPrimaryImage(JournalNote note, Foot foot, View view, FileReference file) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		return note.addOverviewImage(foot, view, file);
 	}
 
 	/* Write the findings' descriptions into the objective text and the treatment plan. */

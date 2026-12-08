@@ -1,0 +1,78 @@
+// Reuseable step indicator for the journal note workflow.
+// Displays completed, current and upcoming steps.
+// Allows navigation betweeen the steps through a callback
+
+import { Pressable, Text, View } from "react-native";
+import { styles } from "../../../../styles";
+
+const steps = [
+	"Gennemgå",
+	"Billeder",
+	"Annotering",
+	"Beskriv fund",
+	"Journaltekst",
+];
+interface JournalStepperProps {
+	//The currently active step.
+	currentStep: number;
+	// Called when the practitioner selects a step.
+	onStepPress?: (step: number) => void;
+}
+
+export default function JournalStepper({
+	currentStep,
+	onStepPress,
+}: JournalStepperProps) {
+	return (
+		<View style={styles.stepper}>
+			{steps.map((step, index) => {
+				const stepNumber = index + 1;
+
+				// Deermine whether the step is completed, current or upcoming
+				const isDone = stepNumber < currentStep;
+				const isCurrent = stepNumber === currentStep;
+
+				return (
+					<Pressable
+						key={step}
+						onPress={() => onStepPress?.(stepNumber)}
+						disabled={isCurrent || !onStepPress}
+						accessibilityRole="button"
+						accessibilityState={{
+							selected: isCurrent,
+							disabled: isCurrent || !onStepPress,
+						}}
+						style={[styles.step, isCurrent && styles.stepCurrent]}
+					>
+						<View
+							style={[
+								styles.stepNum,
+								isDone && styles.stepNumDone,
+								isCurrent && styles.stepNumCurrent,
+							]}
+						>
+							<Text
+								style={[
+									styles.stepNumText,
+									isDone && styles.stepNumTextDone,
+									isCurrent && styles.stepNumTextCurrent,
+								]}
+							>
+								{isDone ? "✓" : stepNumber}
+							</Text>
+						</View>
+
+						<Text
+							style={[
+								styles.stepTitle,
+								!isDone && !isCurrent && styles.stepTitleTodo,
+							]}
+						>
+							{step}
+						</Text>
+					</Pressable>
+				);
+			})}
+		</View>
+	);
+}
