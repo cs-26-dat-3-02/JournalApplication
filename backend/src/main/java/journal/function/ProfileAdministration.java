@@ -5,6 +5,7 @@ import journal.model.organisation.PersonData;
 import journal.model.organisation.Preferences;
 import journal.model.organisation.UserAccount;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ProfileAdministration {
@@ -20,9 +21,14 @@ public class ProfileAdministration {
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
-	public void changePassword(UserAccount user, String oldPassword, String newPassword) {
-		// TODO: #30 (profilindstillinger)
-		throw new UnsupportedOperationException("Not implemented");
+	@Transactional 
+	public void changePassword(UserAccount.UserData userData, String currentPassword, String newPassword) {
+		UserAccount user = accessControl.findUser(userData.getEmail(), "User not found");
+		if (!user.verifyPassword(currentPassword)) {
+			throw new IllegalArgumentException("Password is incorrect");
+		}
+		UserAccount.validatePassword(newPassword);
+		user.setPassword(newPassword);
 	}
 
 	public void setPreferences(UserAccount user, Preferences preferences) {

@@ -47,14 +47,16 @@ public class Clinic {
 	@Column(nullable = false)
 	private State state;
 
-	// TODO: map as @OneToMany(mappedBy = "clinic") once Patient/FootCarePractitioner are entities
+	// TODO: map as @OneToMany(mappedBy = "clinic") once
+	// Patient/FootCarePractitioner are entities
 	@Transient
 	private List<Patient> patients = new ArrayList<>();
 
 	@Transient
 	private List<FootCarePractitioner> employees = new ArrayList<>();
 
-	protected Clinic() {}
+	protected Clinic() {
+	}
 
 	public Clinic(String name, String address, String phone, int retentionYears) {
 		if (!RETENTION_YEARS.contains(retentionYears)) {
@@ -89,6 +91,10 @@ public class Clinic {
 
 	public int getRetentionYears() {
 		return retentionYears;
+	}
+
+	public ClinicOverview getClinicOverview() {
+		return new ClinicOverview(name, address, phone, retentionYears);
 	}
 
 	public LocalDate deletionDate(LocalDate lastActivity) {
@@ -128,7 +134,30 @@ public class Clinic {
 	}
 
 	public void setRetentionYears(int years) {
-		throw new UnsupportedOperationException("Not implemented");
+		if (!RETENTION_YEARS.contains(years)) {
+			throw new IllegalArgumentException("Retention must be one of " + RETENTION_YEARS + " years");
+		}
+		this.retentionYears = years;
+	}
+
+	/**Validating  the details of a clinic*/
+	public static void validateDetails(String name, String address, String phone) {
+		if (name == null || name.isBlank()) {
+			throw new IllegalArgumentException("Clinic name is required");
+		}
+		if (address == null || address.isBlank()) {
+			throw new IllegalArgumentException("Clinic address is required");
+		}
+		UserAccount.validatePhone(phone);
+	}
+
+	/**For updating the details of a clinic*/
+	public void update(String name, String address, String phone, int retentionYears) {
+		validateDetails(name, address, phone);
+		setRetentionYears(retentionYears);
+		this.name = name;
+		this.address = address;
+		this.phone = phone;
 	}
 
 	public List<Patient> getUpcomingDeletions() {
@@ -136,6 +165,9 @@ public class Clinic {
 	}
 
 	public void deactivate() {
-		throw new UnsupportedOperationException("Not implemented");
+		if (state == State.DEACTIVATED) {
+			throw new IllegalStateException("Clinic is already deactivated");
+		}
+		this.state = State.DEACTIVATED;
 	}
 }

@@ -91,6 +91,12 @@ export interface UserAccount {
 	lockAfterMinutes: number;
 }
 
+export interface UserData {
+	email: string;
+	role: Role;
+	address: string;
+}
+
 export type HealthCategory = "allergy" | "diagnosis" | "medication";
 
 /** One allergy, diagnosis or medication of a patient. */
@@ -103,6 +109,8 @@ export interface HealthEntry {
 	/** Shown in the patient bar, so it is seen before every consultation. */
 	important: boolean;
 }
+
+export type HealthEntryInput = Omit<HealthEntry, "id"> & { id?: Id };
 
 export type LogAction = "created" | "updated" | "consentGiven" | "exported";
 
@@ -139,6 +147,14 @@ export interface ClinicData {
 	address: string;
 	phone: string;
 	logo: FileReference | null;
+}
+
+/** Basic data on a Clinic */
+export interface ClinicOverview{
+	name: string,
+	address: string,
+	phone: string,
+	retentionPeriod: RetentionPeriod,
 }
 
 /** A user's own settings. */

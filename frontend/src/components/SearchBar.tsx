@@ -13,12 +13,12 @@ export default function SearchBar({placeholderText = "", onChangeText}: Props) {
 
 	{/*TODO: Fix the highlight to highlight the correct element*/}
 	return (
-		<View style={[styles.input, focused && styles.inputFocus]}>
-			<View style={[styles.inputIcon]}>
-				<Icon name={"magnifying_glass"} size={30} color={colors.textExtraMuted}/>
+		<View style={[styles.input, { flex: 1, justifyContent: "center" }, focused && styles.inputFocus]}>
+			<View style={styles.inputIcon}>
+				<Icon name={"magnifying_glass"} size={24} color={colors.textExtraMuted} />
 			</View>
 			<TextInput
-				style={[styles.inputWithIcon, {outlineStyle: "none", outlineWidth: 0} as any, {flex: 1}, {fontSize: 20}]}
+				style={[styles.inputWithIcon, { outlineStyle: "none", outlineWidth: 0 } as any, { flex: 1, fontSize: 20 }]}
 				onChangeText={onChangeText}
 				placeholder={placeholderText}
 				placeholderTextColor={colors.textExtraMuted}
@@ -26,6 +26,6 @@ export default function SearchBar({placeholderText = "", onChangeText}: Props) {
 				onBlur={() => setFocused(false)}
 			/>
 		</View>
-	)
+	);
 }
 

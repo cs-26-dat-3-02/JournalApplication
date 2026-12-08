@@ -34,6 +34,17 @@ public class HealthEntry {
 
 	protected HealthEntry() {}
 
+	public HealthEntry(HealthEntryData data) {
+		update(data);
+	}
+
+	public void update(HealthEntryData data) {
+		this.category = data.category();
+		this.name = data.name();
+		this.description = data.description();
+		this.important = data.important();
+	}
+
 	public Long getId() {
 		return id;
 	}

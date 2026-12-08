@@ -1,4 +1,6 @@
 appId: journal.app
 ---
 - launchApp
-- assertVisible: "Open up App.tsx.*"
+- assertVisible: "Subjektiv · samlet tekst"
+- tapOn: "Tidligere noteringer"
+- assertVisible: "Fund i denne notering"

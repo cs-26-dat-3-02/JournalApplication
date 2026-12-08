@@ -7,6 +7,7 @@ import journal.function.AccessControl;
 import journal.function.JournalAdministration;
 import journal.model.JournalField;
 import journal.model.journal.JournalNote;
+import journal.model.organisation.UserAccount;
 import journal.repository.JournalNoteRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 /** Corrections of a journal note. */
 @RestController
@@ -41,7 +43,7 @@ public class JournalNoteController {
 	@PostMapping("/corrections")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
-	public void correct(@PathVariable long noteId, @RequestBody CorrectionRequest request) {
+	public void correct(@PathVariable long noteId, @RequestBody CorrectionRequest request, @AuthenticationPrincipal UserAccount.UserData userData) {
 		if (request.text() == null) {
 			throw new IllegalArgumentException("text is required");
 		}
@@ -49,7 +51,7 @@ public class JournalNoteController {
 				find(noteId),
 				Names.parse(JournalField.class, request.field()),
 				request.text(),
-				accessControl.currentPractitioner());
+				accessControl.currentPractitioner(userData));
 	}
 
 	@GetMapping("/corrections")
