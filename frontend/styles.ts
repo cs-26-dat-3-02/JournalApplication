@@ -35,6 +35,7 @@ export const palette = {
 	grey: "#dfe0df",
 	greySoft: "#f2f2f1",
 	white: "#ffffff",
+	lightGrey: "#cccccc",
 	muted: "#6b625c",
 	placeholder: "#9a918a",
 	line: "rgba(84, 67, 58, 0.16)",
@@ -55,6 +56,7 @@ export const colors = {
 	text: palette.ink,
 	textStrong: palette.black,
 	textMuted: palette.muted,
+	textExtraMuted: palette.lightGrey,
 	textAccent: palette.orangeDeep,
 	textInverse: palette.white,
 	textWarning: palette.brown,
@@ -77,6 +79,9 @@ export const colors = {
 	borderPressed: palette.brown,
 	borderInactive: palette.grey,
 	borderWarning: palette.star,
+
+	listHeader: palette.pastel,
+	listIndexHover: palette.peach,
 } as const;
 
 /** Corner radii. `pill` makes fully rounded buttons, chips and avatars. */
@@ -142,6 +147,10 @@ export const styles = StyleSheet.create({
 	/** Modifier: grey secondary text. Combine: `[styles.text, styles.muted]`. */
 	muted: {
 		color: colors.textMuted,
+	},
+	mutedBold: {
+		color: colors.textMuted,
+		fontWeight: "600",
 	},
 	/** Modifier: 14px text, e.g. dates and metadata. */
 	small: {
@@ -1476,5 +1485,40 @@ export const styles = StyleSheet.create({
 	/** Add to `flagtoggle` in the "add new" row (`.hrow.add .flagtoggle`). */
 	hrowAddToggle: {
 		opacity: 0.5,
+	},
+	patientsListHeader: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: 12,
+		paddingVertical: 16,
+		paddingHorizontal: 24,
+		borderWidth: 0,
+		backgroundColor: colors.listHeader,
+		borderTopLeftRadius: radius.md,
+		borderTopRightRadius: radius.md,
+	},
+	patientsListIndex: {
+		flexDirection: "row",
+		alignItems: "center",
+		justifyContent: "space-between",
+		gap: 12,
+		paddingVertical: 16,
+		paddingHorizontal: 24,
+		backgroundColor: colors.surface,
+		borderColor: colors.listHeader,
+	},
+	patientsListEmpty: {
+		alignItems: "center",
+		gap: 12,
+		paddingVertical: 48,
+		paddingHorizontal: 24,
+		borderWidth: 1.5,
+		borderStyle: "dashed",
+		borderColor: colors.borderStrong,
+		borderRadius: radius.md,
+		backgroundColor: colors.surface,
+		borderTopLeftRadius: 0,
+		borderTopRightRadius: 0,
 	},
 });

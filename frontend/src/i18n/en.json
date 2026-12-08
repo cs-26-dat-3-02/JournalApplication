@@ -348,5 +348,20 @@
 	"consent.unlockButton": "Unlock",
 	"consent.unlocking": "Unlocking…",
 	"consent.unlockError": "Incorrect password. Please try again.",
-	"consent.unlockEmptyError": "Enter your password to unlock."
+	"consent.unlockEmptyError": "Enter your password to unlock.",
+
+	"general.patients": "Patients",
+	"patientsList.searchPatient": "Search patient",
+	"patientsList.sorting.latest": "Latest activity",
+	"patientsList.sorting.alphabetical": "Alphabetical",
+	"patientsList.sorting.birthday": "Date of birth",
+	"patientsList.create_patient": "Create patient",
+	"patientsList.filter.all": "All",
+	"patientsList.filter.drafts": "Active draft",
+	"patientsList.years": "Years",
+	"patientsList.active": "Active",
+	"patientsList.openJournal": "Open journal",
+	"patientsList.empty": "Could not find any patients",
+	"patientsList.loadingError": "Failed to load patient data",
+	"disclaimer.accessFCP": "All foot care practitioners in the clinic have access to all patients."
 }

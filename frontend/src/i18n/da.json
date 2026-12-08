@@ -360,5 +360,20 @@
 	"consent.unlockButton": "Lås op",
 	"consent.unlocking": "Låser op…",
 	"consent.unlockError": "Forkert adgangskode. Prøv igen.",
-	"consent.unlockEmptyError": "Indtast din adgangskode for at låse op."
+	"consent.unlockEmptyError": "Indtast din adgangskode for at låse op.",
+
+	"general.patients": "Patienter",
+	"patientsList.searchPatient": "Søg patient",
+	"patientsList.sorting.latest": "Seneste aktivitet",
+	"patientsList.sorting.alphabetical": "Alfabetisk",
+	"patientsList.sorting.birthday": "Fødselsdato",
+	"patientsList.create_patient": "Opret patient",
+	"patientsList.filter.all": "Alle",
+	"patientsList.filter.drafts": "Aktiv kladde",
+	"patientsList.years": "År",
+	"patientsList.active": "Aktive",
+	"patientsList.openJournal": "Åben journal",
+	"patientsList.empty": "Kunne ikke finde patienter",
+	"patientsList.loadingError": "Patient data indlæsning fejlede",
+	"disclaimer.accessFCP": "Alle fodplejere i klinikken har adgang til alle patienter."
 }
