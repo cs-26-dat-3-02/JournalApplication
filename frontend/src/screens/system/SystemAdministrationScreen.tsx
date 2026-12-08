@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { logOut } from "../../api/accessControl";
@@ -8,7 +8,10 @@ import AppHeader from "../../components/AppHeader";
 import Chip, { type ChipTone } from "../../components/Chip";
 import Icon from "../../components/Icon";
 import SearchBar from "../../components/SearchBar";
+import StatusMessage from "../../components/StatusMessage";
 import { t } from "../../i18n";
+import CreateClinicDialog from "./CreateClinicDialog";
+import EditClinicDialog from "./EditClinicDialog";
 import type { ClinicListItem, ClinicState } from "../../types/organisation";
 
 /** The chip color for clinic states. */
@@ -23,6 +26,11 @@ export default function SystemAdministrationScreen() {
 	const [search, setSearch] = useState("");
 	const [clinics, setClinics] = useState<ClinicListItem[]>([]);
 	const [loadError, setLoadError] = useState(false);
+	const [reload, setReload] = useState(0);
+	const [creating, setCreating] = useState(false);
+	const [editing, setEditing] = useState<ClinicListItem | null>(null);
+	const [message, setMessage] = useState<string | null>(null);
+	const hideMessage = useCallback(() => setMessage(null), []);
 
 	useEffect(() => {
 		getClinics(search)
@@ -31,7 +39,7 @@ export default function SystemAdministrationScreen() {
 				setLoadError(false);
 			})
 			.catch(() => setLoadError(true));
-	}, [search]);
+	}, [search, reload]);
 
 	return (
 		<View style={styles.screen}>
@@ -42,7 +50,7 @@ export default function SystemAdministrationScreen() {
 				lastName="Systemsen"
 				userRole="systemAdmin"
 				settingsActive
-				onHomePress={() => {}}
+	
 				onSettingsPress={() => {}}
 				onMenuSelect={(item) => {
 					if (item === "logOut") logOut().then(() => setMe(null));
@@ -73,9 +81,7 @@ export default function SystemAdministrationScreen() {
 								styles.btnSm,
 								(hovered || pressed) && styles.btnPrimaryPressed,
 							]}
-							onPress={() => {
-								// TODO: åbn "Opret klinik"-dialogen
-							}}
+							onPress={() => setCreating(true)}
 						>
 							<Icon name="plus" size={18} color={colors.textInverse} />
 							<Text
@@ -90,10 +96,12 @@ export default function SystemAdministrationScreen() {
 						</Pressable>
 					</View>
 
-					<SearchBar
+					<View style={{ paddingHorizontal: 24, paddingVertical: 16 }}>
+						<SearchBar
 						placeholderText={t("system.searchClinic")}
 						onChangeText={setSearch}
 					/>
+					</View>
 
 					<View style={styles.table}>
 						<View style={styles.tableHead}>
@@ -146,9 +154,7 @@ export default function SystemAdministrationScreen() {
 											styles.btnSm,
 											(hovered || pressed) && styles.btnGhostPressed,
 										]}
-										onPress={() => {
-											// TODO: åbn "Rediger klinik"-dialogen for denne klinik
-										}}
+										onPress={() => setEditing(clinic)}
 									>
 										<Icon name="edit" size={16} color={colors.text} />
 										<Text
@@ -175,6 +181,43 @@ export default function SystemAdministrationScreen() {
 					</View>
 				</View>
 			</ScrollView>
+			{creating && (
+				<CreateClinicDialog
+					onClose={() => setCreating(false)}
+					onCreated={() => {
+						setCreating(false);
+						setMessage("created");
+						setReload((n) => n + 1);
+					}}
+				/>
+			)}
+			{editing && (
+				<EditClinicDialog
+					clinic={editing}
+					onClose={() => setEditing(null)}
+					onSaved={() => {
+						setEditing(null);
+						setMessage("saved");
+						setReload((n) => n + 1);
+					}}
+					onDeactivated={() => {
+						setEditing(null);
+						setMessage("deactivated");
+						setReload((n) => n + 1);
+					}}
+				/>
+			)}
+			{message === "created" && (
+				<StatusMessage
+					title={t("createClinic.createdTitle")}
+					text={t("createClinic.createdText")}
+					onHide={hideMessage}
+				/>
+			)}
+			{message === "saved" && <StatusMessage title={t("editClinic.savedTitle")} onHide={hideMessage} />}
+			{message === "deactivated" && (
+				<StatusMessage title={t("editClinic.deactivatedTitle")} onHide={hideMessage} />
+			)}
 		</View>
 	);
 }

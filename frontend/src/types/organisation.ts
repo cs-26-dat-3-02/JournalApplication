@@ -71,6 +71,7 @@ export interface ClinicListItem {
 	id: Id;
 	name: string;
 	address: string;
+	phone: string | null;
 	adminName: string | null;
 	userCount: number;
 	retentionPeriod: RetentionPeriod;

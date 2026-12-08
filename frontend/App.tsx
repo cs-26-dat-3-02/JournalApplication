@@ -8,6 +8,7 @@ import JournalScreen, {
 	type JournalMode,
 } from "./src/screens/journal/JournalScreen";
 import LogInScreen from "./src/screens/login/LogInScreen";
+import { useLanguage } from "./src/i18n";
 import SystemAdministrationScreen from "./src/screens/system/SystemAdministrationScreen";
 import type { Id } from "./src/types/common";
 
@@ -74,6 +75,7 @@ export default function App() {
 /** Temporary navigation until a navigation library is added. */
 function Screens() {
 	const { me, loading, setMe } = useAuth();
+	useLanguage(); // re-renders every screen when the language changes
 	const [route, setRoute] = useState<Route>({
 		screen: "journal",
 		mode: "combined",
