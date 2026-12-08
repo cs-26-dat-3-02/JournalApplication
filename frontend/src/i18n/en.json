@@ -10,8 +10,6 @@
 	"login.passwordPlaceholder": "••••••••••••",
 	"login.forgotPassword": "Forgot password?",
 	"login.submit": "Log in →",
-	"login.newUser": "New user?",
-	"login.introVideo": "Watch the intro video (4 min)",
 	"login.emailInvalid": "Email doesn't match specifications",
 	"login.passwordInvalid": "Enter your password",
 	"login.failed": "Login failed. Incorrect email address or password.",
