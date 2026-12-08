@@ -56,20 +56,20 @@ export async function createPatient(
  * @param signature - The signature drawn on the tablet, as a PNG or JPEG.
  * @param language - The language the consent was shown in. The data export
  * is written in it too.
- * @param data - The master data from the consent form.
+ * @param data - Optional master data from the consent form.
  * @returns Nothing; the backend answers 204.
  * @throws ApiError with status 400 if the signature is not a PNG or JPEG or
- * the data is missing, or 404 if the patient does not exist.
+ * the consent payload is invalid, or 404 if the patient does not exist.
  */
 export async function registerConsent(
 	patientId: Id,
 	signature: ImageFile,
 	language: Language,
-	data: PatientData,
+	data?: PatientData,
 ): Promise<void> {
 	return postForm(`/patients/${patientId}/consentRegistration`, {
 		signature,
-		consent: JSON.stringify({ language, data }),
+		consent: JSON.stringify(data ? { language, data } : { language }),
 	});
 }
 

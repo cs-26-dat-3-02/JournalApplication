@@ -731,7 +731,7 @@ export const styles = StyleSheet.create({
 	fieldRequired: {
 		color: colors.textWarning,
 	},
-	/** Help or error text under an input. */
+	/** Help text under an input. */
 	fieldHint: {
 		fontSize: 13,
 		color: colors.textMuted,
@@ -1360,7 +1360,39 @@ export const styles = StyleSheet.create({
 		color: colors.textMuted,
 	},
 
+	// Language switcher
 
+	/** Compact row of language tabs (DA / EN / DE), e.g. on login and consent screens. */
+	lang: {
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 4,
+	},
+	/** One language option in `lang`. */
+	langItem: {
+		alignItems: "center",
+		justifyContent: "center",
+		minWidth: 44,
+		height: 36,
+		paddingHorizontal: 10,
+		borderRadius: radius.pill,
+	},
+	/** Add to `langItem` for the active language on light backgrounds. */
+	langItemOn: {
+		backgroundColor: colors.surfaceNeutral,
+	},
+	/** Text in `langItem`. */
+	langItemText: {
+		fontSize: 13,
+		fontWeight: "700",
+		color: colors.text,
+		opacity: 0.75,
+	},
+	/** Add to `langItemText` for the active language. */
+	langItemTextOn: {
+		color: colors.textStrong,
+		opacity: 1,
+	},
 	// Helpers
 
 	/** Horizontal group with an icon and a label, 6px apart (`.hlabel`). */

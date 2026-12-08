@@ -75,13 +75,13 @@ public class PatientAdministration {
 	 * @param patient the patient who consents
 	 * @param signature the signature drawn on the tablet, as a PNG or JPEG image
 	 * @param language the language the consent was shown in; the data export uses it too
-	 * @param data the master data from the consent form
-	 * @throws IllegalArgumentException if the language or data is missing, or the signature is not an image
+	 * @param data optional master data from the consent form
+	 * @throws IllegalArgumentException if the language is missing, provided data lacks person details, or the signature is not an image
 	 */
 	@Transactional
 	public void registerConsent(Patient patient, byte[] signature, Language language, PatientData data) {
-		if (language == null || data == null || data.person() == null) {
-			throw new IllegalArgumentException("A consent needs a language and the patient's data");
+		if (language == null || (data != null && data.person() == null)) {
+			throw new IllegalArgumentException("A consent needs a language and valid patient data when provided");
 		}
 		FileReference previous = patient.getConsentSignature();
 		patient.registerConsent(fileStorage.saveImage("consents", signature), language, data);

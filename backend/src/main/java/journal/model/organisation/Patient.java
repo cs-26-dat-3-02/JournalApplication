@@ -155,7 +155,9 @@ public class Patient extends Person {
 		this.consentLanguage = language;
 		this.consentDate = LocalDate.now();
 		this.state = State.ACTIVE;
-		updateMasterData(data);
+		if (data != null) {
+			updateMasterData(data);
+		}
 	}
 
 	public void updateMasterData(PatientData data) {
