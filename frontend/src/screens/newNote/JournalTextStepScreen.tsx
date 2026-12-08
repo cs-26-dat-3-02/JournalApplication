@@ -31,7 +31,7 @@ interface JournalTextStepScreenProps {
 
 // The three text. "composed" marked the ones that can be filled in from the findings.
 const fields: { field: JournalField; label: string; composed: boolean }[] = [
-	{ field: "subjective", label: "Subjektivitet", composed: false },
+	{ field: "subjective", label: "Subjektiv", composed: false },
 	{ field: "objective", label: "Objektiv", composed: true },
 	{ field: "treatmentPlan", label: "Behandlingsplan", composed: true},
 ]
