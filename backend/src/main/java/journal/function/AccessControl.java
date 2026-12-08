@@ -30,29 +30,25 @@ public class AccessControl {
 	@Transactional(readOnly = true)
 	public UserAccount logIn(LoginRequest loginRequest) {
 		UserAccount.validateEmail(loginRequest.email());
-		if (loginRequest.password() == null) throw new IllegalArgumentException("Login failed");
-		UserAccount user = userRepository
-				.findByEmail(loginRequest.email())
+		if (loginRequest.password() == null)
+			throw new IllegalArgumentException("Login failed");
+		UserAccount user = userRepository.findByEmail(loginRequest.email())
 				.orElseThrow(() -> new IllegalArgumentException("Login failed"));
-		if (user.verifyPassword(loginRequest.password())) return user;
+		if (user.verifyPassword(loginRequest.password()))
+			return user;
 		throw new IllegalArgumentException("Login failed");
 	}
 
 	@Transactional
 	public UserAccount register(RegisterRequest registerRequest, UserAccount.UserData userData) {
-		UserAccount.validateRegistration(
-				registerRequest.email(),
-				registerRequest.password(),
+		UserAccount.validateRegistration(registerRequest.email(), registerRequest.password(),
 				registerRequest.firstName(),
-				registerRequest.lastName(),
-				registerRequest.address(),
-				registerRequest.phone(),
+				registerRequest.lastName(), registerRequest.address(), registerRequest.phone(),
 				registerRequest.dateOfBirth());
 		if (registerRequest.role() == null || registerRequest.role() == UserAccount.Role.SYSTEM_ADMIN)
 			throw new IllegalArgumentException("Role not allowed");
 
-		UserAccount fetchedUser = userRepository
-				.findByEmail(userData.getEmail())
+		UserAccount fetchedUser = userRepository.findByEmail(userData.getEmail())
 				.orElseThrow(() -> new IllegalArgumentException("User credentials are incorrect"));
 		UserAccount newUser = new UserAccount(
 				fetchedUser.getClinicId(),
@@ -73,8 +69,7 @@ public class AccessControl {
 
 	@Transactional
 	public void changePassword(UserAccount.UserData userData, String oldPassword, String newPassword) {
-		UserAccount user = userRepository
-				.findByEmail(userData.getEmail())
+		UserAccount user = userRepository.findByEmail(userData.getEmail())
 				.orElseThrow(() -> new IllegalArgumentException("User not found"));
 		if (oldPassword == null || !user.verifyPassword(oldPassword))
 			throw new IllegalArgumentException("Current password is incorrect");
