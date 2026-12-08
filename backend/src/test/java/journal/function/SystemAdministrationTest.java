@@ -47,7 +47,13 @@ class SystemAdministrationTest {
 		aarhus = clinicRepository.save(new Clinic("Fodklinikken Aarhus", "Strøget 1, 8000 Aarhus C", "12345678", 5));
 		odense = clinicRepository.save(new Clinic("Fodpleje Odense", "Vestergade 2, 5000 Odense C", "87654321", 7));
 
-		addUser(aarhus, UserAccount.Role.CLINIC_ADMIN, UserAccount.State.ACTIVE, "admin@aarhus.dk", "Søren", "Kierkegaard");
+		addUser(
+				aarhus,
+				UserAccount.Role.CLINIC_ADMIN,
+				UserAccount.State.ACTIVE,
+				"admin@aarhus.dk",
+				"Søren",
+				"Kierkegaard");
 		addUser(aarhus, UserAccount.Role.FCP, UserAccount.State.ACTIVE, "anna@aarhus.dk", "Anna", "Hansen");
 		addUser(aarhus, UserAccount.Role.FCP, UserAccount.State.INACTIVE, "gammel@aarhus.dk", "Gamle", "Medarbejder");
 
@@ -57,7 +63,12 @@ class SystemAdministrationTest {
 
 	/** Saves a user in `clinic`. Only the fields the tests look at vary. */
 	private void addUser(
-			Clinic clinic, UserAccount.Role role, UserAccount.State state, String email, String firstName, String lastName) {
+			Clinic clinic,
+			UserAccount.Role role,
+			UserAccount.State state,
+			String email,
+			String firstName,
+			String lastName) {
 		userRepository.save(new UserAccount(
 				clinic.getId(),
 				role,
