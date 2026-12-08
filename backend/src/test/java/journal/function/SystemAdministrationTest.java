@@ -1,12 +1,14 @@
 package journal.function;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import java.util.List;
 import journal.TestcontainersConfiguration;
 import journal.model.organisation.Clinic;
+import journal.model.organisation.ClinicData;
 import journal.model.organisation.ClinicListItem;
 import journal.model.organisation.UserAccount;
 import journal.repository.ClinicRepository;
@@ -136,5 +138,94 @@ class SystemAdministrationTest {
 		List<ClinicListItem> rows = systemAdministration.getClinics("   ");
 
 		assertThat(rows).extracting(ClinicListItem::name).contains("Fodklinikken Aarhus", "Fodpleje Odense");
+	}
+
+	// ---------------------------------------------------------------------------
+	// Creating a clinic
+	// ---------------------------------------------------------------------------
+
+	/** Creates "Fodklinikken Nord" with `email` and `password` for its administrator. */
+	private Clinic createNord(String email, String password) {
+		return systemAdministration.createClinic(
+				new ClinicData("Fodklinikken Nord", "Nørregade 3, 9000 Aalborg", "98 12 34 56", null),
+				10,
+				"Karen",
+				"Blixen",
+				email,
+				password);
+	}
+
+	/**
+	 * Purpose: A new clinic is saved with its own details, starts in setup, and gets its first
+	 * administrator, who can log in with the password the system administrator chose.
+	 */
+	@Test
+	void createsClinicWithAdministrator() {
+		Clinic clinic = createNord("karen@nord.dk", "Hemmelig1!");
+		em.flush();
+		em.clear();
+
+		Clinic saved = clinicRepository.findById(clinic.getId()).orElseThrow();
+		assertThat(saved.getName()).isEqualTo("Fodklinikken Nord");
+		assertThat(saved.getAddress()).isEqualTo("Nørregade 3, 9000 Aalborg");
+		assertThat(saved.getPhone()).isEqualTo("98 12 34 56");
+		assertThat(saved.getRetentionYears()).isEqualTo(10);
+		assertThat(saved.getState()).isEqualTo(Clinic.State.SETUP);
+
+		UserAccount admin = userRepository.findByEmail("karen@nord.dk").orElseThrow();
+		assertThat(admin.getClinicId()).isEqualTo(clinic.getId());
+		assertThat(admin.getRole()).isEqualTo(UserAccount.Role.CLINIC_ADMIN);
+		assertThat(admin.verifyPassword("Hemmelig1!")).isTrue();
+	}
+
+	/** Purpose: The new clinic shows up in the list with its administrator and one user. */
+	@Test
+	void createdClinicIsListed() {
+		createNord("karen@nord.dk", "Hemmelig1!");
+
+		ClinicListItem row = rowFor(systemAdministration.getClinics("nord"), "Fodklinikken Nord");
+
+		assertThat(row.adminName()).isEqualTo("Karen Blixen");
+		assertThat(row.userCount()).isEqualTo(1);
+	}
+
+	/**
+	 * Purpose: An e-mail that already belongs to a user is refused, and no clinic is created, so the
+	 * system administrator can try again with another address.
+	 */
+	@Test
+	void takenEmailIsRefused() {
+		assertThatThrownBy(() -> createNord("admin@aarhus.dk", "Hemmelig1!"))
+				.isInstanceOf(IllegalStateException.class);
+
+		assertThat(clinicRepository.findByNameContainingIgnoreCase("Fodklinikken Nord")).isEmpty();
+	}
+
+	/** Purpose: A weak password is refused before anything is saved. */
+	@Test
+	void weakPasswordIsRefused() {
+		assertThatThrownBy(() -> createNord("karen@nord.dk", "kort"))
+				.isInstanceOf(IllegalArgumentException.class);
+
+		assertThat(clinicRepository.findByNameContainingIgnoreCase("Fodklinikken Nord")).isEmpty();
+		assertThat(userRepository.existsByEmail("karen@nord.dk")).isFalse();
+	}
+
+	/** Purpose: A clinic without an address is refused. */
+	@Test
+	void missingAddressIsRefused() {
+		assertThatThrownBy(() -> systemAdministration.createClinic(
+						new ClinicData("Uden adresse", "", null, null), 5, "Karen", "Blixen", "karen@nord.dk", "Hemmelig1!"))
+				.isInstanceOf(IllegalArgumentException.class);
+	}
+
+	/** Purpose: A retention period other than 5, 7 or 10 years is refused, and no administrator is created. */
+	@Test
+	void invalidRetentionIsRefused() {
+		assertThatThrownBy(() -> systemAdministration.createClinic(
+						new ClinicData("Forkert", "Vej 1", null, null), 6, "Karen", "Blixen", "karen@nord.dk", "Hemmelig1!"))
+				.isInstanceOf(IllegalArgumentException.class);
+
+		assertThat(userRepository.existsByEmail("karen@nord.dk")).isFalse();
 	}
 }

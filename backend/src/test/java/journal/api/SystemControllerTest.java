@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.List;
 import journal.TestcontainersConfiguration;
 import journal.api.json.ClinicListItemJson;
+import journal.api.json.CreateClinicRequest;
 import journal.model.organisation.Clinic;
 import journal.model.organisation.UserAccount;
 import journal.repository.ClinicRepository;
@@ -89,5 +90,27 @@ class SystemControllerTest {
 	@Test
 	void notLoggedInIsRefused() {
 		assertThatThrownBy(() -> controller.list(null)).isInstanceOf(AuthenticationException.class);
+	}
+
+	/** The request the "Opret klinik" dialog sends. */
+	private static final CreateClinicRequest NEW_CLINIC = new CreateClinicRequest(
+			"Fodklinikken Syd", "Søndergade 4, 6000 Kolding", null, 5, "Hans", "Hansen", "hans@syd.dk", "Hemmelig1!");
+
+	/** Purpose: A system administrator can create a clinic, which then shows up in the list. */
+	@Test
+	void systemAdminCreatesClinic() {
+		logInAs(UserAccount.Role.SYSTEM_ADMIN);
+
+		controller.create(NEW_CLINIC);
+
+		assertThat(controller.list("syd")).extracting(ClinicListItemJson::adminName).containsExactly("Hans Hansen");
+	}
+
+	/** Purpose: A clinic administrator cannot create clinics. */
+	@Test
+	void clinicAdminCannotCreateClinic() {
+		logInAs(UserAccount.Role.CLINIC_ADMIN);
+
+		assertThatThrownBy(() -> controller.create(NEW_CLINIC)).isInstanceOf(AccessDeniedException.class);
 	}
 }

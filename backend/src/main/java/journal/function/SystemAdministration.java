@@ -58,9 +58,49 @@ public class SystemAdministration {
 				clinic.getState());
 	}
 
-	public Clinic createClinic(ClinicData data, int retentionYears, String adminName, String adminEmail) {
-		// TODO: #31 (systemadministratorindstillinger)
-		throw new UnsupportedOperationException("Not implemented");
+	/**
+	 * Creates a clinic together with its first clinic administrator, who logs in with the e-mail and
+	 * password given here. Everything is checked before anything is saved, and both are saved in one
+	 * transaction, so a clinic is never left without an administrator.
+	 */
+	@Transactional
+	public Clinic createClinic(
+			ClinicData data,
+			int retentionYears,
+			String adminFirstName,
+			String adminLastName,
+			String adminEmail,
+			String adminPassword) {
+
+		// Validating the data
+		Clinic.validateDetails(data.name(), data.address(), data.phone());
+		UserAccount.validateName(adminFirstName, "First name");
+		UserAccount.validateName(adminLastName, "Last name");
+		UserAccount.validateEmail(adminEmail);
+		UserAccount.validatePassword(adminPassword);
+		if (userRepository.existsByEmail(adminEmail)) {
+			throw new IllegalStateException("Email address already in use");
+		}
+
+		// Saves the clinic
+		Clinic clinic = clinicRepository.save(new Clinic(data.name(), data.address(), data.phone(), retentionYears));
+
+		// Creates the admin account
+		userRepository.save(new UserAccount(
+				clinic.getId(),
+				UserAccount.Role.CLINIC_ADMIN,
+				UserAccount.State.ACTIVE,
+				adminEmail,
+				UserAccount.hashPassword(adminPassword),
+				adminFirstName,
+				adminLastName,
+				null,
+				null,
+				null,
+				15,
+				UserAccount.EmploymentState.EMPLOYED));
+
+		return clinic;
 	}
 
 	public void editClinic(Clinic clinic, ClinicData data) {
