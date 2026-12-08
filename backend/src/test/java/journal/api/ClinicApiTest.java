@@ -10,6 +10,7 @@ import jakarta.persistence.EntityManager;
 import journal.TestcontainersConfiguration;
 import journal.model.organisation.Patient;
 import journal.repository.PatientRepository;
+import journal.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,6 +40,9 @@ class ClinicApiTest {
 	private PatientRepository patients;
 
 	@Autowired
+	private UserRepository users;
+
+	@Autowired
 	private EntityManager em;
 
 	// ---------------------------------------------------------------------------
@@ -48,6 +52,7 @@ class ClinicApiTest {
 	/** Sends the request "Opret patient" sends. */
 	private ResultActions createPatient(long clinicId, String json) throws Exception {
 		return mvc.perform(post("/api/clinics/" + clinicId + "/patients")
+				.session(TestSessions.clinicAdmin(users))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(json));
 	}

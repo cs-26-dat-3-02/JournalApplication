@@ -192,6 +192,8 @@ public class PatientController {
 	}
 
 	@PostMapping("/deletion")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Transactional
 	public void deletePatient(@PathVariable long patientId, @RequestParam boolean requestedByPatient) {
 		var patient = find(patientId);
 		patientAdministration.deletePatient(patient, requestedByPatient);

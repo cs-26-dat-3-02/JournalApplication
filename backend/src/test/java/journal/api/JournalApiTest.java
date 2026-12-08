@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import journal.TestcontainersConfiguration;
+import journal.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,9 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Calls the API through MockMvc against the dev seed (db/dev/R__dev_seed.sql) in a real Postgres.
- * The dev profile opens the API and acts as user 1, Bruger Brugersen. Each test is rolled back, so
- * every test starts from the seed: patient 1 with approved notes 1–3, draft note 4 and four
- * findings, of which finding 3 is resolved.
+ * Each test authenticates as user 1, Bruger Brugersen, and is rolled back, so every test starts
+ * from the seed: patient 1 with approved notes 1–3, draft note 4 and four findings, of which
+ * finding 3 is resolved.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -36,9 +37,16 @@ class JournalApiTest {
 	@Autowired
 	private MockMvc mvc;
 
+	@Autowired
+	private UserRepository users;
+
 	// ---------------------------------------------------------------------------
 	// Helpers
 	// ---------------------------------------------------------------------------
+
+	private ResultActions getAuthenticated(String path) throws Exception {
+		return mvc.perform(get(path).session(TestSessions.clinicAdmin(users)));
+	}
 
 	/**
 	 * Sends the request the frontend sends when a practitioner corrects an approved note: a POST to
@@ -52,6 +60,7 @@ class JournalApiTest {
 	 */
 	private ResultActions postCorrection(long noteId, String field, String text) throws Exception {
 		return mvc.perform(post("/api/journal-notes/" + noteId + "/corrections")
+				.session(TestSessions.clinicAdmin(users))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"field\": \"" + field + "\", \"text\": \"" + text + "\"}"));
 	}
@@ -74,7 +83,7 @@ class JournalApiTest {
 	 */
 	@Test
 	void overviewContainsImportantEntriesActiveFindingsAndHistory() throws Exception {
-		mvc.perform(get("/api/patients/1/overview"))
+		getAuthenticated("/api/patients/1/overview")
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.patient.firstName").value("Test"))
 				.andExpect(jsonPath("$.patient.dateOfBirth").value("1937-10-20"))
@@ -95,7 +104,7 @@ class JournalApiTest {
 	 */
 	@Test
 	void combinedJournalHasApprovedNotesOldestFirst() throws Exception {
-		mvc.perform(get("/api/patients/1/combined-journal?field=subjective&period=all"))
+		getAuthenticated("/api/patients/1/combined-journal?field=subjective&period=all")
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[*].id").value(contains(1, 2, 3)));
 	}
@@ -112,14 +121,14 @@ class JournalApiTest {
 	void correctionKeepsThePreviousText() throws Exception {
 		postCorrection(3, "subjective", "Ny tekst.").andExpect(status().isNoContent());
 
-		mvc.perform(get("/api/journal-notes/3/corrections"))
+		getAuthenticated("/api/journal-notes/3/corrections")
 				.andExpect(jsonPath("$", hasSize(1)))
 				.andExpect(jsonPath("$[0].field").value("subjective"))
 				.andExpect(jsonPath("$[0].previousText")
 						.value("Højre storetå generer kun lidt i lukkede sko. Har fået en øm plet på ydersiden af højre"
 								+ " lilletå efter at have gået i nye sko."))
 				.andExpect(jsonPath("$[0].madeBy.lastName").value("Brugersen"));
-		mvc.perform(get("/api/patients/1/journal-notes"))
+		getAuthenticated("/api/patients/1/journal-notes")
 				.andExpect(jsonPath("$[1].subjective").value("Ny tekst."));
 	}
 
@@ -159,7 +168,7 @@ class JournalApiTest {
 	 */
 	@Test
 	void findingHistoryIsNewestFirstWithCloseUps() throws Exception {
-		mvc.perform(get("/api/findings/1/registrations"))
+		getAuthenticated("/api/findings/1/registrations")
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$[*].id").value(contains(301, 201, 101)))
 				.andExpect(jsonPath("$[0].finding.firstRegistered").value("2026-08-02"))
@@ -177,10 +186,10 @@ class JournalApiTest {
 	 */
 	@Test
 	void servesStoredFiles() throws Exception {
-		mvc.perform(get("/api/files/closeups/301-1.jpg"))
+		getAuthenticated("/api/files/closeups/301-1.jpg")
 				.andExpect(status().isOk())
 				.andExpect(content().contentType(MediaType.IMAGE_JPEG));
-		mvc.perform(get("/api/files/closeups/missing.jpg")).andExpect(status().isNotFound());
+		getAuthenticated("/api/files/closeups/missing.jpg").andExpect(status().isNotFound());
 	}
 
 	/**
@@ -191,6 +200,6 @@ class JournalApiTest {
 	 */
 	@Test
 	void unknownPatientIsNotFound() throws Exception {
-		mvc.perform(get("/api/patients/999/overview")).andExpect(status().isNotFound());
+		getAuthenticated("/api/patients/999/overview").andExpect(status().isNotFound());
 	}
 }

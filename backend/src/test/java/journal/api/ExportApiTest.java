@@ -14,6 +14,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import journal.TestImages;
 import journal.TestcontainersConfiguration;
+import journal.repository.UserRepository;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -45,6 +46,9 @@ class ExportApiTest {
 	@Autowired
 	private MockMvc mvc;
 
+	@Autowired
+	private UserRepository users;
+
 	// ---------------------------------------------------------------------------
 	// Helpers
 	// ---------------------------------------------------------------------------
@@ -56,12 +60,14 @@ class ExportApiTest {
 				""";
 		mvc.perform(multipart("/api/patients/1/consentRegistration")
 						.file(new MockMultipartFile("signature", "signature.png", "image/png", TestImages.png()))
-						.param("consent", consent))
+						.param("consent", consent)
+						.session(TestSessions.clinicAdmin(users)))
 				.andExpect(status().isNoContent());
 	}
 
 	private ResultActions export(String json) throws Exception {
 		return mvc.perform(post("/api/patients/1/personalData")
+				.session(TestSessions.clinicAdmin(users))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(json));
 	}

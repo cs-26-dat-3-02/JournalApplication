@@ -9,6 +9,7 @@ import java.util.List;
 import journal.TestcontainersConfiguration;
 import journal.model.organisation.HealthEntry;
 import journal.repository.PatientRepository;
+import journal.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,6 +40,9 @@ class PatientApiTest {
 	private PatientRepository patients;
 
 	@Autowired
+	private UserRepository users;
+
+	@Autowired
 	private EntityManager em;
 
 	// ---------------------------------------------------------------------------
@@ -48,6 +52,7 @@ class PatientApiTest {
 	/** Sends the request the edit screen sends when health data is saved. */
 	private ResultActions postHealth(long patientId, String json) throws Exception {
 		return mvc.perform(post("/api/patients/" + patientId + "/health")
+				.session(TestSessions.clinicAdmin(users))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(json));
 	}
