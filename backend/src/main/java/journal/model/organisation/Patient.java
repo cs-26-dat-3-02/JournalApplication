@@ -16,7 +16,11 @@ import jakarta.persistence.Transient;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import journal.model.FileReference;
 import journal.model.JournalField;
@@ -176,11 +180,30 @@ public class Patient extends Person {
 		// TODO: #28 (patient-rediger)
 	}
 
-	public void updateHealthData(List<HealthEntry> entries) {
+	/**
+	 * Makes the health data match {@code entries}: entries with an id are updated, entries without
+	 * one are added, and entries left out are removed. The list is changed in place because
+	 * {@code orphanRemoval} does not allow replacing it; removed entries are deleted by Hibernate.
+	 *
+	 * @throws IllegalArgumentException if an id is not one of this patient's entries, or appears twice
+	 */
+	public void updateHealthData(List<HealthEntryData> entries) {
+		Map<Long, HealthEntryData> kept = new HashMap<>();
+		for (HealthEntryData data : entries) {
+			if (data.id() != null && kept.put(data.id(), data) != null) {
+				throw new IllegalArgumentException("Health entry " + data.id() + " appears twice");
+			}
+		}
+		Set<Long> existing = healthEntries.stream().map(HealthEntry::getId).collect(Collectors.toSet());
+		for (Long id : kept.keySet()) {
+			if (!existing.contains(id)) {
+				throw new IllegalArgumentException("Health entry " + id + " does not belong to the patient");
+			}
+		}
 
-		this.healthEntries = entries != null ? entries : healthEntries;
-
-		// TODO: #28 (patient-rediger)
+		healthEntries.removeIf(e -> !kept.containsKey(e.getId()));
+		healthEntries.forEach(e -> e.update(kept.get(e.getId())));
+		entries.stream().filter(d -> d.id() == null).map(HealthEntry::new).forEach(healthEntries::add);
 	}
 
 	/**

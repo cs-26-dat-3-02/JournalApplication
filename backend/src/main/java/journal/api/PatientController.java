@@ -1,6 +1,5 @@
 package journal.api;
 
-import java.util.Arrays;
 import java.util.List;
 import journal.api.json.JournalNoteJson;
 import journal.api.json.Names;
@@ -14,6 +13,7 @@ import journal.model.JournalField;
 import journal.model.Language;
 import journal.model.journal.JournalPeriod;
 import journal.model.organisation.HealthEntry;
+import journal.model.organisation.HealthEntryData;
 import journal.model.organisation.Patient;
 import journal.model.organisation.PatientData;
 import journal.repository.PatientRepository;
@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -45,6 +46,15 @@ public class PatientController {
 	}
 
 	private record CreatePatientRequest(long clinicId, String name, String phone, String description) {
+	}
+
+	/** A health entry from the frontend; {@code id} is left out for a new entry. */
+	public record HealthEntryRequest(Long id, String category, String name, String description, boolean important) {
+
+		HealthEntryData toData() {
+			return new HealthEntryData(
+					id, Names.parse(HealthEntry.Category.class, category), name, description, important);
+		}
 	}
 
 	private final PatientRepository patients;
@@ -113,17 +123,13 @@ public class PatientController {
 		return;
 	}
 
+	/** Replaces the patient's health data with {@code body}; entries left out are deleted. */
 	@PostMapping("/health")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
-	public void updateHealthData(@PathVariable long patientId, @RequestBody HealthEntry[] body) {
-		var patient = find(patientId);
-
-		// waiting for pr #56
-		if (body.length > 0) {
-			patient.updateHealthData(Arrays.asList(body));
-
-			patients.save(patient);
-		}
+	public void updateHealthData(@PathVariable long patientId, @RequestBody List<HealthEntryRequest> body) {
+		patientAdministration.updatePatientHealthData(
+				find(patientId), body.stream().map(HealthEntryRequest::toData).toList());
 	}
 
 	@PostMapping("/master")
