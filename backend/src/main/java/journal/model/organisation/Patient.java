@@ -91,28 +91,10 @@ public class Patient extends Person {
 	@OneToMany(mappedBy = "patient")
 	private List<JournalNote> journalNotes = new ArrayList<>();
 
-	// Purpose: copy
-	public Patient(Patient patient) {
-		super(patient);
-		this.clinic = patient.clinic;
-		this.state = patient.state;
-		this.createdDate = patient.createdDate;
-		this.shortDescription = patient.shortDescription.trim();
-		this.occupation = patient.occupation.trim();
-		this.naturalRemedies = patient.naturalRemedies.trim();
-		this.other = patient.other.trim();
-		this.consentDate = patient.consentDate;
-		this.consentSignature = patient.consentSignature;
-		this.consentLanguage = patient.consentLanguage;
-		this.healthEntries = patient.healthEntries;
-		this.log = patient.log;
-		this.journalNotes = patient.journalNotes;
-	}
-
 	public Patient(Clinic clinic, String firstName, String lastName, String phone, String description) {
 		super(firstName, lastName, phone);
 		this.clinic = clinic;
-		this.shortDescription = description.trim();
+		this.shortDescription = description != null ? description.trim() : null;
 		this.state = State.PENDING;
 		this.createdDate = LocalDate.now();
 	}

@@ -105,3 +105,18 @@ test("shows a registration's close-ups", async ({ page }) => {
 	await page.getByRole("button", { name: "Luk" }).click();
 	await expect(page.getByText(/^Taget /)).toHaveCount(0);
 });
+
+/**
+ * Purpose: The session cookie keeps the practitioner logged in, so reloading
+ * the app does not send them back to the login screen.
+ *
+ * After logging in and reloading, the app asks `/user/me` who is logged in and
+ * must open the combined journal again without showing the login form.
+ */
+test("stays logged in after a reload", async ({ page }) => {
+	await logIn(page);
+	await expect(page.getByText("Subjektiv · samlet tekst")).toBeVisible();
+	await page.reload();
+	await expect(page.getByText("Subjektiv · samlet tekst")).toBeVisible();
+	await expect(page.getByText("Log ind →")).toHaveCount(0);
+});

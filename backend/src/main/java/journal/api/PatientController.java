@@ -179,19 +179,17 @@ public class PatientController {
 	}
 
 	@PostMapping("/master")
+	@Transactional
 	public void updateMasterData(@PathVariable long patientId, @RequestBody PatientData body) {
 		var patient = find(patientId);
 
-		patient.updateMasterData(body);
-
-		patients.save(patient);
+		patientAdministration.updateMasterData(patient, body);
 	}
 
 	@PostMapping("/deletion")
 	public void deletePatient(@PathVariable long patientId, @RequestParam boolean requestedByPatient) {
 		var patient = find(patientId);
-
-		patients.delete(patient);
+		patientAdministration.deletePatient(patient, requestedByPatient);
 	}
 
 	/**

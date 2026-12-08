@@ -28,18 +28,6 @@ public abstract class Person {
 	@Column(name = "date_of_birth")
 	private LocalDate dateOfBirth;
 
-	// Purpose: copy
-	public Person(Person person) {
-		this.id = person.id;
-		this.firstName = person.firstName;
-		this.lastName = person.lastName;
-
-		this.phone = person.phone;
-		this.email = person.email;
-		this.address = person.address;
-		this.dateOfBirth = person.dateOfBirth;
-	}
-
 	public Person(String firstName, String lastName, String phone) {
 		this.firstName = firstName;
 		this.lastName = lastName;

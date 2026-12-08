@@ -94,7 +94,7 @@ export interface UserAccount {
 export interface UserData {
 	email: string;
 	role: Role;
-	orgAddress: string;
+	address: string;
 }
 
 export type HealthCategory = "allergy" | "diagnosis" | "medication";

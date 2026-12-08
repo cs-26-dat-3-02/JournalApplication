@@ -90,15 +90,20 @@ public class PatientAdministration {
 		}
 	}
 
+	@Transactional
 	public void updateMasterData(Patient patient, PatientData data) {
-		if (Sanitize.sanitizePatientData(data))
+		if (!Sanitize.sanitizePatientData(data))
 			throw new IllegalArgumentException("PatientData does not comply with sanitization");
 
-		var trimmedData = new PatientData(data.person(), data.occupation().trim(), data.naturalRemedies().trim(),
-				data.other().trim());
-		var updatedPatient = new Patient(patient);
-		updatedPatient.updateMasterData(trimmedData);
-		patientRepository.save(updatedPatient);
+		var trimmedData = new PatientData(data.person(),
+				data.occupation() != null ? data.occupation().trim() : null,
+				data.naturalRemedies() != null ? data.naturalRemedies().trim() : null,
+				data.other() != null ? data.other().trim() : null);
+
+		patient.updateMasterData(trimmedData);
+
+		// Hibernate makes sure that the entry in the database gets updated
+
 		return;
 	}
 

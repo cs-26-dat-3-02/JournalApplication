@@ -45,7 +45,7 @@ export interface HealthDataCardProps {
 }
 
 export interface HealthEntryEx {
-	id: Id,
+	id?: Id,
 	category: HealthCategoryEX,
 	name: string,
 	description: string,
@@ -109,7 +109,6 @@ export function HealthDataCard({
 				if (cfg.category === "natural") {
 					entries = patient.naturalRemedies
 						? [{
-							id: -1,
 							category: cfg.category,
 							name: patient.naturalRemedies,
 							description: "",
@@ -119,7 +118,6 @@ export function HealthDataCard({
 				} else if (cfg.category === "other") {
 					entries = patient.other
 						? [{
-							id: -1,
 							category: cfg.category,
 							name: patient.other,
 							description: "",

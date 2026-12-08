@@ -18,7 +18,7 @@ import { t } from "../../i18n"
 import { H1, H3 } from "../../components/HTML"
 import { Card, CardBody, CardHead } from "../../components/Card"
 import { Language } from "../../types/common"
-import { CATEGORIES, toIsoDate, Draft, MasterForm, Field, HealthRow, Input} from "./LocalHelpers"
+import { CATEGORIES, toIsoDate, Draft, Drafts, MasterForm, Field, HealthRow, Input} from "./LocalHelpers"
 import { validateAddress, validateBigtext, validateDate, validateEmail, validateName, validatePhone } from "../../utils/validation"
 import Icon from "../../components/Icon"
 import AppHeader from "../../components/AppHeader"
@@ -45,11 +45,6 @@ interface CreatePatientScreenProps {
 	onClose?: () => void,
 }
 
-
-type DraftType = Omit<Draft, "id">;
-
-type Drafts = Record<HealthCategory, DraftType[]>
-
 const LANGUAGES: { code: Language, label: string }[] = [
 	{ code: "da", label: "Dansk" },
 	{ code: "en", label: "English" },
@@ -75,9 +70,9 @@ const EMPTY_FORM: MasterForm = {
 const isValidBirthDate = (input: string) => input.trim() === "" || /^\d{4}-\d{2}-\d{2}$/.test(toIsoDate(input))
 
 let nextKey = 0
-const blank = (): DraftType => ({ key: `new-${nextKey++}`, name: "", description: "", important: false })
+const blank = (): Draft => ({ key: `new-${nextKey++}`, name: "", description: "", important: false })
 
-const isBlank = (d: DraftType) => d.name === "" && d.description === ""
+const isBlank = (d: Draft) => d.name === "" && d.description === ""
 
 const emptyDrafts = (): Drafts => ({ allergy: [blank()], diagnosis: [blank()], medication: [blank()] })
 
@@ -175,7 +170,7 @@ export default function CreatePatientScreen({ clinicId, onClose }: CreatePatient
 		<View style={styles.screen}>
 
 			{/* TODO: insert app header*/}
-			<AppHeader clinicName="PlaceHodler" firstName="So" lastName="Young" role="fcp"
+			<AppHeader clinicName="PlaceHodler" firstName="So" lastName="Young" userRole="fcp"
 			onHomePress={()=>{/* Navigate to Home */}}
 			onSettingsPress={()=>{/* Navigate to Settings */}}
 			onMenuSelect={(e)=>{/* Navigate to 'e'' */}}/>

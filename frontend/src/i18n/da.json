@@ -279,6 +279,14 @@
 	"journalHistory.approved": "Godkendt",
 	"journalHistory.draft": "Kladde",
 
+	"lock.title": "Skærm låst",
+	"lock.subtitle": "Indtast din adgangskode for at låse op.",
+	"lock.passwordLabel": "Adgangskode",
+	"lock.passwordPlaceholder": "Indtast adgangskode",
+	"lock.unlock": "Lås op",
+	"lock.unlocking": "Låser op…",
+	"lock.wrongPassword": "Forkert adgangskode",
+
 	"export.title": "Persondata for {name}",
 	"export.created": "Udtrukket",
 	"export.masterData": "Stamdata",
