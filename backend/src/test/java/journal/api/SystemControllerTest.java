@@ -62,13 +62,14 @@ class SystemControllerTest {
 	 */
 	@Test
 	void systemAdminGetsTheList() {
-		clinicRepository.save(new Clinic("Fodklinikken Testby", "Testvej 1, 9000 Aalborg", null, 7));
+		clinicRepository.save(new Clinic("Fodklinikken Testby", "Testvej 1, 9000 Aalborg", "98 11 22 33", 7));
 		logInAs(UserAccount.Role.SYSTEM_ADMIN);
 
 		List<ClinicListItemJson> rows = controller.list("testby");
 
 		assertThat(rows).hasSize(1);
 		assertThat(rows.get(0).name()).isEqualTo("Fodklinikken Testby");
+		assertThat(rows.get(0).phone()).isEqualTo("98 11 22 33");
 		assertThat(rows.get(0).retentionPeriod()).isEqualTo(7);
 		assertThat(rows.get(0).state()).isEqualTo("setup");
 	}

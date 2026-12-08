@@ -52,6 +52,7 @@ public class SystemAdministration {
 				clinic.getId(),
 				clinic.getName(),
 				clinic.getAddress(),
+				clinic.getPhone(),
 				adminName,
 				userCount,
 				clinic.getRetentionYears(),
@@ -75,7 +76,7 @@ public class SystemAdministration {
 		UserAccount.validateName(adminLastName, "Last name");
 		UserAccount.validateEmail(adminEmail);
 		UserAccount.validatePassword(adminPassword);
-		if (userRepository.existsByEmail(adminEmail)) {
+		if (userRepository.existsByEmailIgnoreCase(adminEmail)) {
 			throw new IllegalStateException("Email address already in use");
 		}
 

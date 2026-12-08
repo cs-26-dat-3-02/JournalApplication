@@ -8,9 +8,9 @@ public interface UserRepository extends JpaRepository<UserAccount, Long> {
 	Optional<UserAccount> findByEmail(String email);
 
 	Optional<UserAccount> findFirstByClinicIdAndRoleOrderByIdAsc(
-			Long clinicId, UserAccount.Role role); // The number of active users in a clinic.
+			Long clinicId, UserAccount.Role role); // The clinic's first admin.
 
-	long countByClinicIdAndState(Long clinicId, UserAccount.State state); // The clinics first admin.
+	long countByClinicIdAndState(Long clinicId, UserAccount.State state); // The number of active users in a clinic.
 
-	boolean existsByEmail(String email); // Checks if email is taken when creating a new clinic.
+	boolean existsByEmailIgnoreCase(String email); // Checks if email is taken when creating a new clinic.
 }

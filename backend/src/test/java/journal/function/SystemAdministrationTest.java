@@ -109,6 +109,7 @@ class SystemAdministrationTest {
 		// there instead of counting every row.
 		assertThat(rows).extracting(ClinicListItem::name).contains("Fodklinikken Aarhus", "Fodpleje Odense");
 		ClinicListItem row = rowFor(rows, "Fodklinikken Aarhus");
+		assertThat(row.phone()).isEqualTo("12345678");
 		assertThat(row.adminName()).isEqualTo("Søren Kierkegaard");
 		assertThat(row.userCount()).isEqualTo(2);
 		assertThat(row.retentionYears()).isEqualTo(5);
@@ -201,6 +202,15 @@ class SystemAdministrationTest {
 				.isEmpty();
 	}
 
+	/** Purpose: E-mail uniqueness ignores upper and lower case, matching the database index. */
+	@Test
+	void takenEmailIsRefusedIgnoringCase() {
+		assertThatThrownBy(() -> createNord("Admin@Aarhus.dk", "Hemmelig1!")).isInstanceOf(IllegalStateException.class);
+
+		assertThat(clinicRepository.findByNameContainingIgnoreCase("Fodklinikken Nord"))
+				.isEmpty();
+	}
+
 	/** Purpose: A weak password is refused before anything is saved. */
 	@Test
 	void weakPasswordIsRefused() {
@@ -208,7 +218,7 @@ class SystemAdministrationTest {
 
 		assertThat(clinicRepository.findByNameContainingIgnoreCase("Fodklinikken Nord"))
 				.isEmpty();
-		assertThat(userRepository.existsByEmail("karen@nord.dk")).isFalse();
+		assertThat(userRepository.existsByEmailIgnoreCase("karen@nord.dk")).isFalse();
 	}
 
 	/** Purpose: A clinic without an address is refused. */
@@ -236,7 +246,7 @@ class SystemAdministrationTest {
 						"Hemmelig1!"))
 				.isInstanceOf(IllegalArgumentException.class);
 
-		assertThat(userRepository.existsByEmail("karen@nord.dk")).isFalse();
+		assertThat(userRepository.existsByEmailIgnoreCase("karen@nord.dk")).isFalse();
 	}
 
 	// ---------------------------------------------------------------------------

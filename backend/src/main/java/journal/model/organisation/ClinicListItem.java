@@ -5,6 +5,7 @@ public record ClinicListItem(
 		Long id,
 		String name,
 		String address,
+		String phone,
 		String adminName,
 		long userCount,
 		int retentionYears,
