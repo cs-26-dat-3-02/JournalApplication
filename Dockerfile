@@ -16,6 +16,7 @@ COPY --from=web /src/dist src/main/resources/static
 RUN ./mvnw -q package -DskipTests
 
 FROM eclipse-temurin:25-jre
+ENV TZ=Europe/Copenhagen
 WORKDIR /app
 COPY --from=build /src/target/*.jar app.jar
 EXPOSE 8080
