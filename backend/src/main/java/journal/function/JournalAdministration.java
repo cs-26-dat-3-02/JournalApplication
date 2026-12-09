@@ -49,7 +49,9 @@ public class JournalAdministration {
 	
 	@Transactional
 	public OverviewImage uploadPrimaryImage(JournalNote note, Foot foot, View view, FileReference file) {
-		return note.addOverviewImage(foot, view, file);
+		OverviewImage image = note.addOverviewImage(foot, view, file);
+		journalNoteRepository.saveAndFlush(note);
+		return image;
 	}
 	
 	/* Write the findings' descriptions into the objective text and the treatment plan. */

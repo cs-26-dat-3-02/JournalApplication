@@ -50,12 +50,14 @@ public class FindingAdministration {
 	/* Marks a new finding on an image of the draft. */
 	@Transactional
 	public Finding registerFinding(JournalNote note, OverviewImage image, SymbolType symbolType, Point position) {
-		return findings.save(Finding.register(note, image, symbolType, position));
+		return findings.saveAndFlush(Finding.register(note, image, symbolType, position));
 	}
 
 	@Transactional 
 	public FindingRegistration reRegisterFinding(Finding finding, JournalNote note, OverviewImage image, Point position) {
-		return finding.reRegister(note, image, position);
+		FindingRegistration registration = finding.reRegister(note, image, position);
+		findings.flush();
+		return registration;
 	}
 
 	/* Saves the placement, objective findings and treatment plan the FCP wrote for a registration. */
@@ -72,7 +74,9 @@ public class FindingAdministration {
 
 	@Transactional 
 	public FindingRegistration reopenFinding(Finding finding, JournalNote note, OverviewImage image, Point position) {
-		return finding.reopen(note, image, position);
+		FindingRegistration registration = finding.reopen(note, image, position);
+		findings.flush();
+		return registration;
 	}
 
 	/* Takes a registration back out of its draft. A finding that was first seen there is deleted with it. */
