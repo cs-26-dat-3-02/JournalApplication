@@ -6,7 +6,7 @@ import {
 	TextInput, 
 	Image, 
 } from "react-native";
-import { useState, useRef, useEffect} from "react";
+import { type MutableRefObject, useState, useRef, useEffect} from "react";
 import { colors, styles } from "../../../styles";
 import {
 	describeFinding,
@@ -32,6 +32,8 @@ import {
 } from "./newNoteParts"
 
 interface DescribeFindingsStepScreenProps {
+	// Filled with a function that saves unsaved text at once before advancing.
+	flushRef?: MutableRefObject<(() => Promise<void>) | null>;
 	// The draft being written.
 	note: JournalNote;
 	patient: Patient;
@@ -58,6 +60,7 @@ const isDescribed = (registration: FindingRegistration) =>
 **/
 
 export default function DescribeFindingsStepScreen({
+	flushRef,
 	note,
 	patient,
 	refreshNote,
@@ -167,9 +170,9 @@ export default function DescribeFindingsStepScreen({
 		}
 		sent.current = {
 			id: now.selected.id,
-			placement: now.selected.finding.placement,
-			objective: now.selected.objective,
-			plan: now.selected.treatmentPlan,
+			placement: now.placement,
+			objective: now.objective,
+			plan: now.plan,
 		};
 		try {
 			await describeFinding(
@@ -187,6 +190,10 @@ export default function DescribeFindingsStepScreen({
 		});
 		queue.current = run.catch(() => undefined);
 		return run;
+	}
+
+	if (flushRef) {
+		flushRef.current = save;
 	}
 
 	useEffect(() => {

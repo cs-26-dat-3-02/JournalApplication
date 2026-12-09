@@ -7,7 +7,7 @@ import Dropdown from "../../components/Dropdown";
 import Icon from "../../components/Icon";
 import { t } from "../../i18n";
 import type { ClinicListItem, RetentionPeriod } from "../../types/organisation";
-import { Field, retentionOptions } from "./CreateClinicDialog";
+import { Field, getRetentionOptions } from "./CreateClinicDialog";
 
 interface Props {
 	clinic: ClinicListItem;
@@ -74,7 +74,7 @@ export default function EditClinicDialog({ clinic, onClose, onSaved, onDeactivat
 						<Field label={t("createClinic.phone")} value={phone} onChangeText={setPhone} />
 						<View style={[styles.field, styles.formGridItem]}>
 							<Text style={styles.fieldLabel}>{t("createClinic.retention")}</Text>
-							<Dropdown options={retentionOptions} value={retention} onChange={setRetention} />
+							<Dropdown options={getRetentionOptions()} value={retention} onChange={setRetention} />
 						</View>
 					</View>
 

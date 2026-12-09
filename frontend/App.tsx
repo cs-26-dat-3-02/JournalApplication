@@ -24,6 +24,7 @@ import JournalScreen, {
 import LogInScreen from "./src/screens/login/LogInScreen";
 import { useLanguage } from "./src/i18n";
 import ImagesStepScreen from "./src/screens/newNote/ImagesStepScreen";
+import NewNoteStepsContainer from "./src/screens/newNote/NewNoteStepsContainer";
 import ReviewStepScreen from "./src/screens/newNote/ReviewStepScreen";
 import CreatePatientScreen from "./src/screens/patients/CreatePatientScreen";
 import PatientListScreen from "./src/screens/patients/PatientListScreen";
@@ -68,7 +69,7 @@ type Route =
 			screen: "newNote";
 			patientId: Id;
 			noteId: Id;
-			step: 1 | 2;
+			step: 1 | 2 | 3 | 4 | 5;
 	  };
 
 function getConsentPreviewParams(): {
@@ -233,15 +234,9 @@ function Screens() {
 
 	function handleNewNoteStep(step: number) {
 		if (route.screen !== "newNote") return;
-		if (step === 1 || step === 2) {
+		if (step === 1 || step === 2 || step === 3 || step === 4 || step === 5) {
 			setNotice(null);
 			setRoute({ ...route, step });
-		} else {
-			setNotice({
-				variant: "info",
-				title: "Trin 3–5 under udvikling",
-				text: "Annotering, fundbeskrivelse og journaltekst afventer PR #50.",
-			});
 		}
 	}
 
@@ -490,9 +485,37 @@ function Screens() {
 						noteId={route.noteId}
 						onBack={() => setRoute({ ...route, step: 1 })}
 						onNext={() => handleNewNoteStep(3)}
+						onSkip={() => handleNewNoteStep(5)}
 						onStepPress={handleNewNoteStep}
 					/>
 				)}
+
+				{route.screen === "newNote" &&
+					(route.step === 3 || route.step === 4 || route.step === 5) && (
+						<NewNoteStepsContainer
+							patientId={route.patientId}
+							noteId={route.noteId}
+							step={route.step}
+							onStepPress={handleNewNoteStep}
+							onBack={() => handleNewNoteStep(route.step - 1)}
+							onNext={() => handleNewNoteStep(route.step + 1)}
+							onSkipToText={() => handleNewNoteStep(5)}
+							onApproved={(approvedNoteId) =>
+								setRoute({
+									screen: "journal",
+									patientId: route.patientId,
+									mode: "notes",
+									noteId: approvedNoteId,
+								})
+							}
+							onDiscarded={() =>
+								setRoute({ screen: "patient", patientId: route.patientId })
+							}
+							onSavedDraft={() =>
+								setRoute({ screen: "patient", patientId: route.patientId })
+							}
+						/>
+					)}
 			</View>
 		</View>
 	);
