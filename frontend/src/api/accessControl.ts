@@ -51,8 +51,8 @@ export async function logIn(
  */
 export async function getMe(): Promise<UserData | null> {
 	try {
-		const data = await get<UserData & { role: string }>("/user/me");
-		return normalizeUserData(data);
+		const data = await get<(UserData & { role: string }) | null>("/user/me");
+		return data ? normalizeUserData(data) : null;
 	} catch (e) {
 		if (e instanceof ApiError && (e.status === 401 || e.status === 403))
 			return null;

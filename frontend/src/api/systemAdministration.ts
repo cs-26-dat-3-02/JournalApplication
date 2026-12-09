@@ -1,30 +1,30 @@
 import type { Id } from "../types/common";
 import type {
-	Clinic,
-	ClinicData,
+	ClinicListItem,
+	CreateClinicRequest,
 	PersonData,
-	RetentionPeriod,
 	SystemAdministrator,
+	UpdateClinicRequest,
 } from "../types/organisation";
+import { get, post, put } from "./http";
 
-export async function createClinic(
-	data: ClinicData,
-	period: RetentionPeriod,
-	adminName: string,
-	adminEmail: string,
-): Promise<Clinic> {
-	throw new Error("Not implemented");
+export function getClinics(search = ""): Promise<ClinicListItem[]> {
+	return get(`/system/clinics?search=${encodeURIComponent(search)}`);
 }
 
-export async function editClinic(
+export function createClinic(request: CreateClinicRequest): Promise<void> {
+	return post("/system/clinics", request);
+}
+
+export function editClinic(
 	clinicId: Id,
-	data: ClinicData,
+	request: UpdateClinicRequest,
 ): Promise<void> {
-	throw new Error("Not implemented");
+	return put(`/system/clinics/${clinicId}`, request);
 }
 
-export async function deactivateClinic(clinicId: Id): Promise<void> {
-	throw new Error("Not implemented");
+export function deactivateClinic(clinicId: Id): Promise<void> {
+	return post(`/system/clinics/${clinicId}/deactivate`, {});
 }
 
 export async function createSystemAdministrator(

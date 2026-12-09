@@ -77,7 +77,9 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
  */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
 	const res = await send(path, init);
-	return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+	// An empty body (204, or 201 without content) gives undefined.
+	const text = await res.text();
+	return (text ? JSON.parse(text) : undefined) as T;
 }
 
 /**
@@ -105,6 +107,14 @@ export function get<T>(path: string): Promise<T> {
 export function post<T>(path: string, body: unknown): Promise<T> {
 	return request<T>(path, {
 		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(body),
+	});
+}
+
+export function put<T>(path: string, body: unknown): Promise<T> {
+	return request<T>(path, {
+		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(body),
 	});
@@ -184,4 +194,14 @@ export async function postForm<T>(
  */
 export function fileUrl(file: FileReference): string {
 	return `${base}/api/files/${file}`;
+}
+
+/**
+ * Deletes something on the backend.
+ *
+ * @param path - The path under `/api`, e.g. `/finding-registrations/4`.
+ * @throws ApiError if the backend answers with an error status.
+ */
+export function del(path: string): Promise<void> {
+	return request<void>(path, { method: "DELETE" });
 }

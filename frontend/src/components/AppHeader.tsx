@@ -1,6 +1,9 @@
 import {
+	Check,
 	ChevronDown,
+	ChevronRight,
 	Eye,
+	Globe,
 	History,
 	House,
 	Layers,
@@ -10,7 +13,7 @@ import {
 	User,
 	Video,
 } from "lucide-react-native";
-import { useRef, useState } from "react";
+import { Fragment, useRef, useState } from "react";
 import {
 	Modal,
 	Pressable,
@@ -22,6 +25,7 @@ import {
 import { palette, styles } from "../../styles";
 import type { Role } from "../types/organisation";
 import { fullName, initials } from "../utils/format";
+import { type Language, setLanguage, type TextKey, t, useLanguage } from "../i18n";
 import Logo from "./Logo";
 
 export type HeaderTab = "patient" | "journal" | "newNote";
@@ -31,7 +35,7 @@ type AppHeaderProps = {
 	firstName: string;
 	lastName: string;
 	userRole: Role;
-	onHomePress: () => void;
+	onHomePress?: () => void;
 	onSettingsPress: () => void;
 	onMenuSelect: (item: ProfileMenuItem) => void;
 	activeTab?: HeaderTab;
@@ -39,18 +43,17 @@ type AppHeaderProps = {
 	settingsActive?: boolean;
 };
 
-/** Temporary danish text */
-const roleLabels: Record<Role, string> = {
-	fcp: "Fodplejer",
-	clinicAdmin: "Klinikadministrator",
-	systemAdmin: "Systemadministrator",
+const roleLabels: Record<Role, TextKey> = {
+	fcp: "header.role.fcp",
+	clinicAdmin: "header.role.clinicAdmin",
+	systemAdmin: "header.role.systemAdmin",
 };
 
 /** Menu tabs to pages that requires them */
 const tabs = [
-	{ key: "patient", label: "Patient", icon: User },
-	{ key: "journal", label: "Samlet journal", icon: Layers },
-	{ key: "newNote", label: "Ny notering", icon: Plus },
+	{ key: "patient", label: "header.tab.patient", icon: User },
+	{ key: "journal", label: "header.tab.journal", icon: Layers },
+	{ key: "newNote", label: "header.tab.newNote", icon: Plus },
 ] as const;
 
 /** Profile menu items. */
@@ -63,11 +66,17 @@ export type ProfileMenuItem =
 
 /** Profile menu items above the divider with icons. */
 const menuItems = [
-	{ key: "profile", label: "Min profil", icon: User },
-	{ key: "activity", label: "Min aktivitet", icon: History },
-	{ key: "preferences", label: "Præferencer", icon: Eye },
-	{ key: "help", label: "Hjælp og introvideo", icon: Video },
+	{ key: "profile", label: "header.menu.profile", icon: User },
+	{ key: "activity", label: "header.menu.activity", icon: History },
+	{ key: "preferences", label: "header.menu.preferences", icon: Eye },
+	{ key: "help", label: "header.menu.help", icon: Video },
 ] as const;
+
+const languages: { code: Language; label: string }[] = [
+	{ code: "da", label: "Dansk" },
+	{ code: "en", label: "English" },
+	{ code: "de", label: "Deutsch" },
+];
 
 /**
  Example on how to use the header on pages
@@ -99,7 +108,11 @@ export default function AppHeader({
 	const { width } = useWindowDimensions();
 
 	/** Measures the profile button on screen and opens the menu right below it. */
+	const language = useLanguage();
+	const [languageOpen, setLanguageOpen] = useState(false);
+
 	function openMenu() {
+		setLanguageOpen(false);
 		profileRef.current?.measureInWindow((x, y, buttonWidth, buttonHeight) => {
 			setMenuPosition({
 				top: y + buttonHeight,
@@ -126,7 +139,9 @@ export default function AppHeader({
 				<Logo />
 				<View>
 					<Text style={styles.brandTitle}>{clinicName}</Text>
-					<Text style={styles.brandSub}>Fodpleje Journal</Text>
+					<Text style={styles.brandSub}>
+						{userRole === "systemAdmin" ? t("system.subtitle") : "Fodpleje Journal"}
+					</Text>
 				</View>
 			</Pressable>
 			{activeTab && (
@@ -156,7 +171,7 @@ export default function AppHeader({
 										{ color },
 									]}
 								>
-									{label}
+									{t(label)}
 								</Text>
 							</Pressable>
 						);
@@ -164,15 +179,17 @@ export default function AppHeader({
 				</View>
 			)}
 			<View style={styles.appbarRight}>
-				<Pressable
-					style={({ hovered }) => [
-						styles.iconBtn,
-						hovered && styles.iconBtnPressed,
-					]}
-					onPress={onHomePress}
-				>
-					<House size={22} color={palette.ink} />
-				</Pressable>
+				{onHomePress && (
+					<Pressable
+						style={({ hovered }) => [
+							styles.iconBtn,
+							hovered && styles.iconBtnPressed,
+						]}
+						onPress={onHomePress}
+					>
+						<House size={22} color={palette.ink} />
+					</Pressable>
+				)}
 				<Pressable
 					style={({ hovered, pressed }) => [
 						styles.iconBtn,
@@ -200,7 +217,7 @@ export default function AppHeader({
 						</View>
 						<View>
 							<Text style={styles.menuProfileName}>{name}</Text>
-							<Text style={styles.menuProfileRole}>{roleLabels[userRole]}</Text>
+							<Text style={styles.menuProfileRole}>{t(roleLabels[userRole])}</Text>
 						</View>
 						<ChevronDown size={16} color={palette.ink} />
 					</Pressable>
@@ -223,23 +240,66 @@ export default function AppHeader({
 								<View>
 									<Text style={styles.menuHeadName}>{name}</Text>
 									<Text style={styles.menuHeadSub}>
-										{roleLabels[userRole]} · {clinicName}
+										{t(roleLabels[userRole])} · {clinicName}
 									</Text>
 								</View>
 							</View>
 							<View style={styles.divider} />
 							{menuItems.map(({ key, label, icon: Icon }) => (
-								<Pressable
-									key={key}
-									style={({ hovered, pressed }) => [
-										styles.menuItem,
-										(hovered || pressed) && styles.menuItemPressed,
-									]}
-									onPress={() => selectItem(key)}
-								>
-									<Icon size={20} color={palette.ink} />
-									<Text style={styles.menuItemText}>{label}</Text>
-								</Pressable>
+								<Fragment key={key}>
+									<Pressable
+										style={({ hovered, pressed }) => [
+											styles.menuItem,
+											(hovered || pressed) && styles.menuItemPressed,
+										]}
+										onPress={() => selectItem(key)}
+									>
+										<Icon size={20} color={palette.ink} />
+										<Text style={styles.menuItemText}>{t(label)}</Text>
+									</Pressable>
+									{key === "preferences" && (
+										<>
+											<Pressable
+												style={({ hovered, pressed }) => [
+													styles.menuItem,
+													(hovered || pressed) && styles.menuItemPressed,
+												]}
+												onPress={() => setLanguageOpen(!languageOpen)}
+											>
+												<Globe size={20} color={palette.ink} />
+												<Text style={[styles.menuItemText, { flex: 1 }]}>
+													{t("header.menu.language")}
+												</Text>
+												<Text style={[styles.small, styles.muted]}>
+													{languages.find((l) => l.code === language)?.label}
+												</Text>
+												{languageOpen ? (
+													<ChevronDown size={18} color={palette.ink} />
+												) : (
+													<ChevronRight size={18} color={palette.ink} />
+												)}
+											</Pressable>
+											{languageOpen &&
+												languages.map(({ code, label: name }) => (
+													<Pressable
+														key={code}
+														style={({ hovered, pressed }) => [
+															styles.menuItem,
+															{ paddingLeft: 44 },
+															(hovered || pressed) && styles.menuItemPressed,
+														]}
+														onPress={() => {
+															setLanguage(code);
+															setLanguageOpen(false);
+														}}
+													>
+														<Text style={[styles.menuItemText, { flex: 1 }]}>{name}</Text>
+														{code === language && <Check size={18} color={palette.orangeDeep} />}
+													</Pressable>
+												))}
+										</>
+									)}
+								</Fragment>
 							))}
 
 							<View style={styles.divider} />
@@ -252,7 +312,7 @@ export default function AppHeader({
 								onPress={() => selectItem("logOut")}
 							>
 								<LogOut size={20} color={palette.ink} />
-								<Text style={styles.menuItemText}>Log ud</Text>
+								<Text style={styles.menuItemText}>{t("header.menu.logOut")}</Text>
 							</Pressable>
 						</View>
 					</Modal>

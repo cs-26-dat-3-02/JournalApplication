@@ -22,11 +22,13 @@ import JournalScreen, {
 	type JournalMode,
 } from "./src/screens/journal/JournalScreen";
 import LogInScreen from "./src/screens/login/LogInScreen";
+import { useLanguage } from "./src/i18n";
 import ImagesStepScreen from "./src/screens/newNote/ImagesStepScreen";
 import ReviewStepScreen from "./src/screens/newNote/ReviewStepScreen";
 import CreatePatientScreen from "./src/screens/patients/CreatePatientScreen";
 import PatientListScreen from "./src/screens/patients/PatientListScreen";
 import PatientOverviewScreen from "./src/screens/patients/PatientOverviewScreen";
+import SystemAdministrationScreen from "./src/screens/system/SystemAdministrationScreen";
 import type { Id, Language } from "./src/types/common";
 import type {
 	HealthEntryInput,
@@ -125,6 +127,7 @@ export default function App() {
 
 function Screens() {
 	const { me, loading, setMe } = useAuth();
+	useLanguage(); // re-renders every screen when the language changes
 	const [route, setRoute] = useState<Route>({ screen: "patients" });
 	const [clinicName, setClinicName] = useState("Fodklinikken");
 	const [retentionYears, setRetentionYears] = useState<RetentionPeriod>(5);
@@ -165,6 +168,7 @@ function Screens() {
 			/>
 		);
 	}
+	if (me.role === "systemAdmin") return <SystemAdministrationScreen />;
 
 	const activePatientId: Id | null =
 		"patientId" in route ? route.patientId : null;

@@ -1,7 +1,7 @@
 import type { Id, ImageFile, Point, View } from "../types/common";
 import type { Finding, FindingRegistration } from "../types/finding";
 import type { CloseUpImage, Side } from "../types/foot";
-import { get } from "./http";
+import { get, patch, post } from "./http";
 
 export async function getActiveFinding(
 	patientId: Id,
@@ -36,13 +36,15 @@ export async function describeFinding(
 	objective: string,
 	plan: string,
 ): Promise<void> {
-	// TODO: #25 (annotering step3+4+5)
-	throw new Error("Not implemented");
+	return patch<void>(`/finding-registrations/${registrationId}`, {
+		placement,
+		objective,
+		plan,
+	});
 }
 
 export async function resolveFinding(findingId: Id, noteId: Id): Promise<void> {
-	// TODO: #25 (annotering step3+4+5)
-	throw new Error("Not implemented");
+	return post<void>(`/findings/${findingId}/resolve`, { noteId });
 }
 
 export async function reopenFinding(
@@ -65,7 +67,7 @@ export async function uploadSubImage(
 	file: ImageFile,
 ): Promise<CloseUpImage> {
 	// TODO: #25 (annotering step3+4+5)
-	throw new Error("Not implemented");
+	throw new Error("Nærbilleder kan endnu ikke gemmes.");
 }
 
 /**

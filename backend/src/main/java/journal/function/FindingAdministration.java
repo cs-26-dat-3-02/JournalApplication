@@ -12,59 +12,88 @@ import journal.model.foot.Foot;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
 import journal.model.organisation.Patient;
+import journal.repository.FindingRegistrationRepository;
+import journal.repository.FindingRepository;
+import journal.repository.SymbolTypeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The application functions for findings and their registrations. */
 @Service
 public class FindingAdministration {
 
 	private final AccessControl accessControl;
+	private final FindingRepository findings;
+	private final SymbolTypeRepository symbolTypes;
+	private final FindingRegistrationRepository registrations;
 
-	public FindingAdministration(AccessControl accessControl) {
+	public FindingAdministration(AccessControl accessControl, FindingRepository findings, SymbolTypeRepository symbolTypes, FindingRegistrationRepository registrations) {
 		this.accessControl = accessControl;
+		this.findings = findings;
+		this.symbolTypes = symbolTypes;
+		this.registrations = registrations;
 	}
 
+	@Transactional(readOnly = true)
+	public List<SymbolType> getSymbolTypes() {
+		return symbolTypes.findAll();
+	}
+
+	/* The Patient's active findings on one foot, seen from one view. */
+	@Transactional(readOnly = true)
 	public List<Finding> getActiveFinding(Patient patient, Foot.Side side, View view) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		return patient.getFeet().stream()
+			.filter(foot -> foot.getSide() == side)
+			.flatMap(foot -> foot.getActiveFindings(view).stream())
+			.toList();
 	}
 
-	public Finding registerFinding(OverviewImage image, SymbolType symbolType, Point position) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+	/* Marks a new finding on an image of the draft. */
+	@Transactional
+	public Finding registerFinding(JournalNote note, OverviewImage image, SymbolType symbolType, Point position) {
+		return findings.save(Finding.register(note, image, symbolType, position));
 	}
 
-	public FindingRegistration reRegisterFinding(Finding finding, OverviewImage image, Point position) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+	@Transactional 
+	public FindingRegistration reRegisterFinding(Finding finding, JournalNote note, OverviewImage image, Point position) {
+		return finding.reRegister(note, image, position);
 	}
 
+	/* Saves the placement, objective findings and treatment plan the FCP wrote for a registration. */
+	@Transactional 
 	public void describeFinding(FindingRegistration registration, String placement, String objective, String plan) {
-		// TODO: #25 (annotering step3+4+5)
-		throw new UnsupportedOperationException("Not implemented");
+		registration.describe(placement, objective, plan);
 	}
 
+	/* The finding is gone: a resolved registration is added to the draft. */
+	@Transactional 
 	public void resolveFinding(Finding finding, JournalNote note) {
-		// TODO: #25 (annotering step3+4+5)
-		throw new UnsupportedOperationException("Not implemented");
+		finding.resolve(note);
 	}
 
+	@Transactional 
 	public FindingRegistration reopenFinding(Finding finding, JournalNote note, OverviewImage image, Point position) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		return finding.reopen(note, image, position);
 	}
 
+	/* Takes a registration back out of its draft. A finding that was first seen there is deleted with it. */
+	@Transactional 
 	public void removeFinding(FindingRegistration registration) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		Finding finding = registration.getFinding();
+		boolean empty = finding.unregister(registration);
+		// The registration is deleted before the finding, so no row is left that refers to a deleted finding.
+		registrations.delete(registration);
+		if (empty) {
+			findings.delete(finding);
+		}
 	}
 
+	/* Adds a closeup photo to a registration */
+	@Transactional 
 	public CloseUpImage uploadSubImage(FindingRegistration registration, FileReference file) {
-		// TODO: #25 (annotering step3+4+5)
-		throw new UnsupportedOperationException("Not implemented");
+		return registration.addCloseUp(file);
 	}
 
+	/* All registrations of a finding, where oldest are first. This shows how the page has developed. */
 	@Transactional(readOnly = true)
 	public List<FindingRegistration> getFindingHistory(Finding finding) {
 		return finding.getHistory();

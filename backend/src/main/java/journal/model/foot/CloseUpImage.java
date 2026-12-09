@@ -1,5 +1,7 @@
 package journal.model.foot;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -16,6 +18,11 @@ public class CloseUpImage extends Image {
 
 	// hibernate constructor
 	protected CloseUpImage() {}
+
+	public CloseUpImage(FileReference file) {
+		super(LocalDateTime.now());
+		this.file = file;
+	}
 
 	public FileReference getFile() {
 		return file;
