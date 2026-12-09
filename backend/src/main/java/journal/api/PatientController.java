@@ -42,6 +42,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import journal.SecurityConfig.IsFCP;
 import journal.function.AccessControl;
 import journal.model.organisation.UserAccount;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -55,6 +56,7 @@ import tools.jackson.databind.json.JsonMapper;
 @RestController
 @RequestMapping("/api/patients/{patientId}")
 @Transactional(readOnly = true)
+@IsFCP
 public class PatientController {
 
 	/**
@@ -251,8 +253,10 @@ public class PatientController {
 	}
 
 	private Patient find(long id) {
-		return patients.findById(id)
+		Patient patient = patients.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+		accessControl.checkAccess(patient.getClinic());
+		return patient;
 	}
 
 	@PostMapping("/journal-notes")
