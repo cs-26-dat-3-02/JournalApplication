@@ -103,6 +103,12 @@ export default function NewNoteStepsContainer({
 	}, [step, loadNoteHistory, loading]);
 
 	const takePhoto = useCallback(async (): Promise<ImageFile | null> => {
+		if (Platform.OS !== "web") {
+			const permission = await ImagePicker.requestCameraPermissionsAsync();
+			if (!permission.granted) {
+				throw new Error("Du skal give adgang til kameraet.");
+			}
+		}
 		const result =
 			Platform.OS === "web"
 				? await ImagePicker.launchImageLibraryAsync({

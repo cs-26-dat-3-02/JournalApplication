@@ -1,5 +1,5 @@
 import type { Role, UserData } from "../types/organisation";
-import { ApiError, get, post, setOnLocked } from "./http";
+import { ApiError, clearFileCache, get, post, setOnLocked } from "./http";
 
 type LockScreenHandler = () => void;
 let onLockScreen: LockScreenHandler | null = null;
@@ -61,7 +61,11 @@ export async function getMe(): Promise<UserData | null> {
 }
 
 export async function logOut(): Promise<void> {
-	await post<void>("/user/logout", {});
+	try {
+		await post<void>("/user/logout", {});
+	} finally {
+		clearFileCache();
+	}
 }
 
 export async function lock(): Promise<void> {

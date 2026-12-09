@@ -21,6 +21,7 @@ import java.util.Objects;
 import journal.model.FileReference;
 import journal.model.JournalField;
 import journal.model.View;
+import journal.model.finding.Finding;
 import journal.model.finding.FindingRegistration;
 import journal.model.foot.Foot;
 import journal.model.foot.OverviewImage;
@@ -174,7 +175,9 @@ public class JournalNote {
 
 	public OverviewImage addOverviewImage(Foot foot, View view, FileReference file) {
 		OverviewImage image = overviewImages.stream()
-			.filter(i -> i.getFoot() == foot && i.getView() == view)
+			.filter(i -> (i.getFoot() == foot
+					|| (i.getFoot() != null && foot != null && foot.getId() != null && foot.getId().equals(i.getFoot().getId())))
+				&& i.getView() == view)
 			.findFirst()
 			.orElseGet(() -> {
 				OverviewImage newImage = new OverviewImage(foot, view);
@@ -189,10 +192,15 @@ public class JournalNote {
 
 	public void addRegistration(FindingRegistration registration) {
 		requireDraft();
-		if (registration.getNote() != this) {
+		JournalNote regNote = registration.getNote();
+		boolean sameNote = regNote == this || (id != null && regNote != null && id.equals(regNote.getId()));
+		if (!sameNote) {
 			throw new IllegalArgumentException("The registration belongs to another note");
-		} 
-		boolean seen = registrations.stream().anyMatch(r -> r.getFinding() == registration.getFinding());
+		}
+		Finding targetFinding = registration.getFinding();
+		boolean seen = registrations.stream().anyMatch(r -> r.getFinding() == targetFinding
+				|| (r.getFinding() != null && targetFinding != null && targetFinding.getId() != null
+					&& targetFinding.getId().equals(r.getFinding().getId())));
 		if (seen) {
 			throw new IllegalArgumentException("The finding is already registered in this note");
 		}
@@ -201,7 +209,8 @@ public class JournalNote {
 
 	public void removeRegistration(FindingRegistration registration) {
 		requireDraft();
-		registrations.remove(registration);
+		registrations.removeIf(r -> r == registration
+				|| (r.getId() != null && r.getId().equals(registration.getId())));
 	}
 
 	/* Collects descriptions of findings into the objective text and treatment plan.
@@ -254,7 +263,9 @@ public class JournalNote {
 
 	/** The patient's oldest note is the first consultation, the rest are follow-ups. */
 	public Title title() {
-		return patient.getJournalHistory().getLast() == this ? Title.FIRST_CONSULTATION : Title.FOLLOW_UP;
+		JournalNote oldest = patient.getJournalHistory().getLast();
+		boolean isOldest = oldest == this || (id != null && oldest != null && id.equals(oldest.getId()));
+		return isOldest ? Title.FIRST_CONSULTATION : Title.FOLLOW_UP;
 	}
 
 	/* Adds a line to a text, unless the exact line is already in it. */
