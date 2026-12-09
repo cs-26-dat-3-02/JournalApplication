@@ -10,7 +10,7 @@ import type { Finding } from "../types/finding"
 import type { patientConsent } from "../screens/patients/PatientOverviewScreen"
 
 import { formatDate } from "../utils/format"
-import { t } from "../i18n/index"
+import { t, tn } from "../i18n/index"
 import Icon from "./Icon"
 import { fileUrl, get } from "../api/http"
 
@@ -180,7 +180,7 @@ function FindingCard({
 				<Text style={[styles.xs, styles.muted]}>
 					{t("activeFindings.activeSince", { date: formatDate(finding.firstRegistered) })}
 					{" · "}
-					{t("activeFindings.registrations", { count: found.length })}
+					{tn("finding.registrations", found.length)}
 					{" · "}
 					<Text>{t("activeFindings.seeProgress")} →</Text>
 				</Text>

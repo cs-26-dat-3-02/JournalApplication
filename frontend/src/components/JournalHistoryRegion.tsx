@@ -13,7 +13,7 @@ import { H2} from "./HTML";
 
 import type { JournalNote } from "../types/journal";
 
-import { t } from "../i18n/index";
+import { t, tn } from "../i18n/index";
 import { patientConsent } from "../screens/patients/PatientOverviewScreen"
 import { RequireConsentCard } from "./RequireConsentCard"
 import { formatDate } from "../utils/format"
@@ -42,7 +42,7 @@ export interface JournalHistoryProps {
 
 
 function defaultSubtitle(note: JournalNote): string {
-	return t("journalHistory.findingsCount", { count: note.registrations.length });
+	return tn("journalHistory.findingsCount", note.registrations.length);
 }
 
 
@@ -67,7 +67,7 @@ export function JournalHistoryRegion({
 	if (consent == "NoConsent") {
 		return (
 			<RequireConsentCard label={t("journalHistory.title")}>
-				{t("journalHistory.emptyDescription")}
+				{t("journalHistory.emptyDescription", { name: patientName })}
 			</RequireConsentCard>
 		);
 	}

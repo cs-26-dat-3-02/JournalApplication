@@ -118,7 +118,7 @@
 	"patientOverview.exportDataFormat": "Format",
 	"patientOverview.exportDataFormatPDF": "PDF",
 	"patientOverview.exportDataFormatZip": "ZIP(PDF + Billeder)",
-	"patientOverview.exportDataFailed": "Kun ikke Eksportér",
+	"patientOverview.exportDataFailed": "Kunne ikke eksportere",
 	"patientOverview.export": "Eksportér",
 	"patientOverview.cancel": "Annullér",
 
@@ -170,12 +170,12 @@
 
 
 	"createPatient.back": "Patienter",
-	"createPatient.title": "Opert Patient",
+	"createPatient.title": "Opret patient",
 	"createPatient.subtitle": "Navn og telefon er nok til at oprette patienten. Resten kan udfyldes nu eller ved første besøg.",
 	"createPatient.masterFormTitle": "Kontakt og kort beskrivelse",
 	"createPatient.masterFormHint": "Kan gemmes uden samtykke",
 	"createPatient.firstName": "Fornavn",
-	"createPatient.lastName": "efternavn",
+	"createPatient.lastName": "Efternavn",
 	"createPatient.phone": "Telefon",
 	"createPatient.description": "Kort subjektiv beskrivelse",
 	"createPatient.descriptionHint": "Bruges som udgangspunkt for den subjektive beskrivelse ved første konsultation.",
@@ -239,7 +239,7 @@
 	"consentCard.export": "Eksportér persondata",
 	"consentCard.view": "vis",
 
-	"RequireConsentCard.requiresConsent": "Kræver samtyke",
+	"RequireConsentCard.requiresConsent": "Kræver samtykke",
 
 	"shortDescription.title": "Kort beskrivelse",
 
@@ -254,7 +254,6 @@
 	"activeFindings.latest": "Seneste",
 	"activeFindings.plan": "Plan",
 	"activeFindings.activeSince":	"Aktiv siden {date}",
-	"activeFindings.registrations":	"{count} registreringer",
 	"activeFindings.seeProgress": "Se udvikling",
 
 	"sanitize.nameHint" : "Kun bogstaver, mellemrum, bindestreger og apostroffer er tilladt.",
@@ -266,7 +265,8 @@
 
 	"journalHistory.title": "Journalhistorik",
 	"journalHistory.missingConsent": "Noteringer kan oprettes, når patienten har givet samtykke.",
-	"journalHistory.findingsCount": "{count} fund oprettet",
+	"journalHistory.findingsCount_one": "1 fund registreret",
+	"journalHistory.findingsCount_other": "{count} fund registreret",
 	"journalHistory.combinedJournal": "Samlet journal",
 	"journalHistory.emptyTitle": "Ingen noteringer endnu",
 	"journalHistory.emptyDescription": "Start første konsultation for {name}",

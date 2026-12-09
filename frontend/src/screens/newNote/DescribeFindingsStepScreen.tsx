@@ -382,7 +382,7 @@ export default function DescribeFindingsStepScreen({
 										{ textAlign: "center" },
 									]}
 								>
-									Tryk på en markering på billedet for åbne dens
+									Tryk på en markering på billedet for at åbne dens
 									journaloplysninger.
 								</Text>
 							</View>
