@@ -35,10 +35,12 @@ export function Field(props: {
 	);
 }
 
-export const retentionOptions = (["5", "7", "10"] as const).map((years) => ({
-	value: years,
-	label: t("createClinic.retentionOption", { count: years }),
-}));
+export function getRetentionOptions() {
+	return (["5", "7", "10"] as const).map((years) => ({
+		value: years,
+		label: t("createClinic.retentionOption", { count: years }),
+	}));
+}
 
 export default function CreateClinicDialog({ onClose, onCreated }: Props) {
 	const [name, setName] = useState("");
@@ -93,7 +95,7 @@ export default function CreateClinicDialog({ onClose, onCreated }: Props) {
 						<Field label={t("createClinic.phone")} value={phone} onChangeText={setPhone} />
 						<View style={[styles.field, styles.formGridItem]}>
 							<Text style={styles.fieldLabel}>{t("createClinic.retention")}</Text>
-							<Dropdown options={retentionOptions} value={retention} onChange={setRetention} />
+							<Dropdown options={getRetentionOptions()} value={retention} onChange={setRetention} />
 						</View>
 					</View>
 

@@ -22,7 +22,7 @@ const stateTones: Record<ClinicState, ChipTone> = {
 };
 
 export default function SystemAdministrationScreen() {
-	const { setMe } = useAuth();
+	const { me, setMe } = useAuth();
 	const [search, setSearch] = useState("");
 	const [clinics, setClinics] = useState<ClinicListItem[]>([]);
 	const [loadError, setLoadError] = useState(false);
@@ -33,27 +33,38 @@ export default function SystemAdministrationScreen() {
 	const hideMessage = useCallback(() => setMessage(null), []);
 
 	useEffect(() => {
+		let cancelled = false;
 		getClinics(search)
 			.then((rows) => {
+				if (cancelled) return;
 				setClinics(rows);
 				setLoadError(false);
 			})
-			.catch(() => setLoadError(true));
+			.catch(() => {
+				if (!cancelled) setLoadError(true);
+			});
+		return () => {
+			cancelled = true;
+		};
 	}, [search, reload]);
+
+	const displayFirstName =
+		me?.firstName || me?.email.split("@")[0] || "System";
+	const displayLastName = me?.lastName || "";
 
 	return (
 		<View style={styles.screen}>
-			{/* TODO: navnet er testdata, indtil /user/me giver et navn */}
 			<AppHeader
 				clinicName={t("system.organisation")}
-				firstName="System"
-				lastName="Systemsen"
+				firstName={displayFirstName}
+				lastName={displayLastName}
 				userRole="systemAdmin"
 				settingsActive
-	
 				onSettingsPress={() => {}}
 				onMenuSelect={(item) => {
-					if (item === "logOut") logOut().then(() => setMe(null));
+					if (item === "logOut") {
+						void logOut().finally(() => setMe(null));
+					}
 				}}
 			/>
 			<ScrollView style={styles.page}>
