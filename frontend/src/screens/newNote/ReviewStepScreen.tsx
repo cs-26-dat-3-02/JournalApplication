@@ -21,6 +21,7 @@ import type { Finding, FindingRegistration } from "../../types/finding";
 import type { Foot, OverviewImage } from "../../types/foot";
 
 import type { HealthEntry, PatientOverview } from "../../types/organisation";
+import { formatSavedAt } from "../../utils/format";
 import JournalFooter from "./components/JournalFooter";
 import JournalStepper from "./components/JournalStepper";
 
@@ -38,13 +39,6 @@ type Props = {
 
 function formatDate(date: string) {
 	return new Date(date).toLocaleDateString("da-DK");
-}
-
-function formatTime(date: string) {
-	return new Date(date).toLocaleTimeString("da-DK", {
-		hour: "2-digit",
-		minute: "2-digit",
-	});
 }
 
 /** Reusable card with a title, content and optional header text. */
@@ -429,7 +423,7 @@ export default function ReviewStepScreen({
 										: patientDescription !== savedText.current
 											? "Ikke gemt endnu"
 											: lastSaved
-												? `Gemt automatisk ${formatTime(lastSaved)}`
+												? `Gemt automatisk ${formatSavedAt(lastSaved)}`
 												: "Ikke gemt endnu"}
 							</Text>
 						</View>

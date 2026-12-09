@@ -12,7 +12,7 @@ import type { RegistrationType } from "../../types/finding";
 import type { Side } from "../../types/foot";
 import type { JournalNote } from "../../types/journal";
 import type { Patient } from "../../types/organisation";
-import { formatDate } from "../../utils/format";
+import { formatDate, formatSavedAt } from "../../utils/format";
 
 /** The part that step 3, 4 and 5 of a new note have in common. **/
 
@@ -41,12 +41,6 @@ export const registrationNames: Record<
     resolved: { short: "Afsluttet", long: "Afsluttet fund" },
     recurred: { short: "Vendt tilbage", long: "Fund vendt tilbage" },
 };
-
-function formatTime(iso: string): string {
-    const date = new Date(iso);
-    const pad = (value: number) => String(value).padStart(2, "0");
-    return `${pad(date.getHours())}.${pad(date.getMinutes())}`;
-}
 
 /* The small icons of the wireframe. They take the color of the 'color' prop. */
 const uiIcons = {
@@ -103,7 +97,7 @@ export function PageHead({
                     <View style={styles.draftState}>
                         <Icon name="clock" color={colors.textMuted} size={18} />
                         <Text style={styles.draftStateText}>
-                            Gemt automatisk {formatTime(savedAt)}
+                            Gemt automatisk {formatSavedAt(savedAt)}
                         </Text>
                     </View>
                 )}
