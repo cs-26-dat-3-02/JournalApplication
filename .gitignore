@@ -17,6 +17,7 @@ Thumbs.db
 # Java / Maven
 backend/target/
 backend/storage/
+backend/dev-storage/
 backend/.mvn/wrapper/maven-wrapper.jar
 *.class
 *.log
