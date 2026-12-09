@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
 import java.util.List;
 import journal.TestcontainersConfiguration;
 import journal.model.organisation.HealthEntry;
@@ -95,6 +96,50 @@ class PatientApiTest {
 		assertThat(entries.get(1).getId()).isEqualTo(3L);
 		assertThat(entries.get(2).getId()).isNotNull();
 		assertThat(entries.get(2).getCategory()).isEqualTo(HealthEntry.Category.MEDICATION);
+	}
+
+	/**
+	 * Purpose: "Sidst opdateret" on the health card shows when the health data changed, not the
+	 * patient's latest activity, so the practitioner can tell how current allergies and medication
+	 * are.
+	 *
+	 * <p>The seed's health data was last changed on 2 August 2026. Saving health entries sets the date
+	 * to today.
+	 */
+	@Test
+	void savingHealthDataSetsTheUpdatedDate() throws Exception {
+		postHealth(1, "[]").andExpect(status().isNoContent());
+
+		em.flush();
+		em.clear();
+		assertThat(patients.findById(1L).orElseThrow().getHealthUpdatedDate()).isEqualTo(LocalDate.now());
+	}
+
+	/**
+	 * Purpose: Editing only master data, such as the phone, does not make the health data look newer
+	 * than it is.
+	 *
+	 * <p>Sends patient 1's master data with a new phone and the seed's natural remedies and other.
+	 * The date stays 2 August 2026.
+	 */
+	@Test
+	void masterDataLeavesTheHealthUpdatedDate() throws Exception {
+		mvc.perform(post("/api/patients/1/master")
+						.session(TestSessions.clinicAdmin(users))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"person": {"firstName": "Test", "lastName": "Testesen", "phone": "97123457",
+								"email": "test@testesen.dk", "address": "Testvej 1, 1234 By",
+								"dateOfBirth": "1937-10-20"},
+								"occupation": "Pensionist", "naturalRemedies": "Ingen",
+								"other": "Bruger indlægssåler i hverdagssko"}
+								"""))
+				.andExpect(status().isOk());
+
+		em.flush();
+		em.clear();
+		assertThat(patients.findById(1L).orElseThrow().getHealthUpdatedDate())
+				.isEqualTo(LocalDate.of(2026, 8, 2));
 	}
 
 	/**

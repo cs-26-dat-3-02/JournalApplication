@@ -196,7 +196,7 @@ export default function PatientOverviewScreen({
 				<View style={css.gSide}>
 					<View style={[css.sidebar, styles.stack]}>
 						<MasterDataCard patient={patientOverview.patient} consent={consent} onEditPress={() => setPatientOverviewScreen("Edit")}/>
-						<HealthDataCard patient={patientOverview.patient} consent={consent} lastUpdatedAt={formatDate(patientOverview.patient.lastActivity)} onEditPress={() => setPatientOverviewScreen("Edit")}/>
+						<HealthDataCard patient={patientOverview.patient} consent={consent} lastUpdatedAt={patientOverview.patient.healthUpdatedDate ? formatDate(patientOverview.patient.healthUpdatedDate) : undefined} onEditPress={() => setPatientOverviewScreen("Edit")}/>
 						<ConsentCard
 							consent={consent}
 							signedAt={patientOverview.patient.consentDate ? formatDate(patientOverview.patient.consentDate) : ""}
