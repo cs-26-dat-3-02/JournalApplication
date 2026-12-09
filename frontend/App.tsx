@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { logOut } from "./src/api/accessControl";
 import { getClinicOverview } from "./src/api/clinicAdministration";
+import { createJournalNote } from "./src/api/journalAdministration";
 import {
 	registerConsent,
 	updatePatientHealthData,
@@ -22,6 +23,8 @@ import JournalScreen, {
 } from "./src/screens/journal/JournalScreen";
 import LogInScreen from "./src/screens/login/LogInScreen";
 import { useLanguage } from "./src/i18n";
+import ImagesStepScreen from "./src/screens/newNote/ImagesStepScreen";
+import ReviewStepScreen from "./src/screens/newNote/ReviewStepScreen";
 import CreatePatientScreen from "./src/screens/patients/CreatePatientScreen";
 import PatientListScreen from "./src/screens/patients/PatientListScreen";
 import PatientOverviewScreen from "./src/screens/patients/PatientOverviewScreen";
@@ -60,6 +63,12 @@ type Route =
 			patientId: Id;
 			findingId: Id;
 			fromNoteId: Id | null;
+	  }
+	| {
+			screen: "newNote";
+			patientId: Id;
+			noteId: Id;
+			step: 1 | 2;
 	  };
 
 function getConsentPreviewParams(): {
@@ -169,7 +178,23 @@ function Screens() {
 			? "patient"
 			: route.screen === "journal" || route.screen === "finding"
 				? "journal"
-				: undefined;
+				: route.screen === "newNote"
+					? "newNote"
+					: undefined;
+
+	async function startNewNote(patientId: Id) {
+		setNotice(null);
+		try {
+			const note = await createJournalNote(patientId);
+			setRoute({ screen: "newNote", patientId, noteId: note.id, step: 1 });
+		} catch {
+			setNotice({
+				variant: "error",
+				title: "Kunne ikke oprette notering",
+				text: "Patienten skal have givet samtykke, før en ny journalnotering kan oprettes.",
+			});
+		}
+	}
 
 	function handleTabPress(tab: HeaderTab) {
 		if (activePatientId == null) return;
@@ -183,6 +208,10 @@ function Screens() {
 				mode: "combined",
 				noteId: null,
 			});
+		} else if (tab === "newNote") {
+			if (route.screen !== "newNote") {
+				void startNewNote(activePatientId);
+			}
 		}
 	}
 
@@ -200,6 +229,20 @@ function Screens() {
 			title: "Ikke implementeret endnu",
 			text: "Denne side er ikke flettet ind i main endnu.",
 		});
+	}
+
+	function handleNewNoteStep(step: number) {
+		if (route.screen !== "newNote") return;
+		if (step === 1 || step === 2) {
+			setNotice(null);
+			setRoute({ ...route, step });
+		} else {
+			setNotice({
+				variant: "info",
+				title: "Trin 3–5 under udvikling",
+				text: "Annotering, fundbeskrivelse og journaltekst afventer PR #50.",
+			});
+		}
 	}
 
 	if (route.screen === "consent") {
@@ -330,6 +373,7 @@ function Screens() {
 						patientId={route.patientId}
 						clinicId={clinicId}
 						onDeleted={() => setRoute({ screen: "patients" })}
+						onNewNote={(patientId) => void startNewNote(patientId)}
 						onRequestConsent={(patient, cName, retYears) =>
 							setRoute({
 								screen: "consent",
@@ -348,14 +392,23 @@ function Screens() {
 								fromNoteId,
 							})
 						}
-						onOpenNote={(noteId) =>
-							setRoute({
-								screen: "journal",
-								patientId: route.patientId,
-								mode: "notes",
-								noteId,
-							})
-						}
+						onOpenNote={(noteId, state) => {
+							if (state === "draft") {
+								setRoute({
+									screen: "newNote",
+									patientId: route.patientId,
+									noteId,
+									step: 1,
+								});
+							} else {
+								setRoute({
+									screen: "journal",
+									patientId: route.patientId,
+									mode: "notes",
+									noteId,
+								});
+							}
+						}}
 						onOpenCombined={() =>
 							setRoute({
 								screen: "journal",
@@ -408,6 +461,36 @@ function Screens() {
 								noteId,
 							})
 						}
+					/>
+				)}
+
+				{route.screen === "newNote" && route.step === 1 && (
+					<ReviewStepScreen
+						patientId={route.patientId}
+						noteId={route.noteId}
+						onBack={() =>
+							setRoute({ screen: "patient", patientId: route.patientId })
+						}
+						onNext={() => setRoute({ ...route, step: 2 })}
+						onStepPress={handleNewNoteStep}
+						onOpenNote={(noteId) =>
+							setRoute({
+								screen: "journal",
+								patientId: route.patientId,
+								mode: "notes",
+								noteId,
+							})
+						}
+					/>
+				)}
+
+				{route.screen === "newNote" && route.step === 2 && (
+					<ImagesStepScreen
+						patientId={route.patientId}
+						noteId={route.noteId}
+						onBack={() => setRoute({ ...route, step: 1 })}
+						onNext={() => handleNewNoteStep(3)}
+						onStepPress={handleNewNoteStep}
 					/>
 				)}
 			</View>

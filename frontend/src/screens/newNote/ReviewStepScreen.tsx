@@ -6,6 +6,7 @@ import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
+	Pressable,
 	ScrollView,
 	Text,
 	TextInput,
@@ -28,6 +29,11 @@ type Props = {
 	noteId: number;
 	/**The patient whose consultation history is displayed */
 	patientId: number;
+	onBack?: () => void;
+	onNext?: () => void;
+	onSkip?: () => void;
+	onStepPress?: (step: number) => void;
+	onOpenNote?: (noteId: number) => void;
 };
 
 function formatDate(date: string) {
@@ -47,17 +53,26 @@ function Card({
 	title,
 	children,
 	rightText,
+	onRightPress,
 }: {
 	title: string;
 	children: React.ReactNode;
 	rightText?: string;
+	onRightPress?: () => void;
 }) {
 	return (
 		<View style={styles.card}>
 			<View style={styles.cardHead}>
 				<Text style={styles.h3}>{title}</Text>
 
-				{rightText && <Text style={styles.linkBtn}>{rightText}</Text>}
+				{rightText &&
+					(onRightPress ? (
+						<Pressable accessibilityRole="button" onPress={onRightPress}>
+							<Text style={styles.linkBtn}>{rightText}</Text>
+						</Pressable>
+					) : (
+						<Text style={styles.linkBtn}>{rightText}</Text>
+					))}
 			</View>
 
 			<View style={styles.cardBody}>{children}</View>
@@ -179,7 +194,15 @@ function HealthDataItem({ item }: { item: HealthEntry }) {
 
 /** Reviews the patient's consultation history and edits the current draft. */
 
-export default function ReviewStepScreen({ noteId, patientId }: Props) {
+export default function ReviewStepScreen({
+	noteId,
+	patientId,
+	onBack,
+	onNext,
+	onSkip,
+	onStepPress,
+	onOpenNote,
+}: Props) {
 	const [overview, setOverview] = useState<PatientOverview | null>(null);
 
 	const [patientDescription, setPatientDescription] = useState("");
@@ -381,14 +404,12 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 
 	return (
 		<View style={{ flex: 1 }}>
-			<ScrollView style={styles.screen}>
+			<ScrollView
+				style={styles.screen}
+				contentContainerStyle={{ paddingBottom: 120 }}
+			>
 				<View style={styles.page}>
-					<JournalStepper
-						currentStep={1}
-						onStepPress={() => {
-							//TODO: Implement navigation betweeen journal steps.
-						}}
-					/>
+					<JournalStepper currentStep={1} onStepPress={onStepPress} />
 
 					<View style={styles.flowhead}>
 						<Text style={styles.h1}>Gennemgå sidste konsultation</Text>
@@ -427,6 +448,11 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 										: "Sidste konsultation"
 								}
 								rightText={lastConsultation ? "Åbn notering ›" : undefined}
+								onRightPress={
+									lastConsultation && onOpenNote
+										? () => onOpenNote(lastConsultation.id)
+										: undefined
+								}
 							>
 								{lastConsultation ? (
 									<>
@@ -529,17 +555,11 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 
 			<JournalFooter
 				backLabel="Patient"
-				skipLabel="Spring til journaltekst"
+				skipLabel={onSkip ? "Spring til journaltekst" : undefined}
 				nextLabel="Fortsæt til billeder"
-				onBack={() => {
-					// TODO: Navigation back to patient
-				}}
-				onSkip={() => {
-					// TODO: Navigation will be implemented later.
-				}}
-				onNext={() => {
-					// TODO: Navigation to overview image step
-				}}
+				onBack={() => onBack?.()}
+				onSkip={onSkip}
+				onNext={() => onNext?.()}
 			/>
 		</View>
 	);
