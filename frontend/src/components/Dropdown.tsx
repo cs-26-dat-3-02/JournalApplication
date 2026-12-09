@@ -3,7 +3,7 @@
 // form inputs and the menu like the profile menu, both from styles.ts. The
 // menu opens in a Modal placed under the field, so a parent's overflow or
 // zIndex cannot hide it, and pressing outside closes it.
-import { useRef, useState } from "react";
+import { type ComponentRef, useRef, useState } from "react";
 import {
 	Modal,
 	Pressable,
@@ -50,7 +50,7 @@ export default function Dropdown<T extends string>({
 	placeholder = "",
 	accessibilityLabel,
 }: Props<T>) {
-	const field = useRef<View>(null);
+	const field = useRef<ComponentRef<typeof View>>(null);
 	const [anchor, setAnchor] = useState<Anchor | null>(null);
 	const window = useWindowDimensions();
 	const selected = options.find((o) => o.value === value);

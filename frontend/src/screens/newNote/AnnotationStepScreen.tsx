@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode, useRef, useState } from "react";
+import { type ComponentRef, useEffect, type ReactNode, useRef, useState } from "react";
 import { 
 	PanResponder, 
 	TextInput, 
@@ -168,8 +168,8 @@ export default function AnnotationStepScreen({
     const [error, setError] = useState<string | null>(null);
 	// Used to drag. rootOrigin is the top left corner of the screen, 
 	// and canvasRect is the picture in window coordinates.
-	const rootRef = useRef<View>(null);
-	const canvasRef = useRef<View>(null);
+	const rootRef = useRef<ComponentRef<typeof View>>(null);
+	const canvasRef = useRef<ComponentRef<typeof View>>(null);
 	const rootOrigin = useRef({ x: 0, y: 0 });
 	const canvasRect = useRef<Rectangle | null>(null);
 
