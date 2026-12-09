@@ -181,7 +181,7 @@ export default function PatientOverviewScreen({
 
 				<ConsentBanner
 					patientName={patientOverview.patient.firstName + " " + patientOverview.patient.lastName}
-					deletionDate={incrementDateString(patientOverview.patient.lastActivity, clinicOverview.retentionPeriod)}
+					deletionDate={addDays(patientOverview.patient.createdDate, PENDING_CONSENT_DAYS)}
 					consent={consent}
 					onRequestConsent={() =>
 						onRequestConsent?.(
@@ -361,15 +361,16 @@ export default function PatientOverviewScreen({
 // Helper
 // --------------------------------------------------------------------------
 
-function incrementDateString(date: string, add: number) {
-	const d = date ? new Date(date) : new Date();
-	if (Number.isNaN(d.getTime())) {
-		const fallback = new Date();
-		fallback.setFullYear(fallback.getFullYear() + add);
-		return fallback.toISOString().substring(0, 10);
-	}
-	d.setFullYear(d.getFullYear() + add);
-	return d.toISOString().substring(0, 10);
+// The banner is only shown before consent. Until then only the minimum is
+// kept, and it is deleted 30 days after creation (see createPatient.savingDisclaimer),
+// not after the clinic's retention period, which starts with consent.
+const PENDING_CONSENT_DAYS = 30;
+
+/** Adds `days` to a `YYYY-MM-DD` date. */
+function addDays(date: string, days: number): string {
+	const d = new Date(`${date.slice(0, 10)}T00:00:00Z`);
+	d.setUTCDate(d.getUTCDate() + days);
+	return d.toISOString().slice(0, 10);
 }
 
 function toggleElement<T>(arr: T[], key: T): any[]{
