@@ -431,6 +431,11 @@ export default function DescribeFindingsStepScreen({
 										placeholderTextColor={colors.textPlaceholder}
 										style={styles.input}
 									/>
+									{placement.trim() === "" && (
+										<Text style={styles.fieldHint}>
+											Skal udfyldes, før noteringen kan godkendes.
+										</Text>
+									)}
 								</View>
 								<View style={styles.field}>
 									<Text style={styles.fieldLabel}>Objektiv</Text>

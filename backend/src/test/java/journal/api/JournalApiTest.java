@@ -16,6 +16,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -40,6 +41,9 @@ class JournalApiTest {
 	@Autowired
 	private UserRepository users;
 
+	@Autowired
+	private JdbcTemplate jdbc;
+
 	// ---------------------------------------------------------------------------
 	// Helpers
 	// ---------------------------------------------------------------------------
@@ -63,6 +67,23 @@ class JournalApiTest {
 				.session(TestSessions.clinicAdmin(users))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"field\": \"" + field + "\", \"text\": \"" + text + "\"}"));
+	}
+
+	/**
+	 * Registers finding 2 (Hård hud) in draft note 4 without objective or treatment plan, with
+	 * {@code placement} as the finding's placement, as if step 4 was left almost empty.
+	 */
+	private void registerInDraft(String placement) {
+		jdbc.update("INSERT INTO overview_image (id, journal_note_id, foot_id, view, created_at)"
+				+ " OVERRIDING SYSTEM VALUE VALUES (41, 4, 1, 'SOLE', now())");
+		jdbc.update("INSERT INTO finding_registration (finding_id, journal_note_id, marked_on_id, type,"
+				+ " position_x, position_y, objective, treatment_plan)"
+				+ " VALUES (2, 4, 41, 'CONTINUED', 0.57, 0.82, '', '')");
+		jdbc.update("UPDATE finding SET placement = ? WHERE id = 2", placement);
+	}
+
+	private ResultActions approveDraft() throws Exception {
+		return mvc.perform(post("/api/journal-notes/4/approve").session(TestSessions.clinicAdmin(users)));
 	}
 
 	// ---------------------------------------------------------------------------
@@ -190,6 +211,33 @@ class JournalApiTest {
 				.andExpect(status().isOk())
 				.andExpect(content().contentType(MediaType.IMAGE_JPEG));
 		getAuthenticated("/api/files/closeups/missing.jpg").andExpect(status().isNotFound());
+	}
+
+	/**
+	 * Purpose: A finding is followed from note to note by where it is, so a note cannot be approved
+	 * while one of its findings has no placement.
+	 *
+	 * <p>Finding 2 is registered in draft note 4 with an empty placement. Approving answers 409.
+	 */
+	@Test
+	void findingWithoutPlacementBlocksApproval() throws Exception {
+		registerInDraft("");
+
+		approveDraft().andExpect(status().isConflict());
+	}
+
+	/**
+	 * Purpose: Only the placement is required. A practitioner can approve a note where a finding has
+	 * no objective or treatment plan, e.g. when it was only checked.
+	 *
+	 * <p>Finding 2 keeps its placement "Højre hæl" and the registration has no text. Approving
+	 * answers 204.
+	 */
+	@Test
+	void findingWithPlacementOnlyCanBeApproved() throws Exception {
+		registerInDraft("Højre hæl");
+
+		approveDraft().andExpect(status().isNoContent());
 	}
 
 	/**
