@@ -81,6 +81,8 @@ export default function PatientOverviewScreen({
 	const [exportModal, setExportModal] = useState(false);
 	const [exportContains, setExportContent] = useState<ExportContains>({contents: [], format: "pdf"});
 	const [exportFailed, setExportFailed] = useState(false);
+	// The backend rejects an export with no parts, so it cannot be sent.
+	const nothingToExport = exportContains.contents.length === 0;
 
 
 	const load = useCallback(async () => {
@@ -335,11 +337,13 @@ export default function PatientOverviewScreen({
 
 							<Pressable
 								accessibilityRole="button"
+								disabled={nothingToExport}
 								onPress={() => {handleExportData(patientId, exportContains)}}
 								style={({ pressed }) => [
 									styles.btn,
 									styles.btnPrimary,
 									pressed && styles.btnDarkPressed,
+									nothingToExport && styles.btnDisabled,
 								]}
 							>
 								<Icon name="download" color={styles.btnPrimaryText.color} size={25}/>
