@@ -1,5 +1,5 @@
 import React, { useState } from "react"
-import { Image, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
+import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native"
 
 import { colors, styles } from "../../styles"
 import { H2, H3 } from "./HTML"
@@ -12,7 +12,8 @@ import type { patientConsent } from "../screens/patients/PatientOverviewScreen"
 import { formatDate } from "../utils/format"
 import { t } from "../i18n/index"
 import Icon from "./Icon"
-import { fileUrl, get } from "../api/http"
+import SymbolIcon from "./SymbolIcon"
+import { get } from "../api/http"
 
 
 // --------------------------------------------------------------------------
@@ -144,7 +145,7 @@ function FindingCard({
 				<View style={css.cardHead}>
 					{
 					finding.symbolType.icon ?
-					<Image style={{minWidth: "30%", minHeight: "30%", maxWidth: "30%",maxHeight: "30%"}} source={{uri: fileUrl(finding.symbolType.icon)}}/>
+					<SymbolIcon icon={finding.symbolType.icon} size={40} resolved={resolved}/>
 					:
 					<Icon name="alert" size={20}/>
 					}
