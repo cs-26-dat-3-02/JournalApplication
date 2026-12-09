@@ -146,6 +146,7 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 									setEmail(text);
 									if (emailError) setEmailError(null);
 								}}
+								onKeyPress={(e) => { if (e.nativeEvent.key = 'enter') handleLogin() }}
 							/>
 							{emailError ? (
 								<Text style={[styles.text, styles.xs, styles.fieldError]}>
@@ -166,6 +167,7 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 									setPassword(text);
 									if (passwordError) setPasswordError(null);
 								}}
+								onKeyPress={(e) => { if (e.nativeEvent.key = 'enter') handleLogin() }}
 							/>
 							{passwordError ? (
 								<Text style={[styles.text, styles.xs, styles.fieldError]}>
