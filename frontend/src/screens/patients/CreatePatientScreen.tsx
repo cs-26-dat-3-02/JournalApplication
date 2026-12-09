@@ -30,7 +30,7 @@ import { t } from "../../i18n"
 import { H1, H3 } from "../../components/HTML"
 import { Card, CardBody, CardHead } from "../../components/Card"
 import {
-	CATEGORIES,
+	categories,
 	collectEntries,
 	Draft,
 	Drafts,
@@ -298,7 +298,7 @@ export default function CreatePatientScreen({
 										<Field dashed label={t("createPatient.occupation")} value={form.occupation} onChangeText={set("occupation")} placeholder={t("createPatient.optional")} validateFunc={validateName} />
 									</View>
 
-									{CATEGORIES.map(({ category, label, addPlaceholder, icon }) => (
+									{categories().map(({ category, label, addPlaceholder, icon }) => (
 										<View key={category} style={css.group}>
 											<View style={styles.hlabel}>
 												{icon}

@@ -58,12 +58,12 @@ export function toPatientData(f: MasterForm): PatientData {
   };
 }
 
-export const CATEGORIES: {
+export const categories = (): {
   category: HealthCategory,
   label: string,
   addPlaceholder: string,
   icon: React.ReactNode,
-}[] = [
+}[] => [
   {
     category: "allergy",
     label: t("editPatient.allergies"),
@@ -86,7 +86,7 @@ export const CATEGORIES: {
 
 export function collectEntries(drafts: Drafts): HealthEntryInput[] {
 
-  return CATEGORIES.flatMap(({ category }) =>
+  return categories().flatMap(({ category }) =>
     drafts[category]
       .filter((d) => d.name.trim() !== "")
       .map((d) => ({

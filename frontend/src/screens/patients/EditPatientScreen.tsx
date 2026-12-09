@@ -18,7 +18,7 @@ import { t } from "../../i18n"
 import { formatDate } from "../../utils/format"
 import { H1, H3 } from "../../components/HTML"
 import { Card, CardBody, CardHead } from "../../components/Card"
-import { collectEntries, CATEGORIES, MasterForm, toPatientData, Draft, Drafts, Field, HealthRow} from "./LocalHelpers"
+import { collectEntries, categories, MasterForm, toPatientData, Draft, Drafts, Field, HealthRow} from "./LocalHelpers"
 import { validateAddress, validateBigtext, validateDate, validateEmail, validateName, validatePhone } from "../../utils/validation"
 import DateField from "../../components/DateField"
 import Icon from "../../components/Icon"
@@ -306,7 +306,7 @@ function EditPatientContent({
 
 						<CardBody>
 							<View style={styles.stack}>
-								{CATEGORIES.map(({ category, label, addPlaceholder, icon }) => (
+								{categories().map(({ category, label, addPlaceholder, icon }) => (
 									<View key={category} style={css.group}>
 										<View style={styles.hlabel}>
 											{icon}

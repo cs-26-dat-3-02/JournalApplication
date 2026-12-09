@@ -7,7 +7,7 @@ import { styles } from "../../styles"
 import { H3, Dl, DlRow, DlLabel, DlDescription } from "./HTML"
 import { Card, CardHead, CardBody } from "./Card"
 
-import { t } from "../i18n/index"
+import { type TextKey, t } from "../i18n/index"
 import { patientConsent } from "../screens/patients/PatientOverviewScreen"
 import { formatDate } from "../utils/format"
 import Icon from "./Icon"
@@ -27,7 +27,7 @@ export interface StamdataCardProps {
 type Row = {
 	key: string,
 	showNoConsent: boolean,
-	label: string,
+	label: TextKey,
 	value: string,
 };
 
@@ -52,12 +52,12 @@ export function MasterDataCard({ patient, consent, onEditPress, style }: Stamdat
 
 	const rows = useMemo<Row[]>(
 		() => [
-			{ key: "name", showNoConsent: true, label: t("masterDataCard.name"), value: orDash(patient.firstName + " " + patient.lastName) },
-			{ key: "phone", showNoConsent: true, label: t("masterDataCard.phone"), value: orDash(patient.phone) },
-			{ key: "email", showNoConsent: false, label: t("masterDataCard.email"), value: orDash(patient.email) },
-			{ key: "address", showNoConsent: false, label: t("masterDataCard.address"), value: orDash(patient.address), },
-			{ key: "occupation", showNoConsent: false, label: t("masterDataCard.occupation"), value: orDash(patient.occupation) },
-			{ key: "birthDate", showNoConsent: false, label: t("masterDataCard.birthDate"), value: patient.dateOfBirth ? orDash(formatDate(patient.dateOfBirth)) : "" },
+			{ key: "name", showNoConsent: true, label: "masterDataCard.name", value: orDash(patient.firstName + " " + patient.lastName) },
+			{ key: "phone", showNoConsent: true, label: "masterDataCard.phone", value: orDash(patient.phone) },
+			{ key: "email", showNoConsent: false, label: "masterDataCard.email", value: orDash(patient.email) },
+			{ key: "address", showNoConsent: false, label: "masterDataCard.address", value: orDash(patient.address), },
+			{ key: "occupation", showNoConsent: false, label: "masterDataCard.occupation", value: orDash(patient.occupation) },
+			{ key: "birthDate", showNoConsent: false, label: "masterDataCard.birthDate", value: patient.dateOfBirth ? orDash(formatDate(patient.dateOfBirth)) : "" },
 		],
 		[patient],
 	);
@@ -88,7 +88,7 @@ export function MasterDataCard({ patient, consent, onEditPress, style }: Stamdat
 					}).map((row) => (
 						<DlRow key={row.key}>
 							<DlLabel>
-								<Text style={styles.dt}>{row.label}</Text>
+								<Text style={styles.dt}>{t(row.label)}</Text>
 							</DlLabel>
 
 							<DlDescription>

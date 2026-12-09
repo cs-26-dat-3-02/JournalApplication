@@ -21,7 +21,7 @@ import {
 	Id
 } from "../types/common"
 
-import { t } from "../i18n/index"
+import { type TextKey, t } from "../i18n/index"
 
 import { patientConsent } from "../screens/patients/PatientOverviewScreen"
 import { IconName } from "../assets/icons"
@@ -59,31 +59,31 @@ export interface HealthEntryEx {
 
 type CategoryConfig = {
 	category: HealthCategoryEX,
-	label: string,
+	label: TextKey,
 	icon?: IconName,
 };
 
 const CATEGORY_CONFIG: CategoryConfig[] = [
 	{
 		category: "allergy",
-		label: t("patientHealthCard.allergies"),
+		label: "patientHealthCard.allergies",
 		icon: "alert",
 	},
 	{
 		category: "diagnosis",
-		label: t("patientHealthCard.diagnoses"),
+		label: "patientHealthCard.diagnoses",
 		icon: "dna",
 	},
 	{
 		category: "medication",
-		label: t("patientHealthCard.medicin"),
+		label: "patientHealthCard.medicin",
 		icon: "pill",
 	},
 	{
-		category: "natural", label: t("patientHealthCard.naturalMedication")
+		category: "natural", label: "patientHealthCard.naturalMedication"
 	},
 	{
-		category: "other", label: t("patientHealthCard.other")
+		category: "other", label: "patientHealthCard.other"
 	},
 ];
 
@@ -191,7 +191,7 @@ export function HealthDataCard({
 						<DlRow key={group.category}>
 							<DlLabel>
 								<View style={[styles.hlabel]}>
-									{group.icon && <Icon name={group.icon} size={20}/>}<Text style={styles.dt}>{group.label}</Text>
+									{group.icon && <Icon name={group.icon} size={20}/>}<Text style={styles.dt}>{t(group.label)}</Text>
 								</View>
 							</DlLabel >
 
