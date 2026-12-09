@@ -81,7 +81,7 @@ public class Finding {
 		return finding;
     }
 
-	public long getId() {
+	public Long getId() {
 		return id;
 	}
 	public State getState() {
@@ -168,11 +168,17 @@ public class Finding {
 	}
 
 	public boolean unregister(FindingRegistration registration) {
-		if (registration.getFinding() != this || !registrations.contains(registration)) {
+		Finding owner = registration.getFinding();
+		boolean sameOwner = owner == this || (id != null && owner != null && id.equals(owner.getId()));
+		FindingRegistration match = registrations.stream()
+				.filter(r -> r == registration || (r.getId() != null && r.getId().equals(registration.getId())))
+				.findFirst()
+				.orElse(null);
+		if (!sameOwner || match == null) {
 			throw new IllegalStateException("The registration belongs to another finding");
 		}
 		registration.getNote().removeRegistration(registration);
-		registrations.remove(registration);
+		registrations.remove(match);
 		switch (registration.getType()) {
 			case RESOLVED -> state = State.ACTIVE;
 			case RECURRED -> state = State.RESOLVED;
@@ -182,13 +188,20 @@ public class Finding {
 	}
 
 	private void requireSameFootAndView(OverviewImage image) {
-		if (image.getFoot() != foot || image.getView() != view) {
+		Foot imageFoot = image.getFoot();
+		boolean sameFoot = imageFoot == foot
+				|| (imageFoot != null && foot != null && imageFoot.getId() != null && imageFoot.getId().equals(foot.getId()));
+		if (!sameFoot || image.getView() != view) {
 			throw new IllegalStateException("The finding belongs to another foot not on this image.");
 		}
 	}
 
 	private FindingRegistration registrationIn(JournalNote note) {
-		return registrations.stream().filter(r -> r.getNote() == note).findFirst().orElse(null);
+		return registrations.stream()
+				.filter(r -> r.getNote() == note
+						|| (r.getNote() != null && note != null && note.getId() != null && note.getId().equals(r.getNote().getId())))
+				.findFirst()
+				.orElse(null);
 	}
 
 	private static void requireMark(JournalNote note, OverviewImage image, Point position) {

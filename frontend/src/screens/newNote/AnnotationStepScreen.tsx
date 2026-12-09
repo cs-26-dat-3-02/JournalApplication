@@ -471,7 +471,8 @@ export default function AnnotationStepScreen({
 								placeholder="Søg symbol"
 								placeholderTextColor={colors.textPlaceholder}
 								style={styles.input}
-							/> {/* One group per category. A group with no matching symbols are left out. */}
+							/>
+							{/* One group per category. A group with no matching symbols are left out. */}
 							{(Object.keys(categoryNames) as SymbolCategory[]).map(
 								(category) => {
 									const symbols = symbolTypes.filter(
