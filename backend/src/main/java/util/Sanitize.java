@@ -100,8 +100,8 @@ public class Sanitize {
    */
   static public boolean sanitizePersonData(PersonData data) {
     return sanitizeName(data.firstName()) && sanitizeName(data.lastName()) &&
-        sanitizePhone(data.phone()) && sanitizeEmail(data.email()) &&
-        sanitizeAddress(data.address());
+        sanitizePhone(data.phone()) && (isBlank(data.email()) || sanitizeEmail(data.email())) &&
+        (isBlank(data.address()) || sanitizeAddress(data.address()));
   }
 
   /**
@@ -113,8 +113,17 @@ public class Sanitize {
    * @return true if null, or 0 violations otherwise false
    */
   static public boolean sanitizePatientData(PatientData data) {
-    return sanitizePersonData(data.person()) && sanitizeName(data.occupation())
+    return sanitizePersonData(data.person())
+        && (isBlank(data.occupation()) || sanitizeName(data.occupation()))
         && sanitizeBigtext(data.naturalRemedies()) && sanitizeBigtext(data.other());
+  }
+
+  /*
+   * The edit screen sends an empty string for an optional field the practitioner leaves empty, so
+   * it counts as not filled in rather than as an invalid value.
+   */
+  private static boolean isBlank(String value) {
+    return value == null || value.isBlank();
   }
 
 }
