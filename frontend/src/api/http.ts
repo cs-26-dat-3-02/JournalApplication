@@ -68,7 +68,9 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
  */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
 	const res = await send(path, init);
-	return res.status === 204 ? (undefined as T) : ((await res.json()) as T);
+	// An empty body (204, or 201 without content) gives undefined.
+	const text = await res.text();
+	return (text ? JSON.parse(text) : undefined) as T;
 }
 
 /**
@@ -96,6 +98,22 @@ export function get<T>(path: string): Promise<T> {
 export function post<T>(path: string, body: unknown): Promise<T> {
 	return request<T>(path, {
 		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(body),
+	});
+}
+
+export function put<T>(path: string, body: unknown): Promise<T> {
+	return request<T>(path, {
+		method: "PUT",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify(body),
+	});
+}
+
+export function patch<T>(path: string, body: unknown): Promise<T> {
+	return request<T>(path, {
+		method: "PATCH",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(body),
 	});
@@ -170,27 +188,10 @@ export function fileUrl(file: FileReference): string {
 }
 
 /**
- * Changes something on the backend, sending the changed data as JSON.
- * 
- * @typeParam T - The type of the answer, `void` when the backend answers 204.
- * @param path path - The path under `/api`, e.g. `/finding-registrations/4`.
- * @param body - The data to send, turned into JSON with `JSON.stringify`.
- * @throws ApiEroor if the backend answers with an error status. 
- */
-
-export function patch<T>(path: string, body: unknown): Promise<T> {
-	return request<T>(path, {
-		method: "PATCH",
-		headers: { "content-Type": "application/json" },
-		body: JSON.stringify(body),
-	});
-}
-
-/**
  * Deletes something on the backend.
- * 
- * @param path - The path under `/api`, e.g. `/finding-registrations/4`
- * @throws ApiEroor if the backend answers with an error status. 
+ *
+ * @param path - The path under `/api`, e.g. `/finding-registrations/4`.
+ * @throws ApiError if the backend answers with an error status.
  */
 export function del(path: string): Promise<void> {
 	return request<void>(path, { method: "DELETE" });
