@@ -1,7 +1,7 @@
 import type { Id, ImageFile, Point, View } from "../types/common";
 import type { Finding, FindingRegistration, SymbolType } from "../types/finding";
 import type { CloseUpImage, Side } from "../types/foot";
-import { del, get, patch, post } from "./http";
+import { del, get, patch, post, postForm } from "./http";
 
 export async function getSymbolTypes(): Promise<SymbolType[]> {
 	return get<SymbolType[]>("/symbol-types");
@@ -75,11 +75,13 @@ export async function removeFinding(registrationId: Id): Promise<void> {
 }
 
 export async function uploadSubImage(
-	_registrationId: Id,
-	_file: ImageFile,
+	registrationId: Id,
+	file: ImageFile,
 ): Promise<CloseUpImage> {
-	// TODO: #25 (annotering step3+4+5)
-	throw new Error("Nærbilleder kan endnu ikke gemmes.");
+	return postForm<CloseUpImage>(
+		`/finding-registrations/${registrationId}/close-ups`,
+		{ file },
+	);
 }
 
 /**
