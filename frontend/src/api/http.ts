@@ -1,4 +1,5 @@
 import Constants from "expo-constants";
+import { File as ExpoFile } from "expo-file-system";
 import { Platform } from "react-native";
 import type { FileReference, ImageFile } from "../types/common";
 
@@ -149,6 +150,22 @@ export async function postForBlob(path: string, body: unknown): Promise<Blob> {
 	return res.blob();
 }
 
+function dataUriToBytes(uri: string): Uint8Array {
+	const comma = uri.indexOf(",");
+	if (comma === -1) throw new Error("Invalid data URI");
+	const meta = uri.slice(0, comma);
+	const payload = uri.slice(comma + 1);
+	if (meta.endsWith(";base64")) {
+		const bin = atob(payload);
+		const bytes = new Uint8Array(bin.length);
+		for (let i = 0; i < bin.length; i++) {
+			bytes[i] = bin.charCodeAt(i);
+		}
+		return bytes;
+	}
+	return new TextEncoder().encode(decodeURIComponent(payload));
+}
+
 /**
  * Sends text fields and files to the backend as `multipart/form-data`.
  *
@@ -178,8 +195,17 @@ export async function postForm<T>(
 			const blob = await (await fetch(value.uri)).blob();
 			form.append(name, blob, value.name);
 		} else {
-			// React Native's FormData uploads `{ uri, name, type }` itself.
-			form.append(name, value as unknown as Blob);
+			// Expo SDK 58's WinterCG fetch rejects React Native's legacy `{ uri }` parts
+			// and instead reads parts that provide `bytes()` (plus `name` and `type`).
+			const part = {
+				name: value.name,
+				type: value.type,
+				bytes: () =>
+					value.uri.startsWith("data:")
+						? Promise.resolve(dataUriToBytes(value.uri))
+						: new ExpoFile(value.uri).bytes(),
+			};
+			form.append(name, part as unknown as Blob);
 		}
 	}
 	// No Content-Type header: fetch sets it with the multipart boundary.
