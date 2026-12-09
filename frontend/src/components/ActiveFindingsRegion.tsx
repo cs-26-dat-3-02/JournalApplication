@@ -103,7 +103,7 @@ export function ActiveFindingsRegion({ journalHistory, consent: consent, onFindi
 					{resolvedOpen && (
 						<View style={[styles.row, css.grid]}>
 							{resolved.map((f) => (
-								<FindingCard key={String(f.id)} finding={f} notes={notes} resolved onPress={onFindingPress} width={220} />
+								<FindingCard key={String(f.id)} finding={f} notes={notes} resolved onPress={onFindingPress} width={220}/>
 							))}
 						</View>
 					)}
@@ -123,12 +123,14 @@ function FindingCard({
 	notes,
 	resolved,
 	width = 240,
+	height = 320,
 	onPress,
 }: {
 	finding: Finding,
 	notes: JournalNote[],
 	resolved?: boolean,
 	width?: number,
+	height?: number,
 	onPress?: (finding: Finding) => void,
 }) {
 	// Noter hvor fundet er registreret, nyeste først.
@@ -137,51 +139,53 @@ function FindingCard({
 	const latest = latestNote.registrations.find((r) => r.finding.id === finding.id)!;
 
 	return (
-		<View style={[styles.card, styles.cardPad, styles.stack, css.card, resolved && css.cardResolved, {width: width}]}>
-			<View style={css.cardHead}>
-				{
-				finding.symbolType.icon ?
-				<Image style={{minWidth: "30%", minHeight: "30%", maxWidth: "30%",maxHeight: "30%"}} source={{uri: fileUrl(finding.symbolType.icon)}}/>
-				:
-				<Icon name="alert" size={20}/>
-				}
+		<Pressable onPress={() => onPress?.(finding)}>
+			<View style={[styles.card, styles.cardPad, styles.stack, css.card, resolved && css.cardResolved, {width: width, height: height}]}>
+				<View style={css.cardHead}>
+					{
+					finding.symbolType.icon ?
+					<Image style={{minWidth: "30%", minHeight: "30%", maxWidth: "30%",maxHeight: "30%"}} source={{uri: fileUrl(finding.symbolType.icon)}}/>
+					:
+					<Icon name="alert" size={20}/>
+					}
 
-				<View style={css.cardHeadText}>
-					<H3>{finding.symbolType.name}</H3>
-					{resolved && (
-						<Text style={[styles.small, styles.hviewStrong, styles.muted]}>
-							{t("activeFindings.resolvedOnDate", {
-								date: formatDate(latestNote.approvedDate ?? latestNote.createdDate),
-							})}
+					<View style={css.cardHeadText}>
+						<H3>{finding.symbolType.name}</H3>
+						{resolved && (
+							<Text style={[styles.small, styles.hviewStrong, styles.muted]}>
+								{t("activeFindings.resolvedOnDate", {
+									date: formatDate(latestNote.approvedDate ?? latestNote.createdDate),
+								})}
+							</Text>
+						)}
+						<Text style={[styles.small, styles.muted]}>{finding.placement}</Text>
+					</View>
+				</View>
+
+				<View>
+					{latest.objective !== "" && (
+						<Text style={styles.text}>
+							<Text style={styles.hviewStrong}>{t("activeFindings.latest")}: </Text>
+							{latest.objective}
 						</Text>
 					)}
-					<Text style={[styles.small, styles.muted]}>{finding.placement}</Text>
+					{latest.treatmentPlan !== "" && (
+						<Text style={styles.text}>
+							<Text style={styles.hviewStrong}>{t("activeFindings.plan")}: </Text>
+							{latest.treatmentPlan}
+						</Text>
+					)}
 				</View>
-			</View>
 
-			<View>
-				{latest.objective !== "" && (
-					<Text style={styles.text}>
-						<Text style={styles.hviewStrong}>{t("activeFindings.latest")}: </Text>
-						{latest.objective}
-					</Text>
-				)}
-				{latest.treatmentPlan !== "" && (
-					<Text style={styles.text}>
-						<Text style={styles.hviewStrong}>{t("activeFindings.plan")}: </Text>
-						{latest.treatmentPlan}
-					</Text>
-				)}
+				<Text style={[styles.xs, styles.muted]}>
+					{t("activeFindings.activeSince", { date: formatDate(finding.firstRegistered) })}
+					{" · "}
+					{t("activeFindings.registrations", { count: found.length })}
+					{" · "}
+					<Text>{t("activeFindings.seeProgress")} →</Text>
+				</Text>
 			</View>
-
-			<Text style={[styles.xs, styles.muted]}>
-				{t("activeFindings.activeSince", { date: formatDate(finding.firstRegistered) })}
-				{" · "}
-				{t("activeFindings.registrations", { count: found.length })}
-				{" · "}
-				<Text onPress={() => onPress?.(finding)}>{t("activeFindings.seeProgress")} →</Text>
-			</Text>
-		</View>
+		</Pressable>
 	);
 }
 
