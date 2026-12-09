@@ -159,16 +159,16 @@ Playwright starts the Expo web server itself. The report ends up in `frontend/pl
 
 ### Mobile — Maestro
 
-Maestro targets the app by its id `journal.app` (see `frontend/app.json`), so it needs a development build installed on a running simulator/emulator. It does not work against Expo Go:
+The flows run the app in Expo Go, the same way we test by hand, so no native build is needed. Start the backend with the dev seed (as for Playwright) and Metro, open an emulator or a phone with Expo Go installed, and give the flows the address Metro is reached on:
 
 ```sh
 cd frontend
-npx expo run:ios        # macOS only
-npx expo run:android    # any OS with Android Studio
-npm run test:mobile
+npm start
+npm run test:mobile -- -e METRO_HOST=10.0.2.2       # Android emulator on this machine
+npm run test:mobile -- -e METRO_HOST=192.168.1.20   # phone on the LAN: your machine's IP
 ```
 
-`expo run:*` generates the native `ios/` and `android/` folders. They are gitignored because they can be regenerated from `app.json`.
+`.maestro/subflows/open-app.yaml` opens `exp://$METRO_HOST:8081` in Expo Go and logs in as the dev seed's user (`bruger@kliniknavn.dk` / `not-a-real-hash`). `new-note.yaml` walks a note through steps 1–5 and deletes the draft again, so the seed is unchanged afterwards.
 
 ## 5. Code style
 

@@ -1,0 +1,67 @@
+# Walks a new note for patient 1 through steps 1–5 and deletes the draft at
+# the end, so the dev seed is unchanged and the flow can run again. A Revne /
+# fissur is marked on the right foot's top in step 3 and described in step 4,
+# and step 5 must have collected the description into the note's text.
+# inputText only types ASCII on Android, hence no æ, ø or å in the texts.
+appId: host.exp.exponent
+---
+- runFlow: subflows/open-app.yaml
+- tapOn: "Test Testesen"
+- tapOn: "Ny notering"
+
+# Step 1: the patient's own description, saved 800 ms after typing stops.
+- tapOn: "Skriv patientens beskrivelse..."
+- inputText: "Ondt ved storetaaen."
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Gemt automatisk.*"
+    timeout: 10000
+- tapOn: "Fortsæt til billeder →"
+
+# Step 2: keep the foot drawings.
+- tapOn: "Fortsæt til annotering →"
+
+# Step 3: arm the symbol, then tap the drawing to place it.
+- scrollUntilVisible:
+    element: "Revne / fissur"
+- tapOn: "Revne / fissur"
+- scrollUntilVisible:
+    element:
+      id: "annotation-canvas"
+- tapOn:
+    id: "annotation-canvas"
+- assertVisible: "1 fund markeret"
+- tapOn: "Fortsæt til beskrivelse →"
+
+# Step 4: describe the new finding.
+- scrollUntilVisible:
+    element:
+      id: "finding-placement"
+- tapOn:
+    id: "finding-placement"
+- inputText: "Fodryg"
+- tapOn:
+    id: "finding-objective"
+- inputText: "Lille revne."
+- tapOn:
+    id: "finding-plan"
+- inputText: "Fed creme."
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Gem fund"
+- tapOn: "Gem fund"
+- tapOn: "Fortsæt til journaltekst →"
+
+# Step 5: the description is collected into the objective and the plan.
+- assertVisible:
+    id: "note-text-subjective"
+    text: "Ondt ved storetaaen."
+- assertVisible:
+    id: "note-text-objective"
+    text: "(?s).*Revne / fissur, Fodryg: Lille revne\\..*"
+- assertVisible:
+    id: "note-text-treatmentPlan"
+    text: "(?s).*Revne / fissur: Fed creme\\..*"
+
+- tapOn: "Slet kladde"
+- assertVisible: "Aktive fund"
