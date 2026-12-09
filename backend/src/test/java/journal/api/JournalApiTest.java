@@ -202,4 +202,20 @@ class JournalApiTest {
 	void unknownPatientIsNotFound() throws Exception {
 		getAuthenticated("/api/patients/999/overview").andExpect(status().isNotFound());
 	}
+
+	/**
+	 * Purpose: Pressing "Ny notering" again continues the practitioner's draft instead of adding a new
+	 * empty one each time, which would pile up in the journal history.
+	 *
+	 * <p>In the seed, Bruger Brugersen already has a draft (note 4) for patient 1.
+	 */
+	@Test
+	void newNoteContinuesTheDraft() throws Exception {
+		var session = TestSessions.clinicAdmin(users);
+		for (int i = 0; i < 2; i++) {
+			mvc.perform(post("/api/patients/1/journal-notes").session(session))
+					.andExpect(status().isCreated())
+					.andExpect(jsonPath("$.id").value(4));
+		}
+	}
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { logOut } from "./src/api/accessControl";
 import { getClinicOverview } from "./src/api/clinicAdministration";
+import { ApiError } from "./src/api/http";
 import { createJournalNote } from "./src/api/journalAdministration";
 import {
 	registerConsent,
@@ -188,11 +189,14 @@ function Screens() {
 		try {
 			const note = await createJournalNote(patientId);
 			setRoute({ screen: "newNote", patientId, noteId: note.id, step: 1 });
-		} catch {
+		} catch (err) {
 			setNotice({
 				variant: "error",
 				title: "Kunne ikke oprette notering",
-				text: "Patienten skal have givet samtykke, før en ny journalnotering kan oprettes.",
+				text:
+					err instanceof ApiError && err.status === 409
+						? "Patienten skal have givet samtykke, før en ny journalnotering kan oprettes."
+						: "Prøv igen om lidt. Bliver det ved, så tjek forbindelsen til serveren.",
 			});
 		}
 	}
