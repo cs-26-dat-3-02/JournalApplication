@@ -1,15 +1,20 @@
 import type { Id, ImageFile, Point, View } from "../types/common";
-import type { Finding, FindingRegistration } from "../types/finding";
+import type { Finding, FindingRegistration, SymbolType } from "../types/finding";
 import type { CloseUpImage, Side } from "../types/foot";
-import { get, patch, post } from "./http";
+import { del, get, patch, post } from "./http";
+
+export async function getSymbolTypes(): Promise<SymbolType[]> {
+	return get<SymbolType[]>("/symbol-types");
+}
 
 export async function getActiveFinding(
 	patientId: Id,
 	side: Side,
 	view: View,
 ): Promise<Finding[]> {
-	// TODO: #26 (annotering step 1+2)
-	throw new Error("Not implemented");
+	return get<Finding[]>(
+		`/patients/${patientId}/findings?side=${encodeURIComponent(side)}&view=${encodeURIComponent(view)}`,
+	);
 }
 
 export async function registerFinding(
@@ -17,8 +22,11 @@ export async function registerFinding(
 	symbolTypeId: Id,
 	position: Point,
 ): Promise<Finding> {
-	// TODO: #26 (annotering step 1+2)
-	throw new Error("Not implemented");
+	return post<Finding>("/findings", {
+		overviewImageId: imageId,
+		symbolTypeId,
+		position,
+	});
 }
 
 export async function reRegisterFinding(
@@ -26,8 +34,10 @@ export async function reRegisterFinding(
 	imageId: Id,
 	position: Point,
 ): Promise<FindingRegistration> {
-	// TODO: #26 (annotering step 1+2)
-	throw new Error("Not implemented");
+	return post<FindingRegistration>(`/findings/${findingId}/registrations`, {
+		overviewImageId: imageId,
+		position,
+	});
 }
 
 export async function describeFinding(
@@ -53,18 +63,20 @@ export async function reopenFinding(
 	imageId: Id,
 	position: Point,
 ): Promise<FindingRegistration> {
-	// TODO: #26 (annotering step 1+2)
-	throw new Error("Not implemented");
+	return post<FindingRegistration>(`/findings/${findingId}/reopen`, {
+		noteId,
+		overviewImageId: imageId,
+		position,
+	});
 }
 
 export async function removeFinding(registrationId: Id): Promise<void> {
-	// TODO: #26 (annotering step 1+2)
-	throw new Error("Not implemented");
+	return del(`/finding-registrations/${registrationId}`);
 }
 
 export async function uploadSubImage(
-	registrationId: Id,
-	file: ImageFile,
+	_registrationId: Id,
+	_file: ImageFile,
 ): Promise<CloseUpImage> {
 	// TODO: #25 (annotering step3+4+5)
 	throw new Error("Nærbilleder kan endnu ikke gemmes.");
