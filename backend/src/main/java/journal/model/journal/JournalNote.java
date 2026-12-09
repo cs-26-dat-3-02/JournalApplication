@@ -40,13 +40,12 @@ public class JournalNote {
 		APPROVED
 	}
 
-	/** Heading shown to the practitioner. Derived by {@link #title()}, not stored. */
 	public enum Title {
 		FIRST_CONSULTATION,
 		FOLLOW_UP
 	}
 
-	@Id
+@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
@@ -76,7 +75,7 @@ public class JournalNote {
 	@OrderBy("timestamp")
 	private List<Correction> corrections = new ArrayList<>();
 
-	@OneToMany(cascade = CascadeType.PERSIST)
+	@OneToMany(cascade = CascadeType.ALL)
 	@JoinColumn(name = "journal_note_id", nullable = false)
 	@OrderBy("id")
 	private List<OverviewImage> overviewImages = new ArrayList<>();
@@ -164,18 +163,13 @@ public class JournalNote {
 		return state == State.DRAFT;
 	}
 
+	/* Text edits overwrite the text. Only the time of the last save is kept. */
 	public void editDraftText(JournalField field, String text) {
-		if (!isDraft()) {
-        throw new IllegalStateException(
-            "Only draft journal notes can be edited"
-        );
-    }
-
+		requireDraft();
     Objects.requireNonNull(field, "field must not be null");
     Objects.requireNonNull(text, "text must not be null");
-
-    setText(field, text);
-    lastSaved = LocalDateTime.now();
+		setText(field, text);
+		lastSaved = LocalDateTime.now();
 	}
 
 	public OverviewImage addOverviewImage(Foot foot, View view, FileReference file) {
@@ -191,31 +185,56 @@ public class JournalNote {
 	image.usePhoto(file, LocalDateTime.now());
 	return image;
 	}
+	
 
 	public void addRegistration(FindingRegistration registration) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		requireDraft();
+		if (registration.getNote() != this) {
+			throw new IllegalArgumentException("The registration belongs to another note");
+		} 
+		boolean seen = registrations.stream().anyMatch(r -> r.getFinding() == registration.getFinding());
+		if (seen) {
+			throw new IllegalArgumentException("The finding is already registered in this note");
+		}
+		registrations.add(registration);
 	}
 
 	public void removeRegistration(FindingRegistration registration) {
-		// TODO: #26 (annotering step 1+2)
-		throw new UnsupportedOperationException("Not implemented");
+		requireDraft();
+		registrations.remove(registration);
 	}
 
+	/* Collects descriptions of findings into the objective text and treatment plan.
+	   Registrations are in order they were made. Text the practitioner wrote directly is kept,
+	   and lines that are already there are skipped. */
 	public void composeText() {
-		// TODO: #25 (annotering step3+4+5)
-		throw new UnsupportedOperationException("Not implemented");
+		requireDraft();
+		for (FindingRegistration registration : registrations) {
+			String name = registration.getFinding().getSymbolType().getName();
+			String placement = registration.getFinding().getPlacement();
+			String where = placement == null || placement.isBlank() ? name : name + ", " + placement;
+			String observed = registration.getObjective();
+			if (observed != null && !observed.isBlank()) {
+				String line = "• " + where + ": " + observed;
+				setText(JournalField.OBJECTIVE, appendLine(getText(JournalField.OBJECTIVE), line));
+			}
+			String plan = registration.getTreatmentPlan();
+			if (plan != null && !plan.isBlank()) {
+				String line = "• " + name + ": " + plan;
+				setText(JournalField.TREATMENT_PLAN, appendLine(getText(JournalField.TREATMENT_PLAN), line));
+			}
+		}
+		lastSaved = LocalDateTime.now();
 	}
 
+	/* After this is called, the content is locked up. */
 	public void approve() {
-		// TODO: #25 (annotering step3+4+5)
-		throw new UnsupportedOperationException("Not implemented");
+		requireDraft();
+		approvedDate = LocalDateTime.now();
+		lastSaved = approvedDate;
+		state = State.APPROVED;
 	}
 
-	/**
-	 * Replaces the text of an approved note. The previous text is kept as a {@link Correction},
-	 * so an approved note is never overwritten without a trace.
-	 */
 	public void correct(JournalField field, String text, FootCarePractitioner author) {
 		if (state != State.APPROVED) {
 			throw new IllegalStateException("Only approved journal notes can be corrected");
@@ -229,7 +248,6 @@ public class JournalNote {
 		setText(field, text);
 	}
 
-	/** Every correction of this note, oldest first. */
 	public List<Correction> getCorrections() {
 		return List.copyOf(corrections);
 	}
@@ -237,5 +255,19 @@ public class JournalNote {
 	/** The patient's oldest note is the first consultation, the rest are follow-ups. */
 	public Title title() {
 		return patient.getJournalHistory().getLast() == this ? Title.FIRST_CONSULTATION : Title.FOLLOW_UP;
+	}
+
+	/* Adds a line to a text, unless the exact line is already in it. */
+	public static String appendLine(String text, String line) {
+		if (text.lines().anyMatch(line::equals)) {
+			return text;
+		}
+		return text.isEmpty() ? line : text + "\n" + line;
+	}
+
+	private void requireDraft() {
+		if (!isDraft()) {
+			throw new IllegalStateException("The note is approved and can only be corrected");
+		}
 	}
 }

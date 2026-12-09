@@ -4,6 +4,8 @@ import java.util.List;
 import journal.model.FileReference;
 import journal.model.JournalField;
 import journal.model.View;
+import journal.model.finding.Finding;
+import journal.model.finding.FindingRegistration;
 import journal.model.foot.Foot;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.Correction;
@@ -11,71 +13,90 @@ import journal.model.journal.JournalNote;
 import journal.model.journal.JournalPeriod;
 import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.Patient;
+import journal.repository.FindingRepository;
+import journal.repository.FindingRegistrationRepository;
 import journal.repository.JournalNoteRepository;
-
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The application functions for journal notes. The API calls these, not the model directly. */
+/** The journal note itself, step 3 and 5. Aka. creating a draft, saving its text 
+    and images, composing the text from the findings, and approving or discarding it. **/
 @Service
 public class JournalAdministration {
 
 	private final AccessControl accessControl;
 	private final JournalNoteRepository journalNoteRepository;
+	private final FindingRepository findings;
+	private final FindingRegistrationRepository registrations;
 
-	public JournalAdministration(AccessControl accessControl, JournalNoteRepository journalNoteRepository) {
+	public JournalAdministration(AccessControl accessControl, JournalNoteRepository journalNoteRepository, FindingRepository findings, FindingRegistrationRepository registrations) {
 		this.accessControl = accessControl;
-		this.journalNoteRepository = journalNoteRepository;
+		this.journalNoteRepository = journalNoteRepository; 
+		this.findings = findings;
+		this.registrations = registrations;
 	}
 
 	public JournalNote createJournalNote(Patient patient, FootCarePractitioner author) {
 		JournalNote note = patient.createJournalNote(author);
 		return journalNoteRepository.save(note);
 	}
-	
+
+	/* Saved the text of one field (subjective, objective or treatment plan) in the draft. */
 	@Transactional
 	public void editDraftText(JournalNote note, JournalField field, String text) {
-    note.editDraftText(field, text);
-
+		note.editDraftText(field, text);
 	}
 	
 	@Transactional
 	public OverviewImage uploadPrimaryImage(JournalNote note, Foot foot, View view, FileReference file) {
 		return note.addOverviewImage(foot, view, file);
 	}
-
+	
+	/* Write the findings' descriptions into the objective text and the treatment plan. */
+	@Transactional 
 	public void composeJournalText(JournalNote note) {
-		// TODO: #25 (annotering step3+4+5)
-		throw new UnsupportedOperationException("Not implemented");
+		note.composeText();
 	}
 
-	public void approveJournalNote(JournalNote note) {
-		// TODO: #25 (annotering step3+4+5)
-		throw new UnsupportedOperationException("Not implemented");
-	}
-
-	public void discardDraft(JournalNote note) {
-		// TODO: #25 (annotering step3+4+5)
-		throw new UnsupportedOperationException("Not implemented");
-	}
-
+	/* Approves and locks note. */
 	@Transactional
+	public void approveJournalNote(JournalNote note) {
+		note.approve();
+	}
+
+	/* Deletes the draft with its images and the findings first registered in it. Earlier findings are kept. */
+	@Transactional 
+	public void discardDraft(JournalNote note) {
+		if (!note.isDraft()) {
+			throw new IllegalStateException("Only a draft can be discarded.");
+		}
+		for (FindingRegistration registration : new java.util.ArrayList<>(note.getRegistrations())) {
+			Finding finding = registration.getFinding();
+			boolean empty = finding.unregister(registration);
+			registrations.delete(registration);
+			if (empty) {
+				findings.delete(finding);
+			}
+		}
+		journalNoteRepository.delete(note);
+	}
+
+	@Transactional 
 	public void correctJournalNote(JournalNote note, JournalField field, String text, FootCarePractitioner author) {
 		note.correct(field, text, author);
 	}
 
-	@Transactional(readOnly = true)
+	@Transactional (readOnly = true)
 	public List<JournalNote> getJournalHistory(Patient patient) {
 		return patient.getJournalHistory();
 	}
-
-	@Transactional(readOnly = true)
+	
+	@Transactional (readOnly = true)
 	public List<JournalNote> getCombinedJournal(Patient patient, JournalField field, JournalPeriod period) {
 		return patient.getCombinedJournal(field, period);
 	}
 
-	@Transactional(readOnly = true)
+	@Transactional (readOnly = true)
 	public List<Correction> getJournalNoteCorrections(JournalNote note) {
 		return note.getCorrections();
 	}

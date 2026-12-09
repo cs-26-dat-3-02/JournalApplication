@@ -2,6 +2,7 @@ package journal.api;
 
 import java.util.List;
 import journal.api.json.CorrectionJson;
+import journal.api.json.JournalNoteJson;
 import journal.api.json.Names;
 import journal.function.AccessControl;
 import journal.function.JournalAdministration;
@@ -11,6 +12,7 @@ import journal.model.organisation.UserAccount;
 import journal.repository.JournalNoteRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -133,6 +135,28 @@ public class JournalNoteController {
 			OverviewImage image = journalAdministration.uploadPrimaryImage(note, foot, imageView, reference);
 
 		return OverviewImageJson.of(image);
+	}
+
+	@PostMapping("/compose")
+	@Transactional
+	public JournalNoteJson compose(@PathVariable long noteId) {
+		JournalNote note = find(noteId);
+		journalAdministration.composeJournalText(note);
+		return JournalNoteJson.of(note);
+	}
+
+	@PostMapping("/approve")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Transactional
+	public void approve(@PathVariable long noteId) {
+		journalAdministration.approveJournalNote(find(noteId));
+	}
+
+	@DeleteMapping
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Transactional
+	public void discard(@PathVariable long noteId) {
+		journalAdministration.discardDraft(find(noteId));
 	}
 
 	private JournalNote find(long id) {

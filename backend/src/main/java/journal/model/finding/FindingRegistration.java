@@ -2,6 +2,7 @@ package journal.model.finding;
 
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -24,16 +25,18 @@ import journal.model.foot.CloseUpImage;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
 
-/** A finding as seen at one consultation: where it was marked, what was observed and the plan. */
-@Entity
+/** One occurence of a finding in one note: where it was marked, and what the practitioner wrote about it. 
+    The type, image, and position are fixed when it is created. Only the text and the close-up photos 
+	can change afterwards, and only while in draft. **/
+@Entity 
 public class FindingRegistration {
 
 	/** Whether the finding was new, seen again, resolved or back after being resolved. */
 	public enum Type {
-		FIRST,
-		CONTINUED,
-		RESOLVED,
-		RECURRED
+		FIRST,		// registered for the first time, ("Nyt fund"). 
+		CONTINUED,	// seen from an earlier note, ("Fortsat fund"). 
+		RESOLVED,	// gone, ("Afsluttet fund"). 
+		RECURRED	// came back after being resolved, ("Fund vendt tilbage"). 
 	}
 
 	@Id
@@ -66,12 +69,21 @@ public class FindingRegistration {
 	@JoinColumn(name = "marked_on_id")
 	private OverviewImage markedOn;
 
-	@OneToMany
+	@OneToMany(cascade = CascadeType.ALL)
 	@JoinColumn(name = "finding_registration_id", nullable = false)
 	@OrderBy("timestamp")
 	private List<CloseUpImage> closeUps = new ArrayList<>();
 
 	protected FindingRegistration() {}
+
+	/* markedOn and position are null for a resolved registration. */
+	public FindingRegistration(Finding finding, JournalNote note, Type type, OverviewImage markedOn, Point position) {
+		this.finding = finding;
+		this.note = note;
+		this.type = type;
+		this.markedOn = markedOn;
+		this.position = position;
+	}
 
 	public Long getId() {
 		return id;
@@ -112,17 +124,56 @@ public class FindingRegistration {
 		return markedOn;
 	}
 
+	/* A copy is returned, so the list can only be changed through addCloseUp. */
 	public List<CloseUpImage> getCloseUps() {
 		return List.copyOf(closeUps);
 	}
 
+	/* Saved what is written about the finding in step 4 ("Gem fund"). The placement belongs to the 
+	   finding itself, since its the same in every note. Objective and treatment plan belong to this registration.  */
 	public void describe(String placement, String objective, String plan) {
-		// TODO: #25 (annotering step3+4+5)
-		throw new UnsupportedOperationException("Not implemented");
+		requireDraft();
+		finding.setPlacement(clean(placement));
+		this.objective = clean(objective);
+		this.treatmentPlan = clean(plan);
 	}
 
+	private static String clean(String text) {
+		return text == null ? "" : text.strip();
+	}
+
+	/* Adds a close-up photo, to this registration. */
 	public CloseUpImage addCloseUp(FileReference file) {
-		// TODO: #25 (annotering step3+4+5)
-		throw new UnsupportedOperationException("Not implemented");
+		requireDraft();
+		CloseUpImage closeUp = new CloseUpImage(file);
+		closeUps.add(closeUp);
+		return closeUp;
+	}
+	
+	void moveTo(OverviewImage image, Point position) {
+		requireDraft();
+		this.markedOn = image;
+		this.position = position;
+	}
+
+	void markResolved() {
+		requireDraft();
+		this.type = Type.RESOLVED;
+		this.markedOn = null;
+		this.position = null;
+	}
+
+	void resumeAt(OverviewImage image, Point position) {
+		requireDraft();
+		this.type = Type.CONTINUED;
+		this.markedOn = image;
+		this.position = position;
+	}
+
+	// Approved notes are locked. A registration with no note yet cannot be changed either.
+	private void requireDraft() {
+		if (!note.isDraft()) {
+			throw new IllegalStateException("Only registrations in a draft note can be changed");
+		}
 	}
 }

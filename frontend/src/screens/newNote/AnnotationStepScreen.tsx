@@ -1,9 +1,895 @@
-import { Text, View } from "react-native";
+import { useEffect, type ReactNode, useRef, useState } from "react";
+import { 
+	PanResponder, 
+	TextInput, 
+	Pressable, 
+	ScrollView, 
+	Text, 
+	View 
+} from "react-native";
+import { colors, shadows, styles } from "../../../styles";
+import {
+    getActiveFinding,
+    registerFinding,
+    removeFinding,
+    reRegisterFinding,
+    resolveFinding,
+} from "../../api/findingAdministration";
+import { fileUrl } from "../../api/http";
+import { uploadPrimaryImage } from "../../api/journalAdministration";
+import Icon from "../../components/Icon";
+import SymbolIcon from "../../components/SymbolIcon";
+import type { View as FootView, Point } from "../../types/common";
+import type { Finding, SymbolCategory, SymbolType } from "../../types/finding";
+import type { Side } from "../../types/foot";
+import type { JournalNote } from "../../types/journal";
+import type { Patient } from "../../types/organisation";
+import { formatDate } from "../../utils/format";
+import {
+	FootCanvas,
+	FootTabs,
+	PageHead,
+	registrationNames,
+	sideNames,
+	sides,
+	UiIcon,
+	viewNames,
+	views,
+} from "./newNoteParts"
 
-export default function AnnotationStepScreen() {
-	return (
-		<View>
-			<Text>Ny notering · 3 Placér fund</Text>
-		</View>
+/* What the practitioner is about to place: a new symbol, or a new finding from a previous consultation */
+type Item = 
+    | { kind: "symbol"; symbol: SymbolType }
+    | { kind: "finding"; finding: Finding }
+
+interface AnnotationStepScreenProps {
+    patient: Patient;
+	/* The draft being written. */
+    note: JournalNote;
+	/* The last approved note of the patient, or null at the first consultation. */
+	previousNote: JournalNote | null;
+    symbolTypes: SymbolType[];
+	/* Reloads the note after a change. */
+    refreshNote: () => Promise<void>;
+}
+
+/* A position and size in window coordinates. Measured when a drag starts, to see where it is dropped. */
+interface Rectangle {
+	x: number;
+	y: number;
+	width: number;
+	height: number;
+}
+
+/* The headings of the symbol groups. */
+const categoryNames: Record<SymbolCategory, string> = {
+    skin: "Hud",
+    nail: "Negle",
+    other: "Øvrige",
+};
+
+/* Both kinds of item (a new symbol, a finding from an ealier note), are shown and named the same way. */
+function iconOf(item: Item): string {
+	return item.kind === "symbol"
+		? item.symbol.icon
+		: item.finding.symbolType.icon;
+}
+
+function nameOf(item: Item): string {
+	return item.kind === "symbol"
+		? item.symbol.name
+		: item.finding.symbolType.name;
+}
+
+/** Something that can be dragged onto an image. Dragging starts with the finger moving sideways.
+    A plain tap is left to the child, the the page can still scroll, 
+	and the item can also be placed by tapping. This is used as a alternative to react-native-gesture-handler 
+	and react-native-reanimated, to avoid extra plugins. **/
+function DragSource({
+	onStart,
+	onMove,
+	onEnd,
+	children,
+}: {
+	onStart: () => void;
+	onMove: (x: number, y: number) => void;
+	onEnd: (x: number, y: number) => void;
+	children: ReactNode;
+}) {
+	// The handlers are kept in a ref, because the PanResponder is only created once
+	// and must always call the newest versions.
+	const handlers = useRef({ onStart, onMove, onEnd });
+	handlers.current = { onStart, onMove, onEnd };
+	const pan = useRef(
+		PanResponder.create({
+			// Takes over only for a clear sideways movement, so a tap and vertical scroll still work.
+			onMoveShouldSetPanResponderCapture: (_, gesture) =>
+				Math.abs(gesture.dx) > 8 && Math.abs(gesture.dx) > Math.abs(gesture.dy),
+			// Once dragging has started, nothing else (e.g. ScrollView) may take the gesture.
+			onPanResponderTerminationRequest: () => false,
+			// The drag starts.
+			onPanResponderGrant: () => handlers.current.onStart(),
+			// The finger position in window coordinates, used to move the symbol that follows the finger.
+			onPanResponderMove: (_, gesture) =>
+				handlers.current.onMove(gesture.moveX, gesture.moveY),
+			// The finger is lifted, and the item is dropped where the finger is.
+			onPanResponderRelease: (_, gesture) => 
+				handlers.current.onEnd(gesture.moveX, gesture.moveY),
+			// The system cancelled the gesture. Ending outside the picture means nothing is placed.
+			onPanResponderTerminate: () => handlers.current.onEnd(-1, 1),
+		}),
+	).current;
+	return <View {...pan.panHandlers}>{children}</View>
+}
+
+
+/** 
+ * Step 3, "Placér fund": mark findings on the image of a foot.
+ * 
+ * - Left: findings from ealier notes that are missing on this picture ("Mangler her": place them again
+ * 		   or mark them as resolved), and all the symbols grouped as skin, nails and other, with a search.
+ * - Middle: The picture. The FCP can choose between four pictures (right and left, top and sole), which are
+ * 			 chosen at the top. A symbol or a finding is dragged onto the picture (or tapped). The position
+ *           is saved in fractions (0-1). A drawing is used, unless there is a picture of the patient's feet.
+ * - Right: At a follow up, the last consultation for the same picture and the findings elsewhere on feet.
+ * 			At the first consultation, a small guide is shown. Below shows what has been placed today, where
+ *          each can be removed.
+ * 
+ * Nothing is saved by a button. Every change is sent to the backend at once, then the note is reloaded.
+**/
+
+export default function AnnotationStepScreen({
+    patient,
+    note,
+	previousNote,
+    symbolTypes,
+    refreshNote,
+}: AnnotationStepScreenProps) {
+	// Which of the four pictures is shown.
+    const [side, setSide] = useState<Side>("right");
+    const [view, setView] = useState<FootView>("top");
+	// The item chosen by tapping.
+    const [armed, setArmed] = useState<Item | null>(null);
+	// True while a request is running, so a second tap cannot send the same thing twice.
+	const busy = useRef(false);
+	// The item being dragged and where the finger is.
+	const [dragging, setDragging] = useState<{
+		item: Item;
+		x: number;
+		y: number;
+	} | null>(null);
+	// The text in the symbol search.
+    const [search, setSearched] = useState("");
+	// The active findings of the patient.
+	const [active, setActive] = useState<Record<string, Finding[]>>({});
+	// When the draft was last saved.
+	const [savedAt, setSavedAt] = useState<string | undefined>(note.lastSaved);
+	// The message of the last failed call.
+    const [error, setError] = useState<string | null>(null);
+	// Used to drag. rootOrigin is the top left corner of the screen, 
+	// and canvasRect is the picture in window coordinates.
+	const rootRef = useRef<View>(null);
+	const canvasRef = useRef<View>(null);
+	const rootOrigin = useRef({ x: 0, y: 0 });
+	const canvasRect = useRef<Rectangle | null>(null);
+
+	// An image is created the first time something is placed on it.
+	function imageOf(
+		imageNote: JournalNote,
+		imageSide: Side,
+		imageView: FootView,
+	) {
+	    const imageFoot = patient.feet.find((foot) => foot.side === imageSide);
+		return imageNote.overviewImages.find(
+        	(candidate) => 
+				candidate.footId === imageFoot?.id && candidate.view == imageView,
+    	);
+	}
+
+	// The registration of a note that are marked on one picture (resolved ones have no position).
+	function markedOn(
+		imageNote: JournalNote,
+		imageSide: Side,
+		imageView: FootView,
+	) {
+	    const imageId = imageOf(imageNote, imageSide, imageView)?.id;
+		return imageNote.registrations.filter(
+        	(registration) => 
+				registration.position && registration.overviewImageId == imageId,
+    	);
+	}
+
+	// Values for the picture that is shown now.
+	const foot = patient.feet.find((candidate) => candidate.side === side);
+	const image = imageOf(note, side, view);
+	const photoUrl = image?.photo ? fileUrl(image.photo) : null;
+	const onThisImage = markedOn(note, side, view);
+	// A finding already placed in this note should not be offered again under "Mangler her".
+	const isRegistered = (finding : Finding) =>
+		note.registrations.some(
+			(registration) => registration.finding.id === finding.id,
+		);
+	const missingHere = (active[`${side}-${view}`] ?? []).filter(
+		(finding) => !isRegistered(finding),
 	);
+	// Active findings on the other three pictures, shown under "Andre steder på fødderne".
+	const elsewhere = sides.flatMap((otherSide) => 
+		views
+			.filter((otherView) => otherSide !== side || otherView !== view)
+			.flatMap((otherView) => (active[`${otherSide}-${otherView}`] ?? []).map((finding) => ({
+				finding,
+				side: otherSide,
+				view: otherView,
+			})),
+		),
+	);
+	// The same picture in the last approved note, with its markers shown under "Sidste konsultation".
+	const previousImage = previousNote
+		? imageOf(previousNote, side, view)
+		: undefined;
+	const previousMarks = previousNote ? markedOn(previousNote, side, view) : [];
+    const query = search.trim().toLowerCase();
+
+	// The note is a dependency so the lists are reloaded after every change.
+    useEffect(() => {
+		// Loads the active findings for all four pictures at once.
+		Promise.all(
+			sides.flatMap((s) =>
+				views.map(
+					async (v) => 
+					[`${s}-${v}`, await getActiveFinding(patient.id, s, v)] as const,
+				),
+			),
+		)
+			.then((entries) => setActive(Object.fromEntries(entries)))
+			.catch(fail);
+    }, [patient.id, note]);
+
+    function fail(failure: unknown) {
+        setError(failure instanceof Error ? failure.message : String(failure));
+    }
+
+	// Places an item on the picture at a position (fractions 0-1). A new symbol becomes a new finding.
+	// A new finding from an earlier note is registered again. The picture's overview image is created first.
+    async function place(item: Item, position: Point) {
+        if (!foot || busy.current) {
+            return;
+        }
+		busy.current = true;
+        setError(null);
+		// Cleared at once, given back below if the placement fails, so it can be tried again.
+		setArmed(null);
+        try {
+            const target = 
+                image ?? (await uploadPrimaryImage(note.id, foot.id, view, null));
+            if (item.kind === "symbol") {
+                await registerFinding(target.id, item.symbol.id, position);
+            } else {
+                await reRegisterFinding(item.finding.id, target.id, position);
+            }
+            await refreshNote();
+			setSavedAt(new Date().toISOString());
+        } catch (failure) {
+			setArmed(item);
+            fail(failure);
+        } finally {
+			busy.current = false;
+		}
+    }
+
+	// Runs a change (resolve or remove a finding), reloads the note, and updates the saved time.
+    async function run(action: () => Promise<void>) {
+		if (busy.current) {
+			return;
+		}
+		busy.current = true;
+        setError(null);
+        try {
+            await action();
+            await refreshNote();
+			setSavedAt(new Date().toISOString());
+        } catch (failure) {
+            fail(failure);
+        } finally {
+			busy.current = false;
+		}
+    }
+
+	// Starts a drag. The item is also "armed", and the positions of the screen and the picture are measured.
+	function startDrag(item: Item) {
+		setArmed(item);
+		rootRef.current?.measureInWindow((x, y) => {
+			rootOrigin.current = { x, y };
+		});
+		canvasRef.current?.measureInWindow((x, y, width, height) => {
+			canvasRect.current = { x, y, width, height };
+		});
+	}
+
+	// Moves the symbol that follows the finger.
+	function moveDrag(item: Item, x: number, y: number) {
+		setDragging({ item, x, y });
+	}
+
+	// Ends a drag. The item is only placed if it was dropped on the picture, 
+	// then the positions is converted (to fractions). Dropped anywhere else, nothing happens.
+	function endDrag(item: Item, x: number, y: number) {
+		setDragging(null);
+		const rect = canvasRect.current;
+		if (
+			rect &&
+			x >= rect.x &&
+			x <= rect.x + rect.width &&
+			y >= rect.y &&
+			y <= rect.y + rect.height
+		) {
+			place(item, {
+				x: (x - rect.x) / rect.width,
+				y: (y - rect.y) / rect.height,
+			});
+		} else {
+			// Dropped outside the picture: nothing is placed and nothing stays elected.
+			setArmed(null);
+		}
+	}
+
+	// Switches picture. Used by the picture tabs and by "Andre steder på fødderne".
+	function selectImage(imageSide: Side, imageView: FootView) {
+		setArmed(null);
+		setSide(imageSide);
+		setView(imageView);
+	}
+
+	// The help text under the picture, which changes with what the user is doing.
+    const hint = armed
+        ? `Tryk på billedet for at placere ${nameOf(armed)}.`
+		: missingHere.length > 0
+            ? `Træk tidligere fund fra "Mangler her" ind på billedet, eller træk et nyt symbol ind.`
+            : `Træk et symbol fra listeen ind på billedet, hvor fundet sidder.`
+
+    return (
+		<View ref={rootRef} style={styles.screen}>
+			<ScrollView contentContainerStyle={[styles.page, styles.stack]}>
+				<PageHead
+					note={note}
+					title={
+						note.title === "followUp"
+							? "Placér nye og eksisterende fund"
+							: "Placér fund"
+					}
+					subtitle="Fundene markeres direkte på billedet af foden - træk et symbol fra listen ind på billedet."
+					savedAt={savedAt}
+				/>
+
+				<View
+					style={{
+						flexDirection: "row",
+						flexWrap: "wrap",
+						alignItems: "flex-start",
+						gap: 20,
+					}}
+				>
+					{/* Left: the symbols */}
+					<View style={[styles.card, { width: 300 }]}>
+						<View style={styles.cardHead}>
+							<Text style={styles.h3}>Symboler</Text>
+						</View>
+						{/* Findings from the last consultation, that are not yet placed on this picture.*/}
+						{/* They are dragged onto the picture again, or marked as resolved. */}
+						<View style={[styles.cardBody, styles.stack]}>
+							{missingHere.length > 0 && (
+								<View
+									style={{
+										gap: 10,
+										padding: 14,
+										borderWidth: 1.5,
+										borderStyle: "dashed",
+										borderColor: colors.accent,
+										borderRadius: 14,
+										backgroundColor: colors.accentSoft,
+									}}	
+								>
+									<Text style={[styles.label, { color: colors.textAccent }]}>
+										Mangler her · {missingHere.length}
+									</Text>
+									<Text style={[styles.xs, styles.muted]}>
+										Træk ind på det nye foto.
+									</Text>
+									{missingHere.map((finding) => {
+										const item: Item = { kind: "finding", finding };
+										return (
+											<View key={finding.id} style={{ gap: 6 }}>
+												<DragSource
+													onStart={() => startDrag(item)}
+													onMove={(x, y) => moveDrag(item, x, y)}
+													onEnd={(x, y) => endDrag(item, x, y)}
+												>
+													<Pressable
+														onPress={() => setArmed(item)}
+														style={[
+															styles.row,
+															{
+																flexWrap: "nowrap",
+																gap: 8,
+																padding: 10,
+																borderRadius: 12,
+																backgroundColor: colors.surface,
+															},
+														]}
+													>
+														<UiIcon
+															name="grip"
+															color={colors.textPlaceholder}
+															size={18}
+														/>
+														<SymbolIcon
+															icon={finding.symbolType.icon}
+															size={26}
+														/>
+														<View style={{ flex: 1 }}>
+															<Text
+																selectable={false}
+																style={[styles.text, { fontWeight: "700" }]}
+															>
+																{finding.symbolType.name}
+															</Text>
+															<Text
+																selectable={false}
+																style={[styles.xs, styles.muted]}
+															>
+																{finding.placement}
+															</Text>
+														</View>
+													</Pressable>
+												</DragSource>
+												<Pressable
+													onPress={() => 
+														run(() => resolveFinding(finding.id, note.id))
+													}
+													style={[styles.btn, styles.btnGhost, styles.btnSm]}
+												>
+													<Icon name="check" color={colors.text} size={18} />
+													<Text
+														style={[
+															styles.btnText,
+															styles.btnGhostText,
+															styles.btnSmText,
+														]}
+														>
+															Markér løst
+														</Text>
+												</Pressable>
+											</View>
+										);
+									})}
+								</View>
+							)}
+							{/* Filters the symbols by name. */}
+							<TextInput
+								value={search}
+								onChangeText={setSearched}
+								placeholder="Søg symbol"
+								placeholderTextColor={colors.textPlaceholder}
+								style={styles.input}
+							/> {/* One group per category. A group with no matching symbols are left out. */}
+							{(Object.keys(categoryNames) as SymbolCategory[]).map(
+								(category) => {
+									const symbols = symbolTypes.filter(
+										(symbol) =>
+											symbol.category === category &&
+											symbol.name.toLowerCase().includes(query),
+									);
+									if (symbols.length === 0) {
+										return null;
+									}
+									return (
+										<View key={category} style={{ gap: 8 }}>
+											<Text style={styles.label}>
+												{categoryNames[category]}
+											</Text>
+											<View
+												style={{
+													flexDirection: "row",
+													flexWrap: "wrap",
+													gap: 8
+												}}
+											>
+												{symbols.map((symbol) => {
+													const item: Item = { kind: "symbol", symbol };
+													const on =
+														armed?.kind === "symbol" &&
+														armed.symbol.id === symbol.id;
+													return ( 
+														<DragSource
+															key={symbol.id}
+															onStart={() => startDrag(item)}
+															onMove={(x, y) => moveDrag(item, x, y)}
+															onEnd={(x, y) => endDrag(item, x, y)}
+														>
+															<Pressable
+																onPress={() => setArmed(item)}
+																style={{
+																	width: 78,
+																	minHeight: 88,
+																	alignItems: "center",
+																	justifyContent: "center",
+																	gap: 6,
+																	paddingVertical: 6,
+																	paddingHorizontal: 2,
+																	borderWidth: 1.5,
+																	borderColor: on
+																		? colors.accent
+																		: colors.border,
+																	borderRadius: 12,
+																	backgroundColor: on
+																		? colors.accentSoft
+																		: colors.surface
+																}}
+															>
+																<SymbolIcon
+																	icon={symbol.icon}
+																	size={30}
+																/>
+																<Text 
+																	selectable={false}
+																	style={[
+																		styles.xs,
+																		{
+																			width: "100%",
+																			fontSize: 12,
+																			fontWeight: "700",
+																			textAlign: "center",
+																			color: colors.text,
+																		},
+																	]}
+																>
+																	{symbol.name}
+																</Text>
+															</Pressable>
+														</DragSource>
+													);
+												})}
+											</View>
+										</View>
+									);
+								},
+							)}
+							{/* Explains the symbols: the shape shows the type, the color shows the status. */}
+							<View style={[styles.row, { gap: 8 }]}>
+								<Text style={[styles.xs, styles.muted]}>
+									Formen viser typen. Farve viser status:
+								</Text>
+								<View
+									style={{
+										width: 10,
+										height: 10,
+										borderRadius: 5,
+										backgroundColor: colors.accent,
+									}}
+								/>
+								<Text style={[styles.xs, styles.muted]}>aktivt fund</Text>
+								<View
+									style={{
+										width: 10,
+										height: 10,
+										borderRadius: 5,
+										backgroundColor: colors.textMuted,
+									}}
+								/>
+								<Text style={[styles.xs, styles.muted]}>afsluttet</Text>
+							</View>
+						</View>
+					</View>
+
+					{/* Middle: the image of the foot */}
+					<View style={[styles.card, { flexGrow: 1, flexBasis: 340 }]}>
+						<View style={[styles.cardHead, { justifyContent: "flex-start" }]}>
+							<FootTabs
+								patient={patient}
+								note={note}
+								side={side}
+								view={view}
+								onSelect={selectImage}
+								badge={(s, v) => markedOn(note, s, v).length}
+							/>
+						</View>
+						<View 
+							style={[
+								styles.cardBody, 
+								{ 
+									gap: 12, 
+									backgroundColor: colors.background, 
+									borderBottomLeftRadius: 16,
+									borderBottomRightRadius: 16, 
+								},
+							]}
+						>
+							<Text style={styles.label}>
+								{sideNames[side]} · {viewNames[view].toLowerCase()}
+							</Text>
+							{/* The picture. Tapping places the chosen item. Its markers are the findings placed. */}
+							<FootCanvas
+								canvasRef={canvasRef}
+								side={side}
+								view={view}
+								photoUrl={photoUrl}
+								highlight={armed !== null}
+								onPress={(position) => armed && place(armed, position)}
+								markers={onThisImage.map((registration) => ({
+									id: registration.id,
+									position: registration.position ?? { x: 0, y: 0 },
+									icon: registration.finding.symbolType.icon,
+								}))}
+							>
+								{photoUrl && (
+									<View
+										style={[
+											styles.chip,
+											{
+												position: "absolute",
+												left: 12,
+												right: 12,
+												backgroundColor: colors.surfaceDark,
+											},
+										]}
+									>
+										<Text style={[styles.chipText, { color: colors.textInverse }]}>
+											Nyt foto · i dag
+										</Text>
+									</View>
+								)}
+							</FootCanvas>
+							<Text
+								style={[
+									styles.text,
+									styles.small,
+									styles.muted,
+									{ textAlign: "center" },
+								]}
+								>
+									{hint}
+								</Text>
+						</View>
+					</View>
+					{/* Right: earlier findings, and what has been placed today */}
+					<View style={[styles.stack, { width: 340 }]}>
+						{/* Follow up: show the last consultation and the findings elsewhere. First consultation shows a guide. */}
+						{previousNote ? (
+							<>
+								<View style={styles.card}>
+									<View style={styles.cardHead}>
+										<Text style={styles.h3}>Sidste konsultation</Text>
+										<Text style={[styles.xs, styles.muted]}>
+											{formatDate(
+												previousNote.approvedDate ?? previousNote.createdDate,
+											)}
+											{" · "}
+											{sideNames[side]} · {viewNames[view].toLowerCase()}
+										</Text>
+									</View>
+									<View style={[styles.cardBody, { gap: 12 }]}>
+										<FootCanvas
+											side={side}
+											view={view}
+											photoUrl={
+												previousImage?.photo && fileUrl
+													? fileUrl(previousImage.photo)
+													: null
+											}
+											width={160}
+											height={224}
+											markers={previousMarks.map((registration) => ({
+												id: registration.id,
+												position: registration.position ?? { x: 0, y: 0},
+												icon: registration.finding.symbolType.icon,
+											}))}
+										/>
+										{previousMarks.length === 0 && (
+											<Text style={[styles.text, styles.small, styles.muted]}>
+												Ingen fund på dette billede.
+											</Text>
+										)}
+										{previousMarks.map((registration) => (
+											<Text 
+												key={registration.id}
+												style={[styles.text, styles.small]}
+											>
+												<Text style={{ fontWeight: "700" }}>{registration.finding.symbolType.name}</Text>
+												{registration.objective}{" "}
+												<Text style={{ fontWeight: "700" }}>Plan:</Text>{" "}
+												{registration.treatmentPlan}
+											</Text>
+										))}
+									</View>
+								</View>
+								<View style={styles.card}>
+									<View style={styles.cardHead}>
+										<Text style={styles.h3}>Andre steder på fødderne</Text>
+									</View>
+									<View style={[styles.cardBody, { gap: 8 }]}>
+										{elsewhere.length === 0 && (
+											<Text style={[styles.text, styles.small, styles.muted]}>
+												Ingen andre aktive fund.
+											</Text>
+										)}
+										{elsewhere.map(({ finding, side: s, view: v }) => (
+											<Pressable
+												key={`${s}-${v}-${finding.id}`}
+												onPress={() => selectImage(s, v)}
+												style={[
+													styles.row,
+													{
+														flexWrap: "nowrap",
+														padding: 10,
+														borderWidth: 1,
+														borderColor: colors.border,
+														borderRadius: 12,
+													},
+												]}
+											>
+												<SymbolIcon
+													icon={finding.symbolType.icon}
+													size={24}
+												/>
+												<View style={{ flex: 1 }}>
+													<Text style={[styles.text, { fontWeight: "700" }]}>
+														{finding.symbolType.name}
+													</Text>
+													<Text style={[styles.xs, styles.muted]}>
+														{sideNames[s]} · {viewNames[v].toLowerCase()}
+													</Text>
+												</View>
+											</Pressable>
+										))}
+									</View>
+								</View>
+							</>
+						) : (
+							<View style={styles.card}>
+								<View style={styles.cardHead}>
+									<Text style={styles.h3}>Første konsultation</Text>
+								</View>
+								<View style={[styles.cardBody, styles.stack]}>
+									<Text style={[styles.text, styles.small, styles.muted]}>
+										Ingen tidligere fund. Alle symboler, du placerer, bliver nye
+										fund.
+									</Text>
+									{[
+										"Træk et symbol fra listen ind på billedet, hvor fundet sidder.",
+										"Skift billede øverst for at markere på den anden fod eller undersiden.",
+										"Beskriv hvert fund i næste trin.",
+									].map((tip, index) => (
+										<View
+											key={tip}
+											style={[
+												styles.row,
+												{ flexWrap: "nowrap", alignItems: "flex-start" },
+											]}
+										>
+											<View style={[styles.chip, styles.chipNew]}>
+												<Text style={[styles.chipText, styles.chipNewText]}>
+													{index + 1}
+												</Text>
+											</View>
+											<Text style={[styles.text, styles.small, { flex: 1 }]}>
+												{tip}
+											</Text>
+										</View>
+									))}
+								</View>
+							</View>
+						)}
+						{/* Everything placed in this note, on all four pictures. Each can be removed. */}
+						<View style={[styles.card, styles.cardPad, styles.stack]}>
+							<Text style={styles.label}>Placeret i dag</Text>
+							{note.registrations.length === 0 && (
+								<Text style={[styles.text, styles.small, styles.muted]}>
+									Ingen fund placeret endnu.
+								</Text>
+							)}
+							{note.registrations.map((registration) => {
+								const resolved = registration.type === "resolved";
+								return (
+									<View
+										key={registration.id}
+										style={[
+											styles.row,
+											{
+												flexWrap: "nowrap",
+												gap: 8,
+												padding: 12,
+												borderWidth: 1.5,
+												borderColor: resolved ? colors.border : colors.accent,
+												borderRadius: 14,
+											},
+										]}
+									>
+										<SymbolIcon
+											icon={registration.finding.symbolType.icon}
+											size={28}
+											resolved={resolved}
+										/>
+										<View style={{ flex: 1 }}>
+											<Text style={[styles.text, { fontWeight: "700" }]}>
+												{registration.finding.symbolType.name}
+											</Text>
+											{registration.finding.placement !== "" && (
+												<Text style={[styles.text, styles.small, styles.muted]}>
+													{registration.finding.placement}
+												</Text>
+											)}
+										</View>
+										<View
+											style={[
+												styles.chip,
+												resolved ? styles.chipDone : styles.chipNew,
+											]}
+										>
+											<Text
+												style={[
+													styles.chipText,
+													resolved ? styles.chipDoneText : styles.chipNewText,
+												]}
+											>
+												{registrationNames[registration.type].short}
+											</Text>
+										</View>
+										<Pressable
+											onPress={() => run(() => removeFinding(registration.id))}
+											style={[
+												styles.btn,
+												styles.btnGhost,
+												styles.btnSm,
+												{ minHeight: 32, paddingHorizontal: 8 },
+											]}
+										>
+											<Text
+												style={[
+													styles.btnText,
+													styles.btnGhostText,
+													styles.btnSmText,
+												]}
+											>
+												Fjern
+											</Text>
+										</Pressable>
+									</View>
+								);
+							})}
+						</View>
+					</View>
+				</View>
+
+				{error && (
+					<View style={[styles.notice, styles.noticeWarn]}>
+						<Text style={styles.noticeText}>{error}</Text>
+					</View>
+				)}
+			</ScrollView>
+
+			{/* The symbol that follows the finger while it is dragged. */}
+			{dragging && (
+				<View
+					style={{
+						position: "absolute",
+						left: dragging.x - rootOrigin.current.x - 22,
+						top: dragging.y - rootOrigin.current.y - 22,
+						width: 44,
+						height: 44,
+						alignItems: "center",
+						justifyContent: "center",
+						borderRadius: 12,
+						backgroundColor: colors.surface,
+						boxShadow: shadows.raised,
+						pointerEvents: "none",
+					}}
+				>
+					<SymbolIcon
+						icon={iconOf(dragging.item)}
+						size={30}
+					/>
+				</View>
+			)}
+		</View>
+    );
 }

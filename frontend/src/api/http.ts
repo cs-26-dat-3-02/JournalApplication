@@ -186,3 +186,13 @@ export async function postForm<T>(
 export function fileUrl(file: FileReference): string {
 	return `${base}/api/files/${file}`;
 }
+
+/**
+ * Deletes something on the backend.
+ *
+ * @param path - The path under `/api`, e.g. `/finding-registrations/4`.
+ * @throws ApiError if the backend answers with an error status.
+ */
+export function del(path: string): Promise<void> {
+	return request<void>(path, { method: "DELETE" });
+}
