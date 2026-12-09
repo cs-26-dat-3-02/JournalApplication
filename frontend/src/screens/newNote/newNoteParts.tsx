@@ -238,6 +238,7 @@ export function FootCanvas({
     onPress,
     onPressMarker,
     canvasRef,
+    testId,
     children,
 }: {
     side: Side;
@@ -251,12 +252,14 @@ export function FootCanvas({
     onPress?: (position: Point) => void;
     onPressMarker?: (id: number) => void;
     canvasRef?: RefObject<ComponentRef<typeof View> | null>;
+    testId?: string;
     children?: React.ReactNode;
 }) {
     const size = Math.round(width / 10);
     return (
         <Pressable
             ref={canvasRef}
+            testID={testId}
             disabled={!onPress}
             accessibilityLabel={`${sideNames[side]} - ${viewNames[view]}`}
             onPress={(event) => {

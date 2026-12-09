@@ -426,6 +426,7 @@ export default function DescribeFindingsStepScreen({
 								<View style={styles.field}>
 									<Text style={styles.fieldLabel}>Placering</Text>
 									<TextInput
+										testID="finding-placement"
 										value={placement}
 										onChangeText={setPlacement}
 										placeholderTextColor={colors.textPlaceholder}
@@ -435,6 +436,7 @@ export default function DescribeFindingsStepScreen({
 								<View style={styles.field}>
 									<Text style={styles.fieldLabel}>Objektiv</Text>
 									<TextInput
+										testID="finding-objective"
 										value={objective}
 										onChangeText={setObjective}
 										multiline
@@ -445,6 +447,7 @@ export default function DescribeFindingsStepScreen({
 								<View style={styles.field}>
 									<Text style={styles.fieldLabel}>Behandlingsplan</Text>
 									<TextInput
+										testID="finding-plan"
 										value={plan}
 										onChangeText={setPlan}
 										multiline
