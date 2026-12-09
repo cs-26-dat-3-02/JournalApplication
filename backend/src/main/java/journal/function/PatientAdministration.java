@@ -120,6 +120,8 @@ public class PatientAdministration {
 	@Transactional(readOnly = true)
 	public List<Patient> searchPatient(Clinic clinic, String query, PatientFilter filter) {
 		String needle = query == null ? "" : query.trim().toLowerCase();
+		// Phone numbers are stored as typed, with or without spaces, so they are compared without.
+		String phoneNeedle = needle.replace(" ", "");
 		PatientFilter effectiveFilter = filter == null ? PatientFilter.ALL : filter;
 		return patientRepository.findByClinicIdOrderByIdDesc(clinic.getId()).stream()
 				.filter(p -> {
@@ -128,9 +130,9 @@ public class PatientAdministration {
 							+ " "
 							+ (p.getLastName() != null ? p.getLastName() : ""))
 							.toLowerCase();
-					String phone = p.getPhone() != null ? p.getPhone().toLowerCase() : "";
+					String phone = p.getPhone() != null ? p.getPhone().replace(" ", "") : "";
 					String email = p.getEmail() != null ? p.getEmail().toLowerCase() : "";
-					return fullName.contains(needle) || phone.contains(needle) || email.contains(needle);
+					return fullName.contains(needle) || phone.contains(phoneNeedle) || email.contains(needle);
 				})
 				.filter(p -> effectiveFilter != PatientFilter.WITH_ACTIVE_FINDINGS
 						|| p.getFeet().stream()
