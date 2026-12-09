@@ -61,12 +61,11 @@ public class FindingController {
 	@PostMapping("/resolve")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
-	public void resolve(@PathVariable long findingId, @RequestBody MarkRequest request) {
+	public void resolve(@PathVariable long findingId, @RequestBody ResolveRequest request) {
 		findingAdministration.resolveFinding(find(findingId), findNote(request.noteId()));
 	}
 
 	@PostMapping("/reopen")
-	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
 	public FindingRegistrationJson reopen(@PathVariable long findingId, @RequestBody MarkRequest request) {
 		JournalNote note = findNote(request.noteId());
