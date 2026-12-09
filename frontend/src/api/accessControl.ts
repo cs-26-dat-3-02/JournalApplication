@@ -49,10 +49,3 @@ export async function lock(): Promise<void> {
 export async function unlock(password: string): Promise<void> {
     await post<void>("/user/access/unlock", { password });
 }
-
-export async function acceptInvitation(
-    token: string,
-    password: string,
-): Promise<UserData> {
-    throw new Error("Not implemented");
-}
