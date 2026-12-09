@@ -128,4 +128,21 @@ class PatientApiTest {
 				""")
 				.andExpect(status().isBadRequest());
 	}
+
+	/**
+	 * Purpose: A patient is only erased before the retention period ends when the patient has asked
+	 * for it, so a practitioner cannot delete a journal the clinic is obliged to keep by leaving the
+	 * checkbox in the dialog unticked.
+	 */
+	@Test
+	void deletionNotRequestedByPatientIsRejected() throws Exception {
+		mvc.perform(post("/api/patients/1/deletion")
+				.param("requestedByPatient", "false")
+				.session(TestSessions.clinicAdmin(users)))
+				.andExpect(status().isBadRequest());
+
+		em.flush();
+		em.clear();
+		assertThat(patients.findById(1L)).isPresent();
+	}
 }

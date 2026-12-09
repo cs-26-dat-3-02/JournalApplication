@@ -461,13 +461,13 @@ function EditPatientContent({
 
 							<Pressable
 								accessibilityRole="button"
-								disabled={deleting}
+								disabled={deleting || !requestedByPatient}
 								onPress={handleDelete}
 								style={({ pressed }) => [
 									styles.btn,
 									styles.btnDark,
 									pressed && styles.btnDarkPressed,
-									deleting && styles.btnDisabled,
+									(deleting || !requestedByPatient) && styles.btnDisabled,
 								]}
 							>
 								<Icon name="bin" size={25} color={styles.btnDarkText.color} />
