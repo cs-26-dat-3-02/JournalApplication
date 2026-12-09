@@ -4,7 +4,6 @@
 // finding's development page, one per registration.
 import { useState } from "react";
 import {
-	Image,
 	Modal,
 	Pressable,
 	ScrollView,
@@ -18,6 +17,7 @@ import { fileUrl } from "../api/http";
 import { t, tn } from "../i18n";
 import type { CloseUpImage } from "../types/foot";
 import { formatDateTime } from "../utils/format";
+import AuthImage from "./AuthImage";
 import Icon from "./Icon";
 
 interface Props {
@@ -47,7 +47,7 @@ export default function CloseUps({ images, title, size = 84 }: Props) {
 					pressed && css.pressed,
 				]}
 			>
-				<Image
+				<AuthImage
 					source={{ uri: fileUrl(first.file) }}
 					style={{ width: size, height: size }}
 					resizeMode="cover"
@@ -85,7 +85,7 @@ export default function CloseUps({ images, title, size = 84 }: Props) {
 						<ScrollView contentContainerStyle={css.list}>
 							{images.map((img) => (
 								<View key={img.id} style={css.figure}>
-									<Image
+									<AuthImage
 										source={{ uri: fileUrl(img.file) }}
 										style={[css.big, { width: big, height: big }]}
 										resizeMode="contain"

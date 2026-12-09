@@ -18,6 +18,7 @@ import {
 	registrationNames,
 	UiIcon,
 } from "./newNoteParts";
+import AuthImage from "../../components/AuthImage";
 import SymbolIcon from "../../components/SymbolIcon";
 import { footDrawing } from "../../assets/feet";
 
@@ -234,7 +235,7 @@ export default function JournalTextStepScreen({
 										}}
 									>
 										{shown?.photo ? (
-											<Image
+											<AuthImage
 												source={{ uri: fileUrl(shown.photo) }}
 												resizeMode="cover"
 												style={{ width: "100%", height: "100%" }}
