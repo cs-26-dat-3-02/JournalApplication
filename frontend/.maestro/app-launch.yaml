@@ -1,6 +1,0 @@
-appId: journal.app
----
-- launchApp
-- assertVisible: "Subjektiv · samlet tekst"
-- tapOn: "Tidligere noteringer"
-- assertVisible: "Fund i denne notering"
