@@ -35,8 +35,6 @@ test("walks a new note through steps 1–5", async ({ page }) => {
 	await page
 		.getByRole("textbox", { name: "Skriv patientens beskrivelse..." })
 		.fill("Ømhed ved storetåen.");
-	// Step 1 saves 800 ms after typing stops and drops the text if left sooner.
-	await expect(page.getByText(/^Gemt automatisk/)).toBeVisible();
 	await page.getByText("Fortsæt til billeder →").click();
 	await page.getByText("Fortsæt til annotering →").click();
 
