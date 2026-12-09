@@ -150,16 +150,27 @@ export async function postForBlob(path: string, body: unknown): Promise<Blob> {
 	return res.blob();
 }
 
+/**
+ * Turns an inline `data:` URI into raw bytes (`Uint8Array`).
+ *
+ * A `data:` URI has the format `data:<mime>[;base64],<payload>`:
+ * - Base64 payloads (e.g. `data:image/png;base64,iVBOR...`) are decoded with
+ *   `atob` and copied byte-by-byte into a `Uint8Array`.
+ * - Plain / URL-encoded payloads (e.g. `data:image/svg+xml;charset=utf-8,...`,
+ *   used by the signature pad on native) are URL-decoded and UTF-8 encoded.
+ */
 function dataUriToBytes(uri: string): Uint8Array {
 	const comma = uri.indexOf(",");
 	if (comma === -1) throw new Error("Invalid data URI");
+
 	const meta = uri.slice(0, comma);
 	const payload = uri.slice(comma + 1);
+
 	if (meta.endsWith(";base64")) {
-		const bin = atob(payload);
-		const bytes = new Uint8Array(bin.length);
-		for (let i = 0; i < bin.length; i++) {
-			bytes[i] = bin.charCodeAt(i);
+		const binary = atob(payload);
+		const bytes = new Uint8Array(binary.length);
+		for (let i = 0; i < binary.length; i++) {
+			bytes[i] = binary.charCodeAt(i);
 		}
 		return bytes;
 	}
@@ -167,13 +178,42 @@ function dataUriToBytes(uri: string): Uint8Array {
 }
 
 /**
+ * Wraps an `ImageFile` in the shape Expo SDK 58's native `fetch` expects for
+ * `FormData` file uploads.
+ *
+ * Why this is needed:
+ * - Older React Native allowed `form.append(name, { uri, name, type })`.
+ * - Starting in Expo SDK 58, the global `fetch` is Expo's own implementation,
+ *   which rejects `{ uri }` objects with `Unsupported FormDataPart implementation`.
+ * - Instead, it accepts any object with `name` (used as the multipart
+ *   `filename`), `type` (used as the part's `Content-Type`), and a `bytes()`
+ *   method returning the file's raw `Uint8Array`:
+ *   - For `data:` URIs (in-memory files like the consent signature), we decode
+ *     the URI directly with `dataUriToBytes`.
+ *   - For local files (`file://` or Android `content://` URIs from the camera
+ *     or image picker), `expo-file-system`'s `File.bytes()` reads the bytes
+ *     from disk.
+ */
+function toNativeFormPart(file: ImageFile) {
+	return {
+		name: file.name,
+		type: file.type,
+		bytes: () =>
+			file.uri.startsWith("data:")
+				? Promise.resolve(dataUriToBytes(file.uri))
+				: new ExpoFile(file.uri).bytes(),
+	};
+}
+
+/**
  * Sends text fields and files to the backend as `multipart/form-data`.
  *
  * @remarks
- * Use it when a request includes a file, e.g. the consent signature. JSON
- * data goes along as a text field with `JSON.stringify`, since React Native
- * cannot set a content type per part. The browser and React Native build the
- * form differently, so a file is added in the way the platform expects.
+ * Use it when a request includes a file, e.g. a foot photo or consent
+ * signature. JSON data goes along as a text field with `JSON.stringify`, since
+ * React Native cannot set a content type per text part. The browser and native
+ * platforms serialize file parts differently, so each platform converts an
+ * `ImageFile` into the format its `FormData` / `fetch` expects.
  *
  * @typeParam T - The type of the answer, `void` when the backend answers 204.
  * @param path - The path under `/api`, e.g. `/patients/1/consentRegistration`.
@@ -195,17 +235,9 @@ export async function postForm<T>(
 			const blob = await (await fetch(value.uri)).blob();
 			form.append(name, blob, value.name);
 		} else {
-			// Expo SDK 58's WinterCG fetch rejects React Native's legacy `{ uri }` parts
-			// and instead reads parts that provide `bytes()` (plus `name` and `type`).
-			const part = {
-				name: value.name,
-				type: value.type,
-				bytes: () =>
-					value.uri.startsWith("data:")
-						? Promise.resolve(dataUriToBytes(value.uri))
-						: new ExpoFile(value.uri).bytes(),
-			};
-			form.append(name, part as unknown as Blob);
+			// TypeScript's DOM FormData type only allows `string | Blob`, so cast
+			// our Expo-compatible `{ name, type, bytes() }` part to `Blob`.
+			form.append(name, toNativeFormPart(value) as unknown as Blob);
 		}
 	}
 	// No Content-Type header: fetch sets it with the multipart boundary.
