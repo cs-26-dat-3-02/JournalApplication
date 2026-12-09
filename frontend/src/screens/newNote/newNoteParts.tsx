@@ -259,12 +259,40 @@ export function FootCanvas({
             ref={canvasRef}
             disabled={!onPress}
             accessibilityLabel={`${sideNames[side]} - ${viewNames[view]}`}
-            onPress={(event) =>
-                onPress?.({
-                    x: event.nativeEvent.locationX / width,
-                    y: event.nativeEvent.locationY / height,
-                })
-            }
+            onPress={(event) => {
+                if (!onPress) return;
+                const native = event.nativeEvent as unknown as {
+                    locationX?: number;
+                    locationY?: number;
+                    clientX?: number;
+                    clientY?: number;
+                    offsetX?: number;
+                    offsetY?: number;
+                };
+                let px = native.locationX;
+                let py = native.locationY;
+                if (typeof px !== "number" || typeof py !== "number") {
+                    const target = event.currentTarget as unknown as {
+                        getBoundingClientRect?: () => { left: number; top: number };
+                    } | null;
+                    const rect = target?.getBoundingClientRect?.();
+                    if (
+                        rect &&
+                        typeof native.clientX === "number" &&
+                        typeof native.clientY === "number"
+                    ) {
+                        px = native.clientX - rect.left;
+                        py = native.clientY - rect.top;
+                    } else {
+                        px = native.offsetX ?? width / 2;
+                        py = native.offsetY ?? height / 2;
+                    }
+                }
+                onPress({
+                    x: Math.min(1, Math.max(0, px / width)),
+                    y: Math.min(1, Math.max(0, py / height)),
+                });
+            }}
             style={{
                 width,
                 height,
