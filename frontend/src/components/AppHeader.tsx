@@ -13,7 +13,7 @@ import {
 	User,
 	Video,
 } from "lucide-react-native";
-import { Fragment, useRef, useState } from "react";
+import { type ComponentRef, Fragment, useRef, useState } from "react";
 import {
 	Modal,
 	Pressable,
@@ -104,7 +104,7 @@ export default function AppHeader({
 	const [menuOpen, setMenuOpen] = useState(false);
 	/** Where the menu opens, measured from the profile button so it fits any screen. */
 	const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 });
-	const profileRef = useRef<View>(null);
+	const profileRef = useRef<ComponentRef<typeof View>>(null);
 	const { width } = useWindowDimensions();
 
 	/** Measures the profile button on screen and opens the menu right below it. */
