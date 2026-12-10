@@ -13,7 +13,12 @@ export function setOnLockScreen(handler: LockScreenHandler | null): void {
 	onLockScreen = handler;
 }
 
-/** The backend sends the role as the Java enum name, e.g. `SYSTEM_ADMIN`. */
+/**
+ * Turns the role from the backend, e.g. `SYSTEM_ADMIN`, into the app's form, e.g. `systemAdmin`.
+ *
+ * @param data - The user as the backend sends it.
+ * @returns The same user with the role in the app's form.
+ */
 function toUserData(data: UserData): UserData {
 	const role = data.role
 		.toLowerCase()
