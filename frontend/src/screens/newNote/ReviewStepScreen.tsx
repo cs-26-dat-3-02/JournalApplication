@@ -21,6 +21,7 @@ import type { Finding, FindingRegistration } from "../../types/finding";
 import type { Foot, OverviewImage } from "../../types/foot";
 
 import type { HealthEntry, PatientOverview } from "../../types/organisation";
+import { t } from "../../i18n";
 import JournalFooter from "./components/JournalFooter";
 import JournalStepper from "./components/JournalStepper";
 
@@ -564,7 +565,7 @@ export default function ReviewStepScreen({
 
 			<JournalFooter
 				backLabel="Patient"
-				skipLabel={onSkip ? "Spring til journaltekst" : undefined}
+				skipLabel={onSkip ? t("newNote.skipToText") : undefined}
 				nextLabel="Fortsæt til billeder"
 				onBack={() => void leave(() => onBack?.())}
 				onSkip={onSkip ? () => void leave(onSkip) : undefined}
