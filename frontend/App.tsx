@@ -22,7 +22,7 @@ import JournalScreen, {
 	type JournalMode,
 } from "./src/screens/journal/JournalScreen";
 import LogInScreen from "./src/screens/login/LogInScreen";
-import { useLanguage } from "./src/i18n";
+import { t, useLanguage } from "./src/i18n";
 import ImagesStepScreen from "./src/screens/newNote/ImagesStepScreen";
 import NewNoteStepsContainer from "./src/screens/newNote/NewNoteStepsContainer";
 import ReviewStepScreen from "./src/screens/newNote/ReviewStepScreen";
@@ -191,8 +191,8 @@ function Screens() {
 		} catch {
 			setNotice({
 				variant: "error",
-				title: "Kunne ikke oprette notering",
-				text: "Patienten skal have givet samtykke, før en ny journalnotering kan oprettes.",
+				title: t("newNote.createError.title"),
+				text: t("newNote.createError.consent"),
 			});
 		}
 	}
@@ -227,8 +227,8 @@ function Screens() {
 		}
 		setNotice({
 			variant: "info",
-			title: "Ikke implementeret endnu",
-			text: "Denne side er ikke flettet ind i main endnu.",
+			title: t("app.unavailable.title"),
+			text: t("app.unavailable.body"),
 		});
 	}
 
@@ -294,8 +294,8 @@ function Screens() {
 				onSettingsPress={() =>
 					setNotice({
 						variant: "info",
-						title: "Indstillinger",
-						text: "Klinik- og systemindstillinger er ikke integreret endnu.",
+						title: t("app.settings.title"),
+						text: t("app.settings.body"),
 					})
 				}
 				onMenuSelect={handleMenuSelect}

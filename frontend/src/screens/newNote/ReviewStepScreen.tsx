@@ -21,6 +21,7 @@ import type { Finding, FindingRegistration } from "../../types/finding";
 import type { Foot, OverviewImage } from "../../types/foot";
 
 import type { HealthEntry, PatientOverview } from "../../types/organisation";
+import { t } from "../../i18n";
 import { formatDate, formatSavedAt } from "../../utils/format";
 import JournalFooter from "./components/JournalFooter";
 import JournalStepper from "./components/JournalStepper";
@@ -415,12 +416,12 @@ export default function ReviewStepScreen({
 								{saveError
 									? saveError
 									: saving
-										? "Gemmer..."
+										? t("note.saving")
 										: patientDescription !== savedText.current
-											? "Ikke gemt endnu"
+											? t("newNote.notSaved")
 											: lastSaved
-												? `Gemt automatisk ${formatSavedAt(lastSaved)}`
-												: "Ikke gemt endnu"}
+												? t("newNote.autosavedAt", { date: formatSavedAt(lastSaved) })
+												: t("newNote.notSaved")}
 							</Text>
 						</View>
 					</View>
@@ -545,7 +546,7 @@ export default function ReviewStepScreen({
 
 			<JournalFooter
 				backLabel="Patient"
-				skipLabel={onSkip ? "Spring til journaltekst" : undefined}
+				skipLabel={onSkip ? t("newNote.skipToText") : undefined}
 				nextLabel="Fortsæt til billeder"
 				onBack={() => onBack?.()}
 				onSkip={onSkip}
