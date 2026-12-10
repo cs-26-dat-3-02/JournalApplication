@@ -32,7 +32,7 @@ class JournalNoteTest {
 	 * appended because it is a separate observation.
 	 */
 	@Test
-	void appendsABlockThatOnlyMatchesPartOfALine() {
+	void appendsBlockThatOnlyMatchesPartOfLine() {
 		String existing = "• Finding: Redness persists";
 
 		assertEquals(existing + "\n• Finding: Redness", JournalNote.appendLine(existing, "• Finding: Redness"));
