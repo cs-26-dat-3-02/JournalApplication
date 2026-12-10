@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import journal.SecurityConfig.IsFcp;
 import journal.api.export.PersonalDataExport;
 import journal.api.export.PersonalDataExport.ExportFile;
 import journal.api.json.FindingJson;
@@ -56,6 +57,7 @@ import tools.jackson.databind.json.JsonMapper;
 @RestController
 @RequestMapping("/api/patients/{patientId}")
 @Transactional(readOnly = true)
+@IsFcp
 public class PatientController {
 
 	/**
@@ -249,8 +251,10 @@ public class PatientController {
 	}
 
 	private Patient find(long id) {
-		return patients.findById(id)
+		Patient patient = patients.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+		accessControl.checkAccess(patient.getClinic());
+		return patient;
 	}
 
 	@PostMapping("/journal-notes")

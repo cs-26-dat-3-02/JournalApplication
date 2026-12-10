@@ -1,7 +1,9 @@
 package journal.api;
 
 import java.io.IOException;
+import journal.SecurityConfig.IsFcp;
 import journal.api.json.CloseUpImageJson;
+import journal.function.AccessControl;
 import journal.function.FileStorage;
 import journal.function.FindingAdministration;
 import journal.model.FileReference;
@@ -26,6 +28,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/finding-registrations/{registrationId}")
 @Transactional(readOnly = true)
+@IsFcp
 public class FindingRegistrationController {
 
 	public record DescribeRequest(String placement, String objective, String plan) {}
@@ -33,14 +36,17 @@ public class FindingRegistrationController {
 	private final FindingRegistrationRepository registrations;
 	private final FindingAdministration findingAdministration;
 	private final FileStorage fileStorage;
+	private final AccessControl accessControl;
 
 	public FindingRegistrationController(
 			FindingRegistrationRepository registrations,
 			FindingAdministration findingAdministration,
-			FileStorage fileStorage) {
+			FileStorage fileStorage,
+			AccessControl accessControl) {
 		this.registrations = registrations;
 		this.findingAdministration = findingAdministration;
 		this.fileStorage = fileStorage;
+		this.accessControl = accessControl;
 	}
 
 	@PatchMapping
@@ -76,8 +82,10 @@ public class FindingRegistrationController {
 	}
 
 	private FindingRegistration find(long id) {
-		return registrations
+		FindingRegistration registration = registrations
 				.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Registration not found"));
+		accessControl.checkAccess(registration.getNote().getPatient().getClinic());
+		return registration;
 	}
 }

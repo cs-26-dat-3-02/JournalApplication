@@ -1,9 +1,11 @@
 package journal.api;
 
 import java.util.List;
+import journal.SecurityConfig.IsFcp;
 import journal.api.json.ClinicOverviewJson;
 import journal.api.json.Names;
 import journal.api.json.PatientJson;
+import journal.function.AccessControl;
 import journal.function.ClinicAdministration;
 import journal.function.PatientAdministration;
 import journal.model.organisation.Clinic;
@@ -28,6 +30,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/clinics/{clinicId}")
 @Transactional(readOnly = true)
+@IsFcp
 public class ClinicController {
 
 	/**
@@ -43,14 +46,17 @@ public class ClinicController {
 	private final ClinicRepository clinics;
 	private final ClinicAdministration clinicAdministration;
 	private final PatientAdministration patientAdministration;
+	private final AccessControl accessControl;
 
 	public ClinicController(
 			ClinicRepository clinics,
 			ClinicAdministration clinicAdministration,
-			PatientAdministration patientAdministration) {
+			PatientAdministration patientAdministration,
+			AccessControl accessControl) {
 		this.clinics = clinics;
 		this.clinicAdministration = clinicAdministration;
 		this.patientAdministration = patientAdministration;
+		this.accessControl = accessControl;
 	}
 
 	@GetMapping("/overview")
@@ -92,7 +98,9 @@ public class ClinicController {
 	}
 
 	private Clinic find(long id) {
-		return clinics.findById(id)
+		Clinic clinic = clinics.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Clinic not found"));
+		accessControl.checkAccess(clinic);
+		return clinic;
 	}
 }

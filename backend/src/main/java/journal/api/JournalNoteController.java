@@ -2,6 +2,7 @@ package journal.api;
 
 import java.io.IOException;
 import java.util.List;
+import journal.SecurityConfig.IsFcp;
 import journal.api.json.CorrectionJson;
 import journal.api.json.JournalNoteJson;
 import journal.api.json.Names;
@@ -38,6 +39,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/journal-notes/{noteId}")
 @Transactional(readOnly = true)
+@IsFcp
 public class JournalNoteController {
 
 	public record CorrectionRequest(String field, String text) {}
@@ -154,7 +156,9 @@ public class JournalNoteController {
 	}
 
 	private JournalNote find(long id) {
-		return notes.findById(id)
+		JournalNote note = notes.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Journal note not found"));
+		accessControl.checkAccess(note.getPatient().getClinic());
+		return note;
 	}
 }
