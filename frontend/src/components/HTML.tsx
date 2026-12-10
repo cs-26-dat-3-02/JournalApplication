@@ -1,8 +1,13 @@
+import type React from "react";
+import {
+	type StyleProp,
+	Text,
+	type TextStyle,
+	View,
+	type ViewStyle,
+} from "react-native";
+import { styles } from "../../styles";
 
-import { Text, View, type StyleProp, type ViewStyle, type TextStyle } from "react-native";
-
-import { styles } from "../../styles"
-import React from "react";
 // import {
 //   Pressable,
 //   StyleSheet,
@@ -13,55 +18,47 @@ import React from "react";
 // } from "react-native";
 
 interface TableProps {
-  style?: StyleProp<ViewStyle>;
-  children?: React.ReactNode;
+	style?: StyleProp<ViewStyle>;
+	children?: React.ReactNode;
 }
 
-interface HProps {
-  style?: StyleProp<TextStyle>;
-  children?: any;
+interface HeadingProps {
+	style?: StyleProp<TextStyle>;
+	children?: React.ReactNode;
 }
 
+/** Shows a main heading, like HTML's `<h1>`. */
+export function H1({ style, children }: HeadingProps) {
+	return <Text style={[styles.h1, style]}>{children}</Text>;
+}
+/** Shows a section heading, like HTML's `<h2>`. */
+export function H2({ style, children }: HeadingProps) {
+	return <Text style={[styles.h2, style]}>{children}</Text>;
+}
+/** Shows a small heading, like HTML's `<h3>`. */
+export function H3({ style, children }: HeadingProps) {
+	return <Text style={[styles.h3, style]}>{children}</Text>;
+}
 
-
-export function H1({ style, children }: HProps) { return (<Text style={[styles.h1,style]}>{children}</Text>) }
-export function H2({ style, children }: HProps) { return (<Text style={[styles.h2,style]}>{children}</Text>) }
-export function H3({ style, children }: HProps) { return (<Text style={[styles.h3,style]}>{children}</Text>) }
-
-
+/** Shows a list of labels and values, like HTML's `<dl>`. */
 export function Dl({ style, children }: TableProps) {
-  return (
-    <View style={[styles.dl, style]}>
-      {children}
-    </View>
-  );
-
+	return <View style={[styles.dl, style]}>{children}</View>;
 }
 
+/** Shows one row in a `Dl`. */
 export function DlRow({ style, children }: TableProps) {
-  return (
-    <View style={[styles.dlRow, style]}>
-      {children}
-    </View>
-  );
+	return <View style={[styles.dlRow, style]}>{children}</View>;
 }
 
+/** Shows the label in a `DlRow`, like HTML's `<dt>`. */
 export function DlLabel({ style, children }: TableProps) {
-  return (
-    <View style={[styles.dt, styles.hlabel, style]}>
-      {children}
-    </View>
-  );
+	return <View style={[styles.dt, styles.hlabel, style]}>{children}</View>;
 }
 
+/** Shows the value in a `DlRow`, like HTML's `<dd>`. */
 export function DlDescription({ style, children }: TableProps) {
-  return (
-    <View style={[styles.dd, style]}>
-      {children}
-    </View>
-  );
+	return <View style={[styles.dd, style]}>{children}</View>;
 }
-
 
 /*
       <View style={styles.groups}>

@@ -55,11 +55,18 @@ export default function Dropdown<T extends string>({
 	const window = useWindowDimensions();
 	const selected = options.find((o) => o.value === value);
 
+	/** Finds where the field is on the screen and opens the menu there. */
 	const open = () =>
 		field.current?.measureInWindow((x, y, width, height) =>
 			setAnchor({ x, y, width, height }),
 		);
+	/** Closes the menu. */
 	const close = () => setAnchor(null);
+	/**
+	 * Closes the menu and sends the chosen value to `onChange`.
+	 *
+	 * @param v - The chosen value.
+	 */
 	const choose = (v: T) => {
 		close();
 		onChange(v);

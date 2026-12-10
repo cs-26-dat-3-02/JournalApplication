@@ -1,6 +1,5 @@
 import type { Id, ImageFile, Language } from "../types/common";
 import type {
-	HealthEntry,
 	HealthEntryInput,
 	Patient,
 	PatientData,
@@ -78,6 +77,12 @@ export async function registerConsent(
 	});
 }
 
+/**
+ * Saves the patient's master data.
+ *
+ * @param patientId - The patient.
+ * @param data - The new master data.
+ */
 export async function updateMasterData(
 	patientId: Id,
 	data: PatientData,
@@ -85,6 +90,12 @@ export async function updateMasterData(
 	return post(`/patients/${patientId}/master`, data);
 }
 
+/**
+ * Saves the patient's health entries. Entries left out are deleted.
+ *
+ * @param patientId - The patient.
+ * @param entries - All the patient's health entries; new ones have no `id`.
+ */
 export async function updatePatientHealthData(
 	patientId: Id,
 	entries: HealthEntryInput[],
@@ -92,6 +103,14 @@ export async function updatePatientHealthData(
 	return post(`/patients/${patientId}/health`, entries);
 }
 
+/**
+ * Searches the clinic's patients.
+ *
+ * @param clinicId - The clinic.
+ * @param query - The search text, e.g. a name.
+ * @param filter - All patients, or only those with active findings.
+ * @returns The patients that match.
+ */
 export async function searchPatient(
 	clinicId: Id,
 	query: string,
@@ -156,6 +175,12 @@ export async function withdrawConsent(patientId: Id): Promise<void> {
 	return post(`/patients/${patientId}/consentWithdrawal`, {});
 }
 
+/**
+ * Deletes the patient for good.
+ *
+ * @param patientId - The patient.
+ * @param requestedByPatient - Whether the patient asked for it.
+ */
 export async function deletePatient(
 	patientId: Id,
 	requestedByPatient: boolean,
