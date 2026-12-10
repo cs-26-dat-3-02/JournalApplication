@@ -113,10 +113,10 @@ export default function AppHeader({
 	const profileRef = useRef<View>(null);
 	const { width } = useWindowDimensions();
 
-	/** Measures the profile button on screen and opens the menu right below it. */
 	const language = useLanguage();
 	const [languageOpen, setLanguageOpen] = useState(false);
 
+	/** Measures the profile button on screen and opens the menu right below it. */
 	function openMenu() {
 		setLanguageOpen(false);
 		profileRef.current?.measureInWindow((x, y, buttonWidth, buttonHeight) => {

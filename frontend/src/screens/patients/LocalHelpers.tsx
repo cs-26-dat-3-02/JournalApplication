@@ -51,6 +51,12 @@ export type ValidateFailFuncType = () => void;
 // Helpers
 // --------------------------------------------------------------------------
 
+/**
+ * Turns the form into patient data for the backend.
+ *
+ * @param f - The form values.
+ * @returns The patient data.
+ */
 export function toPatientData(f: MasterForm): PatientData {
 	return {
 		person: {
@@ -100,6 +106,12 @@ export const CATEGORIES: {
 	},
 ];
 
+/**
+ * Turns the rows into health entries, skipping rows without a name.
+ *
+ * @param drafts - The rows.
+ * @returns The health entries.
+ */
 export function collectEntries(drafts: Drafts): HealthEntryInput[] {
 	return CATEGORIES.flatMap(({ category }) =>
 		drafts[category]
@@ -118,6 +130,7 @@ export function collectEntries(drafts: Drafts): HealthEntryInput[] {
 // Subcomponents
 // --------------------------------------------------------------------------
 
+/** Text input that can show a validation error below it. */
 export function Input({
 	style,
 	dashed,
@@ -166,6 +179,7 @@ export function Input({
 	);
 }
 
+/** An `Input` with a label. */
 export function Field({
 	label,
 	wide,
@@ -192,6 +206,7 @@ export function Field({
 	);
 }
 
+/** One health entry row: name, description, important flag and delete button. */
 export function HealthRow({
 	draft,
 	addPlaceholder,

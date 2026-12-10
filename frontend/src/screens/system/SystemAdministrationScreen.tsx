@@ -21,6 +21,7 @@ const stateTones: Record<ClinicState, ChipTone> = {
 	deactivated: "done",
 };
 
+/** The system admin screen with the list of clinics. */
 export default function SystemAdministrationScreen() {
 	const { setMe } = useAuth();
 	const [search, setSearch] = useState("");
@@ -30,6 +31,7 @@ export default function SystemAdministrationScreen() {
 	const [creating, setCreating] = useState(false);
 	const [editing, setEditing] = useState<ClinicListItem | null>(null);
 	const [message, setMessage] = useState<string | null>(null);
+	/** Hides the status message. */
 	const hideMessage = useCallback(() => setMessage(null), []);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: reload is a counter that is bumped to fetch the list again.

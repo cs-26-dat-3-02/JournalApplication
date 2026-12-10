@@ -100,6 +100,15 @@ const fissure: Finding = {
 	symbolType: { id: 2, name: "Revne / fissur", category: "skin", icon: "null" },
 };
 
+/**
+ * Makes a first registration of a finding for the placeholder notes.
+ *
+ * @param id - The id of the registration.
+ * @param finding - The finding.
+ * @param objective - What was seen.
+ * @param treatmentPlan - The plan.
+ * @returns The registration, placed in the middle of the picture.
+ */
 const reg = (
 	id: number,
 	finding: Finding,

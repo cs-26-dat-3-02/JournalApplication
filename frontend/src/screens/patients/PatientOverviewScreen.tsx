@@ -78,6 +78,7 @@ interface ExportContains {
 // Screen
 // --------------------------------------------------------------------------
 
+/** Overview of one patient. */
 export default function PatientOverviewScreen({ patientId, clinicId }: Props) {
 	const [patientOverview, setPatientOverview] =
 		useState<PatientOverview | null>(null);
@@ -97,6 +98,7 @@ export default function PatientOverviewScreen({ patientId, clinicId }: Props) {
 	});
 	const [exportFailed, setExportFailed] = useState(false);
 
+	/** Loads the patient and the clinic. */
 	const load = useCallback(async () => {
 		try {
 			const patient = await getPatientOverview(patientId);
@@ -115,6 +117,12 @@ export default function PatientOverviewScreen({ patientId, clinicId }: Props) {
 		load();
 	}, [load]);
 
+	/**
+	 * Exports the patient's data and saves it as a file.
+	 *
+	 * @param patientId - The patient.
+	 * @param data - What to export, and the format.
+	 */
 	const handleExportData = async (patientId: Id, data: ExportContains) => {
 		try {
 			setExportFailed(false);
@@ -465,18 +473,34 @@ export default function PatientOverviewScreen({ patientId, clinicId }: Props) {
 // Helper
 // --------------------------------------------------------------------------
 
+/**
+ * Adds years to a date.
+ *
+ * @param date - The date.
+ * @param add - Years to add.
+ * @returns The new date as `yyyy-MM-dd`.
+ */
 function incrementDateString(date: string, add: number) {
 	const d: Date = new Date(date);
 	d.setFullYear(d.getFullYear() + add);
 	return d.toISOString().substring(0, 10);
 }
 
+/**
+ * Adds a value to a list, or removes it if it is there.
+ *
+ * @typeParam T - The type of the values.
+ * @param arr - The list.
+ * @param key - The value.
+ * @returns A new list.
+ */
 function toggleElement<T>(arr: T[], key: T): T[] {
 	const present = arr.indexOf(key);
 	if (present === -1) return [...arr, key];
 	return [...arr.filter((_, i) => i !== present)];
 }
 
+/** A checkbox with a label. */
 function CheckBox({ label, onChecked, isChecked }: CheckBoxProps) {
 	return (
 		<Pressable

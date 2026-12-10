@@ -16,6 +16,7 @@ interface Props {
 	onDeactivated: () => void;
 }
 
+/** Dialog for editing or deactivating a clinic. */
 export default function EditClinicDialog({
 	clinic,
 	onClose,
@@ -32,6 +33,7 @@ export default function EditClinicDialog({
 	const [error, setError] = useState<string | null>(null);
 	const [saving, setSaving] = useState(false);
 
+	/** Saves the clinic. Shows an error if it fails. */
 	async function save() {
 		setSaving(true);
 		setError(null);
@@ -54,7 +56,10 @@ export default function EditClinicDialog({
 		}
 	}
 
-	// The first press only asks for confirmation, since a clinic cannot be activated again for now.
+	/**
+	 * Deactivates the clinic. The first press only asks for confirmation, since it
+	 * cannot be undone for now.
+	 */
 	async function deactivate() {
 		if (!confirming) {
 			setConfirming(true);

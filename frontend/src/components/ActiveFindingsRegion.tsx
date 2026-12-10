@@ -36,6 +36,10 @@ export interface ActiveFindingsProps {
 // Component
 // --------------------------------------------------------------------------
 
+/**
+ * Shows the patient's active findings as cards and the resolved ones in a list
+ * you can fold. Without consent it shows a locked card.
+ */
 export function ActiveFindingsRegion({
 	journalHistory,
 	consent,
@@ -146,6 +150,7 @@ export function ActiveFindingsRegion({
 // Subcomponents
 // --------------------------------------------------------------------------
 
+/** Shows one finding with the latest notes on it and a link to see how it has developed. */
 function FindingCard({
 	finding,
 	notes,

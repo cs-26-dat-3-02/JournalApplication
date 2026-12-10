@@ -25,6 +25,7 @@ export interface RequireConsentCardProps {
 // Component
 // --------------------------------------------------------------------------
 
+/** Shows a section that is locked until the patient consents, with a short text why. */
 export function RequireConsentCard({
 	label,
 	style,

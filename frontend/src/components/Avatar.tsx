@@ -3,6 +3,7 @@ import { colors } from "../../styles";
 
 // TODO: Add fonts to stylesheet
 
+/** Shows a round avatar with the person's initials. */
 export function Avatar({
 	firstname,
 	lastname,

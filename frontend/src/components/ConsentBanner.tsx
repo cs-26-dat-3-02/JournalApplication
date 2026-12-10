@@ -30,6 +30,10 @@ export interface ConsentBannerProps {
 // Component
 // --------------------------------------------------------------------------
 
+/**
+ * Shows a warning that the patient has not consented, with the deletion date
+ * and a button to ask for consent. Shows nothing once they have consented.
+ */
 export function ConsentBanner({
 	patientName,
 	deletionDate,

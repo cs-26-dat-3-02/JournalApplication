@@ -9,6 +9,7 @@ interface Props {
 	iconName: IconName;
 }
 
+/** Shows a big orange button with an icon and text. */
 export function OrangePillButton({ text, iconName }: Props) {
 	const [hovering, onHover] = useState(false);
 

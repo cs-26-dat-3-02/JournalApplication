@@ -82,6 +82,13 @@ const samplePatients: Patient[] = [
 	},
 ];
 
+/**
+ * Sorts patients by name, birth date or latest note.
+ *
+ * @param arr - The patients.
+ * @param sorting - The sort option.
+ * @returns A sorted copy.
+ */
 const sortPatients = (arr: Patient[], sorting: SortOption) => {
 	return [...arr].sort((a, b) => {
 		switch (sorting) {
@@ -95,12 +102,26 @@ const sortPatients = (arr: Patient[], sorting: SortOption) => {
 	});
 };
 
+/**
+ * Placeholder for a patient's age.
+ *
+ * @param birthDate - The birth date.
+ * @returns Always `10` for now.
+ */
 const getAge = (birthDate: string) => {
 	// TODO: Complete function when correct patient data format is returned
 	void birthDate;
 	return 10;
 };
 
+/**
+ * Placeholder for loading patients. Returns sample data for now.
+ *
+ * @param _search - The search text.
+ * @param _filter - The filter.
+ * @param _sort - The sort option.
+ * @returns The sample patients.
+ */
 const fetchPatientsData = async (
 	_search: string,
 	_filter: TextKey,
@@ -109,10 +130,16 @@ const fetchPatientsData = async (
 	return samplePatients;
 };
 
+/**
+ * Placeholder for opening a patient's page. Does nothing yet.
+ *
+ * @param _p - The patient.
+ */
 const goToPatientPage = (_p: Patient) => {
 	// TODO: Forward client to client page
 };
 
+/** List of patients with search and sorting. */
 export default function PatientListScreen() {
 	const ClinicName = "Kliniknavn";
 
@@ -128,6 +155,7 @@ export default function PatientListScreen() {
 	useEffect(() => {
 		let cancelled = false;
 
+		/** Loads and sorts the patients. */
 		const loadPromise = async () => {
 			setLoading(true);
 			setLoadingError(false);
@@ -210,6 +238,7 @@ export default function PatientListScreen() {
 	);
 }
 
+/** The patient table. */
 function PatientList({ data, onRowPress, empty }: PatientListProps) {
 	return (
 		<View style={[styles.card, { overflow: "hidden" }]}>

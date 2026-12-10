@@ -17,6 +17,7 @@ type LogInScreenProps = {
 	onLoginSuccess?: (user: UserData) => void;
 };
 
+/** The login screen. */
 export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
@@ -32,6 +33,7 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 	} | null>(null);
 	const currentLang = useLanguage();
 
+	/** Checks the email and password, then logs in. Shows an error if it fails. */
 	const handleLogin = async () => {
 		setEmailError(null);
 		setPasswordError(null);

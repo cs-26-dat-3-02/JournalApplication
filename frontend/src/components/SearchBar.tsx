@@ -14,6 +14,7 @@ const webNoOutline = {
 	outlineWidth: 0,
 } as unknown as TextStyle;
 
+/** Shows a search field with a magnifying glass icon. */
 export default function SearchBar({
 	placeholderText = "",
 	onChangeText,

@@ -47,6 +47,11 @@ export function subscribeLanguage(listener: Listener): () => void {
 	};
 }
 
+/**
+ * Gets the current language and re-renders the component when it changes.
+ *
+ * @returns The current language.
+ */
 export function useLanguage() {
 	return useSyncExternalStore(subscribeLanguage, getLanguage);
 }

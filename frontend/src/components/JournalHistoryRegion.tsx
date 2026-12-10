@@ -35,6 +35,12 @@ export interface JournalHistoryProps {
 // Helpers
 // --------------------------------------------------------------------------
 
+/**
+ * Makes the default subtitle of a note: how many findings were created in it.
+ *
+ * @param note - The note.
+ * @returns The text, e.g. `2 fund oprettet`.
+ */
 function defaultSubtitle(note: JournalNote): string {
 	return t("journalHistory.findingsCount", {
 		count: note.registrations.length,
@@ -45,6 +51,10 @@ function defaultSubtitle(note: JournalNote): string {
 // Component
 // --------------------------------------------------------------------------
 
+/**
+ * Shows the patient's notes, newest first, or a button to start the first note
+ * if there are none. Without consent it shows a locked card.
+ */
 export function JournalHistoryRegion({
 	notes,
 	patientName,
@@ -140,6 +150,7 @@ export function JournalHistoryRegion({
 // Subcomponents
 // --------------------------------------------------------------------------
 
+/** Shows one note with date, author, title and whether it is a draft, approved or corrected. */
 function NoteRow({
 	note,
 	subtitle,

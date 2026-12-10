@@ -75,6 +75,12 @@ interface EditPatientScreenProps {
 // Helpers
 // --------------------------------------------------------------------------
 
+/**
+ * Fills the form from a patient.
+ *
+ * @param p - The patient.
+ * @returns The form values.
+ */
 function toMasterForm(p: Patient): MasterForm {
 	return {
 		firstName: p.firstName,
@@ -89,9 +95,22 @@ function toMasterForm(p: Patient): MasterForm {
 	};
 }
 
+/**
+ * Checks if two values are the same, by comparing their JSON.
+ *
+ * @param a - The first value.
+ * @param b - The second value.
+ * @returns `true` if they are the same.
+ */
 const sameJson = (a: unknown, b: unknown) =>
 	JSON.stringify(a) === JSON.stringify(b);
 
+/**
+ * Counts what gets deleted with the patient.
+ *
+ * @param journalHistory - The patient's notes, or `null`.
+ * @returns The number of notes, corrections, images and findings.
+ */
 function getDeletionSummary(journalHistory: JournalNote[] | null) {
 	const notes = journalHistory ?? [];
 	const registrations = notes.flatMap((n) => n.registrations);
@@ -107,6 +126,11 @@ function getDeletionSummary(journalHistory: JournalNote[] | null) {
 }
 
 let nextKey = 0;
+/**
+ * Makes an empty health entry row.
+ *
+ * @returns An empty row with a new `key`.
+ */
 const blank = (): Draft => ({
 	key: `new-${nextKey++}`,
 	name: "",
@@ -114,9 +138,27 @@ const blank = (): Draft => ({
 	important: false,
 });
 
+/**
+ * Checks if a health entry row is empty.
+ *
+ * @param d - The row.
+ * @returns `true` if it has no name and no description.
+ */
 const isBlank = (d: Draft) => d.name === "" && d.description === "";
 
+/**
+ * Turns health entries into rows per category.
+ *
+ * @param entries - The health entries.
+ * @returns The rows, with an empty row at the end of each list.
+ */
 function toDrafts(entries: HealthEntry[]): Drafts {
+	/**
+	 * Makes the rows for one category.
+	 *
+	 * @param category - The category.
+	 * @returns The rows, plus an empty row.
+	 */
 	const forCategory = (category: HealthCategory): Draft[] => [
 		...entries
 			.filter((e) => e.category === category)
@@ -139,6 +181,13 @@ function toDrafts(entries: HealthEntry[]): Drafts {
 
 type TranslationKey = Parameters<typeof t>[0];
 
+/**
+ * Translates a count, picking singular or plural.
+ *
+ * @param key - The key without `_one` / `_plural`.
+ * @param n - The count.
+ * @returns The text.
+ */
 const plural = (key: string, n: number) =>
 	t(`${key}_${n === 1 ? "one" : "plural"}` as TranslationKey, { count: n });
 
@@ -146,6 +195,7 @@ const plural = (key: string, n: number) =>
 // Screen
 // --------------------------------------------------------------------------
 
+/** Screen for editing a patient. Loads the patient if it was not passed in. */
 export default function EditPatientScreen({
 	patientId,
 	patient,
@@ -157,6 +207,7 @@ export default function EditPatientScreen({
 	>(patient);
 	const [error, setError] = useState(false);
 
+	/** Loads the patient. */
 	const load = useCallback(async () => {
 		try {
 			setActualPatientData(await getPatientOverview(patientId));
@@ -203,6 +254,7 @@ export default function EditPatientScreen({
 // Form
 // --------------------------------------------------------------------------
 
+/** The edit form, with save and delete. */
 function EditPatientContent({
 	patientId,
 	patient,
@@ -252,9 +304,22 @@ function EditPatientContent({
 
 	const disabled = !canSave || saving;
 
+	/**
+	 * Makes an `onChangeText` handler for one form field.
+	 *
+	 * @param key - The field.
+	 * @returns A handler that sets the field.
+	 */
 	const set = (key: keyof MasterForm) => (value: string) =>
 		setForm((f) => ({ ...f, [key]: value }));
 
+	/**
+	 * Updates a health entry row, and adds a new empty row when the last one is filled in.
+	 *
+	 * @param category - The row's category.
+	 * @param key - The row's `key`.
+	 * @param patch - The changes.
+	 */
 	function updateDraft(
 		category: HealthCategory,
 		key: string,
@@ -269,6 +334,12 @@ function EditPatientContent({
 		});
 	}
 
+	/**
+	 * Removes a health entry row.
+	 *
+	 * @param category - The row's category.
+	 * @param key - The row's `key`.
+	 */
 	function removeDraft(category: HealthCategory, key: string) {
 		setDrafts((prev) => ({
 			...prev,
@@ -276,6 +347,7 @@ function EditPatientContent({
 		}));
 	}
 
+	/** Saves what changed and closes the screen. */
 	async function handleSave() {
 		setSaving(true);
 		setSaveFailed(false);
@@ -297,6 +369,7 @@ function EditPatientContent({
 		}
 	}
 
+	/** Deletes the patient. */
 	async function handleDelete() {
 		setDeleting(true);
 		setDeleteFailed(false);

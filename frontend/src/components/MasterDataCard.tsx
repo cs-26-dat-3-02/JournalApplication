@@ -33,6 +33,12 @@ type Row = {
 
 const EMPTY = "–";
 
+/**
+ * Turns an empty value into a dash.
+ *
+ * @param value - The value.
+ * @returns The trimmed value, or `–` if it is empty.
+ */
 function orDash(value?: string | null): string {
 	const v = value?.trim();
 	return v ? v : EMPTY;
@@ -42,6 +48,10 @@ function orDash(value?: string | null): string {
 // Component
 // --------------------------------------------------------------------------
 
+/**
+ * Shows the patient's master data with an edit button. Without consent only
+ * name and phone are shown.
+ */
 export function MasterDataCard({
 	patient,
 	consent,

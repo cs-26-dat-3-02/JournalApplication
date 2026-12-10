@@ -20,6 +20,11 @@ interface Props {
 	onCreated: () => void;
 }
 
+/**
+ * A text input with a label and an optional hint.
+ *
+ * @param props - The field's props.
+ */
 export function Field(props: {
 	label: string;
 	value: string;
@@ -52,6 +57,7 @@ export const retentionOptions = (["5", "7", "10"] as const).map((years) => ({
 	label: t("createClinic.retentionOption", { count: years }),
 }));
 
+/** Dialog for creating a clinic and its admin. */
 export default function CreateClinicDialog({ onClose, onCreated }: Props) {
 	const [name, setName] = useState("");
 	const [address, setAddress] = useState("");
@@ -64,6 +70,7 @@ export default function CreateClinicDialog({ onClose, onCreated }: Props) {
 	const [error, setError] = useState<string | null>(null);
 	const [saving, setSaving] = useState(false);
 
+	/** Creates the clinic. Shows an error if it fails. */
 	async function submit() {
 		setSaving(true);
 		setError(null);

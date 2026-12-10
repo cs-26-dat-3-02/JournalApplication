@@ -2,6 +2,7 @@ import { Text, View } from "react-native";
 import { type IconName, iconSvgs } from "../assets/icons";
 import Icon from "../components/Icon";
 
+/** Test screen that shows all icons in five sizes. */
 export function TestScreen() {
 	return (
 		<View style={{ flex: 1, flexDirection: "column", padding: 10 }}>
@@ -14,6 +15,7 @@ export function TestScreen() {
 	);
 }
 
+/** Shows all icons in one size, with their names. */
 function AllIcons({ size }: { size?: number }) {
 	const icons = Object.keys(iconSvgs) as IconName[];
 

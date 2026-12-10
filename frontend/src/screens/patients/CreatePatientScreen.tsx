@@ -84,10 +84,21 @@ const EMPTY_FORM: MasterForm = {
 	other: "",
 };
 
+/**
+ * Checks the birth date field.
+ *
+ * @param input - The typed date.
+ * @returns `true` if it is empty or a valid date.
+ */
 const isValidBirthDate = (input: string) =>
 	input.trim() === "" || /^\d{4}-\d{2}-\d{2}$/.test(toIsoDate(input));
 
 let nextKey = 0;
+/**
+ * Makes an empty health entry row.
+ *
+ * @returns An empty row with a new `key`.
+ */
 const blank = (): Draft => ({
 	key: `new-${nextKey++}`,
 	name: "",
@@ -95,8 +106,19 @@ const blank = (): Draft => ({
 	important: false,
 });
 
+/**
+ * Checks if a health entry row is empty.
+ *
+ * @param d - The row.
+ * @returns `true` if it has no name and no description.
+ */
 const isBlank = (d: Draft) => d.name === "" && d.description === "";
 
+/**
+ * Makes the starting health entry lists.
+ *
+ * @returns One empty row per category.
+ */
 const emptyDrafts = (): Drafts => ({
 	allergy: [blank()],
 	diagnosis: [blank()],
@@ -107,6 +129,7 @@ const emptyDrafts = (): Drafts => ({
 // Screen
 // --------------------------------------------------------------------------
 
+/** Form for creating a new patient. */
 export default function CreatePatientScreen({
 	clinicId,
 	onClose,
@@ -145,9 +168,22 @@ export default function CreatePatientScreen({
 
 	const disabled = !canSubmit || saving;
 
+	/**
+	 * Makes an `onChangeText` handler for one form field.
+	 *
+	 * @param key - The field.
+	 * @returns A handler that sets the field.
+	 */
 	const set = (key: keyof MasterForm) => (value: string) =>
 		setForm((f) => ({ ...f, [key]: value }));
 
+	/**
+	 * Updates a health entry row, and adds a new empty row when the last one is filled in.
+	 *
+	 * @param category - The row's category.
+	 * @param key - The row's `key`.
+	 * @param patch - The changes.
+	 */
 	function updateDraft(
 		category: HealthCategory,
 		key: string,
@@ -162,6 +198,12 @@ export default function CreatePatientScreen({
 		});
 	}
 
+	/**
+	 * Removes a health entry row.
+	 *
+	 * @param category - The row's category.
+	 * @param key - The row's `key`.
+	 */
 	function removeDraft(category: HealthCategory, key: string) {
 		setDrafts((prev) => ({
 			...prev,
@@ -169,6 +211,12 @@ export default function CreatePatientScreen({
 		}));
 	}
 
+	/**
+	 * Creates the patient and goes to the consent screen. For now it only sends
+	 * name, phone and short description.
+	 *
+	 * @param _language - The consent language, or `null` without consent. Not used yet.
+	 */
 	async function submit(_language: Language | null) {
 		if (disabled) return;
 

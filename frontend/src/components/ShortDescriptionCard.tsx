@@ -21,6 +21,10 @@ export interface ShortDescriptionCardProps {
 // Component
 // --------------------------------------------------------------------------
 
+/**
+ * Shows the patient's short description and last activity. Only shown when the
+ * patient has not consented.
+ */
 export function ShortDescriptionCard({
 	description,
 	lastActivity,

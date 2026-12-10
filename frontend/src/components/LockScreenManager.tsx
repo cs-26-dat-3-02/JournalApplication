@@ -4,6 +4,7 @@ import { colors, styles } from "../../styles";
 import { setOnLockScreen, unlock } from "../api/accessControl";
 import { t } from "../i18n";
 
+/** Shows the lock screen when the session is locked and asks for the password. */
 export function LockScreenManager() {
 	const [locked, setLocked] = useState(false);
 	const [password, setPassword] = useState("");
@@ -21,6 +22,7 @@ export function LockScreenManager() {
 		return () => setOnLockScreen(null);
 	}, []);
 
+	/** Tries to unlock with the typed password and shows an error if it fails. */
 	async function handleUnlock() {
 		if (!password.trim() || submitting) return;
 		setSubmitting(true);

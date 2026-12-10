@@ -3,10 +3,23 @@ import type { OverviewImage } from "../types/foot";
 import type { Correction, JournalNote, JournalPeriod } from "../types/journal";
 import { del, get, patch, post, postForm } from "./http";
 
+/**
+ * Starts a new draft note for the patient.
+ *
+ * @param patientId - The patient.
+ * @returns The new draft.
+ */
 export async function createJournalNote(patientId: Id): Promise<JournalNote> {
 	return post<JournalNote>(`/patients/${patientId}/journal-notes`, null);
 }
 
+/**
+ * Saves the text of one field in a draft note.
+ *
+ * @param noteId - The draft note.
+ * @param field - The field.
+ * @param text - The whole text of the field.
+ */
 export async function editDraftText(
 	noteId: Id,
 	field: JournalField,
@@ -15,6 +28,16 @@ export async function editDraftText(
 	return patch<void>(`/journal-notes/${noteId}/text`, { field, text });
 }
 
+/**
+ * Sets the overview image of one picture of a foot, either a photo or the
+ * drawing of the foot.
+ *
+ * @param noteId - The draft note.
+ * @param footId - The foot.
+ * @param view - Which picture, e.g. the sole.
+ * @param file - The photo, or `null` to use the drawing.
+ * @returns The overview image.
+ */
 export async function uploadPrimaryImage(
 	noteId: Id,
 	footId: Id,
@@ -26,14 +49,30 @@ export async function uploadPrimaryImage(
 		file != null ? { file } : { useDrawing: "true" },
 	);
 }
+/**
+ * Writes the findings' descriptions into the note's objective text and plan.
+ *
+ * @param noteId - The draft note.
+ * @returns The note with the new text.
+ */
 export async function composeJournalText(noteId: Id): Promise<JournalNote> {
 	return post<JournalNote>(`/journal-notes/${noteId}/compose`, null);
 }
 
+/**
+ * Approves a draft note. After that it can only be changed with corrections.
+ *
+ * @param noteId - The draft note.
+ */
 export async function approveJournalNote(noteId: Id): Promise<void> {
 	return post<void>(`/journal-notes/${noteId}/approve`, null);
 }
 
+/**
+ * Deletes a draft note with its images and the findings that were new in it.
+ *
+ * @param noteId - The draft note.
+ */
 export async function discardDraft(noteId: Id): Promise<void> {
 	return del(`/journal-notes/${noteId}`);
 }

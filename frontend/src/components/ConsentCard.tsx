@@ -32,6 +32,10 @@ export interface ConsentCardProps {
 // Component
 // --------------------------------------------------------------------------
 
+/**
+ * Shows the patient's consent with buttons to view, edit and export it. Shows
+ * nothing without consent.
+ */
 export function ConsentCard({
 	consent,
 	signedAt,
@@ -110,6 +114,7 @@ export function ConsentCard({
 // Subcomponents
 // --------------------------------------------------------------------------
 
+/** Shows a small button with an icon and a label. */
 function ActionButton({
 	icon,
 	label,

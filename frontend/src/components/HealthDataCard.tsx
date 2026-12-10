@@ -79,6 +79,10 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
 // Component
 // --------------------------------------------------------------------------
 
+/**
+ * Shows the patient's health data by category. Without consent it shows a
+ * locked card with a button to fill it in.
+ */
 export function HealthDataCard({
 	patient,
 	consent,
@@ -220,6 +224,7 @@ export function HealthDataCard({
 // Subcomponents
 // --------------------------------------------------------------------------
 
+/** Shows one health entry with its name, description and an important badge if marked. */
 function EntryItem({ entry }: { entry: HealthEntryEx }) {
 	return (
 		<View>
@@ -236,6 +241,7 @@ function EntryItem({ entry }: { entry: HealthEntryEx }) {
 	);
 }
 
+/** Shows the badge for an important health entry. */
 function ImportantBadge() {
 	return (
 		<View style={[styles.chip, styles.chipActive, styles.hviewChip]}>
