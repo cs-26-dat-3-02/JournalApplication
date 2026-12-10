@@ -267,6 +267,7 @@ public class PatientController {
 		var practitioner = accessControl.currentPractitioner(userData);
 		Patient patient = patients.findForJournalNoteCreation(patientId)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+		accessControl.checkAccess(patient.getClinic());
 		return JournalNoteJson.of(journalAdministration.createJournalNote(patient, practitioner));
 	}
 }

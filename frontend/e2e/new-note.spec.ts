@@ -33,7 +33,7 @@ test("walks a new note through steps 1–5", async ({ page }) => {
 	const noteId: number = (await (await created).json()).id;
 
 	await page
-		.getByRole("textbox", { name: "Skriv patientens beskrivelse..." })
+		.getByRole("textbox", { name: "Skriv patientens beskrivelse…" })
 		.fill("Ømhed ved storetåen.");
 	await page.getByText("Fortsæt til billeder →").click();
 	await page.getByText("Fortsæt til annotering →").click();

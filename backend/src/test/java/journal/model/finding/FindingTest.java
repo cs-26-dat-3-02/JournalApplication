@@ -242,6 +242,30 @@ class FindingTest {
 	}
 
 	/**
+	 * Purpose: Undoing a draft registration restores the finding's state from its earlier history,
+	 * even if a previously resolved finding was reopened and then resolved again in the same draft.
+	 *
+	 * <p>A finding is resolved in an approved note, then reopened and resolved again in a new draft.
+	 * Unregistering the draft registration must restore the finding to {@code RESOLVED}.
+	 */
+	@Test
+	void unregisteringAfterReopenAndResolveInSameDraftRestoresResolvedState() {
+		Finding finding = findingFromEarlierNote();
+		JournalNote resolvedNote = draft();
+		finding.resolve(resolvedNote);
+		resolvedNote.approve();
+
+		JournalNote current = draft();
+		finding.reopen(current, sole(current), HEEL);
+		finding.resolve(current);
+
+		boolean empty = finding.unregister(current.getRegistrations().getFirst());
+
+		assertThat(empty).isFalse();
+		assertThat(finding.getState()).isEqualTo(Finding.State.RESOLVED);
+	}
+
+	/**
 	 * Purpose: Removing a new finding's only registration tells the caller the finding is empty, so
 	 * FindingAdministration deletes it instead of leaving a finding nobody has seen.
 	 *
