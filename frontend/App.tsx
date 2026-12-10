@@ -21,7 +21,7 @@ import JournalScreen, {
 	type JournalMode,
 } from "./src/screens/journal/JournalScreen";
 import LogInScreen from "./src/screens/login/LogInScreen";
-import { useLanguage } from "./src/i18n";
+import { t, useLanguage } from "./src/i18n";
 import CreatePatientScreen from "./src/screens/patients/CreatePatientScreen";
 import PatientListScreen from "./src/screens/patients/PatientListScreen";
 import PatientOverviewScreen from "./src/screens/patients/PatientOverviewScreen";
@@ -197,8 +197,8 @@ function Screens() {
 		}
 		setNotice({
 			variant: "info",
-			title: "Ikke implementeret endnu",
-			text: "Denne side er ikke flettet ind i main endnu.",
+			title: t("app.unavailable.title"),
+			text: t("app.unavailable.body"),
 		});
 	}
 
@@ -256,8 +256,8 @@ function Screens() {
 				onSettingsPress={() =>
 					setNotice({
 						variant: "info",
-						title: "Indstillinger",
-						text: "Klinik- og systemindstillinger er ikke integreret endnu.",
+						title: t("app.settings.title"),
+						text: t("app.settings.body"),
 					})
 				}
 				onMenuSelect={handleMenuSelect}
