@@ -90,6 +90,7 @@ export default function PatientListScreen({
 	useEffect(() => {
 		let cancelled = false;
 
+		/** Fetches the patients that match the search and filter. */
 		const loadPromise = async () => {
 			setLoading(true);
 			setLoadingError(false);
