@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { type ComponentRef, useEffect, type ReactNode, useRef, useState } from "react";
 import { 
 	PanResponder, 
@@ -345,7 +346,7 @@ export default function AnnotationStepScreen({
         ? `Tryk på billedet for at placere ${nameOf(armed)}.`
 		: missingHere.length > 0
             ? `Træk tidligere fund fra "Mangler her" ind på billedet, eller træk et nyt symbol ind.`
-            : `Træk et symbol fra listen ind på billedet, hvor fundet sidder.`
+            : t("newNote.dragSymbol")
 
     return (
 		<View ref={rootRef} style={styles.screen}>
@@ -393,7 +394,7 @@ export default function AnnotationStepScreen({
 										Mangler her · {missingHere.length}
 									</Text>
 									<Text style={[styles.xs, styles.muted]}>
-										Træk ind på billedet.
+										{t("newNote.dragOntoImage")}
 									</Text>
 									{missingHere.map((finding) => {
 										const item: Item = { kind: "finding", finding };
@@ -756,7 +757,7 @@ export default function AnnotationStepScreen({
 										fund.
 									</Text>
 									{[
-										"Træk et symbol fra listen ind på billedet, hvor fundet sidder.",
+										t("newNote.dragSymbol"),
 										"Skift billede øverst for at markere på den anden fod eller undersiden.",
 										"Beskriv hvert fund i næste trin.",
 									].map((tip, index) => (
