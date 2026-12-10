@@ -235,6 +235,12 @@ export default function SignaturePad({
 	onDrawingRef.current = onDrawingChange;
 
 	const panResponder = useMemo(() => {
+		/**
+		 * Gets the touch point on the pad, kept inside the pad.
+		 *
+		 * @param evt - The touch event.
+		 * @returns The point.
+		 */
 		const pointFromEvent = (evt: GestureResponderEvent): Point => {
 			// locationX/locationY are already relative to the pad View's top-left corner.
 			const { locationX, locationY } = evt.nativeEvent;
@@ -286,8 +292,11 @@ export default function SignaturePad({
 		});
 	}, []);
 
-	// Runs whenever the pad mounts or resizes (e.g. rotating the tablet) so
-	// clamping and image export always match the pad's real pixel dimensions.
+	/**
+	 * Saves the pad's size when it mounts or resizes, so drawing and export use the real size.
+	 *
+	 * @param evt - The layout event.
+	 */
 	const handleLayout = (evt: LayoutChangeEvent) => {
 		const { width, height } = evt.nativeEvent.layout;
 		if (width > 0 && height > 0) {
