@@ -508,7 +508,13 @@ export default function PatientOverviewScreen({
 // not after the clinic's retention period, which starts with consent.
 const PENDING_CONSENT_DAYS = 30;
 
-/** Adds `days` to a `YYYY-MM-DD` date. */
+/**
+ * Adds `days` to a `YYYY-MM-DD` date.
+ *
+ * @param date - The date as `YYYY-MM-DD`.
+ * @param days - How many days to add.
+ * @returns The new date as `YYYY-MM-DD`.
+ */
 function addDays(date: string, days: number): string {
 	const d = new Date(`${date.slice(0, 10)}T00:00:00Z`);
 	d.setUTCDate(d.getUTCDate() + days);
