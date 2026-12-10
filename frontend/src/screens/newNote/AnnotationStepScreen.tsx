@@ -679,6 +679,7 @@ export default function AnnotationStepScreen({
 							{/* The picture. Tapping places the chosen item. Its markers are the findings placed. */}
 							<FootCanvas
 								canvasRef={canvasRef}
+								testId="annotation-canvas"
 								side={side}
 								view={view}
 								photoUrl={photoUrl}
