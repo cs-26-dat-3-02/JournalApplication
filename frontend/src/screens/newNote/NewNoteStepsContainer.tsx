@@ -107,7 +107,7 @@ export default function NewNoteStepsContainer({
 		if (Platform.OS !== "web") {
 			const permission = await ImagePicker.requestCameraPermissionsAsync();
 			if (!permission.granted) {
-				throw new Error("Du skal give adgang til kameraet.");
+				throw new Error(t("newNote.cameraPermission"));
 			}
 		}
 		const result =

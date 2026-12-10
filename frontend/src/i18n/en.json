@@ -115,6 +115,7 @@
 	"newNote.loadError": "Could not load the journal note",
 	"newNote.draftNotFound": "The draft could not be found.",
 	"newNote.error": "An error occurred",
+	"newNote.cameraPermission": "Allow access to the camera.",
 	"newNote.marked_one": "{count} finding marked",
 	"newNote.marked_other": "{count} findings marked",
 	"newNote.toDescribe_one": "{count} finding to describe",
