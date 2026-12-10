@@ -106,11 +106,11 @@ function FootPhoto({
 			/>
 
 			<Text style={[styles.text, styles.h3]}>
-				{foot.side === "right" ? "Højre fod" : "Venstre fod"}
+				{foot.side === "right" ? t("side.right") : t("side.left")}
 			</Text>
 
 			<Text style={[styles.text, styles.small, styles.muted]}>
-				{image.view === "top" ? "Overside" : "Underside"}
+				{image.view === "top" ? t("view.top") : t("view.sole")}
 			</Text>
 		</View>
 	);
@@ -133,19 +133,21 @@ function FindingItem({
 				<Text style={[styles.text, styles.muted]}>{finding.placement}</Text>
 
 				<Text style={[styles.text, styles.small, styles.muted]}>
-					Siden {formatDate(finding.firstRegistered)}
+					{t("newNote.findingSince", {
+						date: formatDate(finding.firstRegistered),
+					})}
 				</Text>
 
 				<View style={styles.divider} />
 
 				<Text style={styles.text}>
-					<Text style={{ fontWeight: "700" }}>Sidst: </Text>
-					{registration?.objective || "Ingen beskrivelse"}
+					<Text style={{ fontWeight: "700" }}>{t("newNote.lastFinding")} </Text>
+					{registration?.objective || t("newNote.noDescription")}
 				</Text>
 
 				<Text style={styles.text}>
-					<Text style={{ fontWeight: "700" }}>Plan: </Text>
-					{registration?.treatmentPlan || "Ingen plan"}
+					<Text style={{ fontWeight: "700" }}>{t("newNote.plan")} </Text>
+					{registration?.treatmentPlan || t("newNote.noPlan")}
 				</Text>
 			</View>
 		</View>
@@ -156,15 +158,15 @@ function FindingItem({
 
 function HealthDataItem({ item }: { item: HealthEntry }) {
 	const categoryLabels = {
-		allergy: "Allergi",
-		diagnosis: "Diagnose",
-		medication: "Medicin",
-	};
+		allergy: "newNote.allergy",
+		diagnosis: "newNote.diagnosis",
+		medication: "newNote.medication",
+	} as const;
 
 	return (
 		<View style={localStyles.healthItem}>
 			<Text style={[styles.text, styles.muted]}>
-				{categoryLabels[item.category]}
+				{t(categoryLabels[item.category])}
 			</Text>
 
 			<View style={localStyles.healthText}>
@@ -174,7 +176,9 @@ function HealthDataItem({ item }: { item: HealthEntry }) {
 
 				{item.important && (
 					<View style={[styles.chip, styles.chipDraft]}>
-						<Text style={[styles.chipText, styles.chipDraftText]}>Vigtigt</Text>
+						<Text style={[styles.chipText, styles.chipDraftText]}>
+							{t("newNote.important")}
+						</Text>
 					</View>
 				)}
 			</View>
@@ -238,11 +242,11 @@ export default function ReviewStepScreen({
 				);
 
 				if (!currentNote) {
-					throw new Error("Journalnotatet blev ikke fundet");
+					throw new Error(t("newNote.noteNotFound"));
 				}
 				//Only draft journal notes can be edited in this screen.
 				if (currentNote.state !== "draft") {
-					throw new Error("Journalnotatet er ikke en kladde");
+					throw new Error(t("newNote.notADraft"));
 				}
 
 				if (cancelled) return;
@@ -257,7 +261,7 @@ export default function ReviewStepScreen({
 			} catch (err) {
 				if (!cancelled) {
 					setError(
-						err instanceof Error ? err.message : "Kunne ikke hente patientdata",
+						err instanceof Error ? err.message : t("newNote.patientLoadError"),
 					);
 				}
 			} finally {
@@ -297,7 +301,7 @@ export default function ReviewStepScreen({
 				}
 				return true;
 			} catch {
-				setSaveError("Kunne ikke gemme journalteksten");
+				setSaveError(t("newNote.saveTextError"));
 				return false;
 			} finally {
 				pendingSave.current = null;
@@ -342,7 +346,7 @@ export default function ReviewStepScreen({
 		return (
 			<View style={localStyles.center}>
 				<ActivityIndicator size="large" />
-				<Text style={styles.text}>Henter patientdata...</Text>
+				<Text style={styles.text}>{t("newNote.loadingPatient")}</Text>
 			</View>
 		);
 	}
@@ -352,7 +356,7 @@ export default function ReviewStepScreen({
 	if (error || !overview) {
 		return (
 			<View style={localStyles.center}>
-				<Text style={styles.h3}>Kunne ikke hente patientdata</Text>
+				<Text style={styles.h3}>{t("newNote.patientLoadError")}</Text>
 
 				<Text style={styles.text}>{error}</Text>
 			</View>
@@ -366,8 +370,6 @@ export default function ReviewStepScreen({
 
 	// Journal history is ordered from newest to oldest.
 	const lastConsultation = previousNotes[0];
-
-	// Finds the most recent registration of a finding in an approved journal note.
 
 	/**
 	 * Finds the newest registration of a finding in an approved note.
@@ -392,16 +394,9 @@ export default function ReviewStepScreen({
 		return undefined;
 	}
 
-	// Sort images by foot and view to ensure a consistent display order:
-	// right top, right sole, left top, left sole.
+	// Sort images consistently: right top, right sole, left top, left sole.
 	const sortedImages = [...(lastConsultation?.overviewImages ?? [])].sort(
 		(a, b) => {
-			/**
-			 * Gives the sort order of an image: right top, right sole, left top, left sole.
-			 *
-			 * @param image - The image.
-			 * @returns A number from `0` to `3`.
-			 */
 			function order(image: OverviewImage) {
 				const foot = overview?.patient.feet.find(
 					(foot) => foot.id === image.footId,
@@ -434,12 +429,12 @@ export default function ReviewStepScreen({
 					/>
 
 					<View style={styles.flowhead}>
-						<Text style={styles.h1}>Gennemgå sidste konsultation</Text>
+						<Text style={styles.h1}>{t("newNote.reviewLastVisit")}</Text>
 
 						<View style={styles.draftState}>
 							<View style={[styles.chip, styles.chipDraft]}>
 								<Text style={[styles.chipText, styles.chipDraftText]}>
-									Kladde
+									{t("noteState.draft")}
 								</Text>
 							</View>
 
@@ -466,12 +461,12 @@ export default function ReviewStepScreen({
 							<Card
 								title={
 									lastConsultation
-										? `Sidste konsultation · ${formatDate(
-												lastConsultation.createdDate,
-											)}`
-										: "Sidste konsultation"
+										? t("newNote.lastVisitDate", {
+												date: formatDate(lastConsultation.createdDate),
+											})
+										: t("newNote.lastVisit")
 								}
-								rightText={lastConsultation ? "Åbn notering ›" : undefined}
+								rightText={lastConsultation ? t("newNote.openNote") : undefined}
 								onRightPress={
 									lastConsultation && onOpenNote
 										? () => void leave(() => onOpenNote(lastConsultation.id))
@@ -502,25 +497,25 @@ export default function ReviewStepScreen({
 										<View style={styles.notice}>
 											<Text style={styles.noticeText}>
 												<Text style={styles.noticeStrong}>
-													Plan fra sidst:{" "}
+													{t("newNote.previousPlan")}{" "}
 												</Text>
 
 												{lastConsultation.treatmentPlan ||
-													"Ingen behandlingsplan"}
+													t("newNote.noTreatmentPlan")}
 											</Text>
 										</View>
 									</>
 								) : (
 									<Text style={[styles.text, styles.muted]}>
-										Patienten har ingen tidligere godkendte konsultationer.
+										{t("newNote.noApprovedVisits")}
 									</Text>
 								)}
 							</Card>
 
-							<Card title="Subjektiv">
+							<Card title={t("journalField.subjective")}>
 								<View style={styles.field}>
 									<Text style={styles.fieldLabel}>
-										Patientens egen beskrivelse
+										{t("newNote.patientDescription")}
 									</Text>
 
 									<TextInput
@@ -531,12 +526,12 @@ export default function ReviewStepScreen({
 											latestText.current = text;
 											setPatientDescription(text);
 										}}
-										placeholder="Skriv patientens beskrivelse..."
+										placeholder={t("newNote.patientDescriptionPlaceholder")}
 										placeholderTextColor={colors.textPlaceholder}
 									/>
 
 									<Text style={styles.fieldHint}>
-										Teksten kan rettes igen i trin 5.
+										{t("newNote.editDescriptionLater")}
 									</Text>
 								</View>
 							</Card>
@@ -545,10 +540,10 @@ export default function ReviewStepScreen({
 						{/* Right column: Active findings and patient health information  */}
 
 						<View style={localStyles.rightColumn}>
-							<Card title="Aktive fund">
+							<Card title={t("newNote.activeFindings")}>
 								{overview.activeFindings.length === 0 ? (
 									<Text style={[styles.text, styles.muted]}>
-										Ingen aktive fund
+										{t("newNote.noActiveFindings")}
 									</Text>
 								) : (
 									overview.activeFindings.map((finding) => (
@@ -561,10 +556,10 @@ export default function ReviewStepScreen({
 								)}
 							</Card>
 
-							<Card title="Sundhedsdata">
+							<Card title={t("newNote.healthData")}>
 								{overview.patient.healthEntries.length === 0 ? (
 									<Text style={[styles.text, styles.muted]}>
-										Ingen registrerede sundhedsdata
+										{t("newNote.noHealthData")}
 									</Text>
 								) : (
 									overview.patient.healthEntries.map((item) => (
@@ -578,9 +573,9 @@ export default function ReviewStepScreen({
 			</ScrollView>
 
 			<JournalFooter
-				backLabel="Patient"
+				backLabel={t("header.tab.patient")}
 				skipLabel={onSkip ? t("newNote.skipToText") : undefined}
-				nextLabel="Fortsæt til billeder"
+				nextLabel={t("newNote.continueToImages")}
 				onBack={() => void leave(() => onBack?.())}
 				onSkip={onSkip ? () => void leave(onSkip) : undefined}
 				onNext={() => void leave(() => onNext?.())}

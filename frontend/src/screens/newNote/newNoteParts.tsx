@@ -9,7 +9,6 @@ import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
 import { t } from "../../i18n";
 import type { View as FootView, Point } from "../../types/common";
-import type { RegistrationType } from "../../types/finding";
 import type { Side } from "../../types/foot";
 import type { JournalNote } from "../../types/journal";
 import type { Patient } from "../../types/organisation";
@@ -19,29 +18,9 @@ import { formatDate, formatSavedAt } from "../../utils/format";
 
 export const sides: Side[] = ["right", "left"];
 export const views: FootView[] = ["top", "sole"];
-export const sideNames: Record<Side, string> = {
-	right: "Højre fod",
-	left: "Venstre fod",
-};
-export const viewNames: Record<FootView, string> = {
-	top: "Overside",
-	sole: "Underside",
-};
-
 /* The size of the image of a foot is drawn at on steps 3 and 4. Positions are saved as fractions, so it can change. */
 export const canvasWidth = 360;
 export const canvasHeight = 504;
-
-/* How a registration is named. Short in lists, long in the headings of steps 4 and 5. */
-export const registrationNames: Record<
-	RegistrationType,
-	{ short: string; long: string }
-> = {
-	first: { short: "Ny", long: "Nyt fund" },
-	continued: { short: "Fortsat", long: "Fortsat fund" },
-	resolved: { short: "Afsluttet", long: "Afsluttet fund" },
-	recurred: { short: "Vendt tilbage", long: "Fund vendt tilbage" },
-};
 
 /* The small icons of the wireframe. They take the color of the 'color' prop. */
 const uiIcons = {
@@ -69,8 +48,7 @@ export function UiIcon({
 	return <SvgXml xml={xml} width={size} height={size} color={color} />;
 }
 
-/* The top of every step. May be deleted later. */
-/** Shows the top of every step: date, title, draft chip and save time. May be deleted later. */
+/** Shows the top of every step: date, title, draft chip, and save time. */
 export function PageHead({
 	note,
 	title,
@@ -87,7 +65,7 @@ export function PageHead({
 		<View style={styles.flowhead}>
 			<View style={{ flexShrink: 1, maxWidth: 700 }}>
 				<Text style={[styles.label, { marginBottom: 6 }]}>
-					Ny notering · {formatDate(note.createdDate)}
+					{t("newNote.noteCreated", { date: formatDate(note.createdDate) })}
 				</Text>
 				<Text style={[styles.h1, { fontSize: 26 }]}>{title}</Text>
 				<Text style={[styles.text, styles.muted, { marginTop: 6 }]}>
@@ -100,7 +78,7 @@ export function PageHead({
 					<View style={styles.draftState}>
 						<Icon name="clock" color={colors.textMuted} size={18} />
 						<Text style={styles.draftStateText}>
-							Gemt automatisk {formatSavedAt(savedAt)}
+							{t("newNote.autosavedAt", { date: formatSavedAt(savedAt) })}
 						</Text>
 					</View>
 				)}
@@ -109,8 +87,10 @@ export function PageHead({
 	);
 }
 
-/** Choose one of for images of the foot. The number on a picture is given by "badge". 
-    A dashed border means the image has not been created in the note yet. **/
+/**
+ * Chooses one of the four views of the feet. The number on a picture is given by `badge`;
+ * a dashed border means the image has not been photographed in the note yet.
+ */
 export function FootTabs({
 	patient,
 	note,
@@ -143,7 +123,7 @@ export function FootTabs({
 		<View style={[styles.row, { gap: 24 }]}>
 			{sides.map((tabSide) => (
 				<View key={tabSide} style={{ gap: 6 }}>
-					<Text style={styles.label}>{sideNames[tabSide]}</Text>
+					<Text style={styles.label}>{t(`side.${tabSide}`)}</Text>
 					<View style={{ flexDirection: "row", gap: 6 }}>
 						{views.map((tabView) => {
 							const on = side === tabSide && view === tabView;
@@ -151,7 +131,7 @@ export function FootTabs({
 							return (
 								<Pressable
 									key={tabView}
-									accessibilityLabel={`${sideNames[tabSide]} - ${viewNames[tabView]}`}
+									accessibilityLabel={`${t(`side.${tabSide}`)} - ${t(`view.${tabView}`)}`}
 									onPress={() => onSelect(tabSide, tabView)}
 									style={{ alignItems: "center", gap: 4 }}
 								>
@@ -208,7 +188,7 @@ export function FootTabs({
 											},
 										]}
 									>
-										{viewNames[tabView]}
+										{t(`view.${tabView}`)}
 									</Text>
 								</Pressable>
 							);
@@ -265,7 +245,7 @@ export function FootCanvas({
 			ref={canvasRef}
 			testID={testId}
 			disabled={!onPress}
-			accessibilityLabel={`${sideNames[side]} - ${viewNames[view]}`}
+			accessibilityLabel={`${t(`side.${side}`)} - ${t(`view.${view}`)}`}
 			onPress={(event) => {
 				if (!onPress) return;
 				const native = event.nativeEvent as unknown as {
