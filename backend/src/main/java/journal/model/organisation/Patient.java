@@ -18,8 +18,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Objects;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -47,8 +47,8 @@ public class Patient extends Person {
 	 * can become a problem a note has not yet been saved to database because then
 	 * it is null and therefore thenComparing will throw a NullPointerException
 	 */
-	private static final Comparator<JournalNote> OLDEST_FIRST = Comparator.comparing(JournalNote::getCreatedDate)
-			.thenComparing(JournalNote::getId);
+	private static final Comparator<JournalNote> OLDEST_FIRST =
+			Comparator.comparing(JournalNote::getCreatedDate).thenComparing(JournalNote::getId);
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "clinic_id")
@@ -105,8 +105,7 @@ public class Patient extends Person {
 		this.feet.add(new Foot(Foot.Side.LEFT));
 	}
 
-	protected Patient() {
-	}
+	protected Patient() {}
 
 	public Clinic getClinic() {
 		return clinic;
@@ -224,7 +223,8 @@ public class Patient extends Person {
 	 * and all notes.
 	 */
 	public PatientOverview getOverview() {
-		List<HealthEntry> important = healthEntries.stream().filter(HealthEntry::isImportant).toList();
+		List<HealthEntry> important =
+				healthEntries.stream().filter(HealthEntry::isImportant).toList();
 		List<Finding> active = feet.stream()
 				.flatMap(f -> f.getFindings().stream())
 				.filter(f -> f.getState() == Finding.State.ACTIVE)
@@ -235,15 +235,11 @@ public class Patient extends Person {
 	public JournalNote createJournalNote(FootCarePractitioner author) {
 
 		if (state != State.ACTIVE) {
-			throw new IllegalStateException(
-				"The patient must give consent before creating a journal note"
-			);
+			throw new IllegalStateException("The patient must give consent before creating a journal note");
 		}
 
 		if (author == null) {
-			throw new IllegalArgumentException(
-				"Author can not be null"
-			);
+			throw new IllegalArgumentException("Author can not be null");
 		}
 
 		JournalNote note = new JournalNote(this, author);
@@ -287,5 +283,4 @@ public class Patient extends Person {
 	public void setState(State state) {
 		this.state = state;
 	}
-
 }

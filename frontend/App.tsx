@@ -15,13 +15,13 @@ import AppHeader, {
 } from "./src/components/AppHeader";
 import { LockScreenManager } from "./src/components/LockScreenManager";
 import StatusMessage from "./src/components/StatusMessage";
+import { t, useLanguage } from "./src/i18n";
 import ConsentScreen from "./src/screens/consent/ConsentScreen";
 import FindingDevelopmentScreen from "./src/screens/journal/FindingDevelopmentScreen";
 import JournalScreen, {
 	type JournalMode,
 } from "./src/screens/journal/JournalScreen";
 import LogInScreen from "./src/screens/login/LogInScreen";
-import { t, useLanguage } from "./src/i18n";
 import CreatePatientScreen from "./src/screens/patients/CreatePatientScreen";
 import PatientListScreen from "./src/screens/patients/PatientListScreen";
 import PatientOverviewScreen from "./src/screens/patients/PatientOverviewScreen";
@@ -62,6 +62,13 @@ type Route =
 			fromNoteId: Id | null;
 	  };
 
+/**
+ * Checks if the web address asks for the consent screen on its own
+ * (`?screen=consent` or `/consent`).
+ *
+ * @returns `active` if it does, and the `patientId` from the address, or `null`
+ * if it is missing or not valid. Always inactive outside the web.
+ */
 function getConsentPreviewParams(): {
 	active: boolean;
 	patientId: number | null;
@@ -81,6 +88,7 @@ function getConsentPreviewParams(): {
 	};
 }
 
+/** Shows the consent preview if the web address asks for it, otherwise the app. */
 export default function App() {
 	const preview = getConsentPreviewParams();
 	const [previewKey, setPreviewKey] = useState(0);
@@ -116,6 +124,7 @@ export default function App() {
 	);
 }
 
+/** Temporary navigation until a navigation library is added. */
 function Screens() {
 	const { me, loading, setMe } = useAuth();
 	useLanguage(); // re-renders every screen when the language changes
@@ -171,6 +180,11 @@ function Screens() {
 				? "journal"
 				: undefined;
 
+	/**
+	 * Opens the patient page or the journal for the open patient when a header tab is pressed.
+	 *
+	 * @param tab - The tab that was pressed.
+	 */
 	function handleTabPress(tab: HeaderTab) {
 		if (activePatientId == null) return;
 		setNotice(null);
@@ -186,6 +200,11 @@ function Screens() {
 		}
 	}
 
+	/**
+	 * Handles a choice in the profile menu. "Log out" logs out and goes back to the patient list.
+	 *
+	 * @param item - The chosen menu item.
+	 */
 	function handleMenuSelect(item: ProfileMenuItem) {
 		if (item === "logOut") {
 			void logOut().finally(() => {

@@ -32,6 +32,7 @@ export default function ConsentViewModal({
 	useLanguage();
 	const [imageError, setImageError] = useState(false);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: clears the image error when the modal opens or the signature changes.
 	useEffect(() => {
 		if (visible) setImageError(false);
 	}, [visible, patient.consentSignature]);
@@ -78,7 +79,9 @@ export default function ConsentViewModal({
 					</Text>
 					<Text style={[styles.text, styles.small, styles.muted, css.subtitle]}>
 						{fullName(patient)}
-						{signedAt ? ` · ${t("consentCard.signed", { date: signedAt })}` : ""}
+						{signedAt
+							? ` · ${t("consentCard.signed", { date: signedAt })}`
+							: ""}
 						{langLabel ? ` · ${t("consentView.language")}: ${langLabel}` : ""}
 					</Text>
 
@@ -94,7 +97,9 @@ export default function ConsentViewModal({
 						)}
 
 						<View style={styles.field}>
-							<Text style={styles.fieldLabel}>{t("consentView.signature")}</Text>
+							<Text style={styles.fieldLabel}>
+								{t("consentView.signature")}
+							</Text>
 							<View style={[styles.card, css.signatureBox]}>
 								{signatureUri && !imageError ? (
 									<Image

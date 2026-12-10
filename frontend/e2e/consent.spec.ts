@@ -1,8 +1,11 @@
 import { expect, type Page, test } from "@playwright/test";
 
 /**
- * Draws a continuous stroke across the signature pad from ~10% to ~90% of its
- * width and returns both the pad/SVG bounding boxes for assertions.
+ * Draws one line across the signature pad, from about 10% to 90% of its width,
+ * and returns the boxes of the pad and the SVG so the test can check them.
+ *
+ * @param page - The Playwright page with the consent screen open.
+ * @returns The bounding boxes of the pad and the SVG.
  */
 async function drawSignature(page: Page) {
 	const pad = page.getByTestId("signature-pad");
