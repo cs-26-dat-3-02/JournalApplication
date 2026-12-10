@@ -23,7 +23,7 @@ export function validateName(name: string): Hint | null {
 export function validatePhone(phone: string): Hint | null {
 	if (phone === "") return null;
 	const regex = /^\+?[1-9]\d{6,14}$/;
-	return regex.test(phone.trim()) ? null : t("sanitize.phoneHint");
+	return regex.test(phone.replace(/ /g, "")) ? null : t("sanitize.phoneHint");
 }
 
 /**

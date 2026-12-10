@@ -40,7 +40,9 @@ public class Sanitize {
 	public static boolean sanitizePhone(String phone) {
 		if (phone == null) return true;
 
-		var matcher = PHONE_PATTERN.matcher(phone);
+		// Numbers are written in groups, e.g. "+45 12 34 56 78", as the dev seed and the screens show
+		// them, so spaces are ignored when the digits are checked.
+		var matcher = PHONE_PATTERN.matcher(phone.replace(" ", ""));
 		return matcher.matches();
 	}
 

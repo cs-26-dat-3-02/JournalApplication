@@ -250,7 +250,7 @@
 	"activeFindings.activeSince": "Aktiv seit {date}",
 	"activeFindings.seeProgress": "Verlauf ansehen",
 	"sanitize.nameHint": "Nur Buchstaben, Leerzeichen, Bindestriche und Apostrophe sind erlaubt.",
-	"sanitize.phoneHint": "Nur Ziffern und ein optionales ‚+‘ vor der Nummer sind erlaubt (7–15 Ziffern).",
+	"sanitize.phoneHint": "Nur Ziffern, Leerzeichen und ein optionales ‚+‘ vor der Nummer sind erlaubt (7–15 Ziffern).",
 	"sanitize.addressHint": "Nur Buchstaben, Zahlen, Leerzeichen und übliche Adresszeichen sind erlaubt.",
 	"sanitize.bigtextHint": "Nur Buchstaben, Zahlen, Satzzeichen und Leerzeichen sind erlaubt.",
 	"sanitize.emailHint": "Nur eine gültige E-Mail-Adresse ist erlaubt (z. B. name@beispiel.de).",
