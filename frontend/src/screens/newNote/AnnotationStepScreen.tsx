@@ -345,7 +345,7 @@ export default function AnnotationStepScreen({
         ? `Tryk på billedet for at placere ${nameOf(armed)}.`
 		: missingHere.length > 0
             ? `Træk tidligere fund fra "Mangler her" ind på billedet, eller træk et nyt symbol ind.`
-            : `Træk et symbol fra listeen ind på billedet, hvor fundet sidder.`
+            : `Træk et symbol fra listen ind på billedet, hvor fundet sidder.`
 
     return (
 		<View ref={rootRef} style={styles.screen}>
@@ -393,7 +393,7 @@ export default function AnnotationStepScreen({
 										Mangler her · {missingHere.length}
 									</Text>
 									<Text style={[styles.xs, styles.muted]}>
-										Træk ind på det nye foto.
+										Træk ind på billedet.
 									</Text>
 									{missingHere.map((finding) => {
 										const item: Item = { kind: "finding", finding };

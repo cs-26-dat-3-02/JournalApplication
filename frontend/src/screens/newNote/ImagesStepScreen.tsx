@@ -149,7 +149,7 @@ export default function ImagesStepScreen({
 	).length;
 
 	const drawingsUsed = 4 - photosTaken;
-	const infotext = `${photosTaken} fotos • ${drawingsUsed} med fodgrafik`;
+	const infotext = `${photosTaken} ${photosTaken === 1 ? "foto" : "fotos"} • ${drawingsUsed} med fodgrafik`;
 
 	//The camerafunctionality
 	const takePhoto = async (position: keyof typeof photos) => {
