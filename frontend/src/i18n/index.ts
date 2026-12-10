@@ -54,11 +54,16 @@ export function useLanguage() {
  *
  * @param key - The text's key in `da.json`, e.g. `"note.save"`.
  * @param params - Values for the `{name}` placeholders in the text.
+ * @param language - The language to look up, defaulting to the active UI language.
  * @returns The text with the placeholders filled in.
  */
-export function t(key: TextKey, params: TextParams = {}): string {
+export function t(
+	key: TextKey,
+	params: TextParams = {},
+	language: Language = currentLanguage,
+): string {
 	const template =
-		dictionaries[currentLanguage][key] ?? dictionaries.da[key] ?? key;
+		dictionaries[language]?.[key] ?? dictionaries.da[key] ?? key;
 	return template.replace(/\{(\w+)\}/g, (match, name: string) =>
 		name in params ? String(params[name]) : match,
 	);
