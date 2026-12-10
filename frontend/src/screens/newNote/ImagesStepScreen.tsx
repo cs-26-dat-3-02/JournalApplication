@@ -17,7 +17,7 @@ import { styles } from "../../../styles";
 import { uploadPrimaryImage } from "../../api/journalAdministration";
 import { getPatientOverview } from "../../api/patientAdministration";
 import StatusMessage from "../../components/StatusMessage";
-import { t } from "../../i18n";
+import { t, tn } from "../../i18n";
 import type {
 	FileReference,
 	View as FootView,
@@ -152,7 +152,10 @@ export default function ImagesStepScreen({
 	).length;
 
 	const drawingsUsed = 4 - photosTaken;
-	const infotext = `${photosTaken} fotos • ${drawingsUsed} med fodgrafik`;
+	const infotext = t("newNote.imageSummary", {
+		photos: tn("newNote.photoCount", photosTaken),
+		drawings: drawingsUsed,
+	});
 
 	/**
 	 * Takes a photo with the camera and saves it in the note.
