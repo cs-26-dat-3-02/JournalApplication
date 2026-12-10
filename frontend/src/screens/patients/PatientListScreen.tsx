@@ -50,6 +50,13 @@ const LIST_SPACING = StyleSheet.create({
 	openNote: { flex: 1, alignItems: "flex-end" },
 });
 
+/**
+ * Sorts patients by name, birth date or latest note.
+ *
+ * @param arr - The patients.
+ * @param sorting - The sort option.
+ * @returns A sorted copy.
+ */
 const sortPatients = (arr: Patient[], sorting: SortOption) => {
 	return [...arr].sort((a, b) => {
 		switch (sorting) {
@@ -63,6 +70,7 @@ const sortPatients = (arr: Patient[], sorting: SortOption) => {
 	});
 };
 
+/** List of patients with search and sorting. */
 export default function PatientListScreen({
 	clinicId,
 	clinicName = "Kliniknavn",
@@ -81,6 +89,7 @@ export default function PatientListScreen({
 	useEffect(() => {
 		let cancelled = false;
 
+		/** Loads and sorts the patients. */
 		const loadPromise = async () => {
 			setLoading(true);
 			setLoadingError(false);
@@ -154,21 +163,30 @@ export default function PatientListScreen({
 	);
 }
 
+/** The patient table. */
 function PatientList({ data, onRowPress, empty }: PatientListProps) {
 	return (
 		<View style={[styles.card, { overflow: "hidden" }]}>
 			<View style={[styles.patientsListHeader]}>
 				<View style={LIST_SPACING.name}>
-					<Text style={styles.mutedBold}>{t("masterDataCard.name").toLocaleUpperCase()}</Text>
+					<Text style={styles.mutedBold}>
+						{t("masterDataCard.name").toLocaleUpperCase()}
+					</Text>
 				</View>
 				<View style={LIST_SPACING.birthDate}>
-					<Text style={styles.mutedBold}>{t("patientsList.sorting.birthday").toLocaleUpperCase()}</Text>
+					<Text style={styles.mutedBold}>
+						{t("patientsList.sorting.birthday").toLocaleUpperCase()}
+					</Text>
 				</View>
 				<View style={LIST_SPACING.lastNote}>
-					<Text style={styles.mutedBold}>{t("patientsList.lastActivity").toLocaleUpperCase()}</Text>
+					<Text style={styles.mutedBold}>
+						{t("patientsList.lastActivity").toLocaleUpperCase()}
+					</Text>
 				</View>
 				<View style={LIST_SPACING.findings}>
-					<Text style={styles.mutedBold}>{t("patientsList.status").toLocaleUpperCase()}</Text>
+					<Text style={styles.mutedBold}>
+						{t("patientsList.status").toLocaleUpperCase()}
+					</Text>
 				</View>
 				<View style={LIST_SPACING.openNote} />
 			</View>
@@ -228,7 +246,9 @@ function PatientList({ data, onRowPress, empty }: PatientListProps) {
 											: styles.chipDraftText,
 									]}
 								>
-									{p.state === "active" ? t("patientsList.status.active") : t("patientsList.status.pending")}
+									{p.state === "active"
+										? t("patientsList.status.active")
+										: t("patientsList.status.pending")}
 								</Text>
 							</View>
 						</View>
