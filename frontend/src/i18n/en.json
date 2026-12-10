@@ -16,21 +16,17 @@
 	"login.successTitle": "Success",
 	"login.successMessage": "Welcome {email}!",
 	"login.clinicLabel": "CLINIC",
-
+	"login.clinicNamePlaceholder": "Clinic name",
 	"journalField.subjective": "Subjective",
 	"journalField.objective": "Objective",
 	"journalField.treatmentPlan": "Treatment plan",
-
 	"noteTitle.firstConsultation": "First consultation",
 	"noteTitle.followUp": "Follow-up",
-
 	"noteState.draft": "Draft",
 	"noteState.approved": "Approved",
 	"noteState.corrected": "Approved · corrected",
-
 	"findingState.active": "Active",
 	"findingState.resolved": "Resolved",
-
 	"registration.note.first": "New finding",
 	"registration.note.continued": "Recorded again",
 	"registration.note.resolved": "Marked resolved",
@@ -39,35 +35,27 @@
 	"registration.history.continued": "Recorded again",
 	"registration.history.resolved": "Marked resolved",
 	"registration.history.recurred": "Recurred",
-
 	"side.right": "Right foot",
 	"side.left": "Left foot",
 	"view.top": "Top",
 	"view.sole": "Sole",
-
 	"period.all": "All dates",
 	"period.lastThreeMonths": "Last 3 months",
 	"period.lastYear": "Last year",
-
 	"journalMode.combined": "Combined journal",
 	"journalMode.notes": "Previous notes",
 	"journalModeHint.combined": "Same type of journal text combined across all consultations.",
 	"journalModeHint.notes": "Each note individually with images, findings, and any corrections.",
-
 	"patient.age": "{age} yrs",
 	"patient.cave": "Cave: {name}",
-
 	"journal.loadError": "The journal could not be loaded.",
-
 	"combined.heading": "{field} · combined text",
 	"combined.count_one": "{count} note",
 	"combined.count_other": "{count} notes",
 	"combined.empty": "No approved notes in this period.",
 	"combined.readOnly": "This view is read-only. Dates are preserved so progress can be tracked over time. Tap a date to open the note.",
-
 	"history.heading": "Notes ({count})",
 	"history.empty": "The patient has no notes yet.",
-
 	"note.corrected": "Corrected",
 	"note.byApproved": "Written by {name} · approved {date}",
 	"note.bySaved": "Written by {name} · last saved {date}",
@@ -81,14 +69,12 @@
 	"note.save": "Save correction",
 	"note.saving": "Saving…",
 	"note.saveError": "The correction could not be saved. Please try again.",
-
 	"correction.summary.closed": "Corrected {date} by {name} – show previous text",
 	"correction.summary.open": "Corrected {date} by {name} – hide previous text",
 	"correction.original": "Original text, approved {date} by {name}:",
 	"correction.after": "Text after correction {date} by {name}:",
 	"correction.savedTitle": "Correction saved",
 	"correction.savedText": "The previous text is preserved in the history.",
-
 	"finding.loadError": "The finding could not be loaded.",
 	"finding.since.active": "{placement} · active since {date}",
 	"finding.since.resolved": "{placement} · recorded since {date}",
@@ -103,12 +89,10 @@
 	"finding.registeredBy": "Recorded by {name}",
 	"finding.notice": "Each recording is stored separately and never overwritten. If a resolved finding returns, it is reactivated at the next recording.",
 	"finding.placement": "Placement · {foot} · {view}",
-
 	"closeUps.show_one": "Show close-up",
 	"closeUps.show_other": "Show {count} close-ups",
 	"closeUps.close": "Close",
 	"closeUps.taken": "Taken {date}",
-
 	"patientOverview.loadError": "Could not load patient overview.",
 	"patientOverview.newNote": "New note",
 	"newNote.createError.title": "Could not create the note",
@@ -137,7 +121,7 @@
 	"patientOverview.exportDataConsent": "Consent with signature",
 	"patientOverview.exportDataFormat": "Format",
 	"patientOverview.exportDataFormatPDF": "PDF",
-	"patientOverview.exportDataFormatZip": "ZIP (PDF + Images)",
+	"patientOverview.exportDataFormatZip": "ZIP (PDF + images)",
 	"patientOverview.exportDataFailed": "Could not export",
 	"patientOverview.export": "Export",
 	"patientOverview.cancel": "Cancel",
@@ -235,6 +219,7 @@
 	"patientHealthCard.title": "Health data",
 	"patientHealthCard.missingConsent": "Can be filled in now, but is only saved once consent is given.",
 	"patientHealthCard.latestActivity": "Last updated",
+	"patientHealthCard.updatedBy": "by {name}",
 	"patientHealthCard.allergies": "Allergies",
 	"patientHealthCard.diagnoses": "Chronic diagnoses",
 	"patientHealthCard.medicin": "Relevant medication",
@@ -284,7 +269,6 @@
 	"journalHistory.firstConsultation": "First consultation",
 	"journalHistory.approved": "Approved",
 	"journalHistory.draft": "Draft",
-
 	"lock.title": "Screen locked",
 	"lock.subtitle": "Enter your password to unlock.",
 	"lock.passwordLabel": "Password",
@@ -292,7 +276,6 @@
 	"lock.unlock": "Unlock",
 	"lock.unlocking": "Unlocking…",
 	"lock.wrongPassword": "Incorrect password",
-
 	"export.title": "Personal data for {name}",
 	"export.created": "Exported",
 	"export.masterData": "Master data",
@@ -333,7 +316,6 @@
 	"export.signature": "Signature",
 	"export.imageMissing": "[The image {file} does not exist]",
 	"export.imageUnreadable": "[The image {file} could not be read]",
-
 	"consent.lockedMode": "Locked mode",
 	"consent.largerText": "Aa Larger text",
 	"consent.normalText": "Aa Normal text",
@@ -367,10 +349,10 @@
 	"consent.unlocking": "Unlocking…",
 	"consent.unlockError": "Incorrect password. Please try again.",
 	"consent.unlockEmptyError": "Enter your password to unlock.",
-
 	"general.patients": "Patients",
+	"general.user": "User",
 	"app.unavailable.title": "Not implemented yet",
-	"app.unavailable.body": "This page has not been merged into main yet.",
+	"app.unavailable.body": "This page is not available yet.",
 	"app.settings.title": "Settings",
 	"app.settings.body": "Clinic and system settings have not been integrated yet.",
 	"patientsList.searchPatient": "Search patient",
@@ -429,13 +411,11 @@
 	"datePicker.shortMonth.oct": "Oct",
 	"datePicker.shortMonth.nov": "Nov",
 	"datePicker.shortMonth.dec": "Dec",
-
 	"consentView.language": "Language",
 	"consentView.signature": "Signature",
 	"consentView.signatureMissing": "Signature image could not be loaded.",
 	"consentView.close": "Close",
 	"language.selfName": "English",
-
 	"system.organisation": "Innowell",
 	"system.title": "System settings",
 	"system.sub": "Clinics that use Fodpleje Journal. The system administrator has no access to patient data.",
@@ -484,6 +464,7 @@
 	"editClinic.deactivatedTitle": "The clinic has been deactivated",
 	"system.subtitle": "System administration",
 	"header.role.fcp": "Foot care practitioner",
+	"header.home": "Go to home",
 	"header.role.clinicAdmin": "Clinic administrator",
 	"header.role.systemAdmin": "System administrator",
 	"header.tab.patient": "Patient",
