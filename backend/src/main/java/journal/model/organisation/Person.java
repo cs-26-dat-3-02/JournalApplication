@@ -34,8 +34,7 @@ public abstract class Person {
 		this.phone = phone;
 	}
 
-	protected Person() {
-	}
+	protected Person() {}
 
 	public Long getId() {
 		return id;

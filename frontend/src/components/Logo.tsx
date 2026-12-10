@@ -1,5 +1,6 @@
 import Svg, { Circle, Defs, Mask, Rect } from "react-native-svg";
 
+/** Shows the app's logo. */
 export default function Logo({ size = 40 }: { size?: number }) {
 	return (
 		<Svg width={size} height={size} viewBox="0 0 100 100">

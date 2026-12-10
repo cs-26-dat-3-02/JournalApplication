@@ -158,9 +158,7 @@ class ClinicApiTest {
 	@Test
 	void searchFindsPhoneRegardlessOfSpaces() throws Exception {
 		for (String query : new String[] {"97123456", "9712 3456"}) {
-			mvc.perform(get("/api/clinics/1/patients")
-					.param("query", query)
-					.session(TestSessions.clinicAdmin(users)))
+			mvc.perform(get("/api/clinics/1/patients").param("query", query).session(TestSessions.clinicAdmin(users)))
 					.andExpect(status().isOk())
 					.andExpect(jsonPath("$[?(@.id == 1)]").exists());
 		}

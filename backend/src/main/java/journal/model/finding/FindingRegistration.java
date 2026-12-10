@@ -25,18 +25,18 @@ import journal.model.foot.CloseUpImage;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
 
-/** One occurence of a finding in one note: where it was marked, and what the practitioner wrote about it. 
-    The type, image, and position are fixed when it is created. Only the text and the close-up photos 
-	can change afterwards, and only while in draft. **/
-@Entity 
+/** One occurence of a finding in one note: where it was marked, and what the practitioner wrote about it.
+ * The type, image, and position are fixed when it is created. Only the text and the close-up photos
+ * can change afterwards, and only while in draft. **/
+@Entity
 public class FindingRegistration {
 
 	/** Whether the finding was new, seen again, resolved or back after being resolved. */
 	public enum Type {
-		FIRST,		// registered for the first time, ("Nyt fund"). 
-		CONTINUED,	// seen from an earlier note, ("Fortsat fund"). 
-		RESOLVED,	// gone, ("Afsluttet fund"). 
-		RECURRED	// came back after being resolved, ("Fund vendt tilbage"). 
+		FIRST, // registered for the first time, ("Nyt fund").
+		CONTINUED, // seen from an earlier note, ("Fortsat fund").
+		RESOLVED, // gone, ("Afsluttet fund").
+		RECURRED // came back after being resolved, ("Fund vendt tilbage").
 	}
 
 	@Id
@@ -129,8 +129,8 @@ public class FindingRegistration {
 		return List.copyOf(closeUps);
 	}
 
-	/* Saved what is written about the finding in step 4 ("Gem fund"). The placement belongs to the 
-	   finding itself, since its the same in every note. Objective and treatment plan belong to this registration.  */
+	/* Saved what is written about the finding in step 4 ("Gem fund"). The placement belongs to the
+	finding itself, since its the same in every note. Objective and treatment plan belong to this registration.  */
 	public void describe(String placement, String objective, String plan) {
 		requireDraft();
 		finding.setPlacement(clean(placement));
@@ -149,7 +149,7 @@ public class FindingRegistration {
 		closeUps.add(closeUp);
 		return closeUp;
 	}
-	
+
 	void moveTo(OverviewImage image, Point position) {
 		requireDraft();
 		this.markedOn = image;
