@@ -40,7 +40,10 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 		const trimmedEmail = email.trim();
 		let hasValidationError = false;
 
-		if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
+		if (!trimmedEmail) {
+			setEmailError(t("login.emailMissing"));
+			hasValidationError = true;
+		} else if (!emailRegex.test(trimmedEmail)) {
 			setEmailError(t("login.emailInvalid"));
 			hasValidationError = true;
 		}
