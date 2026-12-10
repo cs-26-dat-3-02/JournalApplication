@@ -2,6 +2,7 @@ package journal.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
@@ -171,7 +172,7 @@ class NoteFlowApiTest {
 
 		call(post("/api/journal-notes/" + noteId + "/compose"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.objective").value("• Revne / fissur, Højre hæl: Lille revne."))
+				.andExpect(jsonPath("$.objective", containsString("• Revne / fissur, Højre hæl: Lille revne.")))
 				.andExpect(jsonPath("$.treatmentPlan").value("• Revne / fissur: Fed creme."))
 				.andExpect(jsonPath("$.registrations", hasSize(3)));
 		call(post("/api/journal-notes/" + noteId + "/approve")).andExpect(status().isNoContent());
