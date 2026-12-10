@@ -180,6 +180,11 @@ public class PatientAdministration {
 
 	@Transactional
 	public void deletePatient(Patient patient, boolean requestedByPatient) {
+		// Before the retention period ends, data may only be erased at the patient's own request;
+		// otherwise the clinic is still obliged to keep the journal.
+		if (!requestedByPatient) {
+			throw new IllegalArgumentException("Deletion must be requested by the patient");
+		}
 		withdrawConsent(patient);
 	}
 }
