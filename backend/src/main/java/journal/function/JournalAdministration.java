@@ -16,14 +16,14 @@ import journal.model.journal.JournalNote;
 import journal.model.journal.JournalPeriod;
 import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.Patient;
-import journal.repository.FindingRepository;
 import journal.repository.FindingRegistrationRepository;
+import journal.repository.FindingRepository;
 import journal.repository.JournalNoteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The journal note itself, step 3 and 5. Aka. creating a draft, saving its text 
-    and images, composing the text from the findings, and approving or discarding it. **/
+/** The journal note itself, step 3 and 5. Aka. creating a draft, saving its text
+ * and images, composing the text from the findings, and approving or discarding it. **/
 @Service
 public class JournalAdministration {
 
@@ -33,9 +33,14 @@ public class JournalAdministration {
 	private final FindingRegistrationRepository registrations;
 	private final Texts texts;
 
-	public JournalAdministration(AccessControl accessControl, JournalNoteRepository journalNoteRepository, FindingRepository findings, FindingRegistrationRepository registrations, Texts texts) {
+	public JournalAdministration(
+			AccessControl accessControl,
+			JournalNoteRepository journalNoteRepository,
+			FindingRepository findings,
+			FindingRegistrationRepository registrations,
+			Texts texts) {
 		this.accessControl = accessControl;
-		this.journalNoteRepository = journalNoteRepository; 
+		this.journalNoteRepository = journalNoteRepository;
 		this.findings = findings;
 		this.registrations = registrations;
 		this.texts = texts;
@@ -51,16 +56,16 @@ public class JournalAdministration {
 	public void editDraftText(JournalNote note, JournalField field, String text) {
 		note.editDraftText(field, text);
 	}
-	
+
 	@Transactional
 	public OverviewImage uploadPrimaryImage(JournalNote note, Foot foot, View view, FileReference file) {
 		OverviewImage image = note.addOverviewImage(foot, view, file);
 		journalNoteRepository.saveAndFlush(note);
 		return image;
 	}
-	
+
 	/* Write the findings' descriptions into the objective text and the treatment plan. */
-	@Transactional 
+	@Transactional
 	public void composeJournalText(JournalNote note) {
 		Language language = Objects.requireNonNullElse(note.getPatient().getConsentLanguage(), Language.DA);
 		note.composeText(texts.get(language, "journalText.resolved"));
@@ -73,7 +78,7 @@ public class JournalAdministration {
 	}
 
 	/* Deletes the draft with its images and the findings first registered in it. Earlier findings are kept. */
-	@Transactional 
+	@Transactional
 	public void discardDraft(JournalNote note) {
 		if (!note.isDraft()) {
 			throw new IllegalStateException("Only a draft can be discarded.");
@@ -89,22 +94,22 @@ public class JournalAdministration {
 		journalNoteRepository.delete(note);
 	}
 
-	@Transactional 
+	@Transactional
 	public void correctJournalNote(JournalNote note, JournalField field, String text, FootCarePractitioner author) {
 		note.correct(field, text, author);
 	}
 
-	@Transactional (readOnly = true)
+	@Transactional(readOnly = true)
 	public List<JournalNote> getJournalHistory(Patient patient) {
 		return patient.getJournalHistory();
 	}
-	
-	@Transactional (readOnly = true)
+
+	@Transactional(readOnly = true)
 	public List<JournalNote> getCombinedJournal(Patient patient, JournalField field, JournalPeriod period) {
 		return patient.getCombinedJournal(field, period);
 	}
 
-	@Transactional (readOnly = true)
+	@Transactional(readOnly = true)
 	public List<Correction> getJournalNoteCorrections(JournalNote note) {
 		return note.getCorrections();
 	}
