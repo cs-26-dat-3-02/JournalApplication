@@ -75,6 +75,8 @@ public class Patient extends Person {
 	@Enumerated(EnumType.STRING)
 	private Language consentLanguage;
 
+	private String consentWording;
+
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JoinColumn(name = "patient_id", nullable = false)
 	@OrderBy("id")
@@ -151,6 +153,10 @@ public class Patient extends Person {
 		return consentLanguage;
 	}
 
+	public String getConsentWording() {
+		return consentWording;
+	}
+
 	public List<HealthEntry> getHealthEntries() {
 		return List.copyOf(healthEntries);
 	}
@@ -159,9 +165,10 @@ public class Patient extends Person {
 		return List.copyOf(feet);
 	}
 
-	public void registerConsent(FileReference signature, Language language, PatientData data) {
+	public void registerConsent(FileReference signature, Language language, String wording, PatientData data) {
 		this.consentSignature = signature;
 		this.consentLanguage = language;
+		this.consentWording = wording;
 		this.consentDate = LocalDate.now();
 		this.state = State.ACTIVE;
 		if (data != null) {

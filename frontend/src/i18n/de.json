@@ -414,6 +414,7 @@
 	"consentView.signature": "Unterschrift",
 	"consentView.signatureMissing": "Das Unterschriftsbild konnte nicht geladen werden.",
 	"consentView.close": "Schließen",
+	"consentView.wordingUnavailable": "Der Wortlaut zum Zeitpunkt der Unterzeichnung wurde nicht gespeichert.",
 	"language.selfName": "Deutsch",
 
 	"system.organisation": "Innowell",

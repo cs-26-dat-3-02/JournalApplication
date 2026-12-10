@@ -1,8 +1,11 @@
 package journal.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import jakarta.persistence.EntityManager;
@@ -10,6 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.Map;
 import journal.TestImages;
 import journal.TestcontainersConfiguration;
 import journal.model.Language;
@@ -28,6 +32,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Registers and withdraws consent through MockMvc against the dev seed in a real Postgres. Each test
@@ -66,6 +71,9 @@ class ConsentApiTest {
 
 	@Autowired
 	private EntityManager em;
+
+	@Autowired
+	private JsonMapper json;
 
 	@Value("${journal.storage-dir}")
 	private Path storageDir;
@@ -127,6 +135,46 @@ class ConsentApiTest {
 	}
 
 	/**
+	 * Purpose: A signed consent retains the exact original wording after changes to clinic details.
+	 *
+	 * <p>Signs the English text with the original clinic name and retention period, then changes
+	 * both and retrieves the patient overview. The stored text still includes the original details
+	 * and line breaks.
+	 */
+	@Test
+	void signedWordingRemainsTheSameAfterClinicDetailsChange() throws Exception {
+		long id = pendingPatient();
+		String wording = "May we store your information?\n\n"
+				+ "Only the practitioners at Original Clinic can see your information.\n"
+				+ "It will be deleted 5 years after your last visit.";
+		String payload = json.writeValueAsString(Map.of("language", "en", "wording", wording));
+
+		registerConsent(id, TestImages.png(), payload).andExpect(status().isNoContent());
+
+		var clinic = clinics.findById(1L).orElseThrow();
+		clinic.update("New Clinic Name", clinic.getAddress(), clinic.getPhone(), 10);
+		assertThat(stored(id).getConsentWording()).isEqualTo(wording);
+		mvc.perform(get("/api/patients/{id}/overview", id).session(TestSessions.clinicAdmin(users)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.consentWording").value(wording));
+	}
+
+	/**
+	 * Purpose: An older signature remains visible without presenting current wording as a historical
+	 * document.
+	 *
+	 * <p>The seeded patient already has a signature and no stored wording. The patient overview
+	 * returns the signature and explicitly leaves the wording null.
+	 */
+	@Test
+	void legacySignatureHasNoStoredWording() throws Exception {
+		mvc.perform(get("/api/patients/1/overview").session(TestSessions.clinicAdmin(users)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.patient.consentSignature").value("consents/1.png"))
+				.andExpect(jsonPath("$.consentWording").value(nullValue()));
+	}
+
+	/**
 	 * Purpose: A file that is not an image is not accepted as a signature, since the signature must be
 	 * shown in the app and the export.
 	 *
@@ -147,8 +195,8 @@ class ConsentApiTest {
 	 * Purpose: Invalid consent JSON is answered with 400, not a server error, so the app can show that
 	 * the request was wrong.
 	 *
-	 * <p>Sends an unknown language ({@code fr}) and JSON that cannot be parsed. Both are answered with
-	 * 400 by {@code PatientController.consentRegistration}.
+	 * <p>Sends an unknown language ({@code fr}), malformed JSON and empty wording. All are answered
+	 * with 400 by {@code PatientController.consentRegistration}.
 	 */
 	@Test
 	void invalidConsentIsRejected() throws Exception {
@@ -157,6 +205,9 @@ class ConsentApiTest {
 		registerConsent(id, TestImages.png(), CONSENT.replace("\"en\"", "\"fr\""))
 				.andExpect(status().isBadRequest());
 		registerConsent(id, TestImages.png(), "{").andExpect(status().isBadRequest());
+		registerConsent(id, TestImages.png(), "{\"language\":\"da\",\"wording\":\" \"}")
+				.andExpect(status().isBadRequest());
+		assertThat(stored(id).getState()).isEqualTo(Patient.State.PENDING);
 	}
 
 	/**

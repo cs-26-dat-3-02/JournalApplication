@@ -74,7 +74,11 @@ export interface ConsentScreenProps {
 	 * Overrides the default `registerConsent` API call when the patient signs
 	 * and confirms consent (e.g. for tests or local preview mode).
 	 */
-	onSubmitConsent?: (signature: ImageFile, language: Language) => Promise<void>;
+	onSubmitConsent?: (
+		signature: ImageFile,
+		language: Language,
+		wording: string,
+	) => Promise<void>;
 	/** Optional callback invoked when the patient taps "Nej tak". */
 	onDeclineConsent?: () => Promise<void> | void;
 	/**
@@ -161,7 +165,10 @@ export default function ConsentScreen({
 	const sz = (base: number) => Math.round(base * scale);
 
 	const hasSignature = strokes.length > 0;
+	const heading = t("consent.title");
+	const lead = t("consent.lead", { firstName: patientFirstName });
 	const points = pointKeys.map((key) => t(key, { clinicName, retentionYears }));
+	const fullText = t("consent.fullText", { clinicName });
 
 	useEffect(() => {
 		const previous = getLanguage();
@@ -182,6 +189,12 @@ export default function ConsentScreen({
 		}
 		if (submitting) return;
 
+		const wording = [
+			heading,
+			lead,
+			points.map((point, index) => `${index + 1}. ${point}`).join("\n"),
+			fullText,
+		].join("\n\n");
 		setSubmitting(true);
 		setSignError(null);
 		try {
@@ -191,9 +204,9 @@ export default function ConsentScreen({
 				`consent-${patientId}`,
 			);
 			if (onSubmitConsent) {
-				await onSubmitConsent(signature, language);
+				await onSubmitConsent(signature, language, wording);
 			} else {
-				await registerConsent(patientId, signature, language, patientData);
+				await registerConsent(patientId, signature, language, wording, patientData);
 			}
 			setSignedDate(formatDate(todayIso()));
 			setStep("accepted");
@@ -293,8 +306,16 @@ export default function ConsentScreen({
 								<Pressable
 									key={item.code}
 									accessibilityRole="tab"
-									accessibilityState={{ selected: active }}
-									onPress={() => setLanguage(item.code)}
+									accessibilityState={{
+										selected: active,
+										disabled: submitting || isDrawing,
+									}}
+									disabled={submitting || isDrawing}
+									onPress={() => {
+										if (active) return;
+										handleClear();
+										setLanguage(item.code);
+									}}
 									style={[styles.langItem, active && styles.langItemOn]}
 								>
 									<Text
@@ -344,7 +365,7 @@ export default function ConsentScreen({
 								},
 							]}
 						>
-							{t("consent.title")}
+							{heading}
 						</Text>
 						<Text
 							style={[
@@ -352,7 +373,7 @@ export default function ConsentScreen({
 								{ fontSize: sz(22), lineHeight: sz(34) },
 							]}
 						>
-							{t("consent.lead", { firstName: patientFirstName })}
+							{lead}
 						</Text>
 
 						<View style={local.bulletList}>
@@ -411,7 +432,7 @@ export default function ConsentScreen({
 											{ fontSize: sz(17), lineHeight: sz(27) },
 										]}
 									>
-										{t("consent.fullText", { clinicName })}
+										{fullText}
 									</Text>
 								</View>
 							)}

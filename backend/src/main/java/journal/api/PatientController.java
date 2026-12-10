@@ -57,9 +57,10 @@ public class PatientController {
 	 * The JSON part of a consent registration; the signature is sent as a file next to it.
 	 *
 	 * @param language the language the consent was shown in, e.g. {@code "da"}
+	 * @param wording the wording shown on the consent screen, if the client sends it
 	 * @param data the master data from the consent form
 	 */
-	public record ConsentRequest(String language, PatientData data) {}
+	public record ConsentRequest(String language, String wording, PatientData data) {}
 
 	/**
 	 * What the patient asked to get, e.g. {@code {"contents": ["consent"], "format": "pdf"}}.
@@ -157,7 +158,11 @@ public class PatientController {
 			throw new IllegalArgumentException("Invalid consent: " + e.getOriginalMessage());
 		}
 		patientAdministration.registerConsent(
-				patient, signature.getBytes(), Names.parse(Language.class, body.language()), body.data());
+				patient,
+				signature.getBytes(),
+				Names.parse(Language.class, body.language()),
+				body.wording(),
+				body.data());
 	}
 
 	/**

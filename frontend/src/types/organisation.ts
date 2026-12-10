@@ -207,6 +207,7 @@ export type PatientFilter = "all" | "withActiveFindings";
 /** Everything the journal screen shows about a patient, fetched in one call. */
 export interface PatientOverview {
 	patient: Patient;
+	consentWording: string | null;
 	/** The patient's health entries marked important. */
 	importantEntries: HealthEntry[];
 	activeFindings: Finding[];

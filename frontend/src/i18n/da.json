@@ -426,6 +426,7 @@
 	"consentView.signature": "Underskrift",
 	"consentView.signatureMissing": "Underskriftsbilledet kunne ikke indlæses.",
 	"consentView.close": "Luk",
+	"consentView.wordingUnavailable": "Teksten fra underskriftstidspunktet er ikke gemt.",
 	"language.selfName": "Dansk",
 
 	"system.organisation": "Innowell",

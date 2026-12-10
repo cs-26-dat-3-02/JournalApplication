@@ -248,5 +248,6 @@ export const patientOverviewPlaceholder: PatientOverview = {
     firstRegistered: "2007-12-03",
     symbolType: { id: 0, name: "awd", category: "skin", icon: "wad" }
   }],
+  consentWording: null,
   journalHistory: placeholderJournalNotes
 }
