@@ -234,6 +234,7 @@
 	"consentCard.view": "anzeigen",
 	"RequireConsentCard.requiresConsent": "Erfordert Einwilligung",
 	"shortDescription.title": "Kurzbeschreibung",
+	"shortDescription.empty": "Keine Kurzbeschreibung.",
 	"activeFindings.title": "Aktive Befunde",
 	"activeFindings.missingConsent": "Befunde können erfasst werden, sobald der Patient eingewilligt hat.",
 	"activeFindings.emptyTitle": "Noch keine Befunde",

@@ -234,6 +234,7 @@
 	"consentCard.view": "view",
 	"RequireConsentCard.requiresConsent": "Requires consent",
 	"shortDescription.title": "Short description",
+	"shortDescription.empty": "No short description.",
 	"activeFindings.title": "Active findings",
 	"activeFindings.missingConsent": "Findings can be recorded once the patient has given consent.",
 	"activeFindings.emptyTitle": "No findings yet",

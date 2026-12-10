@@ -243,6 +243,7 @@
 	"RequireConsentCard.requiresConsent": "Kræver samtyke",
 
 	"shortDescription.title": "Kort beskrivelse",
+	"shortDescription.empty": "Ingen kort beskrivelse.",
 
 	"activeFindings.title": "Aktive fund",
 	"activeFindings.missingConsent": "Fund kan registreres, når patienten har givet samtykke.",
