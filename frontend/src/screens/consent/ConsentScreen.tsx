@@ -158,6 +158,12 @@ export default function ConsentScreen({
 
 	// Scales all patient-facing typography up by 18% when "Aa Større tekst" is active.
 	const scale = largeText ? 1.18 : 1;
+	/**
+	 * Scales a font size for large text.
+	 *
+	 * @param base - The normal font size.
+	 * @returns The scaled size.
+	 */
 	const sz = (base: number) => Math.round(base * scale);
 
 	const hasSignature = strokes.length > 0;
@@ -169,6 +175,7 @@ export default function ConsentScreen({
 		return () => setLanguage(previous);
 	}, [initialLanguage]);
 
+	/** Clears the signature and the error. */
 	const handleClear = () => {
 		setStrokes([]);
 		setSignError(null);
