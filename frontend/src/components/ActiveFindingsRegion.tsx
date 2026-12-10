@@ -9,7 +9,7 @@ import {
 } from "react-native";
 
 import { colors, styles } from "../../styles";
-import { t } from "../i18n/index";
+import { t, tn } from "../i18n/index";
 import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
 import type { Finding } from "../types/finding";
 import type { JournalNote } from "../types/journal";
@@ -165,7 +165,7 @@ function FindingCard({
 	height?: number;
 	onPress?: (finding: Finding) => void;
 }) {
-	// Noter hvor fundet er registreret, nyeste først.
+	// Notes where the finding is registered, newest first.
 	const found = notes.filter((n) =>
 		n.registrations.some((r) => r.finding.id === finding.id),
 	);
@@ -174,6 +174,10 @@ function FindingCard({
 		(r) => r.finding.id === finding.id,
 	);
 	if (!latest) return null;
+	const since = formatDate(finding.firstRegistered);
+	const resolvedOn = formatDate(
+		latestNote.approvedDate ?? latestNote.createdDate,
+	);
 
 	return (
 		<Pressable onPress={() => onPress?.(finding)}>
@@ -202,11 +206,7 @@ function FindingCard({
 						<H3>{finding.symbolType.name}</H3>
 						{resolved && (
 							<Text style={[styles.small, styles.hviewStrong, styles.muted]}>
-								{t("activeFindings.resolvedOnDate", {
-									date: formatDate(
-										latestNote.approvedDate ?? latestNote.createdDate,
-									),
-								})}
+								{t("activeFindings.resolvedOnDate", { date: resolvedOn })}
 							</Text>
 						)}
 						<Text style={[styles.small, styles.muted]}>
@@ -235,11 +235,11 @@ function FindingCard({
 				</View>
 
 				<Text style={[styles.xs, styles.muted]}>
-					{t("activeFindings.activeSince", {
-						date: formatDate(finding.firstRegistered),
-					})}
+					{resolved
+						? t("activeFindings.activeFromTo", { from: since, to: resolvedOn })
+						: t("activeFindings.activeSince", { date: since })}
 					{" · "}
-					{t("activeFindings.registrations", { count: found.length })}
+					{tn("finding.registrations", found.length)}
 					{" · "}
 					<Text>{t("activeFindings.seeProgress")} →</Text>
 				</Text>
