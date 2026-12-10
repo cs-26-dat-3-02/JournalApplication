@@ -1,18 +1,16 @@
 package journal.api.user;
 
-import java.util.List;
-
+import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
-import jakarta.servlet.http.Cookie;
+import java.util.List;
 import journal.SecurityConfig.*;
 import journal.function.AccessControl;
 import journal.model.organisation.LoginRequest;
 import journal.model.organisation.RegisterRequest;
 import journal.model.organisation.UserAccount;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -23,7 +21,6 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 @RestController
 @RequestMapping("/api/user")
@@ -39,9 +36,7 @@ public class UserController {
 
 	@PostMapping("/login")
 	ResponseEntity<UserAccount.UserData> logIn(
-			@Valid @RequestBody LoginRequest loginRequest,
-			HttpServletRequest request,
-			HttpServletResponse response) {
+			@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest request, HttpServletResponse response) {
 		final UserAccount account;
 		try {
 			account = getUserAccount(loginRequest);
@@ -49,11 +44,11 @@ public class UserController {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
 
-		if (account == null){
+		if (account == null) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).build();
 		}
 
-		if (account.getState() != UserAccount.State.ACTIVE){
+		if (account.getState() != UserAccount.State.ACTIVE) {
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		}
 

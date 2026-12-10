@@ -14,9 +14,8 @@ import { OrangePillButton } from "../../components/Buttons";
 import SearchBar from "../../components/SearchBar";
 import Seg from "../../components/Seg";
 import { type TextKey, t } from "../../i18n/index";
-// import { patientApi } from ???
 
-interface Props {}
+// import { patientApi } from ???
 
 interface Patient {
 	id: string;
@@ -83,6 +82,13 @@ const samplePatients: Patient[] = [
 	},
 ];
 
+/**
+ * Sorts patients by name, birth date or latest note.
+ *
+ * @param arr - The patients.
+ * @param sorting - The sort option.
+ * @returns A sorted copy.
+ */
 const sortPatients = (arr: Patient[], sorting: SortOption) => {
 	return [...arr].sort((a, b) => {
 		switch (sorting) {
@@ -96,12 +102,26 @@ const sortPatients = (arr: Patient[], sorting: SortOption) => {
 	});
 };
 
+/**
+ * Placeholder for a patient's age.
+ *
+ * @param birthDate - The birth date.
+ * @returns Always `10` for now.
+ */
 const getAge = (birthDate: string) => {
 	// TODO: Complete function when correct patient data format is returned
 	void birthDate;
 	return 10;
 };
 
+/**
+ * Placeholder for loading patients. Returns sample data for now.
+ *
+ * @param _search - The search text.
+ * @param _filter - The filter.
+ * @param _sort - The sort option.
+ * @returns The sample patients.
+ */
 const fetchPatientsData = async (
 	_search: string,
 	_filter: TextKey,
@@ -110,12 +130,18 @@ const fetchPatientsData = async (
 	return samplePatients;
 };
 
+/**
+ * Placeholder for opening a patient's page. Does nothing yet.
+ *
+ * @param _p - The patient.
+ */
 const goToPatientPage = (_p: Patient) => {
 	// TODO: Forward client to client page
 };
 
-export default function PatientListScreen({}: Props) {
-	const CLINIC_NAME = "Kliniknavn";
+/** List of patients with search and sorting. */
+export default function PatientListScreen() {
+	const ClinicName = "Kliniknavn";
 
 	const [filter] = useState<TextKey>("patientsList.filter.all");
 	const [sorting, setSorting] = useState<SortOption>(
@@ -129,6 +155,7 @@ export default function PatientListScreen({}: Props) {
 	useEffect(() => {
 		let cancelled = false;
 
+		/** Loads and sorts the patients. */
 		const loadPromise = async () => {
 			setLoading(true);
 			setLoadingError(false);
@@ -153,7 +180,7 @@ export default function PatientListScreen({}: Props) {
 	return (
 		<View style={styles.screen}>
 			<AppHeader
-				clinicName={CLINIC_NAME}
+				clinicName={ClinicName}
 				firstName="Bruger"
 				lastName="Brugersen"
 				userRole="clinicAdmin"
@@ -164,7 +191,7 @@ export default function PatientListScreen({}: Props) {
 			<ScrollView style={styles.page}>
 				<View style={styles.pageHead}>
 					<View>
-						<Text style={styles.label}> {CLINIC_NAME} </Text>
+						<Text style={styles.label}> {ClinicName} </Text>
 						<Text style={styles.h1}> {t("general.patients")} </Text>
 						<Text style={[styles.text, styles.pageSub]}>
 							{" "}
@@ -211,6 +238,7 @@ export default function PatientListScreen({}: Props) {
 	);
 }
 
+/** The patient table. */
 function PatientList({ data, onRowPress, empty }: PatientListProps) {
 	return (
 		<View style={[styles.card, { overflow: "hidden" }]}>
