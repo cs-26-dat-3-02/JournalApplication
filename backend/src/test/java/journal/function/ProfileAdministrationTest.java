@@ -1,6 +1,9 @@
 package journal.function;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
 import journal.TestcontainersConfiguration;
 import journal.model.organisation.Clinic;
 import journal.model.organisation.UserAccount;
@@ -13,10 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
@@ -40,8 +39,7 @@ class ProfileAdministrationTest {
 
 	@BeforeEach
 	void setUp() {
-		savedClinic = clinicRepository.save(new Clinic(
-				"Fodklinikken Aarhus", "Strøget 1", "12345678", 5));
+		savedClinic = clinicRepository.save(new Clinic("Fodklinikken Aarhus", "Strøget 1", "12345678", 5));
 
 		savedAdmin = userRepository.save(new UserAccount(
 				savedClinic.getId(),
@@ -66,15 +64,12 @@ class ProfileAdministrationTest {
 
 		@Test
 		void changesPasswordWhenCurrentPasswordIsCorrect() {
-			profileAdministration.changePassword(
-					savedAdmin.getUserData(),
-					"AdminPass123!",
-					"NewSecurePass123!"
-			);
+			profileAdministration.changePassword(savedAdmin.getUserData(), "AdminPass123!", "NewSecurePass123!");
 			em.flush();
 			em.clear();
 
-			UserAccount updated = userRepository.findByEmail("admin@fodklinik.dk").orElseThrow();
+			UserAccount updated =
+					userRepository.findByEmail("admin@fodklinik.dk").orElseThrow();
 			assertTrue(updated.verifyPassword("NewSecurePass123!"));
 			assertFalse(updated.verifyPassword("AdminPass123!"));
 		}
@@ -84,17 +79,14 @@ class ProfileAdministrationTest {
 			IllegalArgumentException ex = assertThrows(
 					IllegalArgumentException.class,
 					() -> profileAdministration.changePassword(
-							savedAdmin.getUserData(),
-							"WrongPassword123!",
-							"NewSecurePass123!"
-					)
-			);
+							savedAdmin.getUserData(), "WrongPassword123!", "NewSecurePass123!"));
 
 			assertEquals("Password is incorrect", ex.getMessage());
 
 			em.flush();
 			em.clear();
-			UserAccount unchanged = userRepository.findByEmail("admin@fodklinik.dk").orElseThrow();
+			UserAccount unchanged =
+					userRepository.findByEmail("admin@fodklinik.dk").orElseThrow();
 			assertTrue(unchanged.verifyPassword("AdminPass123!"));
 		}
 
@@ -102,12 +94,7 @@ class ProfileAdministrationTest {
 		void throwsWhenCurrentPasswordIsNull() {
 			IllegalArgumentException ex = assertThrows(
 					IllegalArgumentException.class,
-					() -> profileAdministration.changePassword(
-							savedAdmin.getUserData(),
-							null,
-							"NewSecurePass123!"
-					)
-			);
+					() -> profileAdministration.changePassword(savedAdmin.getUserData(), null, "NewSecurePass123!"));
 
 			assertEquals("Password is incorrect", ex.getMessage());
 		}
@@ -126,17 +113,12 @@ class ProfileAdministrationTest {
 					"11223344",
 					LocalDate.of(1990, 1, 1),
 					15,
-					UserAccount.EmploymentState.EMPLOYED
-			);
+					UserAccount.EmploymentState.EMPLOYED);
 
 			IllegalArgumentException ex = assertThrows(
 					IllegalArgumentException.class,
 					() -> profileAdministration.changePassword(
-							ghostUser.getUserData(),
-							"AdminPass123!",
-							"NewSecurePass123!"
-					)
-			);
+							ghostUser.getUserData(), "AdminPass123!", "NewSecurePass123!"));
 
 			assertEquals("User not found", ex.getMessage());
 		}

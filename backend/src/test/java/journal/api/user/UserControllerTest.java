@@ -1,6 +1,11 @@
 package journal.api.user;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import jakarta.servlet.http.Cookie;
+import java.time.LocalDate;
+import java.util.List;
 import journal.TestcontainersConfiguration;
 import journal.function.AccessControl;
 import journal.model.organisation.LoginRequest;
@@ -23,18 +28,12 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 @Import(TestcontainersConfiguration.class)
 class UserControllerTest {
 
 	private static final String EMAIL = "test@testing.dk";
 	private static final String PASSWORD = "password";
-	private static final LoginRequest loginRequest = new LoginRequest(EMAIL, PASSWORD);
+	private static final LoginRequest LOGIN_REQUEST = new LoginRequest(EMAIL, PASSWORD);
 
 	private UserController controller;
 	private MockHttpServletRequest request;
@@ -48,16 +47,12 @@ class UserControllerTest {
 		SecurityContextHolder.clearContext();
 	}
 
-	private UserAccount mockAccount(
-		UserAccount.State state,
-		UserAccount.Role role,
-		UserAccount.UserData userData
-	) {
+	private UserAccount mockAccount(UserAccount.State state, UserAccount.Role role, UserAccount.UserData userData) {
 		UserAccount account = mock(UserAccount.class);
 		when(account.getState()).thenReturn(state);
 		when(account.getRole()).thenReturn(role);
 		when(account.getUserData()).thenReturn(userData);
-		doReturn(account).when(controller).getUserAccount(loginRequest);
+		doReturn(account).when(controller).getUserAccount(LOGIN_REQUEST);
 		return account;
 	}
 
@@ -71,16 +66,14 @@ class UserControllerTest {
 				"Testergade 1",
 				"12345678",
 				LocalDate.of(1996, 8, 21),
-				15
-		);
+				15);
 	}
 
 	@Test
 	void unknownCredentials() {
-		doReturn(null).when(controller).getUserAccount(loginRequest);
+		doReturn(null).when(controller).getUserAccount(LOGIN_REQUEST);
 
-		ResponseEntity<UserAccount.UserData> result =
-			controller.logIn(loginRequest, request, response);
+		ResponseEntity<UserAccount.UserData> result = controller.logIn(LOGIN_REQUEST, request, response);
 
 		assertEquals(HttpStatus.NOT_FOUND, result.getStatusCode());
 		assertNull(result.getBody());
@@ -92,8 +85,7 @@ class UserControllerTest {
 	void inactiveAccount(UserAccount.State state) {
 		mockAccount(state, UserAccount.Role.SYSTEM_ADMIN, mock(UserAccount.UserData.class));
 
-		ResponseEntity<UserAccount.UserData> result =
-			controller.logIn(loginRequest, request, response);
+		ResponseEntity<UserAccount.UserData> result = controller.logIn(LOGIN_REQUEST, request, response);
 
 		assertEquals(HttpStatus.UNAUTHORIZED, result.getStatusCode());
 		assertNull(request.getSession(false));
@@ -101,10 +93,10 @@ class UserControllerTest {
 
 	@Test
 	void activeAccountLogin() {
-		UserAccount account = mockAccount(UserAccount.State.ACTIVE, UserAccount.Role.FCP, mock(UserAccount.UserData.class));
+		UserAccount account =
+				mockAccount(UserAccount.State.ACTIVE, UserAccount.Role.FCP, mock(UserAccount.UserData.class));
 
-		ResponseEntity<UserAccount.UserData> result =
-			controller.logIn(loginRequest, request, response);
+		ResponseEntity<UserAccount.UserData> result = controller.logIn(LOGIN_REQUEST, request, response);
 
 		assertNotNull(result.getBody());
 		assertSame(result.getBody(), account.getUserData());
@@ -112,44 +104,43 @@ class UserControllerTest {
 	}
 
 	@Test
-	void activeAccount_validSession() {
+	void activeAccountCreatesValidSession() {
 		UserAccount.UserData userData = mock(UserAccount.UserData.class);
 		mockAccount(UserAccount.State.ACTIVE, UserAccount.Role.SYSTEM_ADMIN, userData);
 
-		controller.logIn(loginRequest, request, response);
+		controller.logIn(LOGIN_REQUEST, request, response);
 
 		MockHttpSession session = (MockHttpSession) request.getSession(false);
 		assertNotNull(session, "a session should have been created");
 
-		SecurityContext saved = (SecurityContext) session.getAttribute(
-			HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
+		SecurityContext saved = (SecurityContext)
+				session.getAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY);
 		assertNotNull(saved);
 
 		Authentication auth = saved.getAuthentication();
 		assertTrue(auth.isAuthenticated());
 		assertSame(userData, auth.getPrincipal());
 		assertNull(auth.getCredentials());
-		assertTrue(auth.getAuthorities().stream()
-			.anyMatch(a -> a.getAuthority().equals("ROLE_SYSTEM_ADMIN")));
+		assertTrue(auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_SYSTEM_ADMIN")));
 	}
 
 	@Test
-	void existingSession_getNewSession() {
+	void existingSessionGetsNewSession() {
 		mockAccount(UserAccount.State.ACTIVE, UserAccount.Role.SYSTEM_ADMIN, mock(UserAccount.UserData.class));
 		String oldId = request.getSession(true).getId();
 
-		controller.logIn(loginRequest, request, response);
+		controller.logIn(LOGIN_REQUEST, request, response);
 
 		assertNotEquals(oldId, request.getSession(false).getId());
 	}
 
 	@Test
-	void me_withoutSession() {
+	void meWithoutSession() {
 		assertEquals(HttpStatus.UNAUTHORIZED, controller.me(null).getStatusCode());
 	}
 
 	@Test
-	void me_returnsPrincipal() {
+	void meReturnsPrincipal() {
 		UserAccount.UserData userData = mock(UserAccount.UserData.class);
 
 		ResponseEntity<UserAccount.UserData> result = controller.me(userData);
@@ -159,15 +150,12 @@ class UserControllerTest {
 	}
 
 	@Test
-	void logOut_invalidatesSessionClearsContextAndDeletesCookie() {
+	void logOutInvalidatesSessionClearsContextAndDeletesCookie() {
 		MockHttpSession session = (MockHttpSession) request.getSession(true);
 		UserAccount.UserData principal = mock(UserAccount.UserData.class);
 		SecurityContext context = SecurityContextHolder.createEmptyContext();
 		context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
-				principal,
-				null,
-				List.of(new SimpleGrantedAuthority("ROLE_CLINIC_ADMIN"))
-		));
+				principal, null, List.of(new SimpleGrantedAuthority("ROLE_CLINIC_ADMIN"))));
 		SecurityContextHolder.setContext(context);
 
 		ResponseEntity<Void> result = controller.logOut(request, response);
@@ -186,7 +174,7 @@ class UserControllerTest {
 	}
 
 	@Test
-	void logOut_withoutExistingSession_returnsNoContent() {
+	void logOutWithoutExistingSessionReturnsNoContent() {
 		ResponseEntity<Void> result = controller.logOut(request, response);
 
 		assertEquals(HttpStatus.NO_CONTENT, result.getStatusCode());
@@ -196,7 +184,7 @@ class UserControllerTest {
 	}
 
 	@Test
-	void register_returnsOkWithCreatedUserData() {
+	void registerReturnsOkWithCreatedUserData() {
 		RegisterRequest registerRequest = sampleRegisterRequest();
 		UserAccount.UserData caller = mock(UserAccount.UserData.class);
 		UserAccount.UserData createdUserData = mock(UserAccount.UserData.class);
@@ -212,7 +200,7 @@ class UserControllerTest {
 	}
 
 	@Test
-	void register_returnsNotFoundWhenAccountIsNull() {
+	void registerReturnsNotFoundWhenAccountIsNull() {
 		RegisterRequest registerRequest = sampleRegisterRequest();
 		UserAccount.UserData caller = mock(UserAccount.UserData.class);
 		doReturn(null).when(controller).registerAccount(registerRequest, caller);
@@ -224,11 +212,12 @@ class UserControllerTest {
 	}
 
 	@Test
-	void register_returnsBadRequestWhenRegistrationThrows() {
+	void registerReturnsBadRequestWhenRegistrationThrows() {
 		RegisterRequest registerRequest = sampleRegisterRequest();
 		UserAccount.UserData caller = mock(UserAccount.UserData.class);
 		doThrow(new IllegalArgumentException("Role not allowed"))
-				.when(controller).registerAccount(registerRequest, caller);
+				.when(controller)
+				.registerAccount(registerRequest, caller);
 
 		ResponseEntity<UserAccount.UserData> result = controller.register(registerRequest, caller);
 
