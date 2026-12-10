@@ -4,12 +4,14 @@ import java.io.IOException;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import journal.SecurityConfig.IsFcp;
 import journal.api.export.PersonalDataExport;
 import journal.api.export.PersonalDataExport.ExportFile;
 import journal.api.json.FindingJson;
 import journal.api.json.JournalNoteJson;
 import journal.api.json.Names;
 import journal.api.json.PatientOverviewJson;
+import journal.function.AccessControl;
 import journal.function.ExportContent;
 import journal.function.ExportFormat;
 import journal.function.FindingAdministration;
@@ -24,12 +26,14 @@ import journal.model.organisation.HealthEntry;
 import journal.model.organisation.HealthEntryData;
 import journal.model.organisation.Patient;
 import journal.model.organisation.PatientData;
+import journal.model.organisation.UserAccount;
 import journal.repository.PatientRepository;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,12 +46,9 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
-import journal.SecurityConfig.IsFCP;
-import journal.function.AccessControl;
-import journal.model.organisation.UserAccount;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
+
 /**
  * A patient's overview and journal. Transactional because open-in-view is off:
  * lazy
@@ -56,7 +57,7 @@ import tools.jackson.databind.json.JsonMapper;
 @RestController
 @RequestMapping("/api/patients/{patientId}")
 @Transactional(readOnly = true)
-@IsFCP
+@IsFcp
 public class PatientController {
 
 	/**
@@ -120,10 +121,7 @@ public class PatientController {
 	public List<FindingJson> activeFindings(
 			@PathVariable long patientId, @RequestParam String side, @RequestParam String view) {
 		return findingAdministration
-				.getActiveFinding(
-						find(patientId),
-						Names.parse(Foot.Side.class, side),
-						Names.parse(View.class, view))
+				.getActiveFinding(find(patientId), Names.parse(Foot.Side.class, side), Names.parse(View.class, view))
 				.stream()
 				.map(FindingJson::of)
 				.toList();
@@ -239,8 +237,8 @@ public class PatientController {
 		for (String content : body.contents() == null ? List.<String>of() : body.contents()) {
 			contents.add(Names.parse(ExportContent.class, content));
 		}
-		ExportFile file = personalDataExport.export(
-				find(patientId), contents, Names.parse(ExportFormat.class, body.format()));
+		ExportFile file =
+				personalDataExport.export(find(patientId), contents, Names.parse(ExportFormat.class, body.format()));
 		return ResponseEntity.ok()
 				.contentType(MediaType.parseMediaType(file.contentType()))
 				.header(
@@ -263,10 +261,8 @@ public class PatientController {
 	@ResponseStatus(HttpStatus.CREATED)
 	@Transactional
 	public JournalNoteJson createJournalNote(
-			@PathVariable long patientId,
-			@AuthenticationPrincipal UserAccount.UserData userData) {
+			@PathVariable long patientId, @AuthenticationPrincipal UserAccount.UserData userData) {
 		return JournalNoteJson.of(
-				journalAdministration.createJournalNote(
-						find(patientId), accessControl.currentPractitioner(userData)));
+				journalAdministration.createJournalNote(find(patientId), accessControl.currentPractitioner(userData)));
 	}
 }

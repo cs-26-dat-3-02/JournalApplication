@@ -1,9 +1,9 @@
 package journal.api;
 
 import java.util.List;
+import journal.SecurityConfig.IsFcp;
 import journal.api.json.FindingJson;
 import journal.api.json.FindingRegistrationJson;
-import journal.SecurityConfig.IsFCP;
 import journal.function.AccessControl;
 import journal.function.FindingAdministration;
 import journal.model.Point;
@@ -30,7 +30,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/findings")
 @Transactional(readOnly = true)
-@IsFCP
+@IsFcp
 public class FindingController {
 
 	/* A mark on one of the draft's images: which note (optional if resolved from overviewImageId), which image and where on it. */
@@ -86,9 +86,8 @@ public class FindingController {
 	@PostMapping("/{findingId}/registrations")
 	@Transactional
 	public FindingRegistrationJson reRegister(@PathVariable long findingId, @RequestBody MarkRequest request) {
-		JournalNote note = request.noteId() != null
-				? findNote(request.noteId())
-				: findNoteByImage(request.overviewImageId());
+		JournalNote note =
+				request.noteId() != null ? findNote(request.noteId()) : findNoteByImage(request.overviewImageId());
 		return FindingRegistrationJson.of(findingAdministration.reRegisterFinding(
 				find(findingId), note, imageOf(note, request.overviewImageId()), request.position()));
 	}
@@ -103,9 +102,8 @@ public class FindingController {
 	@PostMapping("/{findingId}/reopen")
 	@Transactional
 	public FindingRegistrationJson reopen(@PathVariable long findingId, @RequestBody MarkRequest request) {
-		JournalNote note = request.noteId() != null
-				? findNote(request.noteId())
-				: findNoteByImage(request.overviewImageId());
+		JournalNote note =
+				request.noteId() != null ? findNote(request.noteId()) : findNoteByImage(request.overviewImageId());
 		return FindingRegistrationJson.of(findingAdministration.reopenFinding(
 				find(findingId), note, imageOf(note, request.overviewImageId()), request.position()));
 	}
@@ -113,7 +111,8 @@ public class FindingController {
 	private Finding find(long id) {
 		Finding finding = findings.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Finding not found"));
-		accessControl.checkAccess(patients.findByFeetId(finding.getFoot().getId()).orElseThrow().getClinic());
+		accessControl.checkAccess(
+				patients.findByFeetId(finding.getFoot().getId()).orElseThrow().getClinic());
 		return finding;
 	}
 

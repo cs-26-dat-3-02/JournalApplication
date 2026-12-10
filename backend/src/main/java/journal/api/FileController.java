@@ -2,7 +2,7 @@ package journal.api;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import journal.SecurityConfig.IsFCP;
+import journal.SecurityConfig.IsFcp;
 import journal.function.AccessControl;
 import journal.model.organisation.Clinic;
 import journal.model.organisation.Patient;
@@ -26,7 +26,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 /** Serves stored files, e.g. photos, by the path in their {@code FileReference}. */
 @RestController
-@IsFCP
+@IsFcp
 @Transactional(readOnly = true)
 public class FileController {
 
@@ -78,8 +78,10 @@ public class FileController {
 		}
 		Clinic owner = clinics.findByLogoPath(path)
 				.or(() -> patients.findByConsentSignaturePath(path).map(Patient::getClinic))
-				.or(() -> notes.findByOverviewImagesPhotoPath(path).map(n -> n.getPatient().getClinic()))
-				.or(() -> registrations.findByCloseUpsFilePath(path)
+				.or(() -> notes.findByOverviewImagesPhotoPath(path)
+						.map(n -> n.getPatient().getClinic()))
+				.or(() -> registrations
+						.findByCloseUpsFilePath(path)
 						.map(r -> r.getNote().getPatient().getClinic()))
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found"));
 		accessControl.checkAccess(owner);

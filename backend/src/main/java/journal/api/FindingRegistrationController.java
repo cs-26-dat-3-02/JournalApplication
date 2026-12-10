@@ -1,8 +1,8 @@
 package journal.api;
 
 import java.io.IOException;
+import journal.SecurityConfig.IsFcp;
 import journal.api.json.CloseUpImageJson;
-import journal.SecurityConfig.IsFCP;
 import journal.function.AccessControl;
 import journal.function.FileStorage;
 import journal.function.FindingAdministration;
@@ -28,7 +28,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/finding-registrations/{registrationId}")
 @Transactional(readOnly = true)
-@IsFCP
+@IsFcp
 public class FindingRegistrationController {
 
 	public record DescribeRequest(String placement, String objective, String plan) {}
@@ -60,9 +60,8 @@ public class FindingRegistrationController {
 	@PostMapping(value = "/close-ups", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	@ResponseStatus(HttpStatus.CREATED)
 	@Transactional
-	public CloseUpImageJson uploadCloseUp(
-			@PathVariable long registrationId,
-			@RequestParam("file") MultipartFile file) throws IOException {
+	public CloseUpImageJson uploadCloseUp(@PathVariable long registrationId, @RequestParam("file") MultipartFile file)
+			throws IOException {
 		if (file == null || file.isEmpty()) {
 			throw new IllegalArgumentException("Image file is required");
 		}
@@ -83,7 +82,8 @@ public class FindingRegistrationController {
 	}
 
 	private FindingRegistration find(long id) {
-		FindingRegistration registration = registrations.findById(id)
+		FindingRegistration registration = registrations
+				.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Registration not found"));
 		accessControl.checkAccess(registration.getNote().getPatient().getClinic());
 		return registration;

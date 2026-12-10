@@ -1,5 +1,8 @@
 package journal.function;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import java.util.Objects;
 import journal.model.organisation.Clinic;
 import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.LoginRequest;
@@ -7,17 +10,11 @@ import journal.model.organisation.RegisterRequest;
 import journal.model.organisation.UserAccount;
 import journal.repository.FootCarePractitionerRepository;
 import journal.repository.UserRepository;
-
-import java.util.Objects;
-
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 
 @Service
 public class AccessControl {
@@ -26,9 +23,7 @@ public class AccessControl {
 	private final FootCarePractitionerRepository practitioners;
 	public static final String SCREEN_LOCKED_ATTR = "SCREEN_LOCKED";
 
-	public AccessControl(
-			UserRepository userRepository,
-			FootCarePractitionerRepository practitioners) {
+	public AccessControl(UserRepository userRepository, FootCarePractitionerRepository practitioners) {
 		this.userRepository = userRepository;
 		this.practitioners = practitioners;
 	}
@@ -45,10 +40,15 @@ public class AccessControl {
 
 	@Transactional
 	public UserAccount register(RegisterRequest registerRequest, UserAccount.UserData userData) {
-		UserAccount.validateRegistration(registerRequest.email(), registerRequest.password(),
-		registerRequest.firstName(),
-		registerRequest.lastName(), registerRequest.address(), registerRequest.phone(),
-		registerRequest.dateOfBirth(), registerRequest.lockAfterMinutes());
+		UserAccount.validateRegistration(
+				registerRequest.email(),
+				registerRequest.password(),
+				registerRequest.firstName(),
+				registerRequest.lastName(),
+				registerRequest.address(),
+				registerRequest.phone(),
+				registerRequest.dateOfBirth(),
+				registerRequest.lockAfterMinutes());
 		UserAccount user = findUser(userData.getEmail(), "User not found");
 		UserAccount newUser = new UserAccount(
 				user.getClinicId(),
@@ -107,7 +107,7 @@ public class AccessControl {
 
 	public UserAccount acceptInvitation(String token, String password) {
 		// TODO: #21 (accesscontrol)
-		//What is this for?
+		// What is this for?
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
@@ -117,7 +117,6 @@ public class AccessControl {
 	}
 
 	public UserAccount findUser(String email, String errMsg) {
-		return userRepository.findByEmail(email)
-				.orElseThrow(() -> new IllegalArgumentException(errMsg));
+		return userRepository.findByEmail(email).orElseThrow(() -> new IllegalArgumentException(errMsg));
 	}
 }
