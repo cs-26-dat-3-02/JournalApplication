@@ -257,9 +257,11 @@ public class JournalNote {
 		return patient.getJournalHistory().getLast() == this ? Title.FIRST_CONSULTATION : Title.FOLLOW_UP;
 	}
 
-	/* Adds a line to a text, unless the exact line is already in it. */
+	/* Adds a generated block unless the complete block is already in the text. */
 	public static String appendLine(String text, String line) {
-		if (text.lines().anyMatch(line::equals)) {
+		String normalizedText = "\n" + String.join("\n", text.lines().toList()) + "\n";
+		String normalizedBlock = "\n" + String.join("\n", line.lines().toList()) + "\n";
+		if (normalizedText.contains(normalizedBlock)) {
 			return text;
 		}
 		return text.isEmpty() ? line : text + "\n" + line;
