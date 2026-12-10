@@ -75,7 +75,7 @@ function getDeletionSummary(journalHistory: JournalNote[] | null) {
 		notes: notes.length,
 		corrections: notes.reduce((sum, n) => sum + n.corrections.length, 0),
 		images:
-			notes.reduce((sum, n) => sum + n.overviewImages.length, 0) +
+			notes.reduce((sum, n) => sum + n.overviewImages.filter((i) => i.photo != null).length, 0) +
 			registrations.reduce((sum, r) => sum + r.closeUps.length, 0),
 		findings: new Set(registrations.map((r) => r.finding.id)).size,
 	};
