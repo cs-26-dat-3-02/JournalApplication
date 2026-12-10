@@ -46,6 +46,8 @@ type AppHeaderProps = {
 	onMenuSelect: (item: ProfileMenuItem) => void;
 	activeTab?: HeaderTab;
 	onTabPress?: (tab: HeaderTab) => void;
+	/** Tabs shown but not pressable, e.g. "newNote" for a patient without consent. */
+	disabledTabs?: HeaderTab[];
 	settingsActive?: boolean;
 };
 
@@ -103,6 +105,7 @@ export default function AppHeader({
 	onMenuSelect,
 	activeTab,
 	onTabPress,
+	disabledTabs = [],
 	settingsActive,
 }: AppHeaderProps) {
 	const name = fullName({ firstName, lastName });
@@ -113,7 +116,6 @@ export default function AppHeader({
 	const profileRef = useRef<ComponentRef<typeof View>>(null);
 	const { width } = useWindowDimensions();
 
-	/** Measures the profile button on screen and opens the menu right below it. */
 	const language = useLanguage();
 	const [languageOpen, setLanguageOpen] = useState(false);
 
@@ -145,7 +147,7 @@ export default function AppHeader({
 				style={styles.brand}
 				onPress={onHomePress}
 				accessibilityRole="link"
-				accessibilityLabel="Til forsiden"
+				accessibilityLabel={t("header.home")}
 			>
 				<Logo />
 				<View>
@@ -161,6 +163,7 @@ export default function AppHeader({
 				<View style={[styles.seg, { alignSelf: "center" }]}>
 					{tabs.map(({ key, label, icon: Icon }) => {
 						const isActive = key === activeTab;
+						const isDisabled = disabledTabs.includes(key);
 						const color = isActive
 							? palette.black
 							: key === "newNote"
@@ -170,10 +173,12 @@ export default function AppHeader({
 							<Pressable
 								style={({ hovered, pressed }) => [
 									styles.segItem,
-									(hovered || pressed) && styles.segItemPressed,
+									!isDisabled && (hovered || pressed) && styles.segItemPressed,
 									isActive && styles.segItemOn,
+									isDisabled && styles.btnDisabled,
 								]}
 								key={key}
+								disabled={isDisabled}
 								onPress={() => onTabPress?.(key)}
 							>
 								<Icon size={18} color={color} />

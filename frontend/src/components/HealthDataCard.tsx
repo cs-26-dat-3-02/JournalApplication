@@ -177,7 +177,7 @@ export function HealthDataCard({
 				<H3>{t("patientHealthCard.title")}</H3>
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel="Rediger sundhedsdata"
+					accessibilityLabel={t("patientHealthCard.editData")}
 					hitSlop={12}
 					onPress={onEditPress}
 					style={({ pressed }) => pressed && styles.btnSecondaryPressed}
@@ -210,9 +210,11 @@ export function HealthDataCard({
 			<CardFooter>
 				{showFooter && (
 					<Text style={[styles.cardPad, styles.hviewSub]}>
-						Sidst opdateret
+						{t("patientHealthCard.latestActivity")}
 						{lastUpdatedAt ? ` ${lastUpdatedAt}` : ""}
-						{lastUpdatedBy ? ` af ${lastUpdatedBy}` : ""}
+						{lastUpdatedBy
+							? ` ${t("patientHealthCard.updatedBy", { name: lastUpdatedBy })}`
+							: ""}
 					</Text>
 				)}
 			</CardFooter>
