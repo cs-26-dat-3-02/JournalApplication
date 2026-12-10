@@ -105,12 +105,6 @@ public class AccessControl {
 		}
 	}
 
-	public UserAccount acceptInvitation(String token, String password) {
-		// TODO: #21 (accesscontrol)
-		// What is this for?
-		throw new UnsupportedOperationException("Not implemented");
-	}
-
 	public FootCarePractitioner currentPractitioner(UserAccount.UserData userData) {
 		UserAccount user = findUser(userData.getEmail(), "User not found");
 		return practitioners.findById(user.getId()).orElseThrow(NotLoggedInException::new);
