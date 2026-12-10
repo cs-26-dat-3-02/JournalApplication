@@ -11,11 +11,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import journal.TestcontainersConfiguration;
 import journal.repository.UserRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -39,6 +42,9 @@ class JournalApiTest {
 
 	@Autowired
 	private UserRepository users;
+
+	@Autowired
+	private JdbcTemplate jdbc;
 
 	// ---------------------------------------------------------------------------
 	// Helpers
@@ -140,8 +146,10 @@ class JournalApiTest {
 	 * registrations, and collects the text. The resolved registration has no objective of its own, so
 	 * the line only says it is resolved; the treatment plan stays empty.
 	 */
-	@Test
-	void resolvedFindingIsNamedInComposedText() throws Exception {
+	@ParameterizedTest
+	@CsvSource({"DA, Afsluttet", "EN, Resolved", "DE, Abgeschlossen"})
+	void resolvedFindingIsNamedInComposedText(String consentLanguage, String resolvedLabel) throws Exception {
+		jdbc.update("UPDATE patient SET consent_language = ? WHERE id = 1", consentLanguage);
 		mvc.perform(post("/api/findings/1/resolve")
 						.session(TestSessions.clinicAdmin(users))
 						.contentType(MediaType.APPLICATION_JSON)
@@ -150,7 +158,7 @@ class JournalApiTest {
 
 		mvc.perform(post("/api/journal-notes/4/compose").session(TestSessions.clinicAdmin(users)))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.objective").value("• Nedgroet negl, Højre storetå · medialt: Afsluttet"))
+				.andExpect(jsonPath("$.objective").value("• Nedgroet negl, Højre storetå · medialt: " + resolvedLabel))
 				.andExpect(jsonPath("$.treatmentPlan").value(""));
 	}
 
