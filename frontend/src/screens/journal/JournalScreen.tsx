@@ -53,6 +53,7 @@ export default function JournalScreen({
 	const [error, setError] = useState(false);
 	const [saved, setSaved] = useState(false);
 
+	/** Loads the overview and the notes. */
 	const load = useCallback(async () => {
 		try {
 			const [o, n] = await Promise.all([
@@ -70,13 +71,20 @@ export default function JournalScreen({
 		load();
 	}, [load]);
 
+	/** Hides the "saved" message. */
 	const hideSaved = useCallback(() => setSaved(false), []);
 
+	/**
+	 * Opens a note in the notes tab.
+	 *
+	 * @param id - The note.
+	 */
 	function openNote(id: Id) {
 		setNoteId(id);
 		setMode("notes");
 	}
 
+	/** Reloads the notes and shows the "saved" message. */
 	async function corrected() {
 		await load();
 		setSaved(true);

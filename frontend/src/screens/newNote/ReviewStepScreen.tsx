@@ -17,11 +17,10 @@ import { colors, styles } from "../../../styles";
 import { editDraftText } from "../../api/journalAdministration";
 import { getPatientOverview } from "../../api/patientAdministration";
 import FootImage from "../../components/FootImage";
+import { t } from "../../i18n";
 import type { Finding, FindingRegistration } from "../../types/finding";
 import type { Foot, OverviewImage } from "../../types/foot";
-
 import type { HealthEntry, PatientOverview } from "../../types/organisation";
-import { t } from "../../i18n";
 import JournalFooter from "./components/JournalFooter";
 import JournalStepper from "./components/JournalStepper";
 
@@ -37,10 +36,22 @@ type Props = {
 	onOpenNote?: (noteId: number) => void;
 };
 
+/**
+ * Formats a date the Danish way.
+ *
+ * @param date - The date.
+ * @returns The date as text.
+ */
 function formatDate(date: string) {
 	return new Date(date).toLocaleDateString("da-DK");
 }
 
+/**
+ * Formats a time as hours and minutes, the Danish way.
+ *
+ * @param date - The timestamp.
+ * @returns The time as text.
+ */
 function formatTime(date: string) {
 	return new Date(date).toLocaleTimeString("da-DK", {
 		hour: "2-digit",
@@ -232,6 +243,7 @@ export default function ReviewStepScreen({
 	useEffect(() => {
 		let cancelled = false;
 
+		/** Loads the patient and the saved text of the draft. */
 		async function loadOverview() {
 			try {
 				setLoading(true);
@@ -285,7 +297,12 @@ export default function ReviewStepScreen({
 		};
 	}, [patientId, noteId]);
 
-	// Saves the latest text and keeps saving until the draft has it. Resolves to false if a save failed.
+	/**
+	 * Saves the text, and keeps saving until the newest text is saved. A save that
+	 * is already running is reused.
+	 *
+	 * @returns `true` if the text is saved, `false` if it failed.
+	 */
 	const saveLatestText = useCallback((): Promise<boolean> => {
 		if (pendingSave.current) return pendingSave.current;
 		if (latestText.current === savedText.current) return Promise.resolve(true);
@@ -331,7 +348,12 @@ export default function ReviewStepScreen({
 		};
 	}, [saveLatestText]);
 
-	// Leaves the step once the text is saved, so a quick tap after typing does not lose it.
+	/**
+	 * Leaves the step once the text is saved, so a quick tap after typing does not
+	 * lose it.
+	 *
+	 * @param go - The function that leaves the step.
+	 */
 	async function leave(go: () => void) {
 		if (await saveLatestText()) go();
 	}
@@ -369,6 +391,12 @@ export default function ReviewStepScreen({
 
 	// Finds the most recent registration of a finding in an approved journal note.
 
+	/**
+	 * Finds the newest registration of a finding in an approved note.
+	 *
+	 * @param findingId - The finding.
+	 * @returns The registration, or `undefined`.
+	 */
 	function getLatestRegistration(
 		findingId: number,
 	): FindingRegistration | undefined {
@@ -390,6 +418,12 @@ export default function ReviewStepScreen({
 	// right top, right sole, left top, left sole.
 	const sortedImages = [...(lastConsultation?.overviewImages ?? [])].sort(
 		(a, b) => {
+			/**
+			 * Gives the sort order of an image: right top, right sole, left top, left sole.
+			 *
+			 * @param image - The image.
+			 * @returns A number from `0` to `3`.
+			 */
 			function order(image: OverviewImage) {
 				const foot = overview?.patient.feet.find(
 					(foot) => foot.id === image.footId,

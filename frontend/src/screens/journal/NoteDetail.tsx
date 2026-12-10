@@ -76,6 +76,7 @@ export default function NoteDetail({
 		(f) => texts !== null && texts[f] !== note[f],
 	);
 
+	/** Saves each changed field as a correction and leaves edit mode. */
 	async function save() {
 		if (texts === null) return;
 		setSaving(true);
@@ -93,6 +94,7 @@ export default function NoteDetail({
 		}
 	}
 
+	/** Leaves edit mode without saving. */
 	function cancel() {
 		setTexts(null);
 		setError(null);
