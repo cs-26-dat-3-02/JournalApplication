@@ -66,6 +66,7 @@ class FindingRegistrationTest {
 	 */
 	@Test
 	void approvedRegistrationIsLocked() {
+		registration.describe("Højre hæl", "", "");
 		note.approve();
 
 		assertThatThrownBy(() -> registration.describe("Hæl", "x", "y")).isInstanceOf(IllegalStateException.class);

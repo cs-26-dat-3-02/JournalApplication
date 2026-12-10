@@ -43,6 +43,7 @@ class FindingTest {
 	private Finding findingFromEarlierNote() {
 		JournalNote earlier = draft();
 		Finding finding = Finding.register(earlier, sole(earlier), callus, MIDDLE);
+		earlier.getRegistrations().getFirst().describe("Højre hæl", "", "");
 		earlier.approve();
 		return finding;
 	}
