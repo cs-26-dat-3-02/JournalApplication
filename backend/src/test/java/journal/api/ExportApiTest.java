@@ -179,14 +179,11 @@ class ExportApiTest {
 	 */
 	@Test
 	void pdfWritesDatesAsInTheApp() throws Exception {
-		byte[] pdf = export("""
+		byte[] pdf =
+				export("""
 						{"contents": ["masterAndHealthData", "journalNotes", "imagesAndFindings", "consent"],
 						"format": "pdf"}
-						""")
-				.andExpect(status().isOk())
-				.andReturn()
-				.getResponse()
-				.getContentAsByteArray();
+						""").andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
 
 		String today = LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
 		assertThat(text(pdf)).contains("Udtrukket: " + today).doesNotContainPattern("\\d{4}-\\d{2}-\\d{2}");

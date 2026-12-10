@@ -1,60 +1,62 @@
-import React from "react"
 import {
+	type StyleProp,
 	StyleSheet,
 	Text,
 	View,
-	type StyleProp,
 	type ViewStyle,
-} from "react-native"
+} from "react-native";
 
-import { colors, styles } from "../../styles"
-import { H2 } from "./HTML"
-
-import { t } from "../i18n/index"
-import Icon from "./Icon"
-
+import { styles } from "../../styles";
+import { t } from "../i18n/index";
+import { H2 } from "./HTML";
+import Icon from "./Icon";
 
 // --------------------------------------------------------------------------
 // Types
 // --------------------------------------------------------------------------
 
 export interface RequireConsentCardProps {
-  label: string,
-	style?: StyleProp<ViewStyle>,
-  children: string,
+	label: string;
+	style?: StyleProp<ViewStyle>;
+	children: string;
 }
-
 
 // --------------------------------------------------------------------------
 // Component
 // --------------------------------------------------------------------------
 
-export function RequireConsentCard({label, style, children }: RequireConsentCardProps) {
+/** Shows a section that is locked until the patient consents, with a short text why. */
+export function RequireConsentCard({
+	label,
+	style,
+	children,
+}: RequireConsentCardProps) {
 	return (
-		<View style={[style, {gap: 8}]}>
-
-      <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-        <H2>{label}</H2>
+		<View style={[style, { gap: 8 }]}>
+			<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+				<H2>{label}</H2>
 
 				<View style={styles.cave}>
-					<Icon name="lock" size={25}/>
-					<Text style={styles.caveText}>{t("RequireConsentCard.requiresConsent")}</Text>
+					<Icon name="lock" size={25} />
+					<Text style={styles.caveText}>
+						{t("RequireConsentCard.requiresConsent")}
+					</Text>
 				</View>
-      </View>
+			</View>
 
 			<View style={local.panel}>
-					<Icon name="lock" size={38}/>
-				<Text style={[styles.small, styles.muted, {textAlign: "center"}]}>{children}</Text>
+				<Icon name="lock" size={38} />
+				<Text style={[styles.small, styles.muted, { textAlign: "center" }]}>
+					{children}
+				</Text>
 			</View>
 		</View>
 	);
 }
 
-
 // --------------------------------------------------------------------------
 // Styles
 // --------------------------------------------------------------------------
-
 
 const local = StyleSheet.create({
 	header: {
