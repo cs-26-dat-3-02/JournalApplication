@@ -1,8 +1,8 @@
 package journal.api;
 
 import static org.hamcrest.Matchers.contains;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.hamcrest.Matchers.hasSize;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -251,20 +251,27 @@ class JournalApiTest {
 			var first = executor.submit(() -> {
 				barrier.await(10, TimeUnit.SECONDS);
 				return mvc.perform(post(url).session(firstSession))
-						.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+						.andExpect(status().isCreated())
+						.andReturn()
+						.getResponse()
+						.getContentAsString();
 			});
 			var second = executor.submit(() -> {
 				barrier.await(10, TimeUnit.SECONDS);
 				return mvc.perform(post(url).session(secondSession))
-						.andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
+						.andExpect(status().isCreated())
+						.andReturn()
+						.getResponse()
+						.getContentAsString();
 			});
 
 			assertEquals(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS));
-			assertEquals(1, jdbc.queryForObject(
-					"SELECT count(*) FROM journal_note WHERE patient_id = ?", Integer.class, patientId));
+			assertEquals(
+					1,
+					jdbc.queryForObject(
+							"SELECT count(*) FROM journal_note WHERE patient_id = ?", Integer.class, patientId));
 		} finally {
 			jdbc.update("DELETE FROM patient WHERE id = ?", patientId);
 		}
 	}
-
 }

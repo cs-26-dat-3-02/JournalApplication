@@ -185,11 +185,11 @@ export interface ClinicData {
 }
 
 /** Basic data on a Clinic */
-export interface ClinicOverview{
-	name: string,
-	address: string,
-	phone: string,
-	retentionPeriod: RetentionPeriod,
+export interface ClinicOverview {
+	name: string;
+	address: string;
+	phone: string;
+	retentionPeriod: RetentionPeriod;
 }
 
 /** A user's own settings. */

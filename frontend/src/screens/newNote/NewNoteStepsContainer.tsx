@@ -11,12 +11,12 @@ import {
 } from "../../api/journalAdministration";
 import { getPatientOverview } from "../../api/patientAdministration";
 import StatusMessage from "../../components/StatusMessage";
+import { t, tn } from "../../i18n";
 import type { Id, ImageFile } from "../../types/common";
 import type { SymbolType } from "../../types/finding";
 import type { JournalNote } from "../../types/journal";
 import type { Patient } from "../../types/organisation";
 import AnnotationStepScreen from "./AnnotationStepScreen";
-import { t, tn } from "../../i18n";
 import JournalFooter from "./components/JournalFooter";
 import JournalStepper from "./components/JournalStepper";
 import DescribeFindingsStepScreen from "./DescribeFindingsStepScreen";
@@ -35,6 +35,10 @@ interface Props {
 	onSavedDraft: () => void;
 }
 
+/**
+ * Holds the steps of a new note. It loads the patient, the note and the last
+ * approved note, shows the right step, and saves before moving between steps.
+ */
 export default function NewNoteStepsContainer({
 	patientId,
 	noteId,
@@ -56,6 +60,7 @@ export default function NewNoteStepsContainer({
 	const [error, setError] = useState<string | null>(null);
 	const flushRef = useRef<(() => Promise<void>) | null>(null);
 
+	/** Fetches the notes again and picks out this note and the last approved one. */
 	const loadNoteHistory = useCallback(async () => {
 		const notes = await getJournalHistory(patientId);
 		const current = notes.find((n) => n.id === noteId) ?? null;
@@ -97,12 +102,19 @@ export default function NewNoteStepsContainer({
 	}, [patientId, noteId]);
 
 	// Reload the latest draft whenever switching between steps 3, 4 and 5.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: step is only the trigger, so the draft is fetched again on every step change.
 	useEffect(() => {
 		if (!loading) {
 			void loadNoteHistory().catch(() => undefined);
 		}
 	}, [step, loadNoteHistory, loading]);
 
+	/**
+	 * Takes a photo with the camera. On web it picks a picture from the computer
+	 * instead.
+	 *
+	 * @returns The photo, or `null` if the user cancelled.
+	 */
 	const takePhoto = useCallback(async (): Promise<ImageFile | null> => {
 		if (Platform.OS !== "web") {
 			const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -129,6 +141,12 @@ export default function NewNoteStepsContainer({
 		};
 	}, []);
 
+	/**
+	 * Saves the open step and goes to another step. Going from step 4 to 5 also
+	 * builds the journal text from the findings.
+	 *
+	 * @param targetStep - The step to go to.
+	 */
 	async function handleStepChange(targetStep: number) {
 		if (busy) return;
 		setError(null);
@@ -146,6 +164,10 @@ export default function NewNoteStepsContainer({
 		}
 	}
 
+	/**
+	 * Goes to the next step. Step 4 builds the journal text first, and step 5
+	 * approves the note.
+	 */
 	async function handleNext() {
 		if (busy || !note) return;
 		setError(null);
@@ -170,6 +192,7 @@ export default function NewNoteStepsContainer({
 		}
 	}
 
+	/** Saves the open step and goes one step back. */
 	async function handleBack() {
 		if (busy) return;
 		setError(null);
@@ -183,6 +206,7 @@ export default function NewNoteStepsContainer({
 		}
 	}
 
+	/** Saves the open step and leaves the note as a draft. */
 	async function handleSaveDraft() {
 		if (busy) return;
 		setError(null);
@@ -197,6 +221,7 @@ export default function NewNoteStepsContainer({
 		}
 	}
 
+	/** Deletes the draft note. */
 	async function handleDeleteDraft() {
 		if (busy || !note) return;
 		setError(null);
@@ -213,7 +238,12 @@ export default function NewNoteStepsContainer({
 
 	if (loading) {
 		return (
-			<View style={[styles.screen, { justifyContent: "center", alignItems: "center", gap: 12 }]}>
+			<View
+				style={[
+					styles.screen,
+					{ justifyContent: "center", alignItems: "center", gap: 12 },
+				]}
+			>
 				<ActivityIndicator size="large" color={colors.textAccent} />
 				<Text style={styles.muted}>{t("newNote.loading")}</Text>
 			</View>
@@ -292,7 +322,11 @@ export default function NewNoteStepsContainer({
 
 			<JournalFooter
 				backLabel={
-					step === 3 ? t("note.images") : step === 4 ? t("newNote.annotation") : t("newNote.describeFindings")
+					step === 3
+						? t("note.images")
+						: step === 4
+							? t("newNote.annotation")
+							: t("newNote.describeFindings")
 				}
 				infoText={infoText}
 				skipLabel={step === 3 ? t("newNote.skipToText") : undefined}

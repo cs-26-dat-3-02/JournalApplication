@@ -17,13 +17,13 @@ import AppHeader, {
 } from "./src/components/AppHeader";
 import { LockScreenManager } from "./src/components/LockScreenManager";
 import StatusMessage from "./src/components/StatusMessage";
+import { t, useLanguage } from "./src/i18n";
 import ConsentScreen from "./src/screens/consent/ConsentScreen";
 import FindingDevelopmentScreen from "./src/screens/journal/FindingDevelopmentScreen";
 import JournalScreen, {
 	type JournalMode,
 } from "./src/screens/journal/JournalScreen";
 import LogInScreen from "./src/screens/login/LogInScreen";
-import { t, useLanguage } from "./src/i18n";
 import ImagesStepScreen from "./src/screens/newNote/ImagesStepScreen";
 import NewNoteStepsContainer from "./src/screens/newNote/NewNoteStepsContainer";
 import ReviewStepScreen from "./src/screens/newNote/ReviewStepScreen";
@@ -73,6 +73,13 @@ type Route =
 			step: 1 | 2 | 3 | 4 | 5;
 	  };
 
+/**
+ * Checks if the web address asks for the consent screen on its own
+ * (`?screen=consent` or `/consent`).
+ *
+ * @returns `active` if it does, and the `patientId` from the address, or `null`
+ * if it is missing or not valid. Always inactive outside the web.
+ */
 function getConsentPreviewParams(): {
 	active: boolean;
 	patientId: number | null;
@@ -92,6 +99,7 @@ function getConsentPreviewParams(): {
 	};
 }
 
+/** Shows the consent preview if the web address asks for it, otherwise the app. */
 export default function App() {
 	const preview = getConsentPreviewParams();
 	const [previewKey, setPreviewKey] = useState(0);
@@ -127,6 +135,7 @@ export default function App() {
 	);
 }
 
+/** Temporary navigation until a navigation library is added. */
 function Screens() {
 	const { me, loading, setMe } = useAuth();
 	useLanguage(); // re-renders every screen when the language changes
@@ -184,6 +193,12 @@ function Screens() {
 					? "newNote"
 					: undefined;
 
+	/**
+	 * Creates a new draft note for the patient and opens step 1 of it. Shows an
+	 * error if the note cannot be created, e.g. because consent is missing.
+	 *
+	 * @param patientId - The patient.
+	 */
 	async function startNewNote(patientId: Id) {
 		setNotice(null);
 		try {
@@ -201,6 +216,11 @@ function Screens() {
 		}
 	}
 
+	/**
+	 * Opens the patient page or the journal for the open patient when a header tab is pressed.
+	 *
+	 * @param tab - The tab that was pressed.
+	 */
 	function handleTabPress(tab: HeaderTab) {
 		if (activePatientId == null) return;
 		setNotice(null);
@@ -220,6 +240,11 @@ function Screens() {
 		}
 	}
 
+	/**
+	 * Handles a choice in the profile menu. "Log out" logs out and goes back to the patient list.
+	 *
+	 * @param item - The chosen menu item.
+	 */
 	function handleMenuSelect(item: ProfileMenuItem) {
 		if (item === "logOut") {
 			void logOut().finally(() => {
@@ -236,6 +261,11 @@ function Screens() {
 		});
 	}
 
+	/**
+	 * Goes to another step of the new note. Only steps 1 to 5 are allowed.
+	 *
+	 * @param step - The step to go to.
+	 */
 	function handleNewNoteStep(step: number) {
 		if (route.screen !== "newNote") return;
 		if (step === 1 || step === 2 || step === 3 || step === 4 || step === 5) {
