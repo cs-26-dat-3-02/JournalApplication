@@ -111,6 +111,7 @@
 	"patientOverview.newNote": "Neuer Eintrag",
 	"newNote.createError.title": "Der Eintrag konnte nicht erstellt werden",
 	"newNote.createError.consent": "Vor dem Erstellen eines Journaleintrags muss der Patient seine Einwilligung erteilen.",
+	"newNote.createError.retry": "Versuchen Sie es gleich erneut. Prüfen Sie die Verbindung zum Server, wenn das Problem bestehen bleibt.",
 	"newNote.loading": "Journaleintrag wird geladen…",
 	"newNote.loadError": "Der Journaleintrag konnte nicht geladen werden",
 	"newNote.draftNotFound": "Der Entwurf wurde nicht gefunden.",

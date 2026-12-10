@@ -2,12 +2,16 @@ package journal.api;
 
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import journal.TestcontainersConfiguration;
 import journal.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -16,9 +20,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -39,6 +45,9 @@ class JournalApiTest {
 
 	@Autowired
 	private UserRepository users;
+
+	@Autowired
+	private JdbcTemplate jdbc;
 
 	// ---------------------------------------------------------------------------
 	// Helpers
@@ -201,5 +210,68 @@ class JournalApiTest {
 	@Test
 	void unknownPatientIsNotFound() throws Exception {
 		getAuthenticated("/api/patients/999/overview").andExpect(status().isNotFound());
+	}
+
+	/**
+	 * Purpose: Pressing "Ny notering" again continues the practitioner's draft instead of adding a new
+	 * empty one each time, which would pile up in the journal history.
+	 *
+	 * <p>In the seed, Bruger Brugersen already has a draft (note 4) for patient 1.
+	 */
+	@Test
+	void newNoteContinuesTheDraft() throws Exception {
+		var session = TestSessions.clinicAdmin(users);
+		for (int i = 0; i < 2; i++) {
+			mvc.perform(post("/api/patients/1/journal-notes").session(session))
+					.andExpect(status().isCreated())
+					.andExpect(jsonPath("$.id").value(4));
+		}
+	}
+	/**
+	 * Purpose: Opening the same patient's journal at the same time creates a single draft for the
+	 * practitioner, so two open screens cannot start competing notes.
+	 *
+	 * <p>Two independent requests start together for a consenting patient with no notes. Both
+	 * return the same note, which is the only one committed to the database.
+	 */
+	@Test
+	@Transactional(propagation = Propagation.NOT_SUPPORTED)
+	void simultaneousRequestsReuseTheSameNewDraft() throws Exception {
+		long patientId = jdbc.queryForObject("""
+				INSERT INTO patient (clinic_id, state, first_name, consent_date, consent_signature_path, consent_language)
+				VALUES (1, 'ACTIVE', 'Concurrent draft test', CURRENT_DATE, 'consents/1.png', 'DA')
+				RETURNING id
+				""", Long.class);
+		var barrier = new CyclicBarrier(2);
+		String url = "/api/patients/" + patientId + "/journal-notes";
+
+		try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+			var firstSession = TestSessions.clinicAdmin(users);
+			var secondSession = TestSessions.clinicAdmin(users);
+			var first = executor.submit(() -> {
+				barrier.await(10, TimeUnit.SECONDS);
+				return mvc.perform(post(url).session(firstSession))
+						.andExpect(status().isCreated())
+						.andReturn()
+						.getResponse()
+						.getContentAsString();
+			});
+			var second = executor.submit(() -> {
+				barrier.await(10, TimeUnit.SECONDS);
+				return mvc.perform(post(url).session(secondSession))
+						.andExpect(status().isCreated())
+						.andReturn()
+						.getResponse()
+						.getContentAsString();
+			});
+
+			assertEquals(first.get(15, TimeUnit.SECONDS), second.get(15, TimeUnit.SECONDS));
+			assertEquals(
+					1,
+					jdbc.queryForObject(
+							"SELECT count(*) FROM journal_note WHERE patient_id = ?", Integer.class, patientId));
+		} finally {
+			jdbc.update("DELETE FROM patient WHERE id = ?", patientId);
+		}
 	}
 }

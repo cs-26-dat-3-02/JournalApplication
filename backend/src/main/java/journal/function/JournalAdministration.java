@@ -40,9 +40,15 @@ public class JournalAdministration {
 		this.registrations = registrations;
 	}
 
+	/*
+	 * "Ny notering" continues the practitioner's draft for the patient if there is one, so leaving
+	 * the flow and starting again does not leave empty drafts behind in the journal.
+	 */
 	public JournalNote createJournalNote(Patient patient, FootCarePractitioner author) {
-		JournalNote note = patient.createJournalNote(author);
-		return journalNoteRepository.save(note);
+		return patient.getJournalHistory().stream()
+				.filter(note -> note.isDraft() && note.getAuthor().getId().equals(author.getId()))
+				.findFirst()
+				.orElseGet(() -> journalNoteRepository.save(patient.createJournalNote(author)));
 	}
 
 	/* Saved the text of one field (subjective, objective or treatment plan) in the draft. */

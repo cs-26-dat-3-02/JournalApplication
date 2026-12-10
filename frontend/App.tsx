@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { logOut } from "./src/api/accessControl";
 import { getClinicOverview } from "./src/api/clinicAdministration";
+import { ApiError } from "./src/api/http";
 import { createJournalNote } from "./src/api/journalAdministration";
 import {
 	registerConsent,
@@ -203,11 +204,14 @@ function Screens() {
 		try {
 			const note = await createJournalNote(patientId);
 			setRoute({ screen: "newNote", patientId, noteId: note.id, step: 1 });
-		} catch {
+		} catch (err) {
 			setNotice({
 				variant: "error",
 				title: t("newNote.createError.title"),
-				text: t("newNote.createError.consent"),
+				text:
+					err instanceof ApiError && err.status === 409
+						? t("newNote.createError.consent")
+						: t("newNote.createError.retry"),
 			});
 		}
 	}
