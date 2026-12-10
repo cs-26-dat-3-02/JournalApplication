@@ -286,10 +286,10 @@ function EditPatientContent({
 
 						<CardBody>
 							<View style={styles.formGrid}>
-								<Field label={t("editPatient.firstName")} value={form.firstName} onChangeText={set("firstName")} placeholder={t("editPatient.optional")} validateFunc={validateName} />
-								<Field label={t("editPatient.lastName")} value={form.lastName} onChangeText={set("lastName")} placeholder={t("editPatient.optional")} validateFunc={validateName} />
+								<Field label={t("editPatient.firstName")} value={form.firstName} onChangeText={set("firstName")} validateFunc={validateName} />
+								<Field label={t("editPatient.lastName")} value={form.lastName} onChangeText={set("lastName")} validateFunc={validateName} />
 								<DateField label={t("editPatient.birthDate")} value={form.dateOfBirth} onChangeText={set("dateOfBirth")} validateFunc={validateDate} />
-								<Field label={t("editPatient.phone")} value={form.phone} onChangeText={set("phone")} keyboardType="phone-pad" placeholder={t("editPatient.optional")} validateFunc={validatePhone} />
+								<Field label={t("editPatient.phone")} value={form.phone} onChangeText={set("phone")} keyboardType="phone-pad" validateFunc={validatePhone} />
 								<Field label={t("editPatient.email")} value={form.email} onChangeText={set("email")} keyboardType="email-address" autoCapitalize="none" placeholder={t("editPatient.optional")} validateFunc={validateEmail} />
 								<Field label={t("editPatient.occupation")} value={form.occupation} onChangeText={set("occupation")} placeholder={t("editPatient.optional")} validateFunc={validateName} />
 								<Field wide label={t("editPatient.address")} value={form.address} onChangeText={set("address")} placeholder={t("editPatient.optional")} validateFunc={validateAddress} />
