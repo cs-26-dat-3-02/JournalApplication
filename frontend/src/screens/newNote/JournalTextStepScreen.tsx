@@ -1,25 +1,24 @@
-import { 
-	Text, 
-	View, 
-	Pressable, 
-	ScrollView, 
-	TextInput, 
-	Image 
+import { type MutableRefObject, useEffect, useRef, useState } from "react";
+import {
+	Image,
+	Pressable,
+	ScrollView,
+	Text,
+	TextInput,
+	View,
 } from "react-native";
-import { type MutableRefObject, useState, useEffect, useRef } from "react";
 import { colors, styles } from "../../../styles";
-import { composeJournalText, editDraftText } from "../../api/journalAdministration";
+import { fileUrl } from "../../api/http";
+import {
+	composeJournalText,
+	editDraftText,
+} from "../../api/journalAdministration";
+import { footDrawing } from "../../assets/feet";
+import SymbolIcon from "../../components/SymbolIcon";
 import type { JournalField } from "../../types/common";
 import type { JournalNote } from "../../types/journal";
 import type { Patient } from "../../types/organisation";
-import { fileUrl } from "../../api/http";
-import { 
-	PageHead,
-	registrationNames,
-	UiIcon,
-} from "./newNoteParts";
-import SymbolIcon from "../../components/SymbolIcon";
-import { footDrawing } from "../../assets/feet";
+import { PageHead, registrationNames, UiIcon } from "./newNoteParts";
 
 interface JournalTextStepScreenProps {
 	/* Filled with a function that saves unsaved text and once, so the flow can call it before approving. */
@@ -33,25 +32,25 @@ interface JournalTextStepScreenProps {
 const fields: { field: JournalField; label: string; composed: boolean }[] = [
 	{ field: "subjective", label: "Subjektiv", composed: false },
 	{ field: "objective", label: "Objektiv", composed: true },
-	{ field: "treatmentPlan", label: "Behandlingsplan", composed: true},
-]
+	{ field: "treatmentPlan", label: "Behandlingsplan", composed: true },
+];
 
-/** 
+/**
  * Step 5, "Journaltekst": the three texts of the journal, aka. subjective, objective, and treatment plan.
- * 
+ *
  * Objective and treatment plan can be filled in from the descriptions in step 4, but they can still be
  * edited freely.
  *
  * The text is saved shortly after the user stops typing and when a field is left. After approval, the text
  * is locked.
-**/
+ **/
 
 export default function JournalTextStepScreen({
 	note,
 	patient,
 	flushRef,
 }: JournalTextStepScreenProps) {
-	const[text, setText] = useState<Record<JournalField, string>>({
+	const [text, setText] = useState<Record<JournalField, string>>({
 		// The text in the three fields.
 		subjective: note.subjective,
 		objective: note.objective,
@@ -65,15 +64,28 @@ export default function JournalTextStepScreen({
 
 	// Values for the overview image on the right.
 	const findings = note.registrations;
-	// The findings that have text for a field, so the chip only offers to collect text that exists.
+	/**
+	 * Counts the findings that have text in a field, so the chip only offers to
+	 * collect text that exists. The subjective field has no findings text.
+	 *
+	 * @param field - The journal field.
+	 * @returns How many findings have text in the field.
+	 */
 	const sources = (field: JournalField) =>
-		field === "subjective" ? 0 : findings.filter((r) => r[field].trim() !== "").length;
+		field === "subjective"
+			? 0
+			: findings.filter((r) => r[field].trim() !== "").length;
 	const photos = note.overviewImages.filter((image) => image.photo);
 	const drawings = Math.max(0, 4 - photos.length);
 	// The picture shown as a small thumbnail, which is the first photo, or else the first picture of the note.
 	const shown = photos[0] ?? note.overviewImages[0];
 	const shownFoot = patient.feet.find((foot) => foot.id === shown?.footId);
 
+	/**
+	 * Shows the error message on the screen.
+	 *
+	 * @param failure - The caught error.
+	 */
 	function fail(failure: unknown) {
 		setError(failure instanceof Error ? failure.message : String(failure));
 	}
@@ -85,10 +97,10 @@ export default function JournalTextStepScreen({
 	const queue = useRef<Promise<void>>(Promise.resolve());
 	const composing = useRef(false);
 
-	// Sends the fields that has been changed since the last save.
+	/** Saves the fields that have changed since the last save. */
 	async function save(): Promise<void> {
 		const run = queue.current.then(async () => {
-			for(const { field } of fields) {
+			for (const { field } of fields) {
 				const current = latest.current[field];
 				if (current !== saved.current[field]) {
 					await editDraftText(note.id, field, current);
@@ -106,6 +118,7 @@ export default function JournalTextStepScreen({
 		flushRef.current = save;
 	}
 	// Autosave. Saves half a second after the user stops typing.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: autosaves half a second after the user stops typing.
 	useEffect(() => {
 		const timer = setTimeout(() => save().catch(fail), 500);
 		return () => clearTimeout(timer);
@@ -119,8 +132,7 @@ export default function JournalTextStepScreen({
 		};
 	}, []);
 
-	// Saves what is typed and lets the backend collect the descriptions of the findings into 
-	// objective text and treatment plan, and shows the result. Lines already there are not repeated.
+	/** Saves the text, then fills in objective and treatment plan from the findings. */
 	async function compose() {
 		setError(null);
 		try {
@@ -323,7 +335,7 @@ export default function JournalTextStepScreen({
 						</View>
 					</View>
 				</View>
-				
+
 				{/* Tells that the text is locked one the note is approved. */}
 				{error && (
 					<View style={[styles.notice, styles.noticeWarn]}>
