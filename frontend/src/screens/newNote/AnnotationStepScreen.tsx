@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { type ComponentRef, useEffect, type ReactNode, useRef, useState } from "react";
 import { 
 	PanResponder, 
@@ -696,9 +697,9 @@ export default function AnnotationStepScreen({
 												style={[styles.text, styles.small]}
 											>
 												<Text style={{ fontWeight: "700" }}>{registration.finding.symbolType.name}</Text>{" "}
-												{registration.objective || "Ingen beskrivelse"}{" "}
+												{registration.objective || t("finding.noObjective")}{" "}
 												<Text style={{ fontWeight: "700" }}>Plan:</Text>{" "}
-												{registration.treatmentPlan || "Ingen plan"}
+												{registration.treatmentPlan || t("finding.noPlan")}
 											</Text>
 										))}
 									</View>
