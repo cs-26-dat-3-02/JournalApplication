@@ -244,6 +244,7 @@
 	"activeFindings.latest": "Latest",
 	"activeFindings.plan": "Plan",
 	"activeFindings.activeSince": "Active since {date}",
+	"activeFindings.activeFromTo": "Active {from}–{to}",
 	"activeFindings.seeProgress": "See progress",
 	"sanitize.nameHint": "Only letters, spaces, hyphens and apostrophes are allowed.",
 	"sanitize.phoneHint": "Only digits and an optional '+' before the number are allowed (7–15 digits).",

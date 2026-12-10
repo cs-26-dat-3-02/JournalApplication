@@ -137,6 +137,8 @@ function FindingCard({
 	const found = notes.filter((n) => n.registrations.some((r) => r.finding.id === finding.id));
 	const latestNote = found[0];
 	const latest = latestNote.registrations.find((r) => r.finding.id === finding.id)!;
+	const since = formatDate(finding.firstRegistered);
+	const resolvedOn = formatDate(latestNote.approvedDate ?? latestNote.createdDate);
 
 	return (
 		<Pressable onPress={() => onPress?.(finding)}>
@@ -153,9 +155,7 @@ function FindingCard({
 						<H3>{finding.symbolType.name}</H3>
 						{resolved && (
 							<Text style={[styles.small, styles.hviewStrong, styles.muted]}>
-								{t("activeFindings.resolvedOnDate", {
-									date: formatDate(latestNote.approvedDate ?? latestNote.createdDate),
-								})}
+								{t("activeFindings.resolvedOnDate", { date: resolvedOn })}
 							</Text>
 						)}
 						<Text style={[styles.small, styles.muted]}>{finding.placement}</Text>
@@ -178,7 +178,9 @@ function FindingCard({
 				</View>
 
 				<Text style={[styles.xs, styles.muted]}>
-					{t("activeFindings.activeSince", { date: formatDate(finding.firstRegistered) })}
+					{resolved
+						? t("activeFindings.activeFromTo", { from: since, to: resolvedOn })
+						: t("activeFindings.activeSince", { date: since })}
 					{" · "}
 					{tn("finding.registrations", found.length)}
 					{" · "}
