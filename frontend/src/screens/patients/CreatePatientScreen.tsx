@@ -38,7 +38,7 @@ import {
 } from "../../utils/validation";
 import ConsentScreen from "../consent/ConsentScreen";
 import {
-	CATEGORIES,
+	categories,
 	collectEntries,
 	type Draft,
 	type Drafts,
@@ -419,7 +419,7 @@ export default function CreatePatientScreen({
 										/>
 									</View>
 
-									{CATEGORIES.map(
+									{categories().map(
 										({ category, label, addPlaceholder, icon }) => (
 											<View key={category} style={css.group}>
 												<View style={styles.hlabel}>

@@ -38,7 +38,7 @@ import {
 	validatePhone,
 } from "../../utils/validation";
 import {
-	CATEGORIES,
+	categories,
 	collectEntries,
 	type Draft,
 	type Drafts,
@@ -485,32 +485,34 @@ function EditPatientContent({
 
 						<CardBody>
 							<View style={styles.stack}>
-								{CATEGORIES.map(({ category, label, addPlaceholder, icon }) => (
-									<View key={category} style={css.group}>
-										<View style={styles.hlabel}>
-											{icon}
-											<Text style={styles.fieldLabel}>{label}</Text>
-										</View>
+								{categories().map(
+									({ category, label, addPlaceholder, icon }) => (
+										<View key={category} style={css.group}>
+											<View style={styles.hlabel}>
+												{icon}
+												<Text style={styles.fieldLabel}>{label}</Text>
+											</View>
 
-										<View style={styles.hlist}>
-											{drafts[category].map((draft) => (
-												<HealthRow
-													key={draft.key}
-													draft={draft}
-													addPlaceholder={addPlaceholder}
-													onChange={(patch) =>
-														updateDraft(category, draft.key, patch)
-													}
-													onRemove={() => removeDraft(category, draft.key)}
-												/>
-											))}
-										</View>
+											<View style={styles.hlist}>
+												{drafts[category].map((draft) => (
+													<HealthRow
+														key={draft.key}
+														draft={draft}
+														addPlaceholder={addPlaceholder}
+														onChange={(patch) =>
+															updateDraft(category, draft.key, patch)
+														}
+														onRemove={() => removeDraft(category, draft.key)}
+													/>
+												))}
+											</View>
 
-										<Text style={styles.fieldHint}>
-											{t("editPatient.newRowHint")}
-										</Text>
-									</View>
-								))}
+											<Text style={styles.fieldHint}>
+												{t("editPatient.newRowHint")}
+											</Text>
+										</View>
+									),
+								)}
 
 								<View style={styles.formGrid}>
 									<Field
