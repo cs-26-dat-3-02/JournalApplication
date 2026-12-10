@@ -1,7 +1,7 @@
-import da from "./da.json";
-import en from "./en.json";
-import de from "./de.json";
 import { useSyncExternalStore } from "react";
+import da from "./da.json";
+import de from "./de.json";
+import en from "./en.json";
 
 /** Every text key, taken from `da.json`, so a missing or misspelt key fails in `tsc`. */
 export type TextKey = keyof typeof da;
@@ -19,7 +19,9 @@ export type Language = "da" | "en" | "de";
 type Listener = (language: Language) => void;
 
 const dictionaries: Record<Language, Record<TextKey, string>> = {
-	da, en, de,
+	da,
+	en,
+	de,
 };
 
 let currentLanguage: Language = "da";
@@ -45,6 +47,11 @@ export function subscribeLanguage(listener: Listener): () => void {
 	};
 }
 
+/**
+ * Gets the current language and re-renders the component when it changes.
+ *
+ * @returns The current language.
+ */
 export function useLanguage() {
 	return useSyncExternalStore(subscribeLanguage, getLanguage);
 }
@@ -62,8 +69,7 @@ export function t(
 	params: TextParams = {},
 	language: Language = currentLanguage,
 ): string {
-	const template =
-		dictionaries[language]?.[key] ?? dictionaries.da[key] ?? key;
+	const template = dictionaries[language]?.[key] ?? dictionaries.da[key] ?? key;
 	return template.replace(/\{(\w+)\}/g, (match, name: string) =>
 		name in params ? String(params[name]) : match,
 	);
