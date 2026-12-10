@@ -13,6 +13,7 @@ import { H2 } from "./HTML"
 import { Card, } from "./Card"
 
 import { t } from "../i18n/index"
+import { formatDate } from "../utils/format"
 import { patientConsent } from "../screens/patients/PatientOverviewScreen"
 
 
@@ -44,7 +45,7 @@ export function ShortDescriptionCard({
 			<>
 				<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
 					<H2>{t("shortDescription.title")}</H2>
-					<Text style={styles.hviewSub}>{lastActivity}</Text>
+					<Text style={styles.hviewSub}>{lastActivity ? formatDate(lastActivity) : ""}</Text>
 				</View>
 				<Card style={[styles.cardPad, style]}>
 

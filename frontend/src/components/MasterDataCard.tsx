@@ -92,7 +92,7 @@ export function MasterDataCard({ patient, consent, onEditPress, style }: Stamdat
 							</DlLabel>
 
 							<DlDescription>
-								<Text style={styles.dd}>{row.value}</Text>
+								<Text style={styles.dd}>{orDash(row.value)}</Text>
 							</DlDescription>
 						</DlRow>
 					))}
