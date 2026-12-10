@@ -220,9 +220,9 @@ export default function PatientOverviewScreen({
 						" " +
 						patientOverview.patient.lastName
 					}
-					deletionDate={incrementDateString(
-						patientOverview.patient.lastActivity,
-						clinicOverview.retentionPeriod,
+					deletionDate={addDays(
+						patientOverview.patient.createdDate,
+						PENDING_CONSENT_DAYS,
 					)}
 					consent={consent}
 					onRequestConsent={() =>
@@ -503,22 +503,22 @@ export default function PatientOverviewScreen({
 // Helper
 // --------------------------------------------------------------------------
 
+// The banner is only shown before consent. Until then only the minimum is
+// kept, and it is deleted 30 days after creation (see createPatient.savingDisclaimer),
+// not after the clinic's retention period, which starts with consent.
+const PENDING_CONSENT_DAYS = 30;
+
 /**
- * Adds years to a date.
+ * Adds `days` to a `YYYY-MM-DD` date.
  *
- * @param date - The date.
- * @param add - Years to add.
- * @returns The new date as `yyyy-MM-dd`.
+ * @param date - The date as `YYYY-MM-DD`.
+ * @param days - How many days to add.
+ * @returns The new date as `YYYY-MM-DD`.
  */
-function incrementDateString(date: string, add: number) {
-	const d = date ? new Date(date) : new Date();
-	if (Number.isNaN(d.getTime())) {
-		const fallback = new Date();
-		fallback.setFullYear(fallback.getFullYear() + add);
-		return fallback.toISOString().substring(0, 10);
-	}
-	d.setFullYear(d.getFullYear() + add);
-	return d.toISOString().substring(0, 10);
+function addDays(date: string, days: number): string {
+	const d = new Date(`${date.slice(0, 10)}T00:00:00Z`);
+	d.setUTCDate(d.getUTCDate() + days);
+	return d.toISOString().slice(0, 10);
 }
 
 /**
