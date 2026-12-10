@@ -93,6 +93,11 @@ export default function JournalTextStepScreen({
 	const shown = photos[0] ?? note.overviewImages[0];
 	const shownFoot = patient.feet.find((foot) => foot.id === shown?.footId);
 
+	/**
+	 * Shows an error message on the screen.
+	 *
+	 * @param failure - The error that happened.
+	 */
 	const fail = useCallback((failure: unknown) => {
 		setError(failure instanceof Error ? failure.message : String(failure));
 	}, []);
