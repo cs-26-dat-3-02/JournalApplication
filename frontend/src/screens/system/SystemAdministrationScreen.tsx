@@ -130,7 +130,7 @@ export default function SystemAdministrationScreen() {
 
 						{clinics.map((clinic) => (
 							<View key={clinic.id} style={styles.tableRow}>
-								{/* Klinik: navn og adresse under hinanden */}
+								{/* Clinic name and address stacked vertically */}
 								<View style={[styles.td, { flex: 2 }]}>
 									<Text style={styles.rowLink}>{clinic.name}</Text>
 									<Text style={[styles.small, styles.muted]}>

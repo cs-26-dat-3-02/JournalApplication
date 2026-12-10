@@ -40,9 +40,13 @@ class SystemAdministrationTest {
 	private Clinic aarhus;
 	private Clinic odense;
 
+	// ---------------------------------------------------------------------------
+	// Helpers
+	// ---------------------------------------------------------------------------
+
 	/**
-	 * Two clinics. Aarhus has an administrator, an active practitioner and one who has left;
-	 * Odense has no users yet.
+	 * Sets up two clinics: Aarhus with an administrator, an active practitioner, and one who has
+	 * left; Odense with no users yet.
 	 */
 	@BeforeEach
 	void setUp() {
@@ -63,7 +67,7 @@ class SystemAdministrationTest {
 		em.clear();
 	}
 
-	/** Saves a user in `clinic`. Only the fields the tests look at vary. */
+	/** Saves a user in {@code clinic}; only the fields the tests check vary. */
 	private void addUser(
 			Clinic clinic,
 			UserAccount.Role role,
@@ -91,6 +95,17 @@ class SystemAdministrationTest {
 		return rows.stream().filter(r -> r.name().equals(name)).findFirst().orElseThrow();
 	}
 
+	/** Creates "Fodklinikken Nord" with {@code email} and {@code password} for its administrator. */
+	private Clinic createNord(String email, String password) {
+		return systemAdministration.createClinic(
+				new ClinicData("Fodklinikken Nord", "Nørregade 3, 9000 Aalborg", "98 12 34 56", null),
+				10,
+				"Karen",
+				"Blixen",
+				email,
+				password);
+	}
+
 	// ---------------------------------------------------------------------------
 	// Tests
 	// ---------------------------------------------------------------------------
@@ -115,7 +130,12 @@ class SystemAdministrationTest {
 		assertThat(row.retentionYears()).isEqualTo(5);
 	}
 
-	/** Purpose: A clinic without an administrator yet is listed without a name and with no users. */
+	/**
+	 * Purpose: A clinic without an administrator yet is listed without a name and with no users.
+	 *
+	 * <p>Odense has no saved users. Its list row must have {@code adminName == null}, user count 0
+	 * and state {@code SETUP}.
+	 */
 	@Test
 	void clinicWithoutUsersHasNoAdmin() {
 		ClinicListItem row = rowFor(systemAdministration.getClinics(null), "Fodpleje Odense");
@@ -125,7 +145,11 @@ class SystemAdministrationTest {
 		assertThat(row.state()).isEqualTo(Clinic.State.SETUP);
 	}
 
-	/** Purpose: The search matches part of the name and ignores upper and lower case. */
+	/**
+	 * Purpose: The search matches part of the name and ignores upper and lower case.
+	 *
+	 * <p>Searches for lowercase {@code "aarhus"}. Expected is only "Fodklinikken Aarhus".
+	 */
 	@Test
 	void searchMatchesPartOfNameIgnoringCase() {
 		List<ClinicListItem> rows = systemAdministration.getClinics("aarhus");
@@ -133,7 +157,11 @@ class SystemAdministrationTest {
 		assertThat(rows).extracting(ClinicListItem::name).containsExactly("Fodklinikken Aarhus");
 	}
 
-	/** Purpose: A search with only spaces counts as no search, so every clinic is listed. */
+	/**
+	 * Purpose: A search with only spaces counts as no search, so every clinic is listed.
+	 *
+	 * <p>Searches for {@code "   "}. Both seeded clinics must be returned.
+	 */
 	@Test
 	void blankSearchListsAll() {
 		List<ClinicListItem> rows = systemAdministration.getClinics("   ");
@@ -141,24 +169,13 @@ class SystemAdministrationTest {
 		assertThat(rows).extracting(ClinicListItem::name).contains("Fodklinikken Aarhus", "Fodpleje Odense");
 	}
 
-	// ---------------------------------------------------------------------------
-	// Creating a clinic
-	// ---------------------------------------------------------------------------
-
-	/** Creates "Fodklinikken Nord" with `email` and `password` for its administrator. */
-	private Clinic createNord(String email, String password) {
-		return systemAdministration.createClinic(
-				new ClinicData("Fodklinikken Nord", "Nørregade 3, 9000 Aalborg", "98 12 34 56", null),
-				10,
-				"Karen",
-				"Blixen",
-				email,
-				password);
-	}
-
 	/**
 	 * Purpose: A new clinic is saved with its own details, starts in setup, and gets its first
 	 * administrator, who can log in with the password the system administrator chose.
+	 *
+	 * <p>Creates "Fodklinikken Nord" with retention 10 and admin {@code karen@nord.dk}. After
+	 * flushing, both the clinic and the {@code CLINIC_ADMIN} account must be stored with matching
+	 * details and password.
 	 */
 	@Test
 	void createsClinicWithAdministrator() {
@@ -179,7 +196,12 @@ class SystemAdministrationTest {
 		assertThat(admin.verifyPassword("Hemmelig1!")).isTrue();
 	}
 
-	/** Purpose: The new clinic shows up in the list with its administrator and one user. */
+	/**
+	 * Purpose: The new clinic shows up in the list with its administrator and one user.
+	 *
+	 * <p>Creates "Fodklinikken Nord" and searches for {@code "nord"}. The row must show "Karen
+	 * Blixen" and a user count of 1.
+	 */
 	@Test
 	void createdClinicIsListed() {
 		createNord("karen@nord.dk", "Hemmelig1!");
@@ -193,6 +215,9 @@ class SystemAdministrationTest {
 	/**
 	 * Purpose: An e-mail that already belongs to a user is refused, and no clinic is created, so the
 	 * system administrator can try again with another address.
+	 *
+	 * <p>Attempts to create "Fodklinikken Nord" with Aarhus's existing admin e-mail. Must throw
+	 * {@code IllegalStateException} and leave no clinic saved.
 	 */
 	@Test
 	void takenEmailIsRefused() {
@@ -202,7 +227,12 @@ class SystemAdministrationTest {
 				.isEmpty();
 	}
 
-	/** Purpose: E-mail uniqueness ignores upper and lower case, matching the database index. */
+	/**
+	 * Purpose: E-mail uniqueness ignores upper and lower case, matching the database index.
+	 *
+	 * <p>Uses {@code "Admin@Aarhus.dk"} while {@code "admin@aarhus.dk"} already exists. Must throw
+	 * {@code IllegalStateException} and leave no clinic saved.
+	 */
 	@Test
 	void takenEmailIsRefusedIgnoringCase() {
 		assertThatThrownBy(() -> createNord("Admin@Aarhus.dk", "Hemmelig1!")).isInstanceOf(IllegalStateException.class);
@@ -211,7 +241,12 @@ class SystemAdministrationTest {
 				.isEmpty();
 	}
 
-	/** Purpose: A weak password is refused before anything is saved. */
+	/**
+	 * Purpose: A weak password is refused before anything is saved.
+	 *
+	 * <p>Attempts to create "Fodklinikken Nord" with password {@code "kort"}. Must throw
+	 * {@code IllegalArgumentException} without saving the clinic or administrator.
+	 */
 	@Test
 	void weakPasswordIsRefused() {
 		assertThatThrownBy(() -> createNord("karen@nord.dk", "kort")).isInstanceOf(IllegalArgumentException.class);
@@ -221,7 +256,12 @@ class SystemAdministrationTest {
 		assertThat(userRepository.existsByEmailIgnoreCase("karen@nord.dk")).isFalse();
 	}
 
-	/** Purpose: A clinic without an address is refused. */
+	/**
+	 * Purpose: A clinic without an address is refused.
+	 *
+	 * <p>Passes an empty address string to {@code createClinic}. Must throw
+	 * {@code IllegalArgumentException}.
+	 */
 	@Test
 	void missingAddressIsRefused() {
 		assertThatThrownBy(() -> systemAdministration.createClinic(
@@ -234,7 +274,13 @@ class SystemAdministrationTest {
 				.isInstanceOf(IllegalArgumentException.class);
 	}
 
-	/** Purpose: A retention period other than 5, 7 or 10 years is refused, and no administrator is created. */
+	/**
+	 * Purpose: A retention period other than 5, 7 or 10 years is refused, and no administrator is
+	 * created.
+	 *
+	 * <p>Passes 6 years to {@code createClinic}. Must throw {@code IllegalArgumentException} and not
+	 * create {@code karen@nord.dk}.
+	 */
 	@Test
 	void invalidRetentionIsRefused() {
 		assertThatThrownBy(() -> systemAdministration.createClinic(
@@ -249,11 +295,12 @@ class SystemAdministrationTest {
 		assertThat(userRepository.existsByEmailIgnoreCase("karen@nord.dk")).isFalse();
 	}
 
-	// ---------------------------------------------------------------------------
-	// Editing and deactivating a clinic
-	// ---------------------------------------------------------------------------
-
-	/** Purpose: Editing a clinic saves its new details. */
+	/**
+	 * Purpose: Editing a clinic saves its new details.
+	 *
+	 * <p>Updates Aarhus with a new name, address, phone and 10-year retention. After flushing, the
+	 * stored clinic must hold the updated values.
+	 */
 	@Test
 	void editSavesNewDetails() {
 		systemAdministration.editClinic(
@@ -267,7 +314,12 @@ class SystemAdministrationTest {
 		assertThat(saved.getRetentionYears()).isEqualTo(10);
 	}
 
-	/** Purpose: Invalid details are refused, and the clinic keeps its old details. */
+	/**
+	 * Purpose: Invalid details are refused, and the clinic keeps its old details.
+	 *
+	 * <p>Calls {@code editClinic} on Aarhus with an empty name. Must throw
+	 * {@code IllegalArgumentException} while keeping the original name in the database.
+	 */
 	@Test
 	void editRejectsInvalidDetails() {
 		assertThatThrownBy(() -> systemAdministration.editClinic(aarhus, new ClinicData("", "Vej 1", null, null), 5))
@@ -278,7 +330,12 @@ class SystemAdministrationTest {
 				.isEqualTo("Fodklinikken Aarhus");
 	}
 
-	/** Purpose: A deactivated clinic is saved as deactivated and shows so in the list. */
+	/**
+	 * Purpose: A deactivated clinic is saved as deactivated and shows so in the list.
+	 *
+	 * <p>Deactivates Aarhus and flushes. Both the stored entity and the row from {@code getClinics}
+	 * must report {@code Clinic.State.DEACTIVATED}.
+	 */
 	@Test
 	void deactivateSavesState() {
 		systemAdministration.deactivateClinic(aarhus);
@@ -292,7 +349,12 @@ class SystemAdministrationTest {
 				.isEqualTo(Clinic.State.DEACTIVATED);
 	}
 
-	/** Purpose: Deactivating a clinic twice is refused, so a double click does not hide a mistake. */
+	/**
+	 * Purpose: Deactivating a clinic twice is refused, so a double click does not hide a mistake.
+	 *
+	 * <p>Deactivates Aarhus once and then calls {@code deactivateClinic} again. The second call must
+	 * throw {@code IllegalStateException}.
+	 */
 	@Test
 	void deactivateTwiceIsRefused() {
 		systemAdministration.deactivateClinic(aarhus);

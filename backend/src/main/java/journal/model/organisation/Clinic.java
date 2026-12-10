@@ -47,8 +47,6 @@ public class Clinic {
 	@Column(nullable = false)
 	private State state;
 
-	// TODO: map as @OneToMany(mappedBy = "clinic") once
-	// Patient/FootCarePractitioner are entities
 	@Transient
 	private List<Patient> patients = new ArrayList<>();
 
@@ -139,7 +137,7 @@ public class Clinic {
 		this.retentionYears = years;
 	}
 
-	/**Validating  the details of a clinic*/
+	/** Validates a clinic's name, address, and phone number. */
 	public static void validateDetails(String name, String address, String phone) {
 		if (name == null || name.isBlank()) {
 			throw new IllegalArgumentException("Clinic name is required");
@@ -150,7 +148,7 @@ public class Clinic {
 		UserAccount.validatePhone(phone);
 	}
 
-	/**For updating the details of a clinic*/
+	/** Validates and updates a clinic's details and retention period. */
 	public void update(String name, String address, String phone, int retentionYears) {
 		validateDetails(name, address, phone);
 		setRetentionYears(retentionYears);
