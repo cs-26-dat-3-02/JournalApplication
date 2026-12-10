@@ -73,8 +73,11 @@ export interface ParsedDate {
 }
 
 /**
- * Parses a date string in `DDMMYYYY`, `DD-MM-YYYY`, `DD.MM.YYYY`, `DD/MM/YYYY`,
- * `DD MM YYYY`, or ISO `YYYY-MM-DD` format and checks that it is a real calendar date.
+ * Reads a date written as `DDMMYYYY`, `DD-MM-YYYY`, `DD.MM.YYYY`, `DD/MM/YYYY`,
+ * `DD MM YYYY` or `YYYY-MM-DD`, and checks that the day exists.
+ *
+ * @param input - The date as typed.
+ * @returns The day, month and year, or `null` if it is not a real date.
  */
 export function parseDateInput(input: string): ParsedDate | null {
 	const trimmed = input.trim();
@@ -120,7 +123,14 @@ export function parseDateInput(input: string): ParsedDate | null {
 	return { year, month, day };
 }
 
-/** Formats `{ year, month, day }` as `DD-MM-YYYY`. */
+/**
+ * Writes a date as `DD-MM-YYYY`.
+ *
+ * @param year - The year.
+ * @param month - The month, 1 to 12.
+ * @param day - The day of the month.
+ * @returns The date as text.
+ */
 export function formatDateInput(
 	year: number,
 	month: number,
@@ -129,7 +139,12 @@ export function formatDateInput(
 	return `${String(day).padStart(2, "0")}-${String(month).padStart(2, "0")}-${year}`;
 }
 
-/** Converts any supported date input into ISO `YYYY-MM-DD`. */
+/**
+ * Turns any date the field accepts into `YYYY-MM-DD`.
+ *
+ * @param input - The date as typed.
+ * @returns The date as `YYYY-MM-DD`, `""` for an empty field, or the input if it is not a date.
+ */
 export function toIsoDate(input: string): string {
 	const trimmed = input.trim();
 	if (!trimmed) return "";

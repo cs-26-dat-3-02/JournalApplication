@@ -56,7 +56,6 @@ export default function EditClinicDialog({
 		}
 	}
 
-	// The first press only asks for confirmation, since a clinic cannot be activated again for now.
 	/**
 	 * Deactivates the clinic. The first press only asks for confirmation, since it
 	 * cannot be undone for now.
