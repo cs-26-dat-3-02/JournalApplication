@@ -25,6 +25,7 @@ import type {
 } from "../../types/common";
 import type { Side } from "../../types/foot";
 import FootPhotoCard from "./components/FootPhotoCard";
+import { t } from "../../i18n";
 import JournalFooter from "./components/JournalFooter";
 import JournalStepper from "./components/JournalStepper";
 
@@ -334,7 +335,7 @@ export default function ImagesStepScreen({
 			<JournalFooter
 				backLabel="Gennemgå"
 				infoText={infotext}
-				skipLabel={onSkip ? "Spring til journaltekst" : undefined}
+				skipLabel={onSkip ? t("newNote.skipToText") : undefined}
 				nextLabel="Fortsæt til annotering"
 				onBack={() => onBack?.()}
 				onSkip={onSkip}
