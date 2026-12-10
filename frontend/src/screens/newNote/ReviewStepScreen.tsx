@@ -21,7 +21,7 @@ import type { Finding, FindingRegistration } from "../../types/finding";
 import type { Foot, OverviewImage } from "../../types/foot";
 
 import type { HealthEntry, PatientOverview } from "../../types/organisation";
-import { formatSavedAt } from "../../utils/format";
+import { formatDate, formatSavedAt } from "../../utils/format";
 import JournalFooter from "./components/JournalFooter";
 import JournalStepper from "./components/JournalStepper";
 
@@ -36,10 +36,6 @@ type Props = {
 	onStepPress?: (step: number) => void;
 	onOpenNote?: (noteId: number) => void;
 };
-
-function formatDate(date: string) {
-	return new Date(date).toLocaleDateString("da-DK");
-}
 
 /** Reusable card with a title, content and optional header text. */
 
