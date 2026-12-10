@@ -4,27 +4,27 @@ import type { CloseUpImage, Side } from "../types/foot";
 import { get, patch, post } from "./http";
 
 export async function getActiveFinding(
-	patientId: Id,
-	side: Side,
-	view: View,
+	_patientId: Id,
+	_side: Side,
+	_view: View,
 ): Promise<Finding[]> {
 	// TODO: #26 (annotering step 1+2)
 	throw new Error("Not implemented");
 }
 
 export async function registerFinding(
-	imageId: Id,
-	symbolTypeId: Id,
-	position: Point,
+	_imageId: Id,
+	_symbolTypeId: Id,
+	_position: Point,
 ): Promise<Finding> {
 	// TODO: #26 (annotering step 1+2)
 	throw new Error("Not implemented");
 }
 
 export async function reRegisterFinding(
-	findingId: Id,
-	imageId: Id,
-	position: Point,
+	_findingId: Id,
+	_imageId: Id,
+	_position: Point,
 ): Promise<FindingRegistration> {
 	// TODO: #26 (annotering step 1+2)
 	throw new Error("Not implemented");
@@ -48,23 +48,23 @@ export async function resolveFinding(findingId: Id, noteId: Id): Promise<void> {
 }
 
 export async function reopenFinding(
-	findingId: Id,
-	noteId: Id,
-	imageId: Id,
-	position: Point,
+	_findingId: Id,
+	_noteId: Id,
+	_imageId: Id,
+	_position: Point,
 ): Promise<FindingRegistration> {
 	// TODO: #26 (annotering step 1+2)
 	throw new Error("Not implemented");
 }
 
-export async function removeFinding(registrationId: Id): Promise<void> {
+export async function removeFinding(_registrationId: Id): Promise<void> {
 	// TODO: #26 (annotering step 1+2)
 	throw new Error("Not implemented");
 }
 
 export async function uploadSubImage(
-	registrationId: Id,
-	file: ImageFile,
+	_registrationId: Id,
+	_file: ImageFile,
 ): Promise<CloseUpImage> {
 	// TODO: #25 (annotering step3+4+5)
 	throw new Error("Nærbilleder kan endnu ikke gemmes.");

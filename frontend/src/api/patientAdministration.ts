@@ -1,6 +1,5 @@
 import type { Id, ImageFile, Language } from "../types/common";
 import type {
-	HealthEntry,
 	HealthEntryInput,
 	Patient,
 	PatientData,
@@ -40,7 +39,12 @@ export async function createPatient(
 	phone: string,
 	description: string,
 ): Promise<Patient> {
-	return post(`/clinics/${clinicId}/patients`, { firstName, lastName, phone, description });
+	return post(`/clinics/${clinicId}/patients`, {
+		firstName,
+		lastName,
+		phone,
+		description,
+	});
 }
 
 /**
@@ -77,22 +81,20 @@ export async function updateMasterData(
 	patientId: Id,
 	data: PatientData,
 ): Promise<void> {
-
-	return post(`/patients/${patientId}/master`, {data});
+	return post(`/patients/${patientId}/master`, { data });
 }
 
 export async function updatePatientHealthData(
 	patientId: Id,
 	entries: HealthEntryInput[],
 ): Promise<void> {
-
 	return post(`/patients/${patientId}/health`, entries);
 }
 
 export async function searchPatient(
-	clinicId: Id,
-	query: string,
-	filter: PatientFilter,
+	_clinicId: Id,
+	_query: string,
+	_filter: PatientFilter,
 ): Promise<Patient[]> {
 	// TODO: #23 (overview)
 	throw new Error("Not implemented");
@@ -130,7 +132,10 @@ export async function exportPersonalData(
 	contents: ExportContent[],
 	format: ExportFormat,
 ): Promise<Blob> {
-	return postForBlob(`/patients/${patientId}/personalData`, { contents, format });
+	return postForBlob(`/patients/${patientId}/personalData`, {
+		contents,
+		format,
+	});
 }
 
 /**

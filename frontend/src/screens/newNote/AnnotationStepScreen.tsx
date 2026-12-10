@@ -1,19 +1,19 @@
-import { useEffect, type ReactNode, useRef, useState } from "react";
-import { 
-	PanResponder, 
-	TextInput, 
-	Pressable, 
-	ScrollView, 
-	Text, 
-	View 
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+	PanResponder,
+	Pressable,
+	ScrollView,
+	Text,
+	TextInput,
+	View,
 } from "react-native";
 import { colors, shadows, styles } from "../../../styles";
 import {
-    getActiveFinding,
-    registerFinding,
-    removeFinding,
-    reRegisterFinding,
-    resolveFinding,
+	getActiveFinding,
+	registerFinding,
+	removeFinding,
+	reRegisterFinding,
+	resolveFinding,
 } from "../../api/findingAdministration";
 import { fileUrl } from "../../api/http";
 import { uploadPrimaryImage } from "../../api/journalAdministration";
@@ -35,22 +35,22 @@ import {
 	UiIcon,
 	viewNames,
 	views,
-} from "./newNoteParts"
+} from "./newNoteParts";
 
 /* What the practitioner is about to place: a new symbol, or a new finding from a previous consultation */
-type Item = 
-    | { kind: "symbol"; symbol: SymbolType }
-    | { kind: "finding"; finding: Finding }
+type Item =
+	| { kind: "symbol"; symbol: SymbolType }
+	| { kind: "finding"; finding: Finding };
 
 interface AnnotationStepScreenProps {
-    patient: Patient;
+	patient: Patient;
 	/* The draft being written. */
-    note: JournalNote;
+	note: JournalNote;
 	/* The last approved note of the patient, or null at the first consultation. */
 	previousNote: JournalNote | null;
-    symbolTypes: SymbolType[];
+	symbolTypes: SymbolType[];
 	/* Reloads the note after a change. */
-    refreshNote: () => Promise<void>;
+	refreshNote: () => Promise<void>;
 }
 
 /* A position and size in window coordinates. Measured when a drag starts, to see where it is dropped. */
@@ -63,9 +63,9 @@ interface Rectangle {
 
 /* The headings of the symbol groups. */
 const categoryNames: Record<SymbolCategory, string> = {
-    skin: "Hud",
-    nail: "Negle",
-    other: "Øvrige",
+	skin: "Hud",
+	nail: "Negle",
+	other: "Øvrige",
 };
 
 /* Both kinds of item (a new symbol, a finding from an ealier note), are shown and named the same way. */
@@ -113,19 +113,18 @@ function DragSource({
 			onPanResponderMove: (_, gesture) =>
 				handlers.current.onMove(gesture.moveX, gesture.moveY),
 			// The finger is lifted, and the item is dropped where the finger is.
-			onPanResponderRelease: (_, gesture) => 
+			onPanResponderRelease: (_, gesture) =>
 				handlers.current.onEnd(gesture.moveX, gesture.moveY),
 			// The system cancelled the gesture. Ending outside the picture means nothing is placed.
 			onPanResponderTerminate: () => handlers.current.onEnd(-1, 1),
 		}),
 	).current;
-	return <View {...pan.panHandlers}>{children}</View>
+	return <View {...pan.panHandlers}>{children}</View>;
 }
 
-
-/** 
+/**
  * Step 3, "Placér fund": mark findings on the image of a foot.
- * 
+ *
  * - Left: findings from ealier notes that are missing on this picture ("Mangler her": place them again
  * 		   or mark them as resolved), and all the symbols grouped as skin, nails and other, with a search.
  * - Middle: The picture. The FCP can choose between four pictures (right and left, top and sole), which are
@@ -134,22 +133,22 @@ function DragSource({
  * - Right: At a follow up, the last consultation for the same picture and the findings elsewhere on feet.
  * 			At the first consultation, a small guide is shown. Below shows what has been placed today, where
  *          each can be removed.
- * 
+ *
  * Nothing is saved by a button. Every change is sent to the backend at once, then the note is reloaded.
-**/
+ **/
 
 export default function AnnotationStepScreen({
-    patient,
-    note,
+	patient,
+	note,
 	previousNote,
-    symbolTypes,
-    refreshNote,
+	symbolTypes,
+	refreshNote,
 }: AnnotationStepScreenProps) {
 	// Which of the four pictures is shown.
-    const [side, setSide] = useState<Side>("right");
-    const [view, setView] = useState<FootView>("top");
+	const [side, setSide] = useState<Side>("right");
+	const [view, setView] = useState<FootView>("top");
 	// The item chosen by tapping.
-    const [armed, setArmed] = useState<Item | null>(null);
+	const [armed, setArmed] = useState<Item | null>(null);
 	// True while a request is running, so a second tap cannot send the same thing twice.
 	const busy = useRef(false);
 	// The item being dragged and where the finger is.
@@ -159,14 +158,14 @@ export default function AnnotationStepScreen({
 		y: number;
 	} | null>(null);
 	// The text in the symbol search.
-    const [search, setSearched] = useState("");
+	const [search, setSearched] = useState("");
 	// The active findings of the patient.
 	const [active, setActive] = useState<Record<string, Finding[]>>({});
 	// When the draft was last saved.
 	const [savedAt, setSavedAt] = useState<string | undefined>(note.lastSaved);
 	// The message of the last failed call.
-    const [error, setError] = useState<string | null>(null);
-	// Used to drag. rootOrigin is the top left corner of the screen, 
+	const [error, setError] = useState<string | null>(null);
+	// Used to drag. rootOrigin is the top left corner of the screen,
 	// and canvasRect is the picture in window coordinates.
 	const rootRef = useRef<View>(null);
 	const canvasRef = useRef<View>(null);
@@ -179,11 +178,11 @@ export default function AnnotationStepScreen({
 		imageSide: Side,
 		imageView: FootView,
 	) {
-	    const imageFoot = patient.feet.find((foot) => foot.side === imageSide);
+		const imageFoot = patient.feet.find((foot) => foot.side === imageSide);
 		return imageNote.overviewImages.find(
-        	(candidate) => 
-				candidate.footId === imageFoot?.id && candidate.view == imageView,
-    	);
+			(candidate) =>
+				candidate.footId === imageFoot?.id && candidate.view === imageView,
+		);
 	}
 
 	// The registration of a note that are marked on one picture (resolved ones have no position).
@@ -192,11 +191,11 @@ export default function AnnotationStepScreen({
 		imageSide: Side,
 		imageView: FootView,
 	) {
-	    const imageId = imageOf(imageNote, imageSide, imageView)?.id;
+		const imageId = imageOf(imageNote, imageSide, imageView)?.id;
 		return imageNote.registrations.filter(
-        	(registration) => 
-				registration.position && registration.overviewImageId == imageId,
-    	);
+			(registration) =>
+				registration.position && registration.overviewImageId === imageId,
+		);
 	}
 
 	// Values for the picture that is shown now.
@@ -205,7 +204,7 @@ export default function AnnotationStepScreen({
 	const photoUrl = image?.photo ? fileUrl(image.photo) : null;
 	const onThisImage = markedOn(note, side, view);
 	// A finding already placed in this note should not be offered again under "Mangler her".
-	const isRegistered = (finding : Finding) =>
+	const isRegistered = (finding: Finding) =>
 		note.registrations.some(
 			(registration) => registration.finding.id === finding.id,
 		);
@@ -213,87 +212,89 @@ export default function AnnotationStepScreen({
 		(finding) => !isRegistered(finding),
 	);
 	// Active findings on the other three pictures, shown under "Andre steder på fødderne".
-	const elsewhere = sides.flatMap((otherSide) => 
+	const elsewhere = sides.flatMap((otherSide) =>
 		views
 			.filter((otherView) => otherSide !== side || otherView !== view)
-			.flatMap((otherView) => (active[`${otherSide}-${otherView}`] ?? []).map((finding) => ({
-				finding,
-				side: otherSide,
-				view: otherView,
-			})),
-		),
+			.flatMap((otherView) =>
+				(active[`${otherSide}-${otherView}`] ?? []).map((finding) => ({
+					finding,
+					side: otherSide,
+					view: otherView,
+				})),
+			),
 	);
 	// The same picture in the last approved note, with its markers shown under "Sidste konsultation".
 	const previousImage = previousNote
 		? imageOf(previousNote, side, view)
 		: undefined;
 	const previousMarks = previousNote ? markedOn(previousNote, side, view) : [];
-    const query = search.trim().toLowerCase();
+	const query = search.trim().toLowerCase();
 
 	// The note is a dependency so the lists are reloaded after every change.
-    useEffect(() => {
+	// biome-ignore lint/correctness/useExhaustiveDependencies: note is a trigger, so the lists are reloaded after every change.
+	useEffect(() => {
 		// Loads the active findings for all four pictures at once.
 		Promise.all(
 			sides.flatMap((s) =>
 				views.map(
-					async (v) => 
-					[`${s}-${v}`, await getActiveFinding(patient.id, s, v)] as const,
+					async (v) =>
+						[`${s}-${v}`, await getActiveFinding(patient.id, s, v)] as const,
 				),
 			),
 		)
 			.then((entries) => setActive(Object.fromEntries(entries)))
 			.catch(fail);
-    }, [patient.id, note]);
+	}, [patient.id, note]);
 
-    function fail(failure: unknown) {
-        setError(failure instanceof Error ? failure.message : String(failure));
-    }
+	function fail(failure: unknown) {
+		setError(failure instanceof Error ? failure.message : String(failure));
+	}
 
 	// Places an item on the picture at a position (fractions 0-1). A new symbol becomes a new finding.
 	// A new finding from an earlier note is registered again. The picture's overview image is created first.
-    async function place(item: Item, position: Point) {
-        if (!foot || busy.current) {
-            return;
-        }
+	async function place(item: Item, position: Point) {
+		if (!foot || busy.current) {
+			return;
+		}
 		busy.current = true;
-        setError(null);
+		setError(null);
 		// Cleared at once, given back below if the placement fails, so it can be tried again.
 		setArmed(null);
-        try {
-            const target = 
-                image ?? (await uploadPrimaryImage(note.id, foot.id, view, null));
-            if (item.kind === "symbol") {
-                await registerFinding(target.id, item.symbol.id, position);
-            } else {
-                await reRegisterFinding(item.finding.id, target.id, position);
-            }
-            await refreshNote();
+		try {
+			const target =
+				image ?? (await uploadPrimaryImage(note.id, foot.id, view, null));
+			if (item.kind === "symbol") {
+				await registerFinding(target.id, item.symbol.id, position);
+			} else {
+				await reRegisterFinding(item.finding.id, target.id, position);
+			}
+			await refreshNote();
 			setSavedAt(new Date().toISOString());
-        } catch (failure) {
+		} catch (failure) {
 			setArmed(item);
-            fail(failure);
-        } finally {
+			fail(failure);
+		} finally {
 			busy.current = false;
 		}
-    }
+	}
 
 	// Runs a change (resolve or remove a finding), reloads the note, and updates the saved time.
-    async function run(action: () => Promise<void>) {
+	async function run(action: () => Promise<void>) {
 		if (busy.current) {
 			return;
 		}
 		busy.current = true;
-        setError(null);
-        try {
-            await action();
-            await refreshNote();
+		setError(null);
+		try {
+			await action();
+			await refreshNote();
 			setSavedAt(new Date().toISOString());
-        } catch (failure) {
-            fail(failure);
-        } finally {
+		} catch (failure) {
+			fail(failure);
+		} finally {
 			busy.current = false;
 		}
-    }
+	}
 
 	// Starts a drag. The item is also "armed", and the positions of the screen and the picture are measured.
 	function startDrag(item: Item) {
@@ -311,7 +312,7 @@ export default function AnnotationStepScreen({
 		setDragging({ item, x, y });
 	}
 
-	// Ends a drag. The item is only placed if it was dropped on the picture, 
+	// Ends a drag. The item is only placed if it was dropped on the picture,
 	// then the positions is converted (to fractions). Dropped anywhere else, nothing happens.
 	function endDrag(item: Item, x: number, y: number) {
 		setDragging(null);
@@ -341,13 +342,13 @@ export default function AnnotationStepScreen({
 	}
 
 	// The help text under the picture, which changes with what the user is doing.
-    const hint = armed
-        ? `Tryk på billedet for at placere ${nameOf(armed)}.`
+	const hint = armed
+		? `Tryk på billedet for at placere ${nameOf(armed)}.`
 		: missingHere.length > 0
-            ? `Træk tidligere fund fra "Mangler her" ind på billedet, eller træk et nyt symbol ind.`
-            : `Træk et symbol fra listeen ind på billedet, hvor fundet sidder.`
+			? `Træk tidligere fund fra "Mangler her" ind på billedet, eller træk et nyt symbol ind.`
+			: `Træk et symbol fra listeen ind på billedet, hvor fundet sidder.`;
 
-    return (
+	return (
 		<View ref={rootRef} style={styles.screen}>
 			<ScrollView contentContainerStyle={[styles.page, styles.stack]}>
 				<PageHead
@@ -387,7 +388,7 @@ export default function AnnotationStepScreen({
 										borderColor: colors.accent,
 										borderRadius: 14,
 										backgroundColor: colors.accentSoft,
-									}}	
+									}}
 								>
 									<Text style={[styles.label, { color: colors.textAccent }]}>
 										Mangler her · {missingHere.length}
@@ -443,7 +444,7 @@ export default function AnnotationStepScreen({
 													</Pressable>
 												</DragSource>
 												<Pressable
-													onPress={() => 
+													onPress={() =>
 														run(() => resolveFinding(finding.id, note.id))
 													}
 													style={[styles.btn, styles.btnGhost, styles.btnSm]}
@@ -455,9 +456,9 @@ export default function AnnotationStepScreen({
 															styles.btnGhostText,
 															styles.btnSmText,
 														]}
-														>
-															Markér løst
-														</Text>
+													>
+														Markér løst
+													</Text>
 												</Pressable>
 											</View>
 										);
@@ -471,7 +472,8 @@ export default function AnnotationStepScreen({
 								placeholder="Søg symbol"
 								placeholderTextColor={colors.textPlaceholder}
 								style={styles.input}
-							/> {/* One group per category. A group with no matching symbols are left out. */}
+							/>{" "}
+							{/* One group per category. A group with no matching symbols are left out. */}
 							{(Object.keys(categoryNames) as SymbolCategory[]).map(
 								(category) => {
 									const symbols = symbolTypes.filter(
@@ -491,7 +493,7 @@ export default function AnnotationStepScreen({
 												style={{
 													flexDirection: "row",
 													flexWrap: "wrap",
-													gap: 8
+													gap: 8,
 												}}
 											>
 												{symbols.map((symbol) => {
@@ -499,7 +501,7 @@ export default function AnnotationStepScreen({
 													const on =
 														armed?.kind === "symbol" &&
 														armed.symbol.id === symbol.id;
-													return ( 
+													return (
 														<DragSource
 															key={symbol.id}
 															onStart={() => startDrag(item)}
@@ -523,14 +525,11 @@ export default function AnnotationStepScreen({
 																	borderRadius: 12,
 																	backgroundColor: on
 																		? colors.accentSoft
-																		: colors.surface
+																		: colors.surface,
 																}}
 															>
-																<SymbolIcon
-																	icon={symbol.icon}
-																	size={30}
-																/>
-																<Text 
+																<SymbolIcon icon={symbol.icon} size={30} />
+																<Text
 																	selectable={false}
 																	style={[
 																		styles.xs,
@@ -593,14 +592,14 @@ export default function AnnotationStepScreen({
 								badge={(s, v) => markedOn(note, s, v).length}
 							/>
 						</View>
-						<View 
+						<View
 							style={[
-								styles.cardBody, 
-								{ 
-									gap: 12, 
-									backgroundColor: colors.background, 
+								styles.cardBody,
+								{
+									gap: 12,
+									backgroundColor: colors.background,
 									borderBottomLeftRadius: 16,
-									borderBottomRightRadius: 16, 
+									borderBottomRightRadius: 16,
 								},
 							]}
 						>
@@ -633,7 +632,9 @@ export default function AnnotationStepScreen({
 											},
 										]}
 									>
-										<Text style={[styles.chipText, { color: colors.textInverse }]}>
+										<Text
+											style={[styles.chipText, { color: colors.textInverse }]}
+										>
 											Nyt foto · i dag
 										</Text>
 									</View>
@@ -646,9 +647,9 @@ export default function AnnotationStepScreen({
 									styles.muted,
 									{ textAlign: "center" },
 								]}
-								>
-									{hint}
-								</Text>
+							>
+								{hint}
+							</Text>
 						</View>
 					</View>
 					{/* Right: earlier findings, and what has been placed today */}
@@ -680,7 +681,7 @@ export default function AnnotationStepScreen({
 											height={224}
 											markers={previousMarks.map((registration) => ({
 												id: registration.id,
-												position: registration.position ?? { x: 0, y: 0},
+												position: registration.position ?? { x: 0, y: 0 },
 												icon: registration.finding.symbolType.icon,
 											}))}
 										/>
@@ -690,11 +691,13 @@ export default function AnnotationStepScreen({
 											</Text>
 										)}
 										{previousMarks.map((registration) => (
-											<Text 
+											<Text
 												key={registration.id}
 												style={[styles.text, styles.small]}
 											>
-												<Text style={{ fontWeight: "700" }}>{registration.finding.symbolType.name}</Text>
+												<Text style={{ fontWeight: "700" }}>
+													{registration.finding.symbolType.name}
+												</Text>
 												{registration.objective}{" "}
 												<Text style={{ fontWeight: "700" }}>Plan:</Text>{" "}
 												{registration.treatmentPlan}
@@ -727,10 +730,7 @@ export default function AnnotationStepScreen({
 													},
 												]}
 											>
-												<SymbolIcon
-													icon={finding.symbolType.icon}
-													size={24}
-												/>
+												<SymbolIcon icon={finding.symbolType.icon} size={24} />
 												<View style={{ flex: 1 }}>
 													<Text style={[styles.text, { fontWeight: "700" }]}>
 														{finding.symbolType.name}
@@ -884,12 +884,9 @@ export default function AnnotationStepScreen({
 						pointerEvents: "none",
 					}}
 				>
-					<SymbolIcon
-						icon={iconOf(dragging.item)}
-						size={30}
-					/>
+					<SymbolIcon icon={iconOf(dragging.item)} size={30} />
 				</View>
 			)}
 		</View>
-    );
+	);
 }

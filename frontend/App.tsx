@@ -2,13 +2,13 @@ import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 import { Platform } from "react-native";
 import { AuthProvider, useAuth } from "./src/auth/AuthContext";
+import { useLanguage } from "./src/i18n";
 import ConsentScreen from "./src/screens/consent/ConsentScreen";
 import FindingDevelopmentScreen from "./src/screens/journal/FindingDevelopmentScreen";
 import JournalScreen, {
 	type JournalMode,
 } from "./src/screens/journal/JournalScreen";
 import LogInScreen from "./src/screens/login/LogInScreen";
-import { useLanguage } from "./src/i18n";
 import SystemAdministrationScreen from "./src/screens/system/SystemAdministrationScreen";
 import type { Id } from "./src/types/common";
 

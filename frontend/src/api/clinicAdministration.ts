@@ -1,7 +1,7 @@
 import type { Id } from "../types/common";
 import type {
-	ClinicOverview,
 	ClinicData,
+	ClinicOverview,
 	FootCarePractitioner,
 	Patient,
 	PersonData,
@@ -10,57 +10,56 @@ import type {
 } from "../types/organisation";
 import { get } from "./http";
 
-
 export async function getClinicOverview(clinicId: Id): Promise<ClinicOverview> {
 	return get(`/clinic/${clinicId}/overview`);
 }
 
 export async function editClinicInfo(
-	clinicId: Id,
-	data: ClinicData,
+	_clinicId: Id,
+	_data: ClinicData,
 ): Promise<void> {
 	throw new Error("Not implemented");
 }
 
 export async function setRetentionPeriod(
-	clinicId: Id,
-	period: RetentionPeriod,
+	_clinicId: Id,
+	_period: RetentionPeriod,
 ): Promise<void> {
 	throw new Error("Not implemented");
 }
 
 export async function createEmployee(
-	clinicId: Id,
-	data: PersonData,
-	role: Role,
+	_clinicId: Id,
+	_data: PersonData,
+	_role: Role,
 ): Promise<FootCarePractitioner> {
 	throw new Error("Not implemented");
 }
 
 export async function getEmployees(
-	clinicId: Id,
+	_clinicId: Id,
 ): Promise<FootCarePractitioner[]> {
 	throw new Error("Not implemented");
 }
 
 export async function searchEmployee(
-	clinicId: Id,
-	query: string,
+	_clinicId: Id,
+	_query: string,
 ): Promise<FootCarePractitioner[]> {
 	throw new Error("Not implemented");
 }
 
 export async function editEmployeeRole(
-	employeeId: Id,
-	role: Role,
+	_employeeId: Id,
+	_role: Role,
 ): Promise<void> {
 	throw new Error("Not implemented");
 }
 
-export async function deactivateEmployee(employeeId: Id): Promise<void> {
+export async function deactivateEmployee(_employeeId: Id): Promise<void> {
 	throw new Error("Not implemented");
 }
 
-export async function getUpcomingDeletions(clinicId: Id): Promise<Patient[]> {
+export async function getUpcomingDeletions(_clinicId: Id): Promise<Patient[]> {
 	throw new Error("Not implemented");
 }

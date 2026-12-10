@@ -1,12 +1,12 @@
-import { 
-	Text, 
-	View, 
-	Pressable, 
-	ScrollView, 
-	TextInput, 
-	Image, 
+import { useEffect, useRef, useState } from "react";
+import {
+	Image,
+	Pressable,
+	ScrollView,
+	Text,
+	TextInput,
+	View,
 } from "react-native";
-import { useState, useRef, useEffect} from "react";
 import { colors, styles } from "../../../styles";
 import {
 	describeFinding,
@@ -18,18 +18,18 @@ import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
 import type { View as FootView, ImageFile } from "../../types/common";
 import type { FindingRegistration } from "../../types/finding";
-import type { JournalNote } from "../../types/journal";
 import type { Side } from "../../types/foot";
+import type { JournalNote } from "../../types/journal";
 import type { Patient } from "../../types/organisation";
 import {
 	FootCanvas,
 	FootTabs,
+	PageHead,
 	registrationNames,
 	sideNames,
 	UiIcon,
 	viewNames,
-	PageHead,
-} from "./newNoteParts"
+} from "./newNoteParts";
 
 interface DescribeFindingsStepScreenProps {
 	// The draft being written.
@@ -41,21 +41,21 @@ interface DescribeFindingsStepScreenProps {
 	takePhoto: () => Promise<ImageFile | null>;
 }
 
-// A finding counts as descrived as soon as the objective or treatment plan has text. 
+// A finding counts as descrived as soon as the objective or treatment plan has text.
 const isDescribed = (registration: FindingRegistration) =>
 	registration.objective !== "" || registration.treatmentPlan !== "";
 
-/** 
+/**
  * Step 4, "Beskriv fund": write what was found. There are two columns
- * 
+ *
  * - Left: the four pictures ( the number on a picture is how many findings on it still lack a description ),
  *         the findings on the chosen picture, and the picture itself. A finding is opened by tapping it
  *         in the list or its marker on the picture.
  * - Right: The open finding, with palcement, objective, treatment plan and close-up photos.
- * 
- * Only findings marked on a picture are described. The open finding is saved when another is opened, 
+ *
+ * Only findings marked on a picture are described. The open finding is saved when another is opened,
  * or with "Gem fund".
-**/
+ **/
 
 export default function DescribeFindingsStepScreen({
 	note,
@@ -65,7 +65,7 @@ export default function DescribeFindingsStepScreen({
 }: DescribeFindingsStepScreenProps) {
 	// Only registrations marked on an image  are described. A resolved finding has nothing.
 	const describable = note.registrations.filter(
-		(registration) =>  registration.position && registration.overviewImageId,
+		(registration) => registration.position && registration.overviewImageId,
 	);
 
 	// Which picture (foot and view) a registration is marked on. Used to start on the right one.
@@ -101,7 +101,7 @@ export default function DescribeFindingsStepScreen({
 	);
 
 	// True if something has been typed that is not saved yet.
-	const dirty = 
+	const dirty =
 		selected !== undefined &&
 		(placement !== selected.finding.placement ||
 			objective !== selected.objective ||
@@ -130,7 +130,7 @@ export default function DescribeFindingsStepScreen({
 	const photoUrl = image?.photo ? fileUrl(image.photo) : null;
 
 	function fail(failure: unknown) {
-		setError(failure instanceof Error ? failure.message : String(failure))
+		setError(failure instanceof Error ? failure.message : String(failure));
 	}
 
 	const latest = useRef({ selected, placement, objective, plan });
@@ -145,50 +145,54 @@ export default function DescribeFindingsStepScreen({
 	// The saves wait for each other: autosave, opening another finding and leaving the step can all call save().
 	const queue = useRef<Promise<void>>(Promise.resolve());
 
-
-	// Saves the open finding, but only if something has changed. 
+	// Saves the open finding, but only if something has changed.
 	async function save(): Promise<void> {
 		const run = queue.current.then(async () => {
 			const now = latest.current;
 			if (!now.selected) {
 				return;
 			}
-			const known = 
+			const known =
 				sent.current?.id === now.selected.id
-				? sent.current
-				: {
-					id: now.selected.id,
-					placement: now.selected.finding.placement,
-					objective: now.selected.objective,
-					plan: now.selected.treatmentPlan,
-				};
-		if (now.placement === known.placement && now.objective === known.objective && now.plan === known.plan) {
-			return;
-		}
-		sent.current = {
-			id: now.selected.id,
-			placement: now.selected.finding.placement,
-			objective: now.selected.objective,
-			plan: now.selected.treatmentPlan,
-		};
-		try {
-			await describeFinding(
-				now.selected.id,
-				now.placement,
-				now.objective,
-				now.plan,
-			);
-		} catch(failure) {
-			sent.current = null;
-			throw failure;
-		}
-		await refreshNote();
-		setSavedAt(new Date().toISOString());
+					? sent.current
+					: {
+							id: now.selected.id,
+							placement: now.selected.finding.placement,
+							objective: now.selected.objective,
+							plan: now.selected.treatmentPlan,
+						};
+			if (
+				now.placement === known.placement &&
+				now.objective === known.objective &&
+				now.plan === known.plan
+			) {
+				return;
+			}
+			sent.current = {
+				id: now.selected.id,
+				placement: now.selected.finding.placement,
+				objective: now.selected.objective,
+				plan: now.selected.treatmentPlan,
+			};
+			try {
+				await describeFinding(
+					now.selected.id,
+					now.placement,
+					now.objective,
+					now.plan,
+				);
+			} catch (failure) {
+				sent.current = null;
+				throw failure;
+			}
+			await refreshNote();
+			setSavedAt(new Date().toISOString());
 		});
 		queue.current = run.catch(() => undefined);
 		return run;
 	}
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: autosave restarts its timer only when a form field or the open finding changes.
 	useEffect(() => {
 		if (!dirty) {
 			return;

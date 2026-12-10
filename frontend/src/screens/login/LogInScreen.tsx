@@ -1,9 +1,16 @@
 import { useState } from "react";
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, ScrollView } from "react-native";
+import {
+	ScrollView,
+	StyleSheet,
+	Text,
+	TextInput,
+	TouchableOpacity,
+	View,
+} from "react-native";
 import { colors, styles } from "../../../styles";
 import { logIn } from "../../api/accessControl";
-import { useLanguage, setLanguage, t, type Language } from "../../i18n";
 import StatusMessage from "../../components/StatusMessage";
+import { type Language, setLanguage, t, useLanguage } from "../../i18n";
 import type { UserData } from "../../types/organisation";
 
 type LogInScreenProps = {
@@ -16,7 +23,8 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 	const [loading, setLoading] = useState(false);
 	const [emailError, setEmailError] = useState<string | null>(null);
 	const [passwordError, setPasswordError] = useState<string | null>(null);
-	const emailRegex = /^(?!.*\.\.)(?!\.)([A-Za-z0-9_+%-]+(?:\.[A-Za-z0-9_+%-]+)*)@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
+	const emailRegex =
+		/^(?!.*\.\.)(?!\.)([A-Za-z0-9_+%-]+(?:\.[A-Za-z0-9_+%-]+)*)@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 	const [statusMessage, setStatusMessage] = useState<{
 		title: string;
 		text: string;
@@ -38,8 +46,7 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 			setPasswordError(t("login.passwordInvalid"));
 			hasValidationError = true;
 		}
-		if (hasValidationError)
-			return;
+		if (hasValidationError) return;
 
 		try {
 			setLoading(true);
@@ -81,19 +88,27 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 				</View>
 
 				<View style={localStyles.heroBlock}>
-					<Text style={[styles.h1, localStyles.heroText]}>{t("login.heroTitle")}</Text>
+					<Text style={[styles.h1, localStyles.heroText]}>
+						{t("login.heroTitle")}
+					</Text>
 					<Text style={[styles.text, styles.muted]}>{t("login.heroSub")}</Text>
 				</View>
 
 				{/* Bund på venstre side: GDPR og Sprog */}
 				<View style={[styles.row, { justifyContent: "space-between" }]}>
-					<Text style={[styles.text, styles.xs, styles.muted]}>{t("login.gdpr")}</Text>
+					<Text style={[styles.text, styles.xs, styles.muted]}>
+						{t("login.gdpr")}
+					</Text>
 					<View style={styles.row}>
-						{([
-							{ label: "DA", code: "da" },
-							{ label: "EN", code: "en" },
-							{ label: "DE", code: "de" },
-						] as const satisfies ReadonlyArray<{ label: string; code: Language }>
+						{(
+							[
+								{ label: "DA", code: "da" },
+								{ label: "EN", code: "en" },
+								{ label: "DE", code: "de" },
+							] as const satisfies ReadonlyArray<{
+								label: string;
+								code: Language;
+							}>
 						).map(({ label, code }) => {
 							const isActive = currentLang === code;
 							return (
@@ -102,7 +117,9 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 									style={[styles.langBtn, isActive && styles.langBtnActive]}
 									onPress={() => setLanguage(code)}
 								>
-									<Text style={[styles.langText, isActive && styles.langTextActive]}>
+									<Text
+										style={[styles.langText, isActive && styles.langTextActive]}
+									>
 										{label}
 									</Text>
 								</TouchableOpacity>
@@ -177,14 +194,24 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 						</View>
 						{/* Log ind Knap */}
 						<TouchableOpacity
-							style={[styles.btn, styles.btnPrimary, loading && styles.btnDisabled, { marginTop: 28 }]}
+							style={[
+								styles.btn,
+								styles.btnPrimary,
+								loading && styles.btnDisabled,
+								{ marginTop: 28 },
+							]}
 							onPress={handleLogin}
 							disabled={loading}
 						>
-							<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("login.submit")}</Text>
+							<Text style={[styles.btnText, styles.btnPrimaryText]}>
+								{t("login.submit")}
+							</Text>
 						</TouchableOpacity>
-						<Text style={[styles.text, styles.muted, localStyles.registerSubText]}>
-							{t("login.newUser")} <Text style={styles.linkBtn}>{t("login.introVideo")}</Text>
+						<Text
+							style={[styles.text, styles.muted, localStyles.registerSubText]}
+						>
+							{t("login.newUser")}{" "}
+							<Text style={styles.linkBtn}>{t("login.introVideo")}</Text>
 						</Text>
 					</View>
 				</ScrollView>

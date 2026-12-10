@@ -28,20 +28,20 @@ export function deactivateClinic(clinicId: Id): Promise<void> {
 }
 
 export async function createSystemAdministrator(
-	data: PersonData,
+	_data: PersonData,
 ): Promise<SystemAdministrator> {
 	throw new Error("Not implemented");
 }
 
 export async function editSystemAdministrator(
-	adminId: Id,
-	data: PersonData,
+	_adminId: Id,
+	_data: PersonData,
 ): Promise<void> {
 	throw new Error("Not implemented");
 }
 
 export async function deactivateSystemAdministrator(
-	adminId: Id,
+	_adminId: Id,
 ): Promise<void> {
 	throw new Error("Not implemented");
 }

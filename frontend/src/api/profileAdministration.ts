@@ -1,17 +1,17 @@
 import type { Activity, PersonData, Preferences } from "../types/organisation";
 
-export async function updateProfile(data: PersonData): Promise<void> {
+export async function updateProfile(_data: PersonData): Promise<void> {
 	throw new Error("Not implemented");
 }
 
 export async function changePassword(
-	oldPassword: string,
-	newPassword: string,
+	_oldPassword: string,
+	_newPassword: string,
 ): Promise<void> {
 	throw new Error("Not implemented");
 }
 
-export async function setPreferences(preferences: Preferences): Promise<void> {
+export async function setPreferences(_preferences: Preferences): Promise<void> {
 	throw new Error("Not implemented");
 }
 

@@ -1,33 +1,30 @@
-import React from "react"
 import {
 	Pressable,
+	type StyleProp,
 	Text,
 	View,
-	type StyleProp,
 	type ViewStyle,
-} from "react-native"
+} from "react-native";
 
-import { styles } from "../../styles"
+import { styles } from "../../styles";
 
-import { t } from "../i18n/index"
+import { t } from "../i18n/index";
 
-import { patientConsent } from "../screens/patients/PatientOverviewScreen"
-import { formatDate } from "../utils/format"
-import Icon from "./Icon"
-
+import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
+import { formatDate } from "../utils/format";
+import Icon from "./Icon";
 
 // --------------------------------------------------------------------------
 // Types
 // --------------------------------------------------------------------------
 
 export interface ConsentBannerProps {
-	patientName: string,
-	deletionDate: string,
-	consent: patientConsent,
-	onRequestConsent?: () => void,
-	style?: StyleProp<ViewStyle>,
+	patientName: string;
+	deletionDate: string;
+	consent: PatientConsent;
+	onRequestConsent?: () => void;
+	style?: StyleProp<ViewStyle>;
 }
-
 
 // --------------------------------------------------------------------------
 // Component
@@ -42,18 +39,23 @@ export function ConsentBanner({
 }: ConsentBannerProps) {
 	if (consent === "NoConsent")
 		return (
-			<View style={[styles.notice, styles.noticeWarn, { marginBottom: 16 }, style]} accessibilityRole="alert">
+			<View
+				style={[styles.notice, styles.noticeWarn, { marginBottom: 16 }, style]}
+				accessibilityRole="alert"
+			>
 				<View>
-					<Icon name="lock" size={25}/>
+					<Icon name="lock" size={25} />
 				</View>
 
-				<View style={{ flex: 1, flexBasis: 280, gap: 2, }}>
+				<View style={{ flex: 1, flexBasis: 280, gap: 2 }}>
 					<Text style={styles.noticeText}>
-						<Text style={[styles.noticeText, styles.noticeStrong]}>{t("consentBanner.title")}</Text>{" "}
+						<Text style={[styles.noticeText, styles.noticeStrong]}>
+							{t("consentBanner.title")}
+						</Text>{" "}
 						{t("consentBanner.description", { name: patientName })}
 					</Text>
 					<Text style={styles.fieldHint}>
-						{t("consentBanner.deletion", { date: formatDate(deletionDate)})}
+						{t("consentBanner.deletion", { date: formatDate(deletionDate) })}
 					</Text>
 				</View>
 
@@ -67,8 +69,10 @@ export function ConsentBanner({
 						pressed && styles.btnPrimaryPressed,
 					]}
 				>
-					<Icon name="phone" size={25}/>
-					<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("consentBanner.requestConsent")}</Text>
+					<Icon name="phone" size={25} />
+					<Text style={[styles.btnText, styles.btnPrimaryText]}>
+						{t("consentBanner.requestConsent")}
+					</Text>
 				</Pressable>
 			</View>
 		);

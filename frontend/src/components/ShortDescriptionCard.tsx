@@ -1,32 +1,21 @@
-import React from "react"
-import {
-	Pressable,
-	StyleSheet,
-	Text,
-	View,
-	type StyleProp,
-	type ViewStyle,
-} from "react-native"
+import { type StyleProp, Text, View, type ViewStyle } from "react-native";
 
-import { styles } from "../../styles"
-import { H2 } from "./HTML"
-import { Card, } from "./Card"
-
-import { t } from "../i18n/index"
-import { patientConsent } from "../screens/patients/PatientOverviewScreen"
-
+import { styles } from "../../styles";
+import { t } from "../i18n/index";
+import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
+import { Card } from "./Card";
+import { H2 } from "./HTML";
 
 // --------------------------------------------------------------------------
 // Types
 // --------------------------------------------------------------------------
 
 export interface ShortDescriptionCardProps {
-	description: string,
-	lastActivity: string,
-	mode: patientConsent,
-	style?: StyleProp<ViewStyle>,
+	description: string;
+	lastActivity: string;
+	mode: PatientConsent;
+	style?: StyleProp<ViewStyle>;
 }
-
 
 // --------------------------------------------------------------------------
 // Component
@@ -38,8 +27,7 @@ export function ShortDescriptionCard({
 	mode,
 	style,
 }: ShortDescriptionCardProps) {
-
-	if (mode == "NoConsent")
+	if (mode === "NoConsent")
 		return (
 			<>
 				<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -47,9 +35,7 @@ export function ShortDescriptionCard({
 					<Text style={styles.hviewSub}>{lastActivity}</Text>
 				</View>
 				<Card style={[styles.cardPad, style]}>
-
 					<Text>{description}</Text>
-
 				</Card>
 			</>
 		);

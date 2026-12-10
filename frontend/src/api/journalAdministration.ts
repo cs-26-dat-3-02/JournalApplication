@@ -1,7 +1,7 @@
 import type { Id, ImageFile, JournalField, View } from "../types/common";
 import type { OverviewImage } from "../types/foot";
 import type { Correction, JournalNote, JournalPeriod } from "../types/journal";
-import { get, patch, post, postForm, del } from "./http";
+import { del, get, patch, post, postForm } from "./http";
 
 export async function createJournalNote(patientId: Id): Promise<JournalNote> {
 	return post<JournalNote>(`/patients/${patientId}/journal-notes`, null);

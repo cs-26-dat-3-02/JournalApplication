@@ -14,9 +14,8 @@ import { OrangePillButton } from "../../components/Buttons";
 import SearchBar from "../../components/SearchBar";
 import Seg from "../../components/Seg";
 import { type TextKey, t } from "../../i18n/index";
-// import { patientApi } from ???
 
-interface Props {}
+// import { patientApi } from ???
 
 interface Patient {
 	id: string;
@@ -114,8 +113,8 @@ const goToPatientPage = (_p: Patient) => {
 	// TODO: Forward client to client page
 };
 
-export default function PatientListScreen({}: Props) {
-	const CLINIC_NAME = "Kliniknavn";
+export default function PatientListScreen() {
+	const ClinicName = "Kliniknavn";
 
 	const [filter] = useState<TextKey>("patientsList.filter.all");
 	const [sorting, setSorting] = useState<SortOption>(
@@ -153,7 +152,7 @@ export default function PatientListScreen({}: Props) {
 	return (
 		<View style={styles.screen}>
 			<AppHeader
-				clinicName={CLINIC_NAME}
+				clinicName={ClinicName}
 				firstName="Bruger"
 				lastName="Brugersen"
 				userRole="clinicAdmin"
@@ -164,7 +163,7 @@ export default function PatientListScreen({}: Props) {
 			<ScrollView style={styles.page}>
 				<View style={styles.pageHead}>
 					<View>
-						<Text style={styles.label}> {CLINIC_NAME} </Text>
+						<Text style={styles.label}> {ClinicName} </Text>
 						<Text style={styles.h1}> {t("general.patients")} </Text>
 						<Text style={[styles.text, styles.pageSub]}>
 							{" "}
