@@ -15,6 +15,8 @@ import java.util.concurrent.TimeUnit;
 import journal.TestcontainersConfiguration;
 import journal.repository.UserRepository;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -154,6 +156,30 @@ class JournalApiTest {
 				.andExpect(jsonPath("$[0].madeBy.lastName").value("Brugersen"));
 		getAuthenticated("/api/patients/1/journal-notes")
 				.andExpect(jsonPath("$[1].subjective").value("Ny tekst."));
+	}
+
+	/**
+	 * Purpose: A finding resolved in a note is named in the note's objective text when the text is
+	 * collected from the findings, so the journal says the finding is gone.
+	 *
+	 * <p>Resolves finding 1 (Nedgroet negl, active) in draft note 4, which has no other
+	 * registrations, and collects the text. The resolved registration has no objective of its own, so
+	 * the line only says it is resolved; the treatment plan stays empty.
+	 */
+	@ParameterizedTest
+	@CsvSource({"DA, Afsluttet", "EN, Resolved", "DE, Abgeschlossen"})
+	void resolvedFindingIsNamedInComposedText(String consentLanguage, String resolvedLabel) throws Exception {
+		jdbc.update("UPDATE patient SET consent_language = ? WHERE id = 1", consentLanguage);
+		mvc.perform(post("/api/findings/1/resolve")
+						.session(TestSessions.clinicAdmin(users))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"noteId\": 4}"))
+				.andExpect(status().isNoContent());
+
+		mvc.perform(post("/api/journal-notes/4/compose").session(TestSessions.clinicAdmin(users)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.objective").value("• Nedgroet negl, Højre storetå · medialt: " + resolvedLabel))
+				.andExpect(jsonPath("$.treatmentPlan").value(""));
 	}
 
 	/**
