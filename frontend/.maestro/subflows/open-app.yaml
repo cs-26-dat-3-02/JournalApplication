@@ -1,0 +1,28 @@
+# Opens the app from Metro in Expo Go and logs in as the dev seed's user when
+# the login screen shows. Run with -e METRO_HOST=<the computer's IP>, or
+# 10.0.2.2 from an Android emulator on the same computer.
+appId: host.exp.exponent
+---
+- stopApp
+- launchApp
+- openLink: exp://${METRO_HOST}:8081
+# Expo Go explains its developer menu the first time a project is opened.
+- tapOn:
+    text: "Continue"
+    optional: true
+- extendedWaitUntil:
+    visible: "Log ind →|Test Testesen"
+    timeout: 60000
+- runFlow:
+    when:
+      visible: "Log ind →"
+    commands:
+      - tapOn: "\\[e-mail\\]"
+      - inputText: "bruger@kliniknavn.dk"
+      - tapOn: "••••••••••••"
+      - inputText: "not-a-real-hash"
+      - hideKeyboard
+      - tapOn: "Log ind →"
+- extendedWaitUntil:
+    visible: "Test Testesen"
+    timeout: 15000
