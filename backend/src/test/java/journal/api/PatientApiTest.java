@@ -80,15 +80,15 @@ class PatientApiTest {
 	void savingHealthDataUpdatesAddsAndRemoves() throws Exception {
 		postHealth(1, """
 				[
-				  {"id": 1, "category": "allergy", "name": "Bistik", "description": "Har altid adrenalinpen med.", "important": true},
-				  {"id": 3, "category": "diagnosis", "name": "Diabetes mellitus type 2", "description": "", "important": true},
-				  {"category": "medication", "name": "Marevan", "description": "", "important": true}
+				{"id": 1, "category": "allergy", "name": "Bistik", "description": "Har altid adrenalinpen med.", "important": true},
+				{"id": 3, "category": "diagnosis", "name": "Diabetes mellitus type 2", "description": "", "important": true},
+				{"category": "medication", "name": "Marevan", "description": "", "important": true}
 				]
-				""")
-				.andExpect(status().isNoContent());
+				""").andExpect(status().isNoContent());
 
 		List<HealthEntry> entries = storedEntries();
-		assertThat(entries).extracting(HealthEntry::getName)
+		assertThat(entries)
+				.extracting(HealthEntry::getName)
 				.containsExactly("Bistik", "Diabetes mellitus type 2", "Marevan");
 		assertThat(entries.get(0).getId()).isEqualTo(1L);
 		assertThat(entries.get(0).getDescription()).isEqualTo("Har altid adrenalinpen med.");
@@ -116,8 +116,7 @@ class PatientApiTest {
 	void unknownIdIsRejected() throws Exception {
 		postHealth(1, """
 				[{"id": 999, "category": "allergy", "name": "Bistik", "description": "", "important": true}]
-				""")
-				.andExpect(status().isBadRequest());
+				""").andExpect(status().isBadRequest());
 	}
 
 	/** Purpose: An entry without a name is rejected, since the edit screen never sends one. */
@@ -125,8 +124,7 @@ class PatientApiTest {
 	void entryWithoutNameIsRejected() throws Exception {
 		postHealth(1, """
 				[{"category": "allergy", "name": " ", "description": "", "important": false}]
-				""")
-				.andExpect(status().isBadRequest());
+				""").andExpect(status().isBadRequest());
 	}
 
 	/**
