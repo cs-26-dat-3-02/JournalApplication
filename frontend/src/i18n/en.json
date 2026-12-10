@@ -84,6 +84,8 @@
 	"finding.openNote": "Open note ›",
 	"finding.objective": "Objective:",
 	"finding.plan": "Plan:",
+	"finding.noObjective": "No description",
+	"finding.noPlan": "No plan",
 	"finding.registeredBy": "Recorded by {name}",
 	"finding.notice": "Each recording is stored separately and never overwritten. If a resolved finding returns, it is reactivated at the next recording.",
 	"finding.placement": "Placement · {foot} · {view}",
