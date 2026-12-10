@@ -3,7 +3,7 @@
 // Allows the practioner to enter the patient's subjective description, which is automaticlly saved to the current draft.
 
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
 	ActivityIndicator,
 	Pressable,
@@ -235,8 +235,8 @@ export default function ReviewStepScreen({
 	// Keep track of the lastest text entered by the user.
 	const latestText = useRef("");
 
-	// Prevents multiple save requests from running simultaneously.
-	const isSaving = useRef(false);
+	// The save that is running, so only one runs at a time and leaving the step can wait for it.
+	const pendingSave = useRef<Promise<boolean> | null>(null);
 
 	// Load the patient overview whenever the patient or journal note changes.
 
@@ -297,55 +297,66 @@ export default function ReviewStepScreen({
 		};
 	}, [patientId, noteId]);
 
-	// Automatically save changes to the subjective text after a short typing pause.
+	/**
+	 * Saves the text, and keeps saving until the newest text is saved. A save that
+	 * is already running is reused.
+	 *
+	 * @returns `true` if the text is saved, `false` if it failed.
+	 */
+	const saveLatestText = useCallback((): Promise<boolean> => {
+		if (pendingSave.current) return pendingSave.current;
+		if (latestText.current === savedText.current) return Promise.resolve(true);
 
-	useEffect(() => {
-		// Wait until the journal note has been loaded.
-		if (loading || !overview) return;
-
-		// Avoid scheduling a save when the text is unchanges and no save request is currently running.
-		if (patientDescription === savedText.current && !isSaving.current) {
-			return;
-		}
-
-		/** Saves the text until the newest text is saved. */
-		async function saveLatestText() {
-			// Only allow one save request at a time.
-			if (isSaving.current) return;
-
-			// Avoid unnecessary API requests when the text has not changed.
-			if (latestText.current === savedText.current) return;
-
-			isSaving.current = true;
+		pendingSave.current = (async () => {
 			setSaving(true);
 			setSaveError(null);
-
 			try {
-				// Continue saving until the latest text matches the saved text.
 				while (latestText.current !== savedText.current) {
 					const textToSave = latestText.current;
-
 					await editDraftText(noteId, "subjective", textToSave);
-
-					// Only update the saved text and local save timestamp after a successful request.
 					savedText.current = textToSave;
 					setLastSaved(new Date().toISOString());
 				}
+				return true;
 			} catch {
 				setSaveError("Kunne ikke gemme journalteksten");
+				return false;
 			} finally {
-				isSaving.current = false;
+				pendingSave.current = null;
 				setSaving(false);
 			}
-		}
+		})();
+		return pendingSave.current;
+	}, [noteId]);
 
-		// Debounce the initial save request.
+	// Automatically save changes to the subjective text after a short typing pause.
+	useEffect(() => {
+		if (loading || !overview) return;
+		if (patientDescription === savedText.current) return;
+
 		const timeout = setTimeout(() => {
 			void saveLatestText();
 		}, 800);
 
 		return () => clearTimeout(timeout);
-	}, [patientDescription, noteId, loading, overview]);
+	}, [patientDescription, loading, overview, saveLatestText]);
+
+	// Saves text typed just before the step is left without the buttons below, e.g. from the header.
+	useEffect(() => {
+		return () => {
+			void saveLatestText();
+		};
+	}, [saveLatestText]);
+
+	/**
+	 * Leaves the step once the text is saved, so a quick tap after typing does not
+	 * lose it.
+	 *
+	 * @param go - The function that leaves the step.
+	 */
+	async function leave(go: () => void) {
+		if (await saveLatestText()) go();
+	}
 
 	// Loading state
 
@@ -435,7 +446,14 @@ export default function ReviewStepScreen({
 				contentContainerStyle={{ paddingBottom: 120 }}
 			>
 				<View style={styles.page}>
-					<JournalStepper currentStep={1} onStepPress={onStepPress} />
+					<JournalStepper
+						currentStep={1}
+						onStepPress={
+							onStepPress
+								? (step) => void leave(() => onStepPress(step))
+								: undefined
+						}
+					/>
 
 					<View style={styles.flowhead}>
 						<Text style={styles.h1}>Gennemgå sidste konsultation</Text>
@@ -476,7 +494,7 @@ export default function ReviewStepScreen({
 								rightText={lastConsultation ? "Åbn notering ›" : undefined}
 								onRightPress={
 									lastConsultation && onOpenNote
-										? () => onOpenNote(lastConsultation.id)
+										? () => void leave(() => onOpenNote(lastConsultation.id))
 										: undefined
 								}
 							>
@@ -583,9 +601,9 @@ export default function ReviewStepScreen({
 				backLabel="Patient"
 				skipLabel={onSkip ? t("newNote.skipToText") : undefined}
 				nextLabel="Fortsæt til billeder"
-				onBack={() => onBack?.()}
-				onSkip={onSkip}
-				onNext={() => onNext?.()}
+				onBack={() => void leave(() => onBack?.())}
+				onSkip={onSkip ? () => void leave(onSkip) : undefined}
+				onNext={() => void leave(() => onNext?.())}
 			/>
 		</View>
 	);
