@@ -16,21 +16,17 @@
 	"login.successTitle": "Succes",
 	"login.successMessage": "Velkommen {email}!",
 	"login.clinicLabel": "KLINIK",
-
+	"login.clinicNamePlaceholder": "Kliniknavn",
 	"journalField.subjective": "Subjektiv",
 	"journalField.objective": "Objektiv",
 	"journalField.treatmentPlan": "Behandlingsplan",
-
 	"noteTitle.firstConsultation": "Første konsultation",
 	"noteTitle.followUp": "Opfølgning",
-
 	"noteState.draft": "Kladde",
 	"noteState.approved": "Godkendt",
 	"noteState.corrected": "Godkendt · rettet",
-
 	"findingState.active": "Aktiv",
 	"findingState.resolved": "Løst",
-
 	"registration.note.first": "Nyt fund",
 	"registration.note.continued": "Registreret igen",
 	"registration.note.resolved": "Markeret løst",
@@ -39,35 +35,27 @@
 	"registration.history.continued": "Registreret igen",
 	"registration.history.resolved": "Markeret løst",
 	"registration.history.recurred": "Genopstået",
-
 	"side.right": "Højre fod",
 	"side.left": "Venstre fod",
 	"view.top": "Overside",
 	"view.sole": "Underside",
-
 	"period.all": "Alle datoer",
 	"period.lastThreeMonths": "Seneste 3 mdr.",
 	"period.lastYear": "Seneste år",
-
 	"journalMode.combined": "Samlet journal",
 	"journalMode.notes": "Tidligere noteringer",
 	"journalModeHint.combined": "Samme type journaltekst samlet på tværs af alle konsultationer.",
 	"journalModeHint.notes": "Hver notering for sig med billeder, fund og eventuelle rettelser.",
-
 	"patient.age": "{age} år",
 	"patient.cave": "Cave: {name}",
-
 	"journal.loadError": "Journalen kunne ikke hentes.",
-
 	"combined.heading": "{field} · samlet tekst",
 	"combined.count_one": "{count} notering",
 	"combined.count_other": "{count} noteringer",
 	"combined.empty": "Ingen godkendte noteringer i perioden.",
 	"combined.readOnly": "Visningen er kun til læsning. Datoerne bevares, så udviklingen kan følges over tid. Tryk på en dato for at åbne noteringen.",
-
 	"history.heading": "Noteringer ({count})",
 	"history.empty": "Patienten har ingen noteringer endnu.",
-
 	"note.corrected": "Rettet",
 	"note.byApproved": "Skrevet af {name} · godkendt {date}",
 	"note.bySaved": "Skrevet af {name} · sidst gemt {date}",
@@ -81,14 +69,12 @@
 	"note.save": "Gem rettelse",
 	"note.saving": "Gemmer…",
 	"note.saveError": "Rettelsen kunne ikke gemmes. Prøv igen.",
-
 	"correction.summary.closed": "Rettet {date} af {name} – vis tidligere tekst",
 	"correction.summary.open": "Rettet {date} af {name} – skjul tidligere tekst",
 	"correction.original": "Oprindelig tekst, godkendt {date} af {name}:",
 	"correction.after": "Tekst efter rettelse {date} af {name}:",
 	"correction.savedTitle": "Rettelsen er gemt",
 	"correction.savedText": "Den tidligere tekst er bevaret i historikken.",
-
 	"finding.loadError": "Fundet kunne ikke hentes.",
 	"finding.since.active": "{placement} · aktiv siden {date}",
 	"finding.since.resolved": "{placement} · registreret siden {date}",
@@ -101,13 +87,11 @@
 	"finding.registeredBy": "Registreret af {name}",
 	"finding.notice": "Hver registrering gemmes for sig og overskrives aldrig. Vender et afsluttet fund tilbage, genaktiveres det ved næste registrering.",
 	"finding.placement": "Placering · {foot} · {view}",
-
 	"closeUps.show_one": "Vis nærbillede",
 	"closeUps.show_other": "Vis {count} nærbilleder",
 	"closeUps.close": "Luk",
 	"closeUps.taken": "Taget {date}",
-
-	"patientOverview.loadError": "Patient overview kunne ikke hentes.",
+	"patientOverview.loadError": "Patientoversigten kunne ikke hentes.",
 	"patientOverview.newNote": "Ny notering",
 	"newNote.createError.title": "Kunne ikke oprette notering",
 	"newNote.createError.consent": "Patienten skal have givet samtykke, før en ny journalnotering kan oprettes.",
@@ -135,11 +119,10 @@
 	"patientOverview.exportDataConsent": "Samtykke med underskrift",
 	"patientOverview.exportDataFormat": "Format",
 	"patientOverview.exportDataFormatPDF": "PDF",
-	"patientOverview.exportDataFormatZip": "ZIP(PDF + Billeder)",
+	"patientOverview.exportDataFormatZip": "ZIP (PDF + billeder)",
 	"patientOverview.exportDataFailed": "Kunne ikke eksportere",
 	"patientOverview.export": "Eksportér",
 	"patientOverview.cancel": "Annullér",
-
 	"editPatient.allergies": "Cave · allergier og overfølsomhed",
 	"editPatient.addAllergy": "Tilføj allergi",
 	"editPatient.addDiagnosis": "Tilføj diagnose",
@@ -185,7 +168,6 @@
 	"editPatient.cancel": "Annullér",
 	"editPatient.important": "Vigtig",
 	"editPatient.optional": "Valgfri",
-
 	"createPatient.back": "Patienter",
 	"createPatient.title": "Opret patient",
 	"createPatient.subtitle": "Navn og telefon er nok til at oprette patienten. Resten kan udfyldes nu eller ved første besøg.",
@@ -221,7 +203,6 @@
 	"createPatientModal.consentUnlockHint": "Når patienten er færdig, låser du op med din adgangskode.",
 	"createPatientModal.cancel": "Annullér",
 	"createPatientModal.consentLockAndShow": "Lås og vis samtykke",
-
 	"masterDataCard.title": "Stamdata",
 	"masterDataCard.edit": "Rediger stamdata",
 	"masterDataCard.noConsentTitle": "Kontakt",
@@ -231,35 +212,30 @@
 	"masterDataCard.address": "Adresse",
 	"masterDataCard.occupation": "Stilling",
 	"masterDataCard.birthDate": "Fødselsdato",
-
 	"patientHealthCard.editData": "Rediger sundhedsdata",
 	"patientHealthCard.fillData": "Udfyld oplysninger",
 	"patientHealthCard.title": "Sundhedsdata",
 	"patientHealthCard.missingConsent": "Kan udfyldes nu, men gemmes først, når samtykket er givet.",
 	"patientHealthCard.latestActivity": "Sidst opdateret",
+	"patientHealthCard.updatedBy": "af {name}",
 	"patientHealthCard.allergies": "Cave",
 	"patientHealthCard.diagnoses": "Kroniske diagnoser",
 	"patientHealthCard.medicin": "Relevant medicin",
 	"patientHealthCard.important": "Vigtig",
 	"patientHealthCard.naturalMedication": "Naturlægemidler",
 	"patientHealthCard.other": "Øvrigt",
-
 	"consentBanner.title": "Afventer samtykke.",
 	"consentBanner.description": "Kun navn, telefon og en kort beskrivelse er gemt. Stamdata, sundhedsdata, billeder og noteringer låses op, når {name} har givet samtykke.",
 	"consentBanner.requestConsent": "Indhent samtykke",
 	"consentBanner.deletion": "Slettes automatisk {date}, hvis der ikke gives samtykke.",
-
 	"consentCard.title": "Samtykke givet",
 	"consentCard.signed": "Underskrevet {date}",
 	"consentCard.retention": "Data slettes automatisk {years} år efter seneste notering.",
 	"consentCard.edit": "Rediger oplysninger",
 	"consentCard.export": "Eksportér persondata",
 	"consentCard.view": "vis",
-
 	"RequireConsentCard.requiresConsent": "Kræver samtykke",
-
 	"shortDescription.title": "Kort beskrivelse",
-
 	"activeFindings.title": "Aktive fund",
 	"activeFindings.missingConsent": "Fund kan registreres, når patienten har givet samtykke.",
 	"activeFindings.emptyTitle": "Ingen fund endnu",
@@ -273,14 +249,12 @@
 	"activeFindings.activeSince": "Aktiv siden {date}",
 	"activeFindings.activeFromTo": "Aktiv {from}–{to}",
 	"activeFindings.seeProgress": "Se udvikling",
-
 	"sanitize.nameHint": "Kun bogstaver, mellemrum, bindestreger og apostroffer er tilladt.",
 	"sanitize.phoneHint": "Kun cifre og et valgfrit '+' foran nummeret er tilladt (7-15 cifre).",
 	"sanitize.addressHint": "Kun bogstaver, tal, mellemrum og almindelige adressetegn er tilladt.",
 	"sanitize.bigtextHint": "Kun bogstaver, tal, tegnsætning og mellemrum er tilladt.",
 	"sanitize.emailHint": "Kun en gyldig e-mailadresse er tilladt (f.eks. navn@eksempel.dk).",
 	"sanitize.dateHint": "Brug formatet DD-MM-ÅÅÅÅ.",
-
 	"journalHistory.title": "Journalhistorik",
 	"journalHistory.missingConsent": "Noteringer kan oprettes, når patienten har givet samtykke.",
 	"journalHistory.findingsCount_one": "1 fund registreret",
@@ -294,7 +268,6 @@
 	"journalHistory.firstConsultation": "Første konsultation",
 	"journalHistory.approved": "Godkendt",
 	"journalHistory.draft": "Kladde",
-
 	"lock.title": "Skærm låst",
 	"lock.subtitle": "Indtast din adgangskode for at låse op.",
 	"lock.passwordLabel": "Adgangskode",
@@ -302,7 +275,6 @@
 	"lock.unlock": "Lås op",
 	"lock.unlocking": "Låser op…",
 	"lock.wrongPassword": "Forkert adgangskode",
-
 	"export.title": "Persondata for {name}",
 	"export.created": "Udtrukket",
 	"export.masterData": "Stamdata",
@@ -343,7 +315,6 @@
 	"export.signature": "Underskrift",
 	"export.imageMissing": "[Billedet {file} findes ikke]",
 	"export.imageUnreadable": "[Billedet {file} kunne ikke læses]",
-
 	"consent.lockedMode": "Låst tilstand",
 	"consent.largerText": "Aa Større tekst",
 	"consent.normalText": "Aa Normal tekst",
@@ -377,10 +348,10 @@
 	"consent.unlocking": "Låser op…",
 	"consent.unlockError": "Forkert adgangskode. Prøv igen.",
 	"consent.unlockEmptyError": "Indtast din adgangskode for at låse op.",
-
 	"general.patients": "Patienter",
+	"general.user": "Bruger",
 	"app.unavailable.title": "Ikke implementeret endnu",
-	"app.unavailable.body": "Denne side er ikke flettet ind i main endnu.",
+	"app.unavailable.body": "Denne side er endnu ikke tilgængelig.",
 	"app.settings.title": "Indstillinger",
 	"app.settings.body": "Klinik- og systemindstillinger er ikke integreret endnu.",
 	"patientsList.searchPatient": "Søg patient",
@@ -392,13 +363,13 @@
 	"patientsList.filter.drafts": "Aktiv kladde",
 	"patientsList.years": "År",
 	"patientsList.active": "Aktive",
-	"patientsList.openJournal": "Åben journal",
+	"patientsList.openJournal": "Åbn journal",
 	"patientsList.lastActivity": "Seneste aktivitet",
 	"patientsList.status": "Status",
 	"patientsList.status.active": "Aktiv",
 	"patientsList.status.pending": "Afventer samtykke",
 	"patientsList.empty": "Kunne ikke finde patienter",
-	"patientsList.loadingError": "Patient data indlæsning fejlede",
+	"patientsList.loadingError": "Patientdata kunne ikke indlæses",
 	"disclaimer.accessFCP": "Alle fodplejere i klinikken har adgang til alle patienter.",
 	"datePicker.placeholder": "DD-MM-ÅÅÅÅ",
 	"datePicker.openCalendar": "Åbn kalender",
@@ -439,13 +410,11 @@
 	"datePicker.shortMonth.oct": "Okt",
 	"datePicker.shortMonth.nov": "Nov",
 	"datePicker.shortMonth.dec": "Dec",
-
 	"consentView.language": "Sprog",
 	"consentView.signature": "Underskrift",
 	"consentView.signatureMissing": "Underskriftsbilledet kunne ikke indlæses.",
 	"consentView.close": "Luk",
 	"language.selfName": "Dansk",
-
 	"system.organisation": "Innowell",
 	"system.title": "Systemindstillinger",
 	"system.sub": "Klinikker, der bruger Fodpleje Journal. Systemadministratoren har ikke adgang til patientdata.",
@@ -494,6 +463,7 @@
 	"editClinic.deactivatedTitle": "Klinikken er deaktiveret",
 	"system.subtitle": "Systemadministration",
 	"header.role.fcp": "Fodplejer",
+	"header.home": "Til forsiden",
 	"header.role.clinicAdmin": "Klinikadministrator",
 	"header.role.systemAdmin": "Systemadministrator",
 	"header.tab.patient": "Patient",

@@ -77,7 +77,7 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 					/>
 				</View>
 			) : null}
-			{/* VENSTRE SIDE: Branding / Info */}
+			{/* Left panel: branding and language switcher */}
 			<View style={styles.splitLeft}>
 				<View style={[styles.brand, { marginBottom: 24 }]}>
 					<View style={styles.iconCircle}>
@@ -96,7 +96,7 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 					<Text style={[styles.text, styles.muted]}>{t("login.heroSub")}</Text>
 				</View>
 
-				{/* Bund på venstre side: GDPR og Sprog */}
+				{/* Footer: GDPR notice and language switcher */}
 				<View style={[styles.row, { justifyContent: "space-between" }]}>
 					<Text style={[styles.text, styles.xs, styles.muted]}>
 						{t("login.gdpr")}
@@ -130,20 +130,19 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 					</View>
 				</View>
 			</View>
-			{/* HØJRE SIDE: Login Formular */}
+			{/* Right panel: login form */}
 			<View style={styles.splitRight}>
 				<ScrollView
 					contentContainerStyle={styles.centeredFormScroll}
 					showsVerticalScrollIndicator={false}
 				>
-					{/* Klinik-kort */}
 					<View style={[styles.card, styles.cardPad, localStyles.clinicCard]}>
 						<View style={styles.iconBox}>
 							<Text style={styles.iconBoxEmoji}>🏥</Text>
 						</View>
 						<View>
 							<Text style={styles.label}>{t("login.clinicLabel")}</Text>
-							<Text style={styles.h3}>Kliniknavn</Text>
+							<Text style={styles.h3}>{t("login.clinicNamePlaceholder")}</Text>
 						</View>
 					</View>
 					<View style={styles.formBox}>
@@ -151,7 +150,6 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 						<Text style={[styles.text, styles.muted, localStyles.loginSub]}>
 							{t("login.subtitle")}
 						</Text>
-						{/* E-mail felt */}
 						<View style={styles.field}>
 							<Text style={styles.fieldLabel}>{t("login.emailLabel")}</Text>
 							<TextInput
@@ -173,7 +171,6 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 								</Text>
 							) : null}
 						</View>
-						{/* Adgangskode felt */}
 						<View style={[styles.field, { marginTop: 16 }]}>
 							<Text style={styles.fieldLabel}>{t("login.passwordLabel")}</Text>
 							<TextInput
@@ -194,7 +191,6 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 								</Text>
 							) : null}
 						</View>
-						{/* Log ind Knap */}
 						<TouchableOpacity
 							style={[
 								styles.btn,

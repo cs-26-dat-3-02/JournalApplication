@@ -305,7 +305,8 @@ function Screens() {
 		);
 	}
 
-	const displayFirstName = me.firstName || me.email.split("@")[0] || "Bruger";
+	const displayFirstName =
+		me.firstName || me.email.split("@")[0] || t("general.user");
 	const displayLastName = me.lastName || "";
 
 	return (
