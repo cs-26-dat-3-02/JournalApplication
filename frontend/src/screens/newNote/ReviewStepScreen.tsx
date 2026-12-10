@@ -36,10 +36,22 @@ type Props = {
 	onOpenNote?: (noteId: number) => void;
 };
 
+/**
+ * Formats a date the Danish way.
+ *
+ * @param date - The date.
+ * @returns The date as text.
+ */
 function formatDate(date: string) {
 	return new Date(date).toLocaleDateString("da-DK");
 }
 
+/**
+ * Formats a time as hours and minutes, the Danish way.
+ *
+ * @param date - The timestamp.
+ * @returns The time as text.
+ */
 function formatTime(date: string) {
 	return new Date(date).toLocaleTimeString("da-DK", {
 		hour: "2-digit",
@@ -235,6 +247,7 @@ export default function ReviewStepScreen({
 	useEffect(() => {
 		let cancelled = false;
 
+		/** Loads the patient and the saved text of the draft. */
 		async function loadOverview() {
 			try {
 				setLoading(true);
@@ -299,6 +312,12 @@ export default function ReviewStepScreen({
 			return;
 		}
 
+		/**
+		 * Saves the text, and keeps saving until the newest text is saved. A save that
+		 * is already running is reused.
+		 *
+		 * @returns `true` if the text is saved, `false` if it failed.
+		 */
 		async function saveLatestText() {
 			// Only allow one save request at a time.
 			if (isSaving.current) return;
@@ -370,6 +389,12 @@ export default function ReviewStepScreen({
 
 	// Finds the most recent registration of a finding in an approved journal note.
 
+	/**
+	 * Finds the newest registration of a finding in an approved note.
+	 *
+	 * @param findingId - The finding.
+	 * @returns The registration, or `undefined`.
+	 */
 	function getLatestRegistration(
 		findingId: number,
 	): FindingRegistration | undefined {
@@ -391,6 +416,12 @@ export default function ReviewStepScreen({
 	// right top, right sole, left top, left sole.
 	const sortedImages = [...(lastConsultation?.overviewImages ?? [])].sort(
 		(a, b) => {
+			/**
+			 * Gives the sort order of an image: right top, right sole, left top, left sole.
+			 *
+			 * @param image - The image.
+			 * @returns A number from `0` to `3`.
+			 */
 			function order(image: OverviewImage) {
 				const foot = overview?.patient.feet.find(
 					(foot) => foot.id === image.footId,

@@ -42,7 +42,12 @@ interface DescribeFindingsStepScreenProps {
 	takePhoto: () => Promise<ImageFile | null>;
 }
 
-// A finding counts as descrived as soon as the objective or treatment plan has text.
+/**
+ * Checks if a finding is described, i.e. the objective or treatment plan has text.
+ *
+ * @param registration - The finding.
+ * @returns `true` if it is described.
+ */
 const isDescribed = (registration: FindingRegistration) =>
 	registration.objective !== "" || registration.treatmentPlan !== "";
 
@@ -70,7 +75,12 @@ export default function DescribeFindingsStepScreen({
 		(registration) => registration.position && registration.overviewImageId,
 	);
 
-	// Which picture (foot and view) a registration is marked on. Used to start on the right one.
+	/**
+	 * Finds which picture a registration is placed on. Used to start on the right one.
+	 *
+	 * @param registration - The registration.
+	 * @returns The foot and view.
+	 */
 	function locate(registration: FindingRegistration | undefined) {
 		const image = note.overviewImages.find(
 			(candidate) => candidate.id === registration?.overviewImageId,
@@ -109,7 +119,13 @@ export default function DescribeFindingsStepScreen({
 			objective !== selected.objective ||
 			plan !== selected.treatmentPlan);
 
-	// The overview image of the note for one foot and view.
+	/**
+	 * Finds the note's image for a foot and view.
+	 *
+	 * @param imageSide - The foot.
+	 * @param imageView - The view.
+	 * @returns The image, or `undefined`.
+	 */
 	function imageOf(imageSide: Side, imageView: FootView) {
 		const foot = patient.feet.find((candidate) => candidate.side === imageSide);
 		return note.overviewImages.find(
@@ -118,7 +134,13 @@ export default function DescribeFindingsStepScreen({
 		);
 	}
 
-	// The findings that are marked on one picture.
+	/**
+	 * Lists the findings placed on one picture.
+	 *
+	 * @param imageSide - The foot.
+	 * @param imageView - The view.
+	 * @returns The findings on the picture.
+	 */
 	function onImage(imageSide: Side, imageView: FootView) {
 		const imageId = imageOf(imageSide, imageView)?.id;
 		return describable.filter(
@@ -131,6 +153,11 @@ export default function DescribeFindingsStepScreen({
 	const image = imageOf(side, view);
 	const photoUrl = image?.photo ? fileUrl(image.photo) : null;
 
+	/**
+	 * Shows the error message on the screen.
+	 *
+	 * @param failure - The caught error.
+	 */
 	const fail = useCallback((failure: unknown) => {
 		setError(failure instanceof Error ? failure.message : String(failure));
 	}, []);
@@ -147,7 +174,7 @@ export default function DescribeFindingsStepScreen({
 	// The saves wait for each other: autosave, opening another finding and leaving the step can all call save().
 	const queue = useRef<Promise<void>>(Promise.resolve());
 
-	// Saves the open finding, but only if something has changed.
+	/** Saves the open finding, but only if something has changed. */
 	async function save(): Promise<void> {
 		const run = queue.current.then(async () => {
 			const now = latest.current;
@@ -225,7 +252,11 @@ export default function DescribeFindingsStepScreen({
 		};
 	}, []);
 
-	// Shows a finding in the form. Nothing is saved, so it is safe after the open finding was removed.
+	/**
+	 * Shows a finding in the form without saving anything.
+	 *
+	 * @param registration - The finding, or `undefined` for none.
+	 */
 	function show(registration: FindingRegistration | undefined) {
 		setSelectedId(registration?.id ?? null);
 		setPlacement(registration?.finding.placement ?? "");
@@ -233,7 +264,11 @@ export default function DescribeFindingsStepScreen({
 		setPlan(registration?.treatmentPlan ?? "");
 	}
 
-	// Opens a finding (or none). The finding that was open is saved first.
+	/**
+	 * Saves the open finding, then opens another one (or none).
+	 *
+	 * @param registration - The finding, or `undefined` for none.
+	 */
 	async function open(registration: FindingRegistration | undefined) {
 		setError(null);
 		try {
@@ -245,14 +280,23 @@ export default function DescribeFindingsStepScreen({
 		show(registration);
 	}
 
-	// Switches picture and opens the first finding on it.
+	/**
+	 * Switches picture and opens the first finding on it.
+	 *
+	 * @param imageSide - The foot.
+	 * @param imageView - The view.
+	 */
 	async function selectImage(imageSide: Side, imageView: FootView) {
 		setSide(imageSide);
 		setView(imageView);
 		await open(onImage(imageSide, imageView)[0]);
 	}
 
-	// Runs a change, reloads the note, and updates the saved time.
+	/**
+	 * Runs a change, reloads the note and updates the save time.
+	 *
+	 * @param action - The change to run.
+	 */
 	async function run(action: () => Promise<void>) {
 		if (busy.current) {
 			return;

@@ -13,6 +13,7 @@ interface Props {
 	onTakePhoto: () => void;
 	onUseDrawing: () => void;
 }
+/** Shows one foot picture with buttons to take a photo or use the drawing. */
 export default function Card({
 	side,
 	view,

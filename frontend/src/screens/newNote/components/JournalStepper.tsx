@@ -19,6 +19,7 @@ interface JournalStepperProps {
 	onStepPress?: (step: number) => void;
 }
 
+/** Shows the steps of the note flow and which one you are on. */
 export default function JournalStepper({
 	currentStep,
 	onStepPress,

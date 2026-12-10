@@ -54,9 +54,8 @@ public class FindingRegistrationController {
 	@PostMapping(value = "/close-ups", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	@ResponseStatus(HttpStatus.CREATED)
 	@Transactional
-	public CloseUpImageJson uploadCloseUp(
-			@PathVariable long registrationId,
-			@RequestParam("file") MultipartFile file) throws IOException {
+	public CloseUpImageJson uploadCloseUp(@PathVariable long registrationId, @RequestParam("file") MultipartFile file)
+			throws IOException {
 		if (file == null || file.isEmpty()) {
 			throw new IllegalArgumentException("Image file is required");
 		}
@@ -77,7 +76,8 @@ public class FindingRegistrationController {
 	}
 
 	private FindingRegistration find(long id) {
-		return registrations.findById(id)
+		return registrations
+				.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Registration not found"));
 	}
 }

@@ -74,12 +74,24 @@ const categoryNames: Record<SymbolCategory, TextKey> = {
 };
 
 /* Both kinds of item (a new symbol, a finding from an ealier note), are shown and named the same way. */
+/**
+ * Gets the icon of a new symbol or an old finding.
+ *
+ * @param item - The symbol or finding.
+ * @returns The icon.
+ */
 function iconOf(item: Item): string {
 	return item.kind === "symbol"
 		? item.symbol.icon
 		: item.finding.symbolType.icon;
 }
 
+/**
+ * Gets the name of a new symbol or an old finding.
+ *
+ * @param item - The symbol or finding.
+ * @returns The name.
+ */
 function nameOf(item: Item): string {
 	return item.kind === "symbol"
 		? item.symbol.name
@@ -177,7 +189,14 @@ export default function AnnotationStepScreen({
 	const rootOrigin = useRef({ x: 0, y: 0 });
 	const canvasRect = useRef<Rectangle | null>(null);
 
-	// An image is created the first time something is placed on it.
+	/**
+	 * Finds the note's image for a foot and view. It only exists once something is placed on it.
+	 *
+	 * @param imageNote - The note.
+	 * @param imageSide - The foot.
+	 * @param imageView - The view.
+	 * @returns The image, or `undefined`.
+	 */
 	function imageOf(
 		imageNote: JournalNote,
 		imageSide: Side,
@@ -190,7 +209,14 @@ export default function AnnotationStepScreen({
 		);
 	}
 
-	// The registration of a note that are marked on one picture (resolved ones have no position).
+	/**
+	 * Lists the registrations placed on one picture. Resolved ones have no position.
+	 *
+	 * @param imageNote - The note.
+	 * @param imageSide - The foot.
+	 * @param imageView - The view.
+	 * @returns The registrations on the picture.
+	 */
 	function markedOn(
 		imageNote: JournalNote,
 		imageSide: Side,
@@ -208,7 +234,12 @@ export default function AnnotationStepScreen({
 	const image = imageOf(note, side, view);
 	const photoUrl = image?.photo ? fileUrl(image.photo) : null;
 	const onThisImage = markedOn(note, side, view);
-	// A finding already placed in this note should not be offered again under "Mangler her".
+	/**
+	 * Checks if a finding is already placed in this note, so it is not shown under "Mangler her".
+	 *
+	 * @param finding - The finding.
+	 * @returns `true` if it is placed.
+	 */
 	const isRegistered = (finding: Finding) =>
 		note.registrations.some(
 			(registration) => registration.finding.id === finding.id,
@@ -235,6 +266,7 @@ export default function AnnotationStepScreen({
 	const previousMarks = previousNote ? markedOn(previousNote, side, view) : [];
 	const query = search.trim().toLowerCase();
 
+	/** Fetches the patient's active findings for all four pictures at once. */
 	const loadActive = useCallback(async () => {
 		const entries = await Promise.all(
 			sides.flatMap((side) =>
@@ -250,6 +282,11 @@ export default function AnnotationStepScreen({
 		setActive(Object.fromEntries(entries));
 	}, [patient.id]);
 
+	/**
+	 * Shows the error message on the screen.
+	 *
+	 * @param failure - The caught error.
+	 */
 	const fail = useCallback((failure: unknown) => {
 		setError(failure instanceof Error ? failure.message : String(failure));
 	}, []);
@@ -258,8 +295,12 @@ export default function AnnotationStepScreen({
 		void loadActive().catch(fail);
 	}, [fail, loadActive]);
 
-	// Places an item on the picture at a position (fractions 0-1). A new symbol becomes a new finding.
-	// A new finding from an earlier note is registered again. The picture's overview image is created first.
+	/**
+	 * Places an item on the picture. A new symbol becomes a new finding; an old finding is registered again.
+	 *
+	 * @param item - The symbol or finding.
+	 * @param position - Where on the picture, as fractions (0-1).
+	 */
 	async function place(item: Item, position: Point) {
 		if (!foot || busy.current) {
 			return;
@@ -287,7 +328,11 @@ export default function AnnotationStepScreen({
 		}
 	}
 
-	// Runs a change (resolve or remove a finding), reloads the note, and updates the saved time.
+	/**
+	 * Runs a change (resolve or remove a finding), reloads the note and updates the save time.
+	 *
+	 * @param action - The change to run.
+	 */
 	async function run(action: () => Promise<void>) {
 		if (busy.current) {
 			return;
@@ -306,7 +351,11 @@ export default function AnnotationStepScreen({
 		}
 	}
 
-	// Starts a drag. The item is also "armed", and the positions of the screen and the picture are measured.
+	/**
+	 * Starts a drag and measures where the screen and the picture are.
+	 *
+	 * @param item - The dragged item.
+	 */
 	function startDrag(item: Item) {
 		setArmed(item);
 		rootRef.current?.measureInWindow((x, y) => {
@@ -317,13 +366,24 @@ export default function AnnotationStepScreen({
 		});
 	}
 
-	// Moves the symbol that follows the finger.
+	/**
+	 * Moves the symbol that follows the finger.
+	 *
+	 * @param item - The dragged item.
+	 * @param x - The finger's x on the screen.
+	 * @param y - The finger's y on the screen.
+	 */
 	function moveDrag(item: Item, x: number, y: number) {
 		setDragging({ item, x, y });
 	}
 
-	// Ends a drag. The item is only placed if it was dropped on the picture,
-	// then the positions is converted (to fractions). Dropped anywhere else, nothing happens.
+	/**
+	 * Ends a drag. Places the item if it was dropped on the picture, otherwise does nothing.
+	 *
+	 * @param item - The dragged item.
+	 * @param x - Where the finger was lifted.
+	 * @param y - Where the finger was lifted.
+	 */
 	function endDrag(item: Item, x: number, y: number) {
 		setDragging(null);
 		const rect = canvasRect.current;
@@ -344,7 +404,12 @@ export default function AnnotationStepScreen({
 		}
 	}
 
-	// Switches picture. Used by the picture tabs and by "Andre steder på fødderne".
+	/**
+	 * Switches to another picture. Used by the picture tabs and by "Andre steder på fødderne".
+	 *
+	 * @param imageSide - The foot.
+	 * @param imageView - The view.
+	 */
 	function selectImage(imageSide: Side, imageView: FootView) {
 		setArmed(null);
 		setSide(imageSide);

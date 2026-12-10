@@ -20,6 +20,7 @@ interface JournalFooterProps {
 	onSaveDraft?: () => void;
 }
 
+/** Shows the footer of the note flow with back, skip, next and draft buttons. */
 export default function JournalFooter({
 	backLabel,
 	infoText,

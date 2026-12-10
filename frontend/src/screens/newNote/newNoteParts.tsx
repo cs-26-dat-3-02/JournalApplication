@@ -21,8 +21,20 @@ export const views: FootView[] = ["top", "sole"];
 export const canvasWidth = 360;
 export const canvasHeight = 504;
 
+/**
+ * Formats a timestamp as hours and minutes, e.g. `14.05`.
+ *
+ * @param iso - The timestamp.
+ * @returns The time as text.
+ */
 function formatTime(iso: string): string {
 	const date = new Date(iso);
+	/**
+	 * Adds a leading zero, e.g. `5` becomes `05`.
+	 *
+	 * @param value - The number.
+	 * @returns The number with two digits.
+	 */
 	const pad = (value: number) => String(value).padStart(2, "0");
 	return `${pad(date.getHours())}.${pad(date.getMinutes())}`;
 }
@@ -39,6 +51,7 @@ const uiIcons = {
 	grip: '<g fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></g>',
 };
 
+/** Draws one of the small icons in `uiIcons`. */
 export function UiIcon({
 	name,
 	color,
@@ -53,6 +66,7 @@ export function UiIcon({
 }
 
 /* The top of every step. May be deleted later. */
+/** Shows the top of every step: date, title, draft chip and save time. May be deleted later. */
 export function PageHead({
 	note,
 	title,
@@ -108,6 +122,13 @@ export function FootTabs({
 	onSelect: (side: Side, view: FootView) => void;
 	badge: (side: Side, view: FootView) => number;
 }) {
+	/**
+	 * Checks if the note has an image for this foot and view.
+	 *
+	 * @param tabSide - The foot.
+	 * @param tabView - The view.
+	 * @returns `true` if the image exists.
+	 */
 	function exists(tabSide: Side, tabView: FootView): boolean {
 		const foot = patient.feet.find((candidate) => candidate.side === tabSide);
 		return note.overviewImages.some(

@@ -38,6 +38,7 @@ type Props = {
 	onStepPress?: (step: number) => void;
 };
 
+/** Step 2: choose a photo or the foot drawing for each side of each foot. */
 export default function ImagesStepScreen({
 	patientId,
 	noteId,
@@ -70,6 +71,7 @@ export default function ImagesStepScreen({
 	useEffect(() => {
 		let cancelled = false;
 
+		/** Loads the photos already saved in the note. */
 		async function loadImages() {
 			try {
 				setLoading(true);
@@ -155,7 +157,11 @@ export default function ImagesStepScreen({
 		drawings: drawingsUsed,
 	});
 
-	//The camerafunctionality
+	/**
+	 * Takes a photo with the camera and saves it in the note.
+	 *
+	 * @param position - Which picture, e.g. `rightTop`.
+	 */
 	const takePhoto = async (position: keyof typeof photos) => {
 		if (!footIds) return;
 
@@ -221,6 +227,11 @@ export default function ImagesStepScreen({
 		}
 	};
 
+	/**
+	 * Goes back to the foot drawing for one picture.
+	 *
+	 * @param position - Which picture, e.g. `rightTop`.
+	 */
 	const handleUseDrawing = async (position: keyof typeof photos) => {
 		if (!footIds) return;
 
@@ -264,6 +275,13 @@ export default function ImagesStepScreen({
 		);
 	}
 
+	/**
+	 * Shows the card for one foot with its top and sole.
+	 *
+	 * @param side - The foot.
+	 * @param title - The card heading.
+	 * @returns The card.
+	 */
 	const renderFoot = (side: Side, title: string) => {
 		const isRight = side === "right";
 
