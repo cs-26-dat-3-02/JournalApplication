@@ -70,15 +70,13 @@ class JournalApiTest {
 	}
 
 	/**
-	 * Registers finding 2 (Hård hud) in draft note 4 without objective or treatment plan, with
+	 * Registers finding 2 (Hård hud) on the right sole of draft note 4 without objective or treatment plan, with
 	 * {@code placement} as the finding's placement, as if step 4 was left almost empty.
 	 */
 	private void registerInDraft(String placement) {
-		jdbc.update("INSERT INTO overview_image (id, journal_note_id, foot_id, view, created_at)"
-				+ " OVERRIDING SYSTEM VALUE VALUES (41, 4, 1, 'SOLE', now())");
 		jdbc.update("INSERT INTO finding_registration (finding_id, journal_note_id, marked_on_id, type,"
 				+ " position_x, position_y, objective, treatment_plan)"
-				+ " VALUES (2, 4, 41, 'CONTINUED', 0.57, 0.82, '', '')");
+				+ " VALUES (2, 4, 42, 'CONTINUED', 0.57, 0.82, '', '')");
 		jdbc.update("UPDATE finding SET placement = ? WHERE id = 2", placement);
 	}
 
