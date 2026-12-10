@@ -116,6 +116,12 @@ export default function NewNoteStepsContainer({
 	 * @returns The photo, or `null` if the user cancelled.
 	 */
 	const takePhoto = useCallback(async (): Promise<ImageFile | null> => {
+		if (Platform.OS !== "web") {
+			const permission = await ImagePicker.requestCameraPermissionsAsync();
+			if (!permission.granted) {
+				throw new Error(t("newNote.cameraPermission"));
+			}
+		}
 		const result =
 			Platform.OS === "web"
 				? await ImagePicker.launchImageLibraryAsync({

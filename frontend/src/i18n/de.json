@@ -115,6 +115,7 @@
 	"newNote.loadError": "Der Journaleintrag konnte nicht geladen werden",
 	"newNote.draftNotFound": "Der Entwurf wurde nicht gefunden.",
 	"newNote.error": "Es ist ein Fehler aufgetreten",
+	"newNote.cameraPermission": "Erlauben Sie den Zugriff auf die Kamera.",
 	"newNote.marked_one": "{count} Befund markiert",
 	"newNote.marked_other": "{count} Befunde markiert",
 	"newNote.toDescribe_one": "{count} Befund zu beschreiben",
