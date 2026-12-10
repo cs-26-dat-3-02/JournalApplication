@@ -2,8 +2,6 @@ package journal.function;
 
 import java.util.ArrayList;
 import java.util.List;
-import util.Sanitize;
-
 import journal.model.FileReference;
 import journal.model.Language;
 import journal.model.finding.Finding;
@@ -20,6 +18,7 @@ import journal.model.organisation.PatientOverview;
 import journal.repository.PatientRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import util.Sanitize;
 
 /** The application functions for patients. */
 @Service
@@ -95,7 +94,8 @@ public class PatientAdministration {
 		if (!Sanitize.sanitizePatientData(data))
 			throw new IllegalArgumentException("PatientData does not comply with sanitization");
 
-		var trimmedData = new PatientData(data.person(),
+		var trimmedData = new PatientData(
+				data.person(),
 				data.occupation() != null ? data.occupation().trim() : null,
 				data.naturalRemedies() != null ? data.naturalRemedies().trim() : null,
 				data.other() != null ? data.other().trim() : null);
@@ -125,8 +125,8 @@ public class PatientAdministration {
 				.filter(p -> {
 					if (needle.isEmpty()) return true;
 					String fullName = ((p.getFirstName() != null ? p.getFirstName() : "")
-							+ " "
-							+ (p.getLastName() != null ? p.getLastName() : ""))
+									+ " "
+									+ (p.getLastName() != null ? p.getLastName() : ""))
 							.toLowerCase();
 					String phone = p.getPhone() != null ? p.getPhone().toLowerCase() : "";
 					String email = p.getEmail() != null ? p.getEmail().toLowerCase() : "";
