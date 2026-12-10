@@ -9,7 +9,7 @@ import {
 	View,
 } from "react-native";
 import { colors, radius, styles } from "../../styles";
-import { type Language, t, useLanguage } from "../i18n";
+import { t, useLanguage } from "../i18n";
 import {
 	formatDateInput,
 	parseDateInput,
@@ -19,62 +19,11 @@ import Icon from "./Icon";
 
 const MIN_YEAR = 1900;
 
-const WEEKDAYS: Record<Language, readonly string[]> = {
-	da: ["Ma", "Ti", "On", "To", "Fr", "Lø", "Sø"],
-	en: ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"],
-	de: ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"],
-};
-
-const MONTHS: Record<Language, readonly string[]> = {
-	da: [
-		"Januar",
-		"Februar",
-		"Marts",
-		"April",
-		"Maj",
-		"Juni",
-		"Juli",
-		"August",
-		"September",
-		"Oktober",
-		"November",
-		"December",
-	],
-	en: [
-		"January",
-		"February",
-		"March",
-		"April",
-		"May",
-		"June",
-		"July",
-		"August",
-		"September",
-		"October",
-		"November",
-		"December",
-	],
-	de: [
-		"Januar",
-		"Februar",
-		"März",
-		"April",
-		"Mai",
-		"Juni",
-		"Juli",
-		"August",
-		"September",
-		"Oktober",
-		"November",
-		"Dezember",
-	],
-};
-
-const SHORT_MONTHS: Record<Language, readonly string[]> = {
-	da: ["Jan", "Feb", "Mar", "Apr", "Maj", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dec"],
-	en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
-	de: ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
-};
+const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+const MONTHS = [
+	"jan", "feb", "mar", "apr", "may", "jun",
+	"jul", "aug", "sep", "oct", "nov", "dec",
+] as const;
 
 /**
  * Formats typed/pasted date text into `DD-MM-YYYY` without fighting backspace.
@@ -133,7 +82,7 @@ export default function DateField({
 	disableFuture = true,
 	validateFunc = validateDate,
 }: DateFieldProps) {
-	const lang = useLanguage();
+	useLanguage();
 	const [focused, setFocused] = useState(false);
 	const [touched, setTouched] = useState(false);
 	const [pickerOpen, setPickerOpen] = useState(false);
@@ -337,7 +286,7 @@ export default function DateField({
 										? t("datePicker.chooseYear")
 										: pickerView === "months"
 											? `${viewYear} · ${t("datePicker.chooseMonth")}`
-											: `${MONTHS[lang][viewMonth - 1]} ${viewYear}`}
+											: `${t(`datePicker.month.${MONTHS[viewMonth - 1]}`)} ${viewYear}`}
 								</Text>
 								<Text style={[styles.xs, styles.muted]}>
 									{pickerView === "days" ? "▾" : "▴"}
@@ -367,9 +316,11 @@ export default function DateField({
 						{pickerView === "days" && (
 							<View style={css.grid}>
 								<View style={css.weekRow}>
-									{WEEKDAYS[lang].map((wd) => (
-										<View key={wd} style={css.cell}>
-											<Text style={[styles.xs, styles.mutedBold]}>{wd}</Text>
+									{WEEKDAYS.map((weekday) => (
+										<View key={weekday} style={css.cell}>
+											<Text style={[styles.xs, styles.mutedBold]}>
+												{t(`datePicker.weekday.${weekday}`)}
+											</Text>
 										</View>
 									))}
 								</View>
@@ -467,14 +418,14 @@ export default function DateField({
 						{/* Month Grid */}
 						{pickerView === "months" && (
 							<View style={css.optionGrid}>
-								{SHORT_MONTHS[lang].map((labelMonth, idx) => {
+								{MONTHS.map((month, idx) => {
 									const m = idx + 1;
 									const disabled =
 										disableFuture && viewYear === today.year && m > today.month;
 									const isSelected = m === viewMonth;
 									return (
 										<Pressable
-											key={labelMonth}
+											key={month}
 											accessibilityRole="button"
 											accessibilityState={{ selected: isSelected, disabled }}
 											disabled={disabled}
@@ -497,7 +448,7 @@ export default function DateField({
 													disabled && styles.muted,
 												]}
 											>
-												{labelMonth}
+												{t(`datePicker.shortMonth.${month}`)}
 											</Text>
 										</Pressable>
 									);
