@@ -285,12 +285,12 @@
 	"journalHistory.approved": "Freigegeben",
 	"journalHistory.draft": "Entwurf",
 
-	"lock.title": "Bildschirm gesperrt", 
-	"lock.subtitle": "Geben Sie Ihr Passwort ein, um zu entsperren.", 
-	"lock.passwordLabel": "Passwort", 
-	"lock.passwordPlaceholder": "Passwort eingeben", 
-	"lock.unlock": "Entsperren", 
-	"lock.unlocking": "Wird entsperrt…", 
+	"lock.title": "Bildschirm gesperrt",
+	"lock.subtitle": "Geben Sie Ihr Passwort ein, um zu entsperren.",
+	"lock.passwordLabel": "Passwort",
+	"lock.passwordPlaceholder": "Passwort eingeben",
+	"lock.unlock": "Entsperren",
+	"lock.unlocking": "Wird entsperrt…",
 	"lock.wrongPassword": "Falsches Passwort",
 
 	"export.title": "Personenbezogene Daten von {name}",
