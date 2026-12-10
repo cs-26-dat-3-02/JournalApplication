@@ -42,6 +42,11 @@ export class ApiError extends Error {
 
 let onLocked: (() => void) | null = null;
 
+/**
+ * Sets the function that is called when the backend says the screen is locked.
+ *
+ * @param handler - The function, or `null` to remove it.
+ */
 export function setOnLocked(handler: (() => void) | null): void {
 	onLocked = handler;
 }
@@ -73,6 +78,8 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
 /**
  * Calls the backend and parses its JSON answer.
  *
+ * @param path - The backend path, e.g. `/patients`.
+ * @param init - Method, headers and body for the call.
  * @returns The JSON as `T`, or `undefined` for a 204 answer, which has no body.
  * @throws ApiError if the backend answers with an error status.
  */
@@ -113,6 +120,15 @@ export function post<T>(path: string, body: unknown): Promise<T> {
 	});
 }
 
+/**
+ * Sends data to the backend as JSON with PUT, e.g. to replace a clinic.
+ *
+ * @typeParam T - The type of the answer, `void` when the backend answers 204.
+ * @param path - The path under `/api`, e.g. `/system/clinics/1`.
+ * @param body - The data to send, turned into JSON with `JSON.stringify`.
+ * @returns The answer as `T`.
+ * @throws ApiError if the backend answers with an error status.
+ */
 export function put<T>(path: string, body: unknown): Promise<T> {
 	return request<T>(path, {
 		method: "PUT",
@@ -121,6 +137,15 @@ export function put<T>(path: string, body: unknown): Promise<T> {
 	});
 }
 
+/**
+ * Sends data to the backend as JSON with PATCH, to change part of something.
+ *
+ * @typeParam T - The type of the answer, `void` when the backend answers 204.
+ * @param path - The path under `/api`, e.g. `/journal-notes/3/text`.
+ * @param body - The data to send, turned into JSON with `JSON.stringify`.
+ * @returns The answer as `T`.
+ * @throws ApiError if the backend answers with an error status.
+ */
 export function patch<T>(path: string, body: unknown): Promise<T> {
 	return request<T>(path, {
 		method: "PATCH",
@@ -158,6 +183,10 @@ export async function postForBlob(path: string, body: unknown): Promise<Blob> {
  *   `atob` and copied byte-by-byte into a `Uint8Array`.
  * - Plain / URL-encoded payloads (e.g. `data:image/svg+xml;charset=utf-8,...`,
  *   used by the signature pad on native) are URL-decoded and UTF-8 encoded.
+ *
+ * @param uri - The `data:` URI.
+ * @returns The bytes.
+ * @throws Error if the URI has no comma, so it is not a valid `data:` URI.
  */
 function dataUriToBytes(uri: string): Uint8Array {
 	const comma = uri.indexOf(",");
@@ -193,6 +222,9 @@ function dataUriToBytes(uri: string): Uint8Array {
  *   - For local files (`file://` or Android `content://` URIs from the camera
  *     or image picker), `expo-file-system`'s `File.bytes()` reads the bytes
  *     from disk.
+ *
+ * @param file - The file to upload.
+ * @returns The part to put in the `FormData`.
  */
 function toNativeFormPart(file: ImageFile) {
 	return {
