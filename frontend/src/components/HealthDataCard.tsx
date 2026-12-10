@@ -1,66 +1,52 @@
-import React, { useEffect, useMemo, useState } from "react"
+import { useMemo } from "react";
 import {
 	Pressable,
+	type StyleProp,
 	Text,
 	View,
-	type StyleProp,
 	type ViewStyle,
-} from "react-native"
-
-import { Patient } from "../types/organisation"
-
-import { colors, styles } from "../../styles"
-import { H3, Dl, DlRow, DlLabel, DlDescription } from "./HTML"
-import { Card, CardHead, CardBody, CardFooter } from "./Card"
-
-import {
-	HealthCategory,
-} from "../types/organisation"
-
-import {
-	Id
-} from "../types/common"
-
-import { t } from "../i18n/index"
-
-import { patientConsent } from "../screens/patients/PatientOverviewScreen"
-import { IconName } from "../assets/icons"
-import Icon from "./Icon"
-
+} from "react-native";
+import { colors, styles } from "../../styles";
+import type { IconName } from "../assets/icons";
+import { t } from "../i18n/index";
+import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
+import type { Id } from "../types/common";
+import type { HealthCategory, Patient } from "../types/organisation";
+import { Card, CardBody, CardFooter, CardHead } from "./Card";
+import { Dl, DlDescription, DlLabel, DlRow, H3 } from "./HTML";
+import Icon from "./Icon";
 
 // --------------------------------------------------------------------------
 // Types
 // --------------------------------------------------------------------------
 
-type HealthCategoryEX = HealthCategory | "natural" | "other";
-
+type HealthCategoryEx = HealthCategory | "natural" | "other";
 
 export interface HealthDataCardProps {
-	patient: Patient,
-	consent: patientConsent,
-	lastUpdatedAt?: string,
-	lastUpdatedBy?: string,
-	onEditPress?: () => void,
-	style?: StyleProp<ViewStyle>,
+	patient: Patient;
+	consent: PatientConsent;
+	lastUpdatedAt?: string;
+	lastUpdatedBy?: string;
+	onEditPress?: () => void;
+	style?: StyleProp<ViewStyle>;
 }
 
 export interface HealthEntryEx {
-	id?: Id,
-	category: HealthCategoryEX,
-	name: string,
-	description: string,
-	important: boolean,
+	id?: Id;
+	category: HealthCategoryEx;
+	name: string;
+	description: string;
+	important: boolean;
 }
-
 
 // --------------------------------------------------------------------------
 // Config
 // --------------------------------------------------------------------------
 
 type CategoryConfig = {
-	category: HealthCategoryEX,
-	label: string,
-	icon?: IconName,
+	category: HealthCategoryEx;
+	label: string;
+	icon?: IconName;
 };
 
 const CATEGORY_CONFIG: CategoryConfig[] = [
@@ -80,18 +66,23 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
 		icon: "pill",
 	},
 	{
-		category: "natural", label: t("patientHealthCard.naturalMedication")
+		category: "natural",
+		label: t("patientHealthCard.naturalMedication"),
 	},
 	{
-		category: "other", label: t("patientHealthCard.other")
+		category: "other",
+		label: t("patientHealthCard.other"),
 	},
 ];
-
 
 // --------------------------------------------------------------------------
 // Component
 // --------------------------------------------------------------------------
 
+/**
+ * Shows the patient's health data by category. Without consent it shows a
+ * locked card with a button to fill it in.
+ */
 export function HealthDataCard({
 	patient,
 	consent,
@@ -100,7 +91,6 @@ export function HealthDataCard({
 	onEditPress,
 	style,
 }: HealthDataCardProps) {
-
 	const groups = useMemo(
 		() =>
 			CATEGORY_CONFIG.map((cfg) => {
@@ -108,25 +98,29 @@ export function HealthDataCard({
 
 				if (cfg.category === "natural") {
 					entries = patient.naturalRemedies
-						? [{
-							category: cfg.category,
-							name: patient.naturalRemedies,
-							description: "",
-							important: false,
-						}]
+						? [
+								{
+									category: cfg.category,
+									name: patient.naturalRemedies,
+									description: "",
+									important: false,
+								},
+							]
 						: [];
 				} else if (cfg.category === "other") {
 					entries = patient.other
-						? [{
-							category: cfg.category,
-							name: patient.other,
-							description: "",
-							important: false,
-						}]
+						? [
+								{
+									category: cfg.category,
+									name: patient.other,
+									description: "",
+									important: false,
+								},
+							]
 						: [];
 				} else {
 					entries = patient.healthEntries.filter(
-						(e) => e.category === cfg.category
+						(e) => e.category === cfg.category,
 					);
 				}
 
@@ -137,7 +131,9 @@ export function HealthDataCard({
 
 	if (consent === "NoConsent") {
 		return (
-			<Card style={[{ borderStyle: "dashed", borderColor: colors.accent }, style]}>
+			<Card
+				style={[{ borderStyle: "dashed", borderColor: colors.accent }, style]}
+			>
 				<CardHead style={{ borderStyle: "dashed" }}>
 					<H3>{t("patientHealthCard.title")}</H3>
 					<Icon name="lock" size={20} />
@@ -155,12 +151,18 @@ export function HealthDataCard({
 							accessibilityRole="button"
 							accessibilityLabel={t("patientHealthCard.fillData")}
 							onPress={onEditPress}
-							style={({ pressed }) => [styles.btn, { width: "80%" }, styles.btnSecondary, pressed && styles.btnSecondaryPressed]}
+							style={({ pressed }) => [
+								styles.btn,
+								{ width: "80%" },
+								styles.btnSecondary,
+								pressed && styles.btnSecondaryPressed,
+							]}
 						>
 							<Icon name="edit" size={20} />
-							<Text style={styles.btnSecondaryText}>{t("patientHealthCard.fillData")}</Text>
+							<Text style={styles.btnSecondaryText}>
+								{t("patientHealthCard.fillData")}
+							</Text>
 						</Pressable>
-
 					</View>
 				</CardFooter>
 			</Card>
@@ -171,7 +173,6 @@ export function HealthDataCard({
 
 	return (
 		<Card style={style}>
-
 			<CardHead>
 				<H3>{t("patientHealthCard.title")}</H3>
 				<Pressable
@@ -181,7 +182,7 @@ export function HealthDataCard({
 					onPress={onEditPress}
 					style={({ pressed }) => pressed && styles.btnSecondaryPressed}
 				>
-				<Icon name="edit" size={20} />
+					<Icon name="edit" size={20} />
 				</Pressable>
 			</CardHead>
 
@@ -191,18 +192,18 @@ export function HealthDataCard({
 						<DlRow key={group.category}>
 							<DlLabel>
 								<View style={[styles.hlabel]}>
-									{group.icon && <Icon name={group.icon} size={20}/>}<Text style={styles.dt}>{group.label}</Text>
+									{group.icon && <Icon name={group.icon} size={20} />}
+									<Text style={styles.dt}>{group.label}</Text>
 								</View>
-							</DlLabel >
+							</DlLabel>
 
 							<DlDescription>
 								{group.entries.map((entry) => (
 									<EntryItem key={String(entry.id)} entry={entry} />
 								))}
 							</DlDescription>
-						</DlRow >
+						</DlRow>
 					))}
-
 				</Dl>
 				{groups.length === 0 && (
 					<Text style={styles.fieldHint}>{t("patientHealthCard.empty")}</Text>
@@ -210,17 +211,14 @@ export function HealthDataCard({
 			</CardBody>
 
 			<CardFooter>
-				{
-					showFooter && (
-						<Text style={[styles.cardPad, styles.hviewSub]}>
-							Sidst opdateret
-							{lastUpdatedAt ? ` ${lastUpdatedAt}` : ""}
-							{lastUpdatedBy ? ` af ${lastUpdatedBy}` : ""}
-						</Text>
-					)
-				}
+				{showFooter && (
+					<Text style={[styles.cardPad, styles.hviewSub]}>
+						Sidst opdateret
+						{lastUpdatedAt ? ` ${lastUpdatedAt}` : ""}
+						{lastUpdatedBy ? ` af ${lastUpdatedBy}` : ""}
+					</Text>
+				)}
 			</CardFooter>
-
 		</Card>
 	);
 }
@@ -229,25 +227,31 @@ export function HealthDataCard({
 // Subcomponents
 // --------------------------------------------------------------------------
 
+/** Shows one health entry with its name, description and an important badge if marked. */
 function EntryItem({ entry }: { entry: HealthEntryEx }) {
 	return (
-		<View >
+		<View>
 			<View style={[styles.hview, styles.hlabel]}>
 				<Text style={styles.hviewStrong}>{entry.name}</Text>
 				{entry.important && <ImportantBadge />}
 			</View>
 			{entry.description !== "" && (
-				<Text style={[styles.hviewSub, { marginBottom: 6 }]}>{entry.description}</Text>
+				<Text style={[styles.hviewSub, { marginBottom: 6 }]}>
+					{entry.description}
+				</Text>
 			)}
 		</View>
 	);
 }
 
+/** Shows the badge for an important health entry. */
 function ImportantBadge() {
 	return (
 		<View style={[styles.chip, styles.chipActive, styles.hviewChip]}>
 			<Icon name="flag" color={styles.chipActiveText.color} size={15} />
-			<Text style={[styles.chipActiveText]}>{t("patientHealthCard.important")}</Text>
+			<Text style={[styles.chipActiveText]}>
+				{t("patientHealthCard.important")}
+			</Text>
 		</View>
 	);
 }

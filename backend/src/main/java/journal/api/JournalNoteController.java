@@ -1,38 +1,38 @@
 package journal.api;
 
+import java.io.IOException;
 import java.util.List;
 import journal.api.json.CorrectionJson;
 import journal.api.json.JournalNoteJson;
 import journal.api.json.Names;
+import journal.api.json.OverviewImageJson;
 import journal.function.AccessControl;
+import journal.function.FileStorage;
 import journal.function.JournalAdministration;
+import journal.model.FileReference;
 import journal.model.JournalField;
+import journal.model.View;
+import journal.model.foot.Foot;
+import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
 import journal.model.organisation.UserAccount;
 import journal.repository.JournalNoteRepository;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
-import java.io.IOException;
-import journal.api.json.OverviewImageJson;
-import journal.function.FileStorage;
-import journal.model.FileReference;
-import journal.model.View;
-import journal.model.foot.Foot;
-import journal.model.foot.OverviewImage;
-import org.springframework.http.MediaType;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 /** Corrections of a journal note. */
 @RestController
@@ -50,7 +50,10 @@ public class JournalNoteController {
 	private final FileStorage fileStorage;
 
 	public JournalNoteController(
-			JournalNoteRepository notes, JournalAdministration journalAdministration, AccessControl accessControl, FileStorage fileStorage) {
+			JournalNoteRepository notes,
+			JournalAdministration journalAdministration,
+			AccessControl accessControl,
+			FileStorage fileStorage) {
 		this.notes = notes;
 		this.journalAdministration = journalAdministration;
 		this.accessControl = accessControl;
@@ -60,7 +63,10 @@ public class JournalNoteController {
 	@PostMapping("/corrections")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
-	public void correct(@PathVariable long noteId, @RequestBody CorrectionRequest request, @AuthenticationPrincipal UserAccount.UserData userData) {
+	public void correct(
+			@PathVariable long noteId,
+			@RequestBody CorrectionRequest request,
+			@AuthenticationPrincipal UserAccount.UserData userData) {
 		if (request.text() == null) {
 			throw new IllegalArgumentException("text is required");
 		}
@@ -86,53 +92,41 @@ public class JournalNoteController {
 			throw new IllegalArgumentException("text is required");
 		}
 		journalAdministration.editDraftText(
-				find(noteId),
-				Names.parse(JournalField.class, request.field()),
-				request.text()
-			);
+				find(noteId), Names.parse(JournalField.class, request.field()), request.text());
 	}
 
-	@PostMapping (
-		value = "/images/{footId}/{view}",
-		consumes = MediaType.MULTIPART_FORM_DATA_VALUE
-	)
-	@Transactional 
+	@PostMapping(value = "/images/{footId}/{view}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	@Transactional
 	public OverviewImageJson uploadPrimaryImage(
-		@PathVariable long noteId,
-		@PathVariable long footId,
-		@PathVariable String view,
-		@RequestParam(value = "file", required = false)
-		MultipartFile file) throws IOException {
+			@PathVariable long noteId,
+			@PathVariable long footId,
+			@PathVariable String view,
+			@RequestParam(value = "file", required = false) MultipartFile file)
+			throws IOException {
 
-			JournalNote note = find(noteId);
+		JournalNote note = find(noteId);
 
-			if(!note.isDraft()) {
-				throw new ResponseStatusException(
-					HttpStatus.CONFLICT,
-					"Only draft journal notes can be edited"
-				);
-			}
-			Foot foot = note.getPatient().getFeet().stream()
+		if (!note.isDraft()) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Only draft journal notes can be edited");
+		}
+		Foot foot = note.getPatient().getFeet().stream()
 				.filter(f -> f.getId().equals(footId))
 				.findFirst()
-				.orElseThrow(() -> new ResponseStatusException(
-					HttpStatus.NOT_FOUND,
-					"Foot registration not found"
-			));
-			View imageView = Names.parse(View.class, view);
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Foot registration not found"));
+		View imageView = Names.parse(View.class, view);
 
-			FileReference reference = null;
-			if (file != null) {
-				if (file.isEmpty()) {
-					throw new IllegalArgumentException("Image file is required");
-				}
-				if (file.getSize() > 10L * 1024 * 1024) {
-					throw new IllegalArgumentException("Image file is too large");
-				}
-				reference = fileStorage.saveImage("overview-images", file.getBytes());
+		FileReference reference = null;
+		if (file != null) {
+			if (file.isEmpty()) {
+				throw new IllegalArgumentException("Image file is required");
 			}
+			if (file.getSize() > 10L * 1024 * 1024) {
+				throw new IllegalArgumentException("Image file is too large");
+			}
+			reference = fileStorage.saveImage("overview-images", file.getBytes());
+		}
 
-			OverviewImage image = journalAdministration.uploadPrimaryImage(note, foot, imageView, reference);
+		OverviewImage image = journalAdministration.uploadPrimaryImage(note, foot, imageView, reference);
 
 		return OverviewImageJson.of(image);
 	}

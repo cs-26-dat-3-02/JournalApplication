@@ -21,13 +21,27 @@ const MIN_YEAR = 1900;
 
 const WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 const MONTHS = [
-	"jan", "feb", "mar", "apr", "may", "jun",
-	"jul", "aug", "sep", "oct", "nov", "dec",
+	"jan",
+	"feb",
+	"mar",
+	"apr",
+	"may",
+	"jun",
+	"jul",
+	"aug",
+	"sep",
+	"oct",
+	"nov",
+	"dec",
 ] as const;
 
 /**
- * Formats typed/pasted date text into `DD-MM-YYYY` without fighting backspace.
- * Leaves `.` or `/` separators intact if the user types them manually.
+ * Adds the dashes while the user types a date, so it reads `DD-MM-YYYY`.
+ * It does nothing when the user deletes, and leaves `.` and `/` alone.
+ *
+ * @param next - The text after the change.
+ * @param prev - The text before the change.
+ * @returns The text to show in the field.
  */
 function formatTypedDate(next: string, prev: string): string {
 	const trimmed = next.trim();
@@ -50,7 +64,9 @@ function formatTypedDate(next: string, prev: string): string {
 	}
 	if (digits.length <= 4) {
 		const formatted = `${digits.slice(0, 2)}-${digits.slice(2)}`;
-		return next.endsWith("-") && digits.length === 4 ? `${formatted}-` : formatted;
+		return next.endsWith("-") && digits.length === 4
+			? `${formatted}-`
+			: formatted;
 	}
 	return `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
 }
@@ -111,6 +127,7 @@ export default function DateField({
 	const validationError = validateFunc ? validateFunc(value) : null;
 	const showError = validationError !== null && (touched || digitCount >= 8);
 
+	/** Opens the calendar on the typed date's month, or on this month if nothing valid is typed. */
 	function openPicker() {
 		const target = parseDateInput(value);
 		if (target) {
@@ -124,11 +141,17 @@ export default function DateField({
 		setPickerOpen(true);
 	}
 
+	/**
+	 * Formats what the user types as a date and passes it on.
+	 *
+	 * @param next - The new text in the field.
+	 */
 	function handleTextChange(next: string) {
 		const formatted = formatTypedDate(next, value);
 		onChangeText(formatted);
 	}
 
+	/** Marks the field as touched and cleans up the date's format when the field loses focus. */
 	function handleBlur() {
 		setFocused(false);
 		setTouched(true);
@@ -139,12 +162,24 @@ export default function DateField({
 		}
 	}
 
+	/**
+	 * Sets the date picked in the calendar and closes it.
+	 *
+	 * @param year - The year.
+	 * @param month - The month, 1-12.
+	 * @param day - The day of the month.
+	 */
 	function selectDate(year: number, month: number, day: number) {
 		onChangeText(formatDateInput(year, month, day));
 		setTouched(false);
 		setPickerOpen(false);
 	}
 
+	/**
+	 * Moves the calendar back or forward a number of months.
+	 *
+	 * @param delta - How many months to move, e.g. `-1` or `1`.
+	 */
 	function shiftMonth(delta: number) {
 		let nextMonth = viewMonth + delta;
 		let nextYear = viewYear;
@@ -187,14 +222,28 @@ export default function DateField({
 		rows.push(cells.slice(i, i + 7));
 	}
 
+	/**
+	 * Checks if a day in the shown month is after today, so it can be disabled.
+	 *
+	 * @param day - The day of the month.
+	 * @returns `true` if future days are disabled and the day is after today.
+	 */
 	const isFutureDay = (day: number) =>
 		disableFuture &&
 		(viewYear > today.year ||
 			(viewYear === today.year && viewMonth > today.month) ||
-			(viewYear === today.year && viewMonth === today.month && day > today.day));
+			(viewYear === today.year &&
+				viewMonth === today.month &&
+				day > today.day));
 
 	return (
-		<View style={[styles.field, styles.formGridItem, wide && styles.formGridItemWide]}>
+		<View
+			style={[
+				styles.field,
+				styles.formGridItem,
+				wide && styles.formGridItemWide,
+			]}
+		>
 			<Text style={styles.fieldLabel}>{label}</Text>
 			<View
 				style={[
@@ -240,10 +289,7 @@ export default function DateField({
 				visible={pickerOpen}
 				onRequestClose={() => setPickerOpen(false)}
 			>
-				<Pressable
-					style={styles.dialog}
-					onPress={() => setPickerOpen(false)}
-				>
+				<Pressable style={styles.dialog} onPress={() => setPickerOpen(false)}>
 					<Pressable
 						style={[styles.dialogPanel, css.modalPanel]}
 						onPress={(e) => e.stopPropagation()}
@@ -326,10 +372,17 @@ export default function DateField({
 								</View>
 
 								{rows.map((row, rowIdx) => (
+									// biome-ignore lint/suspicious/noArrayIndexKey: the weeks of a month never reorder.
 									<View key={rowIdx} style={css.weekRow}>
 										{row.map((day, colIdx) => {
 											if (day === null) {
-												return <View key={`empty-${rowIdx}-${colIdx}`} style={css.cell} />;
+												return (
+													<View
+														// biome-ignore lint/suspicious/noArrayIndexKey: blank cells have no date and never move.
+														key={`empty-${rowIdx}-${colIdx}`}
+														style={css.cell}
+													/>
+												);
 											}
 											const disabled = isFutureDay(day);
 											const isSelected =
@@ -345,7 +398,10 @@ export default function DateField({
 												<Pressable
 													key={day}
 													accessibilityRole="button"
-													accessibilityState={{ selected: isSelected, disabled }}
+													accessibilityState={{
+														selected: isSelected,
+														disabled,
+													}}
 													disabled={disabled}
 													onPress={() => selectDate(viewYear, viewMonth, day)}
 													style={({ pressed }) => [
@@ -353,7 +409,10 @@ export default function DateField({
 														css.dayCell,
 														isToday && !isSelected && css.todayCell,
 														isSelected && css.selectedCell,
-														pressed && !isSelected && !disabled && css.pressedCell,
+														pressed &&
+															!isSelected &&
+															!disabled &&
+															css.pressedCell,
 														disabled && styles.btnDisabled,
 													]}
 												>
@@ -388,7 +447,11 @@ export default function DateField({
 												accessibilityState={{ selected: isSelected }}
 												onPress={() => {
 													setViewYear(yr);
-													if (disableFuture && yr === today.year && viewMonth > today.month) {
+													if (
+														disableFuture &&
+														yr === today.year &&
+														viewMonth > today.month
+													) {
 														setViewMonth(today.month);
 													}
 													setPickerView("months");
@@ -474,7 +537,13 @@ export default function DateField({
 										pressed && styles.btnGhostPressed,
 									]}
 								>
-									<Text style={[styles.btnText, styles.btnSmText, styles.btnGhostText]}>
+									<Text
+										style={[
+											styles.btnText,
+											styles.btnSmText,
+											styles.btnGhostText,
+										]}
+									>
 										{t("datePicker.clear")}
 									</Text>
 								</Pressable>
@@ -492,7 +561,13 @@ export default function DateField({
 									pressed && styles.btnSecondaryPressed,
 								]}
 							>
-								<Text style={[styles.btnText, styles.btnSmText, styles.btnSecondaryText]}>
+								<Text
+									style={[
+										styles.btnText,
+										styles.btnSmText,
+										styles.btnSecondaryText,
+									]}
+								>
 									{t("datePicker.cancel")}
 								</Text>
 							</Pressable>
