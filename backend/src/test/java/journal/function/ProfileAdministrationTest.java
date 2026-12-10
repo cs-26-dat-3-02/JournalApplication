@@ -17,6 +17,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Runs ProfileAdministration against a real Postgres. Each test starts with the clinic Fodklinikken
+ * Aarhus and its active administrator Søren Kierkegaard, admin@fodklinik.dk with the password
+ * AdminPass123!, and is rolled back afterwards.
+ */
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
 @Transactional
@@ -59,9 +64,21 @@ class ProfileAdministrationTest {
 		em.clear();
 	}
 
+	// ---------------------------------------------------------------------------
+	// Tests
+	// ---------------------------------------------------------------------------
+
 	@Nested
 	class ChangePasswordTests {
 
+		/**
+		 * Purpose: Changing the password replaces the stored hash, so the new password works and the
+		 * old one stops working. If the old one kept working, changing a leaked password would not
+		 * help.
+		 *
+		 * <p>Søren changes AdminPass123! to NewSecurePass123!. After the persistence context is
+		 * cleared, his row must accept the new password and reject the old.
+		 */
 		@Test
 		void changesPasswordWhenCurrentPasswordIsCorrect() {
 			profileAdministration.changePassword(savedAdmin.getUserData(), "AdminPass123!", "NewSecurePass123!");
@@ -74,6 +91,14 @@ class ProfileAdministrationTest {
 			assertFalse(updated.verifyPassword("AdminPass123!"));
 		}
 
+		/**
+		 * Purpose: The password can only be changed by someone who knows the current one, so a person
+		 * who finds a logged-in session cannot take over the account.
+		 *
+		 * <p>Søren gives WrongPassword123! as his current password. ProfileAdministration must throw
+		 * IllegalArgumentException with the message "Password is incorrect", and his row must still
+		 * accept AdminPass123!.
+		 */
 		@Test
 		void throwsWhenCurrentPasswordIsIncorrect() {
 			IllegalArgumentException ex = assertThrows(
@@ -90,6 +115,14 @@ class ProfileAdministrationTest {
 			assertTrue(unchanged.verifyPassword("AdminPass123!"));
 		}
 
+		/**
+		 * Purpose: A missing current password is treated as a wrong one and not as a
+		 * NullPointerException, so the user gets the usual message instead of a server error.
+		 *
+		 * <p>Søren gives null as his current password. jBCrypt hashes null as the text "null", so
+		 * UserAccount.verifyPassword returns false and ProfileAdministration must throw
+		 * IllegalArgumentException with the message "Password is incorrect".
+		 */
 		@Test
 		void throwsWhenCurrentPasswordIsNull() {
 			IllegalArgumentException ex = assertThrows(
@@ -99,6 +132,14 @@ class ProfileAdministrationTest {
 			assertEquals("Password is incorrect", ex.getMessage());
 		}
 
+		/**
+		 * Purpose: A password can only be changed for a user who exists in the database, so a session
+		 * that outlived its user cannot change anything.
+		 *
+		 * <p>The caller is a clinic administrator built in memory with ghost@fodklinik.dk but never
+		 * saved. AccessControl.findUser must throw IllegalArgumentException with the message "User not
+		 * found".
+		 */
 		@Test
 		void throwsWhenUserDoesNotExistInDatabase() {
 			UserAccount ghostUser = new UserAccount(

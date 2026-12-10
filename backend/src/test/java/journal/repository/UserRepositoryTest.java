@@ -27,14 +27,26 @@ class UserRepositoryTest {
 	@Autowired
 	private TestEntityManager em;
 
-	@Test // save user then fetch
+	// ---------------------------------------------------------------------------
+	// Tests
+	// ---------------------------------------------------------------------------
+
+	/**
+	 * Purpose: A user saved through UserRepository comes back from Postgres with the same data and a
+	 * password hash that still verifies, so the mapping between UserAccount and the users table loses
+	 * nothing a login depends on.
+	 *
+	 * <p>A clinic is saved first, since every user belongs to one, and then the practitioner Anna
+	 * Hansen with a hashed password. The entity manager is flushed and cleared after each save, so the
+	 * user is read from the database and not from Hibernate's cache. The fetched user must have her
+	 * name, the role FCP, her email, and a hash that accepts securePassword123.
+	 */
+	@Test
 	void saveAndFetchUser() {
-		// Opret og gem en klinik først
 		Clinic savedClinic = clinics.save(new Clinic("Fodklinikken Aarhus", "Strøget 1", "12345678", 5));
 		em.flush();
 		em.clear();
 
-		// Opret en FCP knyttet til klinikken
 		UserAccount newUser = new UserAccount(
 				savedClinic.getId(),
 				UserAccount.Role.FCP,
