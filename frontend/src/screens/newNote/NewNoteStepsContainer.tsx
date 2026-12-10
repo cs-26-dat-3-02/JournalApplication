@@ -180,6 +180,17 @@ export default function NewNoteStepsContainer({
 				onNext();
 			} else if (step === 5) {
 				if (flushRef.current) await flushRef.current();
+				// The backend refuses the same with 409; saying which findings saves a guess.
+				const unplaced = note.registrations.filter(
+					(r) => r.finding.placement.trim() === "",
+				);
+				if (unplaced.length > 0) {
+					const names = unplaced
+						.map((r) => r.finding.symbolType.name)
+						.join(", ");
+					setError(t("newNote.missingPlacement", { names }));
+					return;
+				}
 				await approveJournalNote(note.id);
 				onApproved(note.id);
 			} else {

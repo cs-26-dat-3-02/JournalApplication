@@ -112,6 +112,8 @@
 	"newNote.continueToDescription": "Continue to description",
 	"newNote.continueToText": "Continue to journal text",
 	"newNote.approve": "Approve journal note",
+	"newNote.placementRequired": "Required before the note can be approved.",
+	"newNote.missingPlacement": "Enter a location for {names} in step 4 before approving the note.",
 	"patientOverview.exportDataTitle": "Export personal data",
 	"patientOverview.exportDataSub": "Collects everything the clinic has stored about {name} in one file that can be handed to the patient.",
 	"patientOverview.exportDataMaster": "Master data and health data",

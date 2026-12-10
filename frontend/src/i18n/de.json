@@ -112,6 +112,8 @@
 	"newNote.continueToDescription": "Weiter zur Beschreibung",
 	"newNote.continueToText": "Weiter zum Journaltext",
 	"newNote.approve": "Journaleintrag freigeben",
+	"newNote.placementRequired": "Muss vor der Freigabe des Journaleintrags ausgefüllt werden.",
+	"newNote.missingPlacement": "Geben Sie in Schritt 4 eine Position für {names} an, bevor Sie den Journaleintrag freigeben.",
 	"patientOverview.exportDataTitle": "Personenbezogene Daten exportieren",
 	"patientOverview.exportDataSub": "Sammelt alles, was die Klinik über {name} gespeichert hat, in einer Datei zur Übergabe an den Patienten.",
 	"patientOverview.exportDataMaster": "Stammdaten und Gesundheitsdaten",
