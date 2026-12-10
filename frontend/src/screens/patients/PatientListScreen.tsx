@@ -160,16 +160,16 @@ function PatientList({ data, onRowPress, empty }: PatientListProps) {
 		<View style={[styles.card, { overflow: "hidden" }]}>
 			<View style={[styles.patientsListHeader]}>
 				<View style={LIST_SPACING.name}>
-					<Text style={styles.mutedBold}>NAVN</Text>
+					<Text style={styles.mutedBold}>{t("masterDataCard.name").toLocaleUpperCase()}</Text>
 				</View>
 				<View style={LIST_SPACING.birthDate}>
-					<Text style={styles.mutedBold}>FØDSELSDATO</Text>
+					<Text style={styles.mutedBold}>{t("patientsList.sorting.birthday").toLocaleUpperCase()}</Text>
 				</View>
 				<View style={LIST_SPACING.lastNote}>
-					<Text style={styles.mutedBold}>SENESTE AKTIVITET</Text>
+					<Text style={styles.mutedBold}>{t("patientsList.lastActivity").toLocaleUpperCase()}</Text>
 				</View>
 				<View style={LIST_SPACING.findings}>
-					<Text style={styles.mutedBold}>STATUS</Text>
+					<Text style={styles.mutedBold}>{t("patientsList.status").toLocaleUpperCase()}</Text>
 				</View>
 				<View style={LIST_SPACING.openNote} />
 			</View>
@@ -229,7 +229,7 @@ function PatientList({ data, onRowPress, empty }: PatientListProps) {
 											: styles.chipDraftText,
 									]}
 								>
-									{p.state === "active" ? "Aktiv" : "Afventer samtykke"}
+									{p.state === "active" ? t("patientsList.status.active") : t("patientsList.status.pending")}
 								</Text>
 							</View>
 						</View>
