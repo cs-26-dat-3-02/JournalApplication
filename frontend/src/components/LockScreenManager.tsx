@@ -2,11 +2,13 @@ import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { colors, styles } from "../../styles";
 import { getMe, setOnLockScreen, unlock } from "../api/accessControl";
+import { ApiError } from "../api/http";
 import { useAuth } from "../auth/AuthContext";
-import { t } from "../i18n";
+import { t, useLanguage } from "../i18n";
 
 /** Shows the lock screen when the session is locked and asks for the password. */
 export function LockScreenManager() {
+	useLanguage();
 	const { me, setMe } = useAuth();
 	const [locked, setLocked] = useState(false);
 	const [password, setPassword] = useState("");
@@ -37,8 +39,15 @@ export function LockScreenManager() {
 			}
 			setPassword("");
 			setLocked(false);
-		} catch {
-			setError(t("lock.wrongPassword"));
+		} catch (err) {
+			if (
+				err instanceof ApiError &&
+				(err.status === 400 || err.status === 401 || err.status === 403)
+			) {
+				setError(t("lock.wrongPassword"));
+			} else {
+				setError(t("lock.unlockFailed"));
+			}
 		} finally {
 			setSubmitting(false);
 		}
