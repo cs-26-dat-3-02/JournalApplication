@@ -6,12 +6,12 @@ import { Pressable, Text, View } from "react-native";
 import { styles } from "../../../../styles";
 
 const steps = [
-	"Gennemgå",
-	"Billeder",
-	"Annotering",
-	"Beskriv fund",
-	"Journaltekst",
-];
+	"newNote.review",
+	"note.images",
+	"newNote.annotation",
+	"newNote.describeFindings",
+	"newNote.journalText",
+] as const;
 interface JournalStepperProps {
 	//The currently active step.
 	currentStep: number;

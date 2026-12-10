@@ -1,12 +1,18 @@
-import { 
-	Text, 
-	View, 
-	Pressable, 
-	ScrollView, 
-	TextInput, 
-	Image, 
+import {
+	type MutableRefObject,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
+import {
+	Image,
+	Pressable,
+	ScrollView,
+	Text,
+	TextInput,
+	View,
 } from "react-native";
-import { type MutableRefObject, useState, useRef, useEffect} from "react";
 import { colors, styles } from "../../../styles";
 import {
 	describeFinding,
@@ -16,20 +22,13 @@ import {
 import { fileUrl } from "../../api/http";
 import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
+import { t } from "../../i18n";
 import type { View as FootView, ImageFile } from "../../types/common";
 import type { FindingRegistration } from "../../types/finding";
-import type { JournalNote } from "../../types/journal";
 import type { Side } from "../../types/foot";
+import type { JournalNote } from "../../types/journal";
 import type { Patient } from "../../types/organisation";
-import {
-	FootCanvas,
-	FootTabs,
-	registrationNames,
-	sideNames,
-	UiIcon,
-	viewNames,
-	PageHead,
-} from "./newNoteParts"
+import { FootCanvas, FootTabs, PageHead, UiIcon } from "./newNoteParts";
 
 interface DescribeFindingsStepScreenProps {
 	// Filled with a function that saves unsaved text at once before advancing.
@@ -43,21 +42,21 @@ interface DescribeFindingsStepScreenProps {
 	takePhoto: () => Promise<ImageFile | null>;
 }
 
-// A finding counts as descrived as soon as the objective or treatment plan has text. 
+// A finding counts as descrived as soon as the objective or treatment plan has text.
 const isDescribed = (registration: FindingRegistration) =>
 	registration.objective !== "" || registration.treatmentPlan !== "";
 
-/** 
+/**
  * Step 4, "Beskriv fund": write what was found. There are two columns
- * 
+ *
  * - Left: the four pictures ( the number on a picture is how many findings on it still lack a description ),
  *         the findings on the chosen picture, and the picture itself. A finding is opened by tapping it
  *         in the list or its marker on the picture.
  * - Right: The open finding, with palcement, objective, treatment plan and close-up photos.
- * 
- * Only findings marked on a picture are described. The open finding is saved when another is opened, 
+ *
+ * Only findings marked on a picture are described. The open finding is saved when another is opened,
  * or with "Gem fund".
-**/
+ **/
 
 export default function DescribeFindingsStepScreen({
 	flushRef,
@@ -68,7 +67,7 @@ export default function DescribeFindingsStepScreen({
 }: DescribeFindingsStepScreenProps) {
 	// Only registrations marked on an image  are described. A resolved finding has nothing.
 	const describable = note.registrations.filter(
-		(registration) =>  registration.position && registration.overviewImageId,
+		(registration) => registration.position && registration.overviewImageId,
 	);
 
 	// Which picture (foot and view) a registration is marked on. Used to start on the right one.
@@ -104,7 +103,7 @@ export default function DescribeFindingsStepScreen({
 	);
 
 	// True if something has been typed that is not saved yet.
-	const dirty = 
+	const dirty =
 		selected !== undefined &&
 		(placement !== selected.finding.placement ||
 			objective !== selected.objective ||
@@ -132,9 +131,9 @@ export default function DescribeFindingsStepScreen({
 	const image = imageOf(side, view);
 	const photoUrl = image?.photo ? fileUrl(image.photo) : null;
 
-	function fail(failure: unknown) {
-		setError(failure instanceof Error ? failure.message : String(failure))
-	}
+	const fail = useCallback((failure: unknown) => {
+		setError(failure instanceof Error ? failure.message : String(failure));
+	}, []);
 
 	const latest = useRef({ selected, placement, objective, plan });
 	latest.current = { selected, placement, objective, plan };
@@ -148,49 +147,55 @@ export default function DescribeFindingsStepScreen({
 	// The saves wait for each other: autosave, opening another finding and leaving the step can all call save().
 	const queue = useRef<Promise<void>>(Promise.resolve());
 
-
-	// Saves the open finding, but only if something has changed. 
+	// Saves the open finding, but only if something has changed.
 	async function save(): Promise<void> {
 		const run = queue.current.then(async () => {
 			const now = latest.current;
 			if (!now.selected) {
 				return;
 			}
-			const known = 
+			const known =
 				sent.current?.id === now.selected.id
-				? sent.current
-				: {
-					id: now.selected.id,
-					placement: now.selected.finding.placement,
-					objective: now.selected.objective,
-					plan: now.selected.treatmentPlan,
-				};
-		if (now.placement === known.placement && now.objective === known.objective && now.plan === known.plan) {
-			return;
-		}
-		sent.current = {
-			id: now.selected.id,
-			placement: now.placement,
-			objective: now.objective,
-			plan: now.plan,
-		};
-		try {
-			await describeFinding(
-				now.selected.id,
-				now.placement,
-				now.objective,
-				now.plan,
-			);
-		} catch(failure) {
-			sent.current = null;
-			throw failure;
-		}
-		await refreshNote();
-		setSavedAt(new Date().toISOString());
+					? sent.current
+					: {
+							id: now.selected.id,
+							placement: now.selected.finding.placement,
+							objective: now.selected.objective,
+							plan: now.selected.treatmentPlan,
+						};
+			if (
+				now.placement === known.placement &&
+				now.objective === known.objective &&
+				now.plan === known.plan
+			) {
+				return;
+			}
+			sent.current = {
+				id: now.selected.id,
+				placement: now.placement,
+				objective: now.objective,
+				plan: now.plan,
+			};
+			try {
+				await describeFinding(
+					now.selected.id,
+					now.placement,
+					now.objective,
+					now.plan,
+				);
+			} catch (failure) {
+				sent.current = null;
+				throw failure;
+			}
+			await refreshNote();
+			setSavedAt(new Date().toISOString());
 		});
 		queue.current = run.catch(() => undefined);
 		return run;
 	}
+
+	const saveRef = useRef(save);
+	saveRef.current = save;
 
 	if (flushRef) {
 		flushRef.current = save;
@@ -200,12 +205,20 @@ export default function DescribeFindingsStepScreen({
 		if (!dirty) {
 			return;
 		}
-		const timer = setTimeout(() => save().catch(fail), 1000);
+		const timer = setTimeout(() => {
+			const current = latest.current;
+			if (
+				current.selected?.id === selectedId &&
+				current.placement === placement &&
+				current.objective === objective &&
+				current.plan === plan
+			) {
+				void saveRef.current().catch(fail);
+			}
+		}, 1000);
 		return () => clearTimeout(timer);
-	}, [placement, objective, plan, selectedId]);
+	}, [dirty, fail, objective, placement, plan, selectedId]);
 
-	const saveRef = useRef(save);
-	saveRef.current = save;
 	useEffect(() => {
 		return () => {
 			saveRef.current().catch(() => undefined);
@@ -262,8 +275,8 @@ export default function DescribeFindingsStepScreen({
 			<ScrollView contentContainerStyle={[styles.page, styles.stack]}>
 				<PageHead
 					note={note}
-					title="Beskriv fund"
-					subtitle="Tryk på et symbol for at skrive objektiv beskrivelse og behandlingsplan for fundet."
+					title={t("newNote.describeFindings")}
+					subtitle={t("newNote.describeIntro")}
 					savedAt={savedAt}
 				/>
 
@@ -271,7 +284,7 @@ export default function DescribeFindingsStepScreen({
 				{describable.length === 0 && (
 					<View style={styles.notice}>
 						<Text style={styles.noticeText}>
-							Der er ingen fund at beskrive. Gå tilbage og placér fund.
+							{t("newNote.nothingToDescribe")}
 						</Text>
 					</View>
 				)}
@@ -304,13 +317,13 @@ export default function DescribeFindingsStepScreen({
 									{ maxWidth: 160, textAlign: "right" },
 								]}
 							>
-								Tallet viser fund, der mangler beskrivelse
+								{t("newNote.remainingDescriptions")}
 							</Text>
 						</View>
 						<View style={[styles.cardBody, { gap: 12 }]}>
 							{/* One button for each finding on this picture. A tick means it has been described. */}
 							<View style={[styles.row, { gap: 8 }]}>
-								<Text style={styles.label}>Fund i denne notering</Text>
+								<Text style={styles.label}>{t("newNote.findingsInNote")}</Text>
 								{here.map((registration) => {
 									const on = registration.id === selectedId;
 									return (
@@ -353,7 +366,7 @@ export default function DescribeFindingsStepScreen({
 								}}
 							>
 								<Text style={[styles.label, { paddingHorizontal: 12 }]}>
-									{sideNames[side]} · {viewNames[view].toLowerCase()}
+									{t(`side.${side}`)} · {t(`view.${view}`).toLowerCase()}
 								</Text>
 								{/* The picture. Tapping a marker opens that finding. */}
 								<FootCanvas
@@ -382,8 +395,7 @@ export default function DescribeFindingsStepScreen({
 										{ textAlign: "center" },
 									]}
 								>
-									Tryk på en markering på billedet for åbne dens
-									journaloplysninger.
+									{t("newNote.openFindingHint")}
 								</Text>
 							</View>
 						</View>
@@ -395,9 +407,12 @@ export default function DescribeFindingsStepScreen({
 							style={[styles.card, { width: 440, flexGrow: 1, flexBasis: 360 }]}
 						>
 							<View style={styles.cardHead}>
-								<Text style={styles.label}>Valgt fund</Text>
+								<Text style={styles.label}>{t("newNote.selectedFinding")}</Text>
 								<Text style={[styles.xs, styles.muted]}>
-									{describable.indexOf(selected) + 1} af {describable.length}
+									{t("newNote.selectedFindingPosition", {
+										position: describable.indexOf(selected) + 1,
+										count: describable.length,
+									})}
 								</Text>
 							</View>
 							<View style={[styles.cardBody, styles.stack]}>
@@ -418,13 +433,13 @@ export default function DescribeFindingsStepScreen({
 								<View style={[styles.chip, styles.chipNew]}>
 									<Text style={[styles.chipText, styles.chipNewText]}>
 										{selected.type === "first"
-											? "Nyt fund · oprettes i dag"
-											: registrationNames[selected.type].long}
+											? t("newNote.newFindingToday")
+											: t(`newNote.registration.${selected.type}`)}
 									</Text>
 								</View>
 
 								<View style={styles.field}>
-									<Text style={styles.fieldLabel}>Placering</Text>
+									<Text style={styles.fieldLabel}>{t("newNote.location")}</Text>
 									<TextInput
 										value={placement}
 										onChangeText={setPlacement}
@@ -433,7 +448,9 @@ export default function DescribeFindingsStepScreen({
 									/>
 								</View>
 								<View style={styles.field}>
-									<Text style={styles.fieldLabel}>Objektiv</Text>
+									<Text style={styles.fieldLabel}>
+										{t("journalField.objective")}
+									</Text>
 									<TextInput
 										value={objective}
 										onChangeText={setObjective}
@@ -443,7 +460,9 @@ export default function DescribeFindingsStepScreen({
 									/>
 								</View>
 								<View style={styles.field}>
-									<Text style={styles.fieldLabel}>Behandlingsplan</Text>
+									<Text style={styles.fieldLabel}>
+										{t("journalField.treatmentPlan")}
+									</Text>
 									<TextInput
 										value={plan}
 										onChangeText={setPlan}
@@ -454,7 +473,7 @@ export default function DescribeFindingsStepScreen({
 								</View>
 
 								<View style={styles.field}>
-									<Text style={styles.fieldLabel}>Nærbilleder</Text>
+									<Text style={styles.fieldLabel}>{t("newNote.closeUps")}</Text>
 									<View style={styles.row}>
 										{selected.closeUps.map((closeUp) => (
 											<View
@@ -513,7 +532,7 @@ export default function DescribeFindingsStepScreen({
 													},
 												]}
 											>
-												Tag nærbillede
+												{t("newNote.takeCloseUp")}
 											</Text>
 										</Pressable>
 									</View>
@@ -537,7 +556,7 @@ export default function DescribeFindingsStepScreen({
 											styles.btnLgText,
 										]}
 									>
-										Gem fund
+										{t("newNote.saveFinding")}
 									</Text>
 								</Pressable>
 
@@ -558,7 +577,7 @@ export default function DescribeFindingsStepScreen({
 								>
 									<UiIcon name="trash" color={colors.text} size={20} />
 									<Text style={[styles.btnText, styles.btnGhostText]}>
-										Fjern fund
+										{t("newNote.removeFinding")}
 									</Text>
 								</Pressable>
 							</View>

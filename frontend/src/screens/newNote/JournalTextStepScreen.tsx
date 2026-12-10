@@ -1,25 +1,31 @@
-import { 
-	Text, 
-	View, 
-	Pressable, 
-	ScrollView, 
-	TextInput, 
-	Image 
+import {
+	type MutableRefObject,
+	useCallback,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
+import {
+	Image,
+	Pressable,
+	ScrollView,
+	Text,
+	TextInput,
+	View,
 } from "react-native";
-import { type MutableRefObject, useState, useEffect, useRef } from "react";
 import { colors, styles } from "../../../styles";
-import { composeJournalText, editDraftText } from "../../api/journalAdministration";
+import { fileUrl } from "../../api/http";
+import {
+	composeJournalText,
+	editDraftText,
+} from "../../api/journalAdministration";
+import { footDrawing } from "../../assets/feet";
+import SymbolIcon from "../../components/SymbolIcon";
+import { t, tn } from "../../i18n";
 import type { JournalField } from "../../types/common";
 import type { JournalNote } from "../../types/journal";
 import type { Patient } from "../../types/organisation";
-import { fileUrl } from "../../api/http";
-import { 
-	PageHead,
-	registrationNames,
-	UiIcon,
-} from "./newNoteParts";
-import SymbolIcon from "../../components/SymbolIcon";
-import { footDrawing } from "../../assets/feet";
+import { PageHead, UiIcon } from "./newNoteParts";
 
 interface JournalTextStepScreenProps {
 	/* Filled with a function that saves unsaved text and once, so the flow can call it before approving. */
@@ -30,28 +36,28 @@ interface JournalTextStepScreenProps {
 }
 
 // The three text. "composed" marked the ones that can be filled in from the findings.
-const fields: { field: JournalField; label: string; composed: boolean }[] = [
-	{ field: "subjective", label: "Subjektiv", composed: false },
-	{ field: "objective", label: "Objektiv", composed: true },
-	{ field: "treatmentPlan", label: "Behandlingsplan", composed: true},
-]
+const fields: { field: JournalField; composed: boolean }[] = [
+	{ field: "subjective", composed: false },
+	{ field: "objective", composed: true },
+	{ field: "treatmentPlan", composed: true },
+];
 
-/** 
+/**
  * Step 5, "Journaltekst": the three texts of the journal, aka. subjective, objective, and treatment plan.
- * 
+ *
  * Objective and treatment plan can be filled in from the descriptions in step 4, but they can still be
  * edited freely.
  *
  * The text is saved shortly after the user stops typing and when a field is left. After approval, the text
  * is locked.
-**/
+ **/
 
 export default function JournalTextStepScreen({
 	note,
 	patient,
 	flushRef,
 }: JournalTextStepScreenProps) {
-	const[text, setText] = useState<Record<JournalField, string>>({
+	const [text, setText] = useState<Record<JournalField, string>>({
 		// The text in the three fields.
 		subjective: note.subjective,
 		objective: note.objective,
@@ -71,9 +77,9 @@ export default function JournalTextStepScreen({
 	const shown = photos[0] ?? note.overviewImages[0];
 	const shownFoot = patient.feet.find((foot) => foot.id === shown?.footId);
 
-	function fail(failure: unknown) {
+	const fail = useCallback((failure: unknown) => {
 		setError(failure instanceof Error ? failure.message : String(failure));
-	}
+	}, []);
 
 	// The newest text, read when a queued save runs, so an older save never writes over a newer text.
 	const latest = useRef(text);
@@ -85,7 +91,7 @@ export default function JournalTextStepScreen({
 	// Sends the fields that has been changed since the last save.
 	async function save(): Promise<void> {
 		const run = queue.current.then(async () => {
-			for(const { field } of fields) {
+			for (const { field } of fields) {
 				const current = latest.current[field];
 				if (current !== saved.current[field]) {
 					await editDraftText(note.id, field, current);
@@ -99,24 +105,27 @@ export default function JournalTextStepScreen({
 		return run;
 	}
 
+	const saveRef = useRef(save);
+	saveRef.current = save;
+
 	if (flushRef) {
 		flushRef.current = save;
 	}
 	// Autosave. Saves half a second after the user stops typing.
 	useEffect(() => {
-		const timer = setTimeout(() => save().catch(fail), 500);
+		const timer = setTimeout(() => {
+			if (text === latest.current) void saveRef.current().catch(fail);
+		}, 500);
 		return () => clearTimeout(timer);
-	}, [text]);
+	}, [fail, text]);
 
-	const saveRef = useRef(save);
-	saveRef.current = save;
 	useEffect(() => {
 		return () => {
 			saveRef.current().catch(() => undefined);
 		};
 	}, []);
 
-	// Saves what is typed and lets the backend collect the descriptions of the findings into 
+	// Saves what is typed and lets the backend collect the descriptions of the findings into
 	// objective text and treatment plan, and shows the result. Lines already there are not repeated.
 	async function compose() {
 		setError(null);
@@ -143,8 +152,8 @@ export default function JournalTextStepScreen({
 			<ScrollView contentContainerStyle={[styles.page, styles.stack]}>
 				<PageHead
 					note={note}
-					title="Journaltekst"
-					subtitle="Systemet har samlet noterne fra fundene i den overordnede journaltekst. Du kan frit redigere og supplere."
+					title={t("newNote.journalText")}
+					subtitle={t("newNote.journalTextIntro")}
 					savedAt={savedAt}
 				/>
 
@@ -166,10 +175,12 @@ export default function JournalTextStepScreen({
 						]}
 					>
 						{/* One field for each text. */}
-						{fields.map(({ field, label, composed }) => (
+						{fields.map(({ field, composed }) => (
 							<View key={field} style={styles.field}>
 								<View style={[styles.row, { justifyContent: "space-between" }]}>
-									<Text style={styles.fieldLabel}>{label}</Text>
+									<Text style={styles.fieldLabel}>
+										{t(`journalField.${field}`)}
+									</Text>
 									{composed && (
 										<Pressable
 											onPress={compose}
@@ -177,7 +188,7 @@ export default function JournalTextStepScreen({
 										>
 											<UiIcon name="sparkle" color={colors.text} size={14} />
 											<Text style={styles.chipText}>
-												Samlet fra {findings.length} fund
+												{tn("newNote.composedFrom", findings.length)}
 											</Text>
 										</Pressable>
 									)}
@@ -202,7 +213,7 @@ export default function JournalTextStepScreen({
 					>
 						<View style={styles.card}>
 							<View style={styles.cardHead}>
-								<Text style={styles.h3}>Oversigt</Text>
+								<Text style={styles.h3}>{t("newNote.overview")}</Text>
 								<View style={[styles.chip, styles.chipDraft]}>
 									<View
 										style={[
@@ -211,13 +222,13 @@ export default function JournalTextStepScreen({
 										]}
 									/>
 									<Text style={[styles.chipText, styles.chipDraftText]}>
-										Kladde
+										{t("noteState.draft")}
 									</Text>
 								</View>
 							</View>
 							{/* The thumbnail and how many pictures are photos and how many show the drawing of the foot. */}
 							<View style={[styles.cardBody, styles.stack]}>
-								<Text style={styles.label}>Billeder</Text>
+								<Text style={styles.label}>{t("note.images")}</Text>
 								<View
 									style={[
 										styles.row,
@@ -252,20 +263,18 @@ export default function JournalTextStepScreen({
 									</View>
 									<View>
 										<Text style={[styles.text, styles.small, styles.muted]}>
-											{photos.length} oversigtsbillede
-											{photos.length === 1 ? "" : "r"}
+											{tn("newNote.overviewPhotos", photos.length)}
 										</Text>
 										<Text style={[styles.text, styles.small, styles.muted]}>
-											{drawings} visning{drawings === 1 ? "" : "er"} med
-											fodgrafik
+											{tn("newNote.diagramViews", drawings)}
 										</Text>
 									</View>
 								</View>
 
-								<Text style={styles.label}>Fund i denne notering</Text>
+								<Text style={styles.label}>{t("newNote.findingsInNote")}</Text>
 								{findings.length === 0 && (
 									<Text style={[styles.text, styles.small, styles.muted]}>
-										Ingen fund i denne notering.
+										{t("newNote.noFindings")}
 									</Text>
 								)}
 								{findings.map((registration) => {
@@ -302,7 +311,7 @@ export default function JournalTextStepScreen({
 														resolved ? styles.chipDoneText : styles.chipNewText,
 													]}
 												>
-													{registrationNames[registration.type].long}
+													{t(`newNote.registration.${registration.type}`)}
 												</Text>
 											</View>
 										</View>
@@ -314,13 +323,12 @@ export default function JournalTextStepScreen({
 						<View style={styles.notice}>
 							<UiIcon name="lock" color={colors.textWarning} size={20} />
 							<Text style={styles.noticeText}>
-								Når noteringen er godkendt, låses teksten. Senere ændringer
-								gemmes som rettelser med dato og navn.
+								{t("newNote.beforeApproval")}
 							</Text>
 						</View>
 					</View>
 				</View>
-				
+
 				{/* Tells that the text is locked one the note is approved. */}
 				{error && (
 					<View style={[styles.notice, styles.noticeWarn]}>

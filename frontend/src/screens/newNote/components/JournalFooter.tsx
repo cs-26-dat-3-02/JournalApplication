@@ -1,3 +1,4 @@
+import { t } from "../../../i18n";
 // Reuseable footer for the journalnote workflow.
 // Supports navigation, optional information and skip actions.
 // The final step also supports saving, deleting and approving the draft.
@@ -51,13 +52,17 @@ export default function JournalFooter({
 				{/* Draft actions available on the final step*/}
 				{isFinalStep && onDeleteDraft && (
 					<Pressable onPress={onDeleteDraft}>
-						<Text style={localStyles.deleteText}>Slet kladde</Text>
+						<Text style={localStyles.deleteText}>
+							{t("newNote.deleteDraft")}
+						</Text>
 					</Pressable>
 				)}
 
 				{isFinalStep && onSaveDraft && (
 					<Pressable style={localStyles.saveDraftButton} onPress={onSaveDraft}>
-						<Text style={localStyles.saveDraftText}>Gem som kladde</Text>
+						<Text style={localStyles.saveDraftText}>
+							{t("newNote.saveDraft")}
+						</Text>
 					</Pressable>
 				)}
 				{/* Continue to the next step or approve the journal note.*/}
