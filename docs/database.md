@@ -65,7 +65,7 @@ Hver entity har en `protected` constructor uden parametre, som Hibernate bruger,
 
 Hibernate kører med `ddl-auto=validate`. Den ændrer aldrig tabellerne, men tjekker ved opstart, at entities og tabeller passer sammen. En ændring kræver derfor både en migration og en ændring i klassen.
 
-Patient, fod, fund, journalnote og rettelse er mappet. Konto-delen af `users` og patientloggen er endnu `@Transient`.
+Patient, fod, fund, journalnote, rettelse og `UserAccount` er mappet. Patientloggen og `FootCarePractitioner.account` er endnu `@Transient`.
 
 - **`FootCarePractitioner` mapper `users`** med `@SQLRestriction`, så kun fodterapeuter og klinikadministratorer hentes.
 - **Lazy relationer.** `open-in-view` er slået fra, så lazy relationer kun kan læses inde i en transaktion. Controllerne i `journal.api` er derfor `@Transactional(readOnly = true)`, fordi omsætningen til JSON læser relationerne. `default_batch_fetch_size=50` henter dem i bundter i stedet for én query pr. række.
