@@ -397,6 +397,12 @@ export default function ReviewStepScreen({
 	// Sort images consistently: right top, right sole, left top, left sole.
 	const sortedImages = [...(lastConsultation?.overviewImages ?? [])].sort(
 		(a, b) => {
+			/**
+			 * Gives the sort order of an image: right top, right sole, left top, left sole.
+			 *
+			 * @param image - The image.
+			 * @returns A number from `0` to `3`.
+			 */
 			function order(image: OverviewImage) {
 				const foot = overview?.patient.feet.find(
 					(foot) => foot.id === image.footId,
