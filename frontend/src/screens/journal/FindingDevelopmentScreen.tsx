@@ -199,11 +199,11 @@ export default function FindingDevelopmentScreen({
 										</View>
 										<Text style={styles.text}>
 											<Text style={css.strong}>{t("finding.objective")} </Text>
-											{r.objective}
+											{r.objective || t("finding.noObjective")}
 										</Text>
 										<Text style={styles.text}>
 											<Text style={css.strong}>{t("finding.plan")} </Text>
-											{r.treatmentPlan}
+											{r.treatmentPlan || t("finding.noPlan")}
 										</Text>
 										<Text style={[styles.xs, styles.muted]}>
 											{t("finding.registeredBy", {

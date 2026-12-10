@@ -98,6 +98,8 @@
 	"finding.openNote": "Eintrag öffnen ›",
 	"finding.objective": "Objektiv:",
 	"finding.plan": "Plan:",
+	"finding.noObjective": "Keine Beschreibung",
+	"finding.noPlan": "Kein Plan",
 	"finding.registeredBy": "Erfasst von {name}",
 	"finding.notice": "Jede Erfassung wird separat gespeichert und nie überschrieben. Kehrt ein abgeschlossener Befund zurück, wird er bei der nächsten Erfassung reaktiviert.",
 	"finding.placement": "Platzierung · {foot} · {view}",

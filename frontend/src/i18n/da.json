@@ -98,6 +98,8 @@
 	"finding.openNote": "Åbn notering ›",
 	"finding.objective": "Objektiv:",
 	"finding.plan": "Plan:",
+	"finding.noObjective": "Ingen beskrivelse",
+	"finding.noPlan": "Ingen plan",
 	"finding.registeredBy": "Registreret af {name}",
 	"finding.notice": "Hver registrering gemmes for sig og overskrives aldrig. Vender et afsluttet fund tilbage, genaktiveres det ved næste registrering.",
 	"finding.placement": "Placering · {foot} · {view}",
