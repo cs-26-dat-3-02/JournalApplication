@@ -13,7 +13,7 @@ async function openPatient(page: Page) {
 	await page.getByPlaceholder("[e-mail]").fill("bruger@kliniknavn.dk");
 	await page.getByPlaceholder("••••••••••••").fill("not-a-real-hash");
 	await page.getByText("Log ind →").click();
-	await page.getByText("Åben journal ›").click();
+	await page.getByText("Åbn journal ›").click();
 }
 
 /**
