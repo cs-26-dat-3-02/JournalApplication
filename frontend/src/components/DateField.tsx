@@ -36,8 +36,12 @@ const MONTHS = [
 ] as const;
 
 /**
- * Formats typed/pasted date text into `DD-MM-YYYY` without fighting backspace.
- * Leaves `.` or `/` separators intact if the user types them manually.
+ * Adds the dashes while the user types a date, so it reads `DD-MM-YYYY`.
+ * It does nothing when the user deletes, and leaves `.` and `/` alone.
+ *
+ * @param next - The text after the change.
+ * @param prev - The text before the change.
+ * @returns The text to show in the field.
  */
 function formatTypedDate(next: string, prev: string): string {
 	const trimmed = next.trim();
