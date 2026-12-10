@@ -67,7 +67,7 @@ export function JournalHistoryRegion({
 	if (consent == "NoConsent") {
 		return (
 			<RequireConsentCard label={t("journalHistory.title")}>
-				{t("journalHistory.emptyDescription", { name: patientName })}
+				{t("journalHistory.missingConsent")}
 			</RequireConsentCard>
 		);
 	}
