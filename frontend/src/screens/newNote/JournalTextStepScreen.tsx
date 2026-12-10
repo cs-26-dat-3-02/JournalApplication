@@ -123,6 +123,8 @@ export default function JournalTextStepScreen({
 
 	/** Saves the text, then fills in objective and treatment plan from the findings. */
 	async function compose() {
+		if (composing.current) return;
+		composing.current = true;
 		setError(null);
 		try {
 			await save();

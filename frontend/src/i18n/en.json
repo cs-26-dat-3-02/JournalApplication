@@ -289,6 +289,7 @@
 	"lock.unlock": "Unlock",
 	"lock.unlocking": "Unlocking…",
 	"lock.wrongPassword": "Incorrect password",
+	"lock.unlockFailed": "Could not unlock. Please try again.",
 
 	"export.title": "Personal data for {name}",
 	"export.created": "Exported",

@@ -49,6 +49,10 @@ function formatTypedDate(next: string, prev: string): string {
 	if (isoMatch) {
 		return `${isoMatch[3]}-${isoMatch[2]}-${isoMatch[1]}`;
 	}
+	const dmyMatch = trimmed.match(/^(\d{2})[-./](\d{2})[-./](\d{4})$/);
+	if (dmyMatch && trimmed !== next) {
+		return `${dmyMatch[1]}-${dmyMatch[2]}-${dmyMatch[3]}`;
+	}
 
 	// Don't re-insert separators when deleting characters.
 	if (next.length < prev.length) return next;
@@ -118,10 +122,11 @@ export default function DateField({
 	const [viewMonth, setViewMonth] = useState(parsed?.month ?? today.month);
 
 	const years = useMemo(() => {
+		const maxYear = disableFuture ? today.year : today.year + 20;
 		const list: number[] = [];
-		for (let y = today.year; y >= MIN_YEAR; y--) list.push(y);
+		for (let y = maxYear; y >= MIN_YEAR; y--) list.push(y);
 		return list;
-	}, [today.year]);
+	}, [disableFuture, today.year]);
 
 	const digitCount = value.replace(/\D/g, "").length;
 	const validationError = validateFunc ? validateFunc(value) : null;
@@ -259,7 +264,7 @@ export default function DateField({
 					placeholder={placeholder ?? t("datePicker.placeholder")}
 					placeholderTextColor={colors.textPlaceholder}
 					keyboardType="numbers-and-punctuation"
-					maxLength={10}
+					maxLength={20}
 					onFocus={() => setFocused(true)}
 					onBlur={handleBlur}
 					style={css.textInput}

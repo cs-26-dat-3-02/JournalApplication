@@ -83,7 +83,7 @@ function getConsentPreviewParams(): {
 	active: boolean;
 	patientId: number | null;
 } {
-	if (Platform.OS !== "web" || typeof window === "undefined") {
+	if (!__DEV__ || Platform.OS !== "web" || typeof window === "undefined") {
 		return { active: false, patientId: null };
 	}
 	const params = new URLSearchParams(window.location.search);

@@ -300,6 +300,7 @@
 	"lock.unlock": "Lås op",
 	"lock.unlocking": "Låser op…",
 	"lock.wrongPassword": "Forkert adgangskode",
+	"lock.unlockFailed": "Kunne ikke låse op. Prøv igen.",
 
 	"export.title": "Persondata for {name}",
 	"export.created": "Udtrukket",
