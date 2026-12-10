@@ -1,41 +1,41 @@
-import React from "react"
 import {
 	Pressable,
+	type StyleProp,
 	Text,
 	View,
-	type StyleProp,
 	type ViewStyle,
-} from "react-native"
+} from "react-native";
 
-import { colors, styles } from "../../styles"
-import { H3 } from "./HTML"
-import { Card, CardBody, CardHead } from "./Card"
-
-import { t } from "../i18n/index"
-import { patientConsent } from "../screens/patients/PatientOverviewScreen"
-import Icon from "./Icon"
-import { IconName } from "../assets/icons"
-
+import { colors, styles } from "../../styles";
+import type { IconName } from "../assets/icons";
+import { t } from "../i18n/index";
+import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
+import { Card, CardBody, CardHead } from "./Card";
+import { H3 } from "./HTML";
+import Icon from "./Icon";
 
 // --------------------------------------------------------------------------
 // Types
 // --------------------------------------------------------------------------
 
 export interface ConsentCardProps {
-	consent: patientConsent,
-	signedAt: string,
-	retentionYears: number,
-	onViewPress?: () => void,
-	onEditPress?: () => void,
-	onExportPress?: () => void,
-	style?: StyleProp<ViewStyle>,
+	consent: PatientConsent;
+	signedAt: string;
+	retentionYears: number;
+	onViewPress?: () => void;
+	onEditPress?: () => void;
+	onExportPress?: () => void;
+	style?: StyleProp<ViewStyle>;
 }
-
 
 // --------------------------------------------------------------------------
 // Component
 // --------------------------------------------------------------------------
 
+/**
+ * Shows the patient's consent with buttons to view, edit and export it. Shows
+ * nothing without consent.
+ */
 export function ConsentCard({
 	consent,
 	signedAt,
@@ -45,31 +45,37 @@ export function ConsentCard({
 	onExportPress,
 	style,
 }: ConsentCardProps) {
-
-	if (consent == "Consented")
+	if (consent === "Consented")
 		return (
 			<Card style={style}>
 				<CardHead style={{ borderBottomWidth: 0 }}>
-					<View style={{
-						flexDirection: "row",
-						alignItems: "center",
-						gap: 12,
-					}}>
-						<View style={[styles.chip, {
-							borderRadius: 22, width: 44,
-							height: 44,
-							backgroundColor: colors.accentSoft
-						}]}>
+					<View
+						style={{
+							flexDirection: "row",
+							alignItems: "center",
+							gap: 12,
+						}}
+					>
+						<View
+							style={[
+								styles.chip,
+								{
+									borderRadius: 22,
+									width: 44,
+									height: 44,
+									backgroundColor: colors.accentSoft,
+								},
+							]}
+						>
 							<Icon name="shield" size={30} />
 						</View>
 
 						<View>
 							<H3>{t("consentCard.title")}</H3>
 							<Text style={styles.hviewSub}>
-								{" " + t("consentCard.signed", { date: signedAt })}
+								{` ${t("consentCard.signed", { date: signedAt })}`}
 							</Text>
 						</View>
-
 					</View>
 					<Pressable
 						accessibilityRole="link"
@@ -82,11 +88,9 @@ export function ConsentCard({
 					</Pressable>
 				</CardHead>
 				<CardBody style={{ paddingTop: 0, gap: 12 }}>
-
 					<Text style={[styles.hviewSub]}>
 						{t("consentCard.retention", { years: retentionYears })}
 					</Text>
-
 
 					<View style={[{ flexDirection: "row", flexWrap: "wrap" }]}>
 						<ActionButton
@@ -110,14 +114,15 @@ export function ConsentCard({
 // Subcomponents
 // --------------------------------------------------------------------------
 
+/** Shows a small button with an icon and a label. */
 function ActionButton({
 	icon,
 	label,
 	onPress,
 }: {
-	icon: IconName,
-	label: string,
-	onPress?: () => void,
+	icon: IconName;
+	label: string;
+	onPress?: () => void;
 }) {
 	return (
 		<Pressable
@@ -132,7 +137,7 @@ function ActionButton({
 				pressed && styles.btnSecondaryPressed,
 			]}
 		>
-			<Icon name={icon} size={20}/>
+			<Icon name={icon} size={20} />
 			<Text style={[styles.btnSmText, styles.hviewStrong]}>{label}</Text>
 		</Pressable>
 	);
