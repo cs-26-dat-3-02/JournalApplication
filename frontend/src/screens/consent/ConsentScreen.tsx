@@ -162,6 +162,12 @@ export default function ConsentScreen({
 
 	// Scales all patient-facing typography up by 18% when "Aa Større tekst" is active.
 	const scale = largeText ? 1.18 : 1;
+	/**
+	 * Scales a font size for large text.
+	 *
+	 * @param base - The normal font size.
+	 * @returns The scaled size.
+	 */
 	const sz = (base: number) => Math.round(base * scale);
 
 	const hasSignature = strokes.length > 0;
@@ -201,7 +207,7 @@ export default function ConsentScreen({
 				await registerConsent(patientId, signature, language, patientData);
 			}
 			if (!onUnlock) {
-				await lock().catch(() => undefined);
+				await lock(false).catch(() => undefined);
 			}
 			setSignedDate(formatDate(todayIso()));
 			setStep("accepted");
@@ -220,7 +226,7 @@ export default function ConsentScreen({
 		try {
 			await onDeclineConsent?.();
 			if (!onUnlock) {
-				await lock().catch(() => undefined);
+				await lock(false).catch(() => undefined);
 			}
 			setStep("declined");
 		} catch {

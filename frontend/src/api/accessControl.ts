@@ -90,10 +90,16 @@ export async function logOut(): Promise<void> {
 	await post<void>("/user/logout", {});
 }
 
-/** Locks the session and shows the lock screen. */
-export async function lock(): Promise<void> {
+/**
+ * Locks the session, so the backend refuses every call until the password is
+ * entered again.
+ *
+ * @param showLockScreen - Whether to show the app's lock screen. A screen with
+ * its own way of unlocking, like the consent handback, passes `false`.
+ */
+export async function lock(showLockScreen = true): Promise<void> {
 	await post<void>("/user/access/lock", {});
-	onLockScreen?.();
+	if (showLockScreen) onLockScreen?.();
 }
 
 /**
