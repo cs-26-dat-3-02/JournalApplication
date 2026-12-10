@@ -10,7 +10,7 @@ import { getCachedFileUri, resolveFileUri } from "../api/http";
  * - Backend `/api/files/**` endpoints require the `JSESSIONID` session cookie.
  * - On web, `<img>` shares cookies with `fetch`, so the URL works directly.
  * - On Android/iOS, React Native's native image loader does not share cookies
- *   with Expo's `fetch`, so direct URLs get 403 Forbidden and render blank.
+ *   with Expo's `fetch`, so direct URLs get 401 Unauthorized and render blank.
  * - `AuthImage` downloads backend file URLs via the authenticated `fetch`
  *   client, caches them under `Paths.cache`, and hands `<Image>` the local
  *   `file://` URI. Local assets (`require(...)`) and web URLs pass straight
