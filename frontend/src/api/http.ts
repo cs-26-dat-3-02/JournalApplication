@@ -298,7 +298,7 @@ const pendingFileUris = new Map<string, Promise<string>>();
  * - On web, `<img>` sends the browser's `JSESSIONID` cookie directly, so the
  *   backend URL works as-is.
  * - On native (Android/iOS), React Native's `<Image>` loader does not share
- *   cookies with Expo's `fetch`, so `/api/files/...` requests get 403. We
+ *   cookies with Expo's `fetch`, so `/api/files/...` requests get 401. We
  *   download them through `send()` and cache them under `Paths.cache`.
  *
  * @param url - The file's address from the backend.

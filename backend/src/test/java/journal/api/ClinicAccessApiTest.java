@@ -43,8 +43,9 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /**
- * Checks that a user only reaches the patient data of the user's own clinic, and that patient data
- * needs the role of a foot care practitioner or clinic administrator.
+ * Checks that a user only reaches the patient data of the user's own clinic, that patient data
+ * needs the role of a foot care practitioner or clinic administrator, and that a request without a
+ * login is answered 401.
  *
  * <p>The dev seed has one clinic, clinic 1, with patient 1, notes 1–4, findings 1–4, registrations
  * 101–302 and close-up closeups/301-1.jpg. Each test adds the users it needs and is rolled back.
@@ -200,6 +201,30 @@ class ClinicAccessApiTest {
 	void systemAdminIsRefused(String name, AbstractMockHttpServletRequestBuilder<?> request) throws Exception {
 		mvc.perform(request.session(userIn(null, Role.SYSTEM_ADMIN, "system@klinik.dk")))
 				.andExpect(status().isForbidden());
+	}
+
+	/**
+	 * Purpose: A request without a login is answered 401 Unauthorized, not 403 Forbidden, so the app
+	 * can tell "not logged in" apart from "logged in, but not allowed".
+	 *
+	 * <p>Calls each request from {@link #clinicEndpoints()} without a session. Spring Security answers
+	 * 403 by default, so every call must return the 401 that {@code SecurityConfig} sets up.
+	 */
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("clinicEndpoints")
+	void withoutLoginIsUnauthorized(String name, AbstractMockHttpServletRequestBuilder<?> request) throws Exception {
+		mvc.perform(request).andExpect(status().isUnauthorized());
+	}
+
+	/**
+	 * Purpose: When the app starts it asks who is logged in, and before login the answer is 401, so
+	 * the browser console does not report a 403 as if access had been refused.
+	 *
+	 * <p>Requests {@code /api/user/me} without a session. It must return 401 Unauthorized.
+	 */
+	@Test
+	void meWithoutLoginIsUnauthorized() throws Exception {
+		mvc.perform(get("/api/user/me")).andExpect(status().isUnauthorized());
 	}
 
 	/**

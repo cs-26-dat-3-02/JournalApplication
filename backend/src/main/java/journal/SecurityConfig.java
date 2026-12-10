@@ -7,6 +7,7 @@ import java.lang.annotation.Target;
 import journal.model.organisation.UserAccount;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -16,6 +17,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 
@@ -49,6 +51,8 @@ public class SecurityConfig {
 						.permitAll())
 				.cors(Customizer.withDefaults())
 				.csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+				// Not logged in is 401, so the app can tell it apart from 403, logged in but not allowed.
+				.exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 				.addFilterAfter(new ScreenLockFilter(), AuthorizationFilter.class);
 		return http.build();
 	}
