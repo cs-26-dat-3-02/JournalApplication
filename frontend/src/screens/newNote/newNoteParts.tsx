@@ -3,6 +3,7 @@ import { Image, Pressable, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { colors, shadows, styles } from "../../../styles";
 import { footDrawing } from "../../assets/feet";
+import AuthImage from "../../components/AuthImage";
 import Chip from "../../components/Chip";
 import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
@@ -326,7 +327,7 @@ export function FootCanvas({
 			}}
 		>
 			{photoUrl ? (
-				<Image
+				<AuthImage
 					source={{ uri: photoUrl }}
 					resizeMode="cover"
 					style={{ width: "100%", height: "100%" }}

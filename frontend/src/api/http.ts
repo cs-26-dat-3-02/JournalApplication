@@ -1,5 +1,5 @@
 import Constants from "expo-constants";
-import { File as ExpoFile } from "expo-file-system";
+import { Directory, File as ExpoFile, Paths } from "expo-file-system";
 import { Platform } from "react-native";
 import type { FileReference, ImageFile } from "../types/common";
 
@@ -277,13 +277,90 @@ export async function postForm<T>(
 }
 
 /**
- * Builds the URL of a stored file, for `<Image source={{ uri: fileUrl(file) }} />`.
+ * Builds the URL of a stored file, for `<AuthImage source={{ uri: fileUrl(file) }} />`.
  *
  * @param file - The path the backend sent, e.g. `closeups/301-1.jpg`.
  * @returns The full URL of the file on the backend.
  */
 export function fileUrl(file: FileReference): string {
 	return `${base}/api/files/${file}`;
+}
+
+const FILES_PREFIX = `${base}/api/files/`;
+const AUTH_FILES_DIR = "auth-files";
+const cachedFileUris = new Map<string, string>();
+const pendingFileUris = new Map<string, Promise<string>>();
+
+/**
+ * Synchronously returns a displayable URI for a stored backend file if one is
+ * already available without a network request.
+ *
+ * - On web, `<img>` sends the browser's `JSESSIONID` cookie directly, so the
+ *   backend URL works as-is.
+ * - On native (Android/iOS), React Native's `<Image>` loader does not share
+ *   cookies with Expo's `fetch`, so `/api/files/...` requests get 403. We
+ *   download them through `send()` and cache them under `Paths.cache`.
+ *
+ * @param url - The file's address from the backend.
+ * @returns A URI the image can show, or `null` if the file must be downloaded first.
+ */
+export function getCachedFileUri(url: string): string | null {
+	if (Platform.OS === "web" || !url.startsWith(FILES_PREFIX)) {
+		return url;
+	}
+	const cached = cachedFileUris.get(url);
+	if (cached && new ExpoFile(cached).exists) {
+		return cached;
+	}
+	if (cached) {
+		cachedFileUris.delete(url);
+	}
+	return null;
+}
+
+/**
+ * Downloads a backend `/api/files/...` URL using the authenticated `fetch`
+ * session and caches it locally so native `<Image>` can render it. Concurrent
+ * requests for the same URL share one download.
+ *
+ * @param url - The file's address from the backend.
+ * @returns A URI the image can show.
+ */
+export async function resolveFileUri(url: string): Promise<string> {
+	const cached = getCachedFileUri(url);
+	if (cached) return cached;
+
+	const existing = pendingFileUris.get(url);
+	if (existing) return existing;
+
+	const task = (async () => {
+		const relative = url.slice(FILES_PREFIX.length);
+		const res = await send(`/files/${relative}`);
+		const bytes = new Uint8Array(await res.arrayBuffer());
+		const safeName = relative.replace(/[^a-zA-Z0-9._-]/g, "_");
+		const target = new ExpoFile(Paths.cache, AUTH_FILES_DIR, safeName);
+		target.create({ intermediates: true, overwrite: true });
+		await target.write(bytes);
+		cachedFileUris.set(url, target.uri);
+		return target.uri;
+	})().finally(() => {
+		pendingFileUris.delete(url);
+	});
+
+	pendingFileUris.set(url, task);
+	return task;
+}
+
+/** Removes cached authenticated files from memory and native cache storage. */
+export function clearFileCache(): void {
+	cachedFileUris.clear();
+	pendingFileUris.clear();
+	if (Platform.OS !== "web") {
+		const dir = new Directory(Paths.cache, AUTH_FILES_DIR);
+		if (dir.exists) {
+			dir.delete();
+		}
+	}
 }
 
 /**

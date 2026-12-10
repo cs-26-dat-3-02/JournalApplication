@@ -1,12 +1,5 @@
 import { type MutableRefObject, useEffect, useRef, useState } from "react";
-import {
-	Image,
-	Pressable,
-	ScrollView,
-	Text,
-	TextInput,
-	View,
-} from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import {
 	describeFinding,
@@ -14,6 +7,7 @@ import {
 	uploadSubImage,
 } from "../../api/findingAdministration";
 import { fileUrl } from "../../api/http";
+import AuthImage from "../../components/AuthImage";
 import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
 import type { View as FootView, ImageFile } from "../../types/common";
@@ -517,7 +511,7 @@ export default function DescribeFindingsStepScreen({
 													backgroundColor: colors.surfaceSoft,
 												}}
 											>
-												<Image
+												<AuthImage
 													source={{ uri: fileUrl(closeUp.file) }}
 													resizeMode="cover"
 													style={{ width: "100%", height: "100%" }}

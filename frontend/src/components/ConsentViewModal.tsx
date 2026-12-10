@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import {
-	Image,
 	Modal,
 	Pressable,
 	ScrollView,
@@ -13,6 +12,7 @@ import { fileUrl } from "../api/http";
 import { t, useLanguage } from "../i18n";
 import type { Patient } from "../types/organisation";
 import { formatDate, fullName } from "../utils/format";
+import AuthImage from "./AuthImage";
 import Icon from "./Icon";
 
 interface ConsentViewModalProps {
@@ -123,7 +123,7 @@ export default function ConsentViewModal({
 							</Text>
 							<View style={[styles.card, css.signatureBox]}>
 								{signatureUri && !imageError ? (
-									<Image
+									<AuthImage
 										source={{ uri: signatureUri }}
 										resizeMode="contain"
 										onError={() => setImageError(true)}

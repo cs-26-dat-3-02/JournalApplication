@@ -14,6 +14,7 @@ import {
 	editDraftText,
 } from "../../api/journalAdministration";
 import { footDrawing } from "../../assets/feet";
+import AuthImage from "../../components/AuthImage";
 import SymbolIcon from "../../components/SymbolIcon";
 import type { JournalField } from "../../types/common";
 import type { JournalNote } from "../../types/journal";
@@ -107,7 +108,7 @@ export default function JournalTextStepScreen({
 		flushRef.current = save;
 	}
 	// Autosave. Saves half a second after the user stops typing.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: the timer restarts only when the text changes.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: autosaves half a second after the user stops typing.
 	useEffect(() => {
 		const timer = setTimeout(() => save().catch(fail), 500);
 		return () => clearTimeout(timer);
@@ -238,7 +239,7 @@ export default function JournalTextStepScreen({
 										}}
 									>
 										{shown?.photo ? (
-											<Image
+											<AuthImage
 												source={{ uri: fileUrl(shown.photo) }}
 												resizeMode="cover"
 												style={{ width: "100%", height: "100%" }}
