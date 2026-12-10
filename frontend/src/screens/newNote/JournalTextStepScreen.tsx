@@ -324,6 +324,7 @@ export default function JournalTextStepScreen({
 							</View>
 						</View>
 
+						{/* Explains that the text is locked once the note is approved. */}
 						<View style={styles.notice}>
 							<UiIcon name="lock" color={colors.textWarning} size={20} />
 							<Text style={styles.noticeText}>
@@ -333,7 +334,6 @@ export default function JournalTextStepScreen({
 					</View>
 				</View>
 
-				{/* Tells that the text is locked one the note is approved. */}
 				{error && (
 					<View style={[styles.notice, styles.noticeWarn]}>
 						<Text style={styles.noticeText}>{error}</Text>

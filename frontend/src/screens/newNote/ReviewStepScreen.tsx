@@ -387,8 +387,6 @@ export default function ReviewStepScreen({
 	// Journal history is ordered from newest to oldest.
 	const lastConsultation = previousNotes[0];
 
-	// Finds the most recent registration of a finding in an approved journal note.
-
 	/**
 	 * Finds the newest registration of a finding in an approved note.
 	 *
@@ -412,16 +410,9 @@ export default function ReviewStepScreen({
 		return undefined;
 	}
 
-	// Sort images by foot and view to ensure a consistent display order:
-	// right top, right sole, left top, left sole.
+	// Sort images consistently: right top, right sole, left top, left sole.
 	const sortedImages = [...(lastConsultation?.overviewImages ?? [])].sort(
 		(a, b) => {
-			/**
-			 * Gives the sort order of an image: right top, right sole, left top, left sole.
-			 *
-			 * @param image - The image.
-			 * @returns A number from `0` to `3`.
-			 */
 			function order(image: OverviewImage) {
 				const foot = overview?.patient.feet.find(
 					(foot) => foot.id === image.footId,

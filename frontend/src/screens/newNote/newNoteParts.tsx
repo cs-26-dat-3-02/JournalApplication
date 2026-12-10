@@ -65,8 +65,7 @@ export function UiIcon({
 	return <SvgXml xml={xml} width={size} height={size} color={color} />;
 }
 
-/* The top of every step. May be deleted later. */
-/** Shows the top of every step: date, title, draft chip and save time. May be deleted later. */
+/** Shows the top of every step: date, title, draft chip, and save time. */
 export function PageHead({
 	note,
 	title,
@@ -105,8 +104,10 @@ export function PageHead({
 	);
 }
 
-/** Choose one of for images of the foot. The number on a picture is given by "badge". 
-    A dashed border means the image has not been created in the note yet. **/
+/**
+ * Chooses one of the four views of the feet. The number on a picture is given by `badge`;
+ * a dashed border means the image has not been photographed in the note yet.
+ */
 export function FootTabs({
 	patient,
 	note,
