@@ -8,6 +8,7 @@ import static journal.model.ModelFixtures.withId;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import journal.model.FileReference;
 import journal.model.JournalField;
@@ -34,6 +35,7 @@ class JournalNoteTest {
 	private static final FileReference PHOTO = new FileReference("overview-images/a.jpg");
 	private static final Point MIDDLE = new Point(0.5, 0.5);
 
+	/** Returns the patient's right foot. */
 	private Foot rightFoot() {
 		return patient.getFeet().stream()
 				.filter(f -> f.getSide() == Foot.Side.RIGHT)
@@ -120,8 +122,8 @@ class JournalNoteTest {
 		Finding.register(note, sole, symbolType("Revne / fissur"), new Point(0.4, 0.8));
 		note.getRegistrations().getFirst().describe("Højre hæl", "Fortykket hud.", "Reduceres med skalpel.");
 
-		note.composeText();
-		note.composeText();
+		note.composeText("Afsluttet");
+		note.composeText("Afsluttet");
 
 		assertThat(note.getText(JournalField.OBJECTIVE))
 				.isEqualTo("Egen tekst.\n• Hård hud, Højre hæl: Fortykket hud.");
@@ -162,7 +164,7 @@ class JournalNoteTest {
 		assertThat(note.getApprovedDate()).isNotNull();
 		assertThatThrownBy(() -> note.editDraftText(JournalField.SUBJECTIVE, "x"))
 				.isInstanceOf(IllegalStateException.class);
-		assertThatThrownBy(note::composeText).isInstanceOf(IllegalStateException.class);
+		assertThatThrownBy(() -> note.composeText("Afsluttet")).isInstanceOf(IllegalStateException.class);
 		assertThatThrownBy(note::approve).isInstanceOf(IllegalStateException.class);
 	}
 
@@ -188,5 +190,31 @@ class JournalNoteTest {
 			assertThat(c.getMadeBy()).isSameAs(author);
 		});
 		assertThat(note.getText(JournalField.SUBJECTIVE)).isEqualTo("Efter.");
+	}
+
+	/**
+	 * Purpose: Collecting a finding twice does not duplicate a description that spans multiple lines.
+	 *
+	 * <p>The existing text uses Windows line endings while the generated description uses Unix line
+	 * endings. The existing text is kept as-is, including the practitioner's surrounding notes.
+	 */
+	@Test
+	void skipsAnExistingMultilineBlock() {
+		String existing = "Before\r\n• Finding: Redness\r\nImproved since last visit\r\nAfter";
+
+		assertEquals(existing, JournalNote.appendLine(existing, "• Finding: Redness\nImproved since last visit"));
+	}
+
+	/**
+	 * Purpose: A shorter finding description is still added when it only matches part of a line.
+	 *
+	 * <p>The note already mentions persistent redness. A generated line about redness alone is still
+	 * appended because it is a separate observation.
+	 */
+	@Test
+	void appendsBlockThatOnlyMatchesPartOfLine() {
+		String existing = "• Finding: Redness persists";
+
+		assertEquals(existing + "\n• Finding: Redness", JournalNote.appendLine(existing, "• Finding: Redness"));
 	}
 }
