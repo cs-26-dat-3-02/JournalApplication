@@ -205,6 +205,9 @@ export function HealthDataCard({
 						</DlRow>
 					))}
 				</Dl>
+				{groups.length === 0 && (
+					<Text style={styles.fieldHint}>{t("patientHealthCard.empty")}</Text>
+				)}
 			</CardBody>
 
 			<CardFooter>

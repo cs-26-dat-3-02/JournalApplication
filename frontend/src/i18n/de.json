@@ -229,6 +229,7 @@
 	"patientHealthCard.important": "Wichtig",
 	"patientHealthCard.naturalMedication": "Naturheilmittel",
 	"patientHealthCard.other": "Sonstiges",
+	"patientHealthCard.empty": "Noch keine Gesundheitsdaten erfasst.",
 	"consentBanner.title": "Wartet auf Einwilligung.",
 	"consentBanner.description": "Es sind nur Name, Telefon und Kurzbeschreibung gespeichert. Stammdaten, Gesundheitsdaten, Bilder und Einträge werden freigeschaltet, sobald {name} eingewilligt hat.",
 	"consentBanner.requestConsent": "Einwilligung einholen",
