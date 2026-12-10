@@ -90,7 +90,11 @@ export interface ConsentScreenProps {
 	onComplete?: (outcome: ConsentOutcome) => void;
 }
 
-/** Local calendar date as `YYYY-MM-DD` so `formatDate` is unaffected by UTC offsets. */
+/**
+ * Gets today's date as `YYYY-MM-DD` in local time, so the date is not moved by the time zone.
+ *
+ * @returns Today's date.
+ */
 function todayIso(): string {
 	const now = new Date();
 	const y = now.getFullYear();
