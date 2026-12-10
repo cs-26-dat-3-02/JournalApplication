@@ -60,7 +60,9 @@ public class UserController {
 
 		SecurityContext context = SecurityContextHolder.createEmptyContext();
 		context.setAuthentication(auth);
-		if (request.getSession(false) != null) {
+		HttpSession existingSession = request.getSession(false);
+		if (existingSession != null) {
+			existingSession.removeAttribute(AccessControl.SCREEN_LOCKED_ATTR);
 			request.changeSessionId();
 		}
 		contextRepository.saveContext(context, request, response);

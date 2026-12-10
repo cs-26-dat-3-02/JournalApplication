@@ -33,7 +33,7 @@ import org.springframework.web.server.ResponseStatusException;
 @IsFcp
 public class FindingController {
 
-	/* A mark on one of the draft's images: which note (optional if resolved from overviewImageId), which image and where on it. */
+	/** A mark on a draft image: optional note id (otherwise resolved from {@code overviewImageId}), image id, and position. */
 	public record MarkRequest(Long noteId, long overviewImageId, Point position) {}
 
 	public record RegisterRequest(long overviewImageId, long symbolTypeId, Point position) {}
@@ -62,7 +62,7 @@ public class FindingController {
 		this.accessControl = accessControl;
 	}
 
-	/* Marks a new finding on an overview image of the draft. */
+	/** Marks a new finding on an overview image of the draft. */
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	@Transactional
@@ -82,7 +82,7 @@ public class FindingController {
 				.toList();
 	}
 
-	/* Marks an existing finding again at the draft, or moves its mark if it is already there. */
+	/** Marks an existing finding again in the draft, or moves its mark if it is already there. */
 	@PostMapping("/{findingId}/registrations")
 	@Transactional
 	public FindingRegistrationJson reRegister(@PathVariable long findingId, @RequestBody MarkRequest request) {
@@ -96,7 +96,14 @@ public class FindingController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
 	public void resolve(@PathVariable long findingId, @RequestBody ResolveRequest request) {
-		findingAdministration.resolveFinding(find(findingId), findNote(request.noteId()));
+		Finding finding = find(findingId);
+		JournalNote note = findNote(request.noteId());
+		boolean samePatient = note.getPatient().getFeet().stream()
+				.anyMatch(foot -> foot.getId().equals(finding.getFoot().getId()));
+		if (!samePatient) {
+			throw new IllegalArgumentException("Finding and journal note belong to different patients");
+		}
+		findingAdministration.resolveFinding(finding, note);
 	}
 
 	@PostMapping("/{findingId}/reopen")

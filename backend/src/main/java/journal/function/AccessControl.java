@@ -67,8 +67,7 @@ public class AccessControl {
 		return savedUser;
 	}
 
-	// We have role annotations, therefore it is only important to check for the
-	// user's clinic id and the patient's clinic id
+	// Role annotations handle role checks; this verifies that the signed-in user belongs to the clinic.
 	@Transactional(readOnly = true)
 	public void checkAccess(Clinic patientClinic) {
 		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -105,12 +104,14 @@ public class AccessControl {
 		}
 	}
 
+	@Transactional(readOnly = true)
 	public FootCarePractitioner currentPractitioner(UserAccount.UserData userData) {
 		UserAccount user = findUser(userData.getEmail(), "User not found");
 		return practitioners.findById(user.getId()).orElseThrow(NotLoggedInException::new);
 	}
 
+	@Transactional(readOnly = true)
 	public UserAccount findUser(String email, String errMsg) {
-		return userRepository.findByEmail(email).orElseThrow(() -> new IllegalArgumentException(errMsg));
+		return userRepository.findByEmailIgnoreCase(email).orElseThrow(() -> new IllegalArgumentException(errMsg));
 	}
 }
