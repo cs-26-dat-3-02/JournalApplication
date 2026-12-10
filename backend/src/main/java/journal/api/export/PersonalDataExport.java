@@ -4,6 +4,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -44,6 +45,8 @@ public class PersonalDataExport {
 	 * @param content the file's bytes
 	 */
 	public record ExportFile(String name, String contentType, byte[] content) {}
+
+	private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
 	private final FileStorage files;
 	private final Texts texts;
@@ -151,7 +154,7 @@ public class PersonalDataExport {
 		byte[] write(Set<ExportContent> contents) throws IOException {
 			try (PdfWriter pdf = new PdfWriter()) {
 				pdf.title(t("export.title", Map.of("name", name(p.getFirstName(), p.getLastName()))));
-				pdf.field(t("export.created"), LocalDate.now());
+				pdf.field(t("export.created"), date(LocalDate.now()));
 				if (contents.contains(ExportContent.MASTER_AND_HEALTH_DATA)) {
 					masterData(pdf);
 				}
@@ -175,9 +178,9 @@ public class PersonalDataExport {
 			pdf.field(t("export.phone"), p.getPhone());
 			pdf.field(t("export.email"), p.getEmail());
 			pdf.field(t("export.address"), p.getAddress());
-			pdf.field(t("export.dateOfBirth"), p.getDateOfBirth());
+			pdf.field(t("export.dateOfBirth"), date(p.getDateOfBirth()));
 			pdf.field(t("export.status"), t("export.state." + Names.of(p.getState())));
-			pdf.field(t("export.createdDate"), p.getCreatedDate());
+			pdf.field(t("export.createdDate"), date(p.getCreatedDate()));
 			pdf.field(t("export.shortDescription"), p.getShortDescription());
 			pdf.field(t("export.occupation"), p.getOccupation());
 			pdf.field(t("export.naturalRemedies"), p.getNaturalRemedies());
@@ -200,7 +203,7 @@ public class PersonalDataExport {
 				pdf.paragraph(t("export.none"));
 			}
 			for (JournalNote n : p.getJournalHistory()) {
-				pdf.subheading(t("noteTitle." + Names.of(n.title())) + ", " + n.getCreatedDate()
+				pdf.subheading(t("noteTitle." + Names.of(n.title())) + ", " + date(n.getCreatedDate())
 						+ (n.isDraft() ? " " + t("export.draft") : ""));
 				pdf.field(
 						t("export.author"),
@@ -212,7 +215,7 @@ public class PersonalDataExport {
 					pdf.field(
 							t(
 									"export.corrected",
-									Map.of("date", c.getTimestamp().toLocalDate(), "field", t(c.getField()))),
+									Map.of("date", date(c.getTimestamp().toLocalDate()), "field", t(c.getField()))),
 							c.getPreviousText());
 				}
 			}
@@ -230,7 +233,7 @@ public class PersonalDataExport {
 				pdf.field(t("export.placement"), f.getPlacement());
 				pdf.field(t("export.status"), t("findingState." + Names.of(f.getState())));
 				for (FindingRegistration r : f.getHistory()) {
-					pdf.paragraph(r.getDate() + ": " + t("registration.history." + Names.of(r.getType())));
+					pdf.paragraph(date(r.getDate()) + ": " + t("registration.history." + Names.of(r.getType())));
 					pdf.field(t(JournalField.OBJECTIVE), r.getObjective());
 					pdf.field(t(JournalField.TREATMENT_PLAN), r.getTreatmentPlan());
 					for (CloseUpImage closeUp : r.getCloseUps()) {
@@ -244,7 +247,7 @@ public class PersonalDataExport {
 			for (JournalNote n : p.getJournalHistory()) {
 				for (OverviewImage i : n.getOverviewImages()) {
 					if (i.getPhoto() != null) {
-						pdf.paragraph(n.getCreatedDate() + ", "
+						pdf.paragraph(date(n.getCreatedDate()) + ", "
 								+ t("side." + Names.of(i.getFoot().getSide())) + ", "
 								+ t("view." + Names.of(i.getView())));
 						image(pdf, i.getPhoto());
@@ -259,7 +262,7 @@ public class PersonalDataExport {
 				pdf.paragraph(t("export.noConsent"));
 				return;
 			}
-			pdf.field(t("export.consentGiven"), p.getConsentDate());
+			pdf.field(t("export.consentGiven"), date(p.getConsentDate()));
 			pdf.field(t("export.language"), t("export.language." + Names.of(p.getConsentLanguage())));
 			if (p.getConsentSignature() != null) {
 				pdf.paragraph(t("export.signature") + ":");
@@ -291,6 +294,11 @@ public class PersonalDataExport {
 
 	private static String name(String firstName, String lastName) {
 		return firstName + (text(lastName).isBlank() ? "" : " " + lastName);
+	}
+
+	// The app shows dates as 02.08.2026 in every language, so the export does the same.
+	private static String date(LocalDate date) {
+		return date == null ? null : date.format(DATE);
 	}
 
 	private static String text(String text) {
