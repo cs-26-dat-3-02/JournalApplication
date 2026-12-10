@@ -56,18 +56,6 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 @Transactional
 class ClinicAccessApiTest {
 
-	private static final String JSON = MediaType.APPLICATION_JSON_VALUE;
-
-	/* Endpoints that need no role because they only concern the logged-in user or shared data. */
-	private static final Set<String> WITHOUT_ROLE = Set.of(
-			"UserController.logIn",
-			"UserController.me",
-			"UserController.logOut",
-			"UserSettingsController.changePassword",
-			"LockScreenController.lock",
-			"LockScreenController.unlock",
-			"SymbolTypeController.symbolTypes");
-
 	@Autowired
 	private MockMvc mvc;
 
@@ -81,6 +69,23 @@ class ClinicAccessApiTest {
 	@Qualifier("requestMappingHandlerMapping")
 	private RequestMappingHandlerMapping mappings;
 
+	// ---------------------------------------------------------------------------
+	// Helpers
+	// ---------------------------------------------------------------------------
+
+	private static final String JSON = MediaType.APPLICATION_JSON_VALUE;
+
+	/** Endpoints that need no role because they only concern the logged-in user or shared data. */
+	private static final Set<String> WITHOUT_ROLE = Set.of(
+			"UserController.logIn",
+			"UserController.me",
+			"UserController.logOut",
+			"UserSettingsController.changePassword",
+			"LockScreenController.lock",
+			"LockScreenController.unlock",
+			"SymbolTypeController.symbolTypes");
+
+	/** Creates an active user in the given clinic with the given role and returns a logged-in session. */
 	private MockHttpSession userIn(Long clinicId, Role role, String email) {
 		return TestSessions.forUser(users.save(new UserAccount(
 				clinicId,
@@ -97,12 +102,20 @@ class ClinicAccessApiTest {
 				UserAccount.EmploymentState.EMPLOYED)));
 	}
 
+	/** Creates a second clinic and returns a logged-in clinic administrator session for it. */
 	private MockHttpSession userInOtherClinic() {
 		Clinic other = clinics.save(new Clinic("Anden klinik", "Andenvej 1, 9000 Aalborg", "98 00 00 00", 5));
 		return userIn(other.getId(), Role.CLINIC_ADMIN, "anden@klinik.dk");
 	}
 
-	/* One request per endpoint that reads or changes clinic 1's patient data. */
+	/** Checks whether the handler method or its controller class declares {@code @PreAuthorize}. */
+	private static boolean hasRole(HandlerMethod handler) {
+		Method method = handler.getMethod();
+		return AnnotatedElementUtils.hasAnnotation(method, PreAuthorize.class)
+				|| AnnotatedElementUtils.hasAnnotation(handler.getBeanType(), PreAuthorize.class);
+	}
+
+	/** One request per endpoint that reads or changes clinic 1's patient data. */
 	static Stream<Arguments> clinicEndpoints() {
 		return Stream.of(
 						get("/api/clinics/1/overview"),
@@ -166,6 +179,9 @@ class ClinicAccessApiTest {
 	/**
 	 * Purpose: A user from another clinic is refused every endpoint with clinic 1's data, both
 	 * reading and changing it, even though the user has the clinic admin role.
+	 *
+	 * <p>A clinic administrator in a newly created second clinic calls each request from
+	 * {@link #clinicEndpoints()}. Every call must return 403 Forbidden.
 	 */
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("clinicEndpoints")
@@ -173,7 +189,12 @@ class ClinicAccessApiTest {
 		mvc.perform(request.session(userInOtherClinic())).andExpect(status().isForbidden());
 	}
 
-	/** Purpose: A system administrator manages clinics, not patients, so patient data is refused. */
+	/**
+	 * Purpose: A system administrator manages clinics, not patients, so patient data is refused.
+	 *
+	 * <p>A {@code SYSTEM_ADMIN} user without a clinic calls each request from
+	 * {@link #clinicEndpoints()}. Every call must return 403 Forbidden.
+	 */
 	@ParameterizedTest(name = "{0}")
 	@MethodSource("clinicEndpoints")
 	void systemAdminIsRefused(String name, AbstractMockHttpServletRequestBuilder<?> request) throws Exception {
@@ -181,7 +202,12 @@ class ClinicAccessApiTest {
 				.andExpect(status().isForbidden());
 	}
 
-	/** Purpose: A foot care practitioner at the clinic reaches the patient and the patient's photos. */
+	/**
+	 * Purpose: A foot care practitioner at the clinic reaches the patient and the patient's photos.
+	 *
+	 * <p>An {@code FCP} user in clinic 1 requests patient 1's overview and close-up
+	 * {@code closeups/301-1.jpg}. Both requests must return 200 OK.
+	 */
 	@Test
 	void practitionerAtTheClinicIsAllowed() throws Exception {
 		MockHttpSession practitioner = userIn(1L, Role.FCP, "fodterapeut@klinik.dk");
@@ -192,8 +218,11 @@ class ClinicAccessApiTest {
 
 	/**
 	 * Purpose: Every endpoint states which role it needs, so a new endpoint cannot be added without
-	 * deciding who may call it. Only the endpoints in {@link #WITHOUT_ROLE} are open to every
-	 * logged-in user.
+	 * deciding who may call it.
+	 *
+	 * <p>Scans all Spring MVC handlers under {@code journal.*} and checks that each declares
+	 * {@code @PreAuthorize} on the method or class, unless it is listed in {@link #WITHOUT_ROLE}.
+	 * No handler may be missing.
 	 */
 	@Test
 	void everyEndpointRequiresRole() {
@@ -206,11 +235,5 @@ class ClinicAccessApiTest {
 				.toList();
 
 		assertThat(missing).isEmpty();
-	}
-
-	private static boolean hasRole(HandlerMethod handler) {
-		Method method = handler.getMethod();
-		return AnnotatedElementUtils.hasAnnotation(method, PreAuthorize.class)
-				|| AnnotatedElementUtils.hasAnnotation(handler.getBeanType(), PreAuthorize.class);
 	}
 }
