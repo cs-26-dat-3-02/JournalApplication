@@ -23,9 +23,15 @@ import {
 	View,
 } from "react-native";
 import { palette, styles } from "../../styles";
+import {
+	type Language,
+	setLanguage,
+	type TextKey,
+	t,
+	useLanguage,
+} from "../i18n";
 import type { Role } from "../types/organisation";
 import { fullName, initials } from "../utils/format";
-import { type Language, setLanguage, type TextKey, t, useLanguage } from "../i18n";
 import Logo from "./Logo";
 
 export type HeaderTab = "patient" | "journal" | "newNote";
@@ -114,6 +120,7 @@ export default function AppHeader({
 	const language = useLanguage();
 	const [languageOpen, setLanguageOpen] = useState(false);
 
+	/** Measures the profile button on screen and opens the menu right below it. */
 	function openMenu() {
 		setLanguageOpen(false);
 		profileRef.current?.measureInWindow((x, y, buttonWidth, buttonHeight) => {
@@ -125,7 +132,11 @@ export default function AppHeader({
 		});
 	}
 
-	/** Closes the menu and reports the chosen item to the screen. */
+	/**
+	 * Closes the menu and reports the chosen item to the screen.
+	 *
+	 * @param item - The menu item that was pressed.
+	 */
 	function selectItem(item: ProfileMenuItem) {
 		setMenuOpen(false);
 		onMenuSelect(item);
@@ -143,7 +154,9 @@ export default function AppHeader({
 				<View>
 					<Text style={styles.brandTitle}>{clinicName}</Text>
 					<Text style={styles.brandSub}>
-						{userRole === "systemAdmin" ? t("system.subtitle") : "Fodpleje Journal"}
+						{userRole === "systemAdmin"
+							? t("system.subtitle")
+							: "Fodpleje Journal"}
 					</Text>
 				</View>
 			</Pressable>
@@ -223,7 +236,9 @@ export default function AppHeader({
 						</View>
 						<View>
 							<Text style={styles.menuProfileName}>{name}</Text>
-							<Text style={styles.menuProfileRole}>{t(roleLabels[userRole])}</Text>
+							<Text style={styles.menuProfileRole}>
+								{t(roleLabels[userRole])}
+							</Text>
 						</View>
 						<ChevronDown size={16} color={palette.ink} />
 					</Pressable>
@@ -299,8 +314,12 @@ export default function AppHeader({
 															setLanguageOpen(false);
 														}}
 													>
-														<Text style={[styles.menuItemText, { flex: 1 }]}>{name}</Text>
-														{code === language && <Check size={18} color={palette.orangeDeep} />}
+														<Text style={[styles.menuItemText, { flex: 1 }]}>
+															{name}
+														</Text>
+														{code === language && (
+															<Check size={18} color={palette.orangeDeep} />
+														)}
 													</Pressable>
 												))}
 										</>
@@ -318,7 +337,9 @@ export default function AppHeader({
 								onPress={() => selectItem("logOut")}
 							>
 								<LogOut size={20} color={palette.ink} />
-								<Text style={styles.menuItemText}>{t("header.menu.logOut")}</Text>
+								<Text style={styles.menuItemText}>
+									{t("header.menu.logOut")}
+								</Text>
 							</Pressable>
 						</View>
 					</Modal>
