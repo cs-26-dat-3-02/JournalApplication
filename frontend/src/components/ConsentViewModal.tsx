@@ -10,16 +10,10 @@ import {
 } from "react-native";
 import { colors, styles } from "../../styles";
 import { fileUrl } from "../api/http";
-import { type Language, t } from "../i18n";
+import { t, useLanguage } from "../i18n";
 import type { Patient } from "../types/organisation";
 import { formatDate, fullName } from "../utils/format";
 import Icon from "./Icon";
-
-const LANGUAGE_LABELS: Record<Language, string> = {
-	da: "Dansk",
-	en: "English",
-	de: "Deutsch",
-};
 
 interface ConsentViewModalProps {
 	visible: boolean;
@@ -37,6 +31,7 @@ export default function ConsentViewModal({
 	retentionYears,
 	onClose,
 }: ConsentViewModalProps) {
+	const uiLanguage = useLanguage();
 	const [imageError, setImageError] = useState(false);
 
 	useEffect(() => {
@@ -44,8 +39,9 @@ export default function ConsentViewModal({
 	}, [visible, patient.consentSignature]);
 
 	const signedAt = patient.consentDate ? formatDate(patient.consentDate) : "";
+	const consentLanguage = patient.consentLanguage ?? uiLanguage;
 	const langLabel = patient.consentLanguage
-		? (LANGUAGE_LABELS[patient.consentLanguage] ?? patient.consentLanguage.toUpperCase())
+		? t("language.selfName", {}, consentLanguage)
 		: null;
 	const signatureUri = patient.consentSignature
 		? fileUrl(patient.consentSignature)
@@ -93,14 +89,14 @@ export default function ConsentViewModal({
 
 					<ScrollView style={css.scroll} contentContainerStyle={styles.stack}>
 						<View style={[styles.card, styles.cardPastel, styles.cardPad, css.points]}>
-							<Text style={[styles.text, styles.small]}>• {t("consent.point1", params)}</Text>
-							<Text style={[styles.text, styles.small]}>• {t("consent.point2", params)}</Text>
-							<Text style={[styles.text, styles.small]}>• {t("consent.point3", params)}</Text>
-							<Text style={[styles.text, styles.small]}>• {t("consent.point4", params)}</Text>
+							<Text style={[styles.text, styles.small]}>• {t("consent.point1", params, consentLanguage)}</Text>
+							<Text style={[styles.text, styles.small]}>• {t("consent.point2", params, consentLanguage)}</Text>
+							<Text style={[styles.text, styles.small]}>• {t("consent.point3", params, consentLanguage)}</Text>
+							<Text style={[styles.text, styles.small]}>• {t("consent.point4", params, consentLanguage)}</Text>
 						</View>
 
 						<Text style={[styles.text, styles.small, styles.muted]}>
-							{t("consent.fullText", params)}
+							{t("consent.fullText", params, consentLanguage)}
 						</Text>
 
 						<View style={styles.field}>

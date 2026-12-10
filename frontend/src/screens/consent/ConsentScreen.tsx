@@ -79,9 +79,8 @@ export interface ConsentScreenProps {
 	onDeclineConsent?: () => Promise<void> | void;
 	/**
 	 * Verifies the practitioner's password on the handback screen. Return `true`
-	 * to unlock, or `false` to show an invalid-password error.
-	 *
-	 * TODO (#21 accesscontrol): default to `unlock(password)` once login/unlock is implemented.
+	 * to unlock, or `false` to show an invalid-password error. Defaults to
+	 * checking the password with the backend's `unlock`.
 	 */
 	onUnlock?: (
 		password: string,
