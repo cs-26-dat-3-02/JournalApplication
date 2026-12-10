@@ -34,6 +34,7 @@ export default function ConsentViewModal({
 	const uiLanguage = useLanguage();
 	const [imageError, setImageError] = useState(false);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: clears the image error when the modal opens or the signature changes.
 	useEffect(() => {
 		if (visible) setImageError(false);
 	}, [visible, patient.consentSignature]);
@@ -83,16 +84,33 @@ export default function ConsentViewModal({
 					</Text>
 					<Text style={[styles.text, styles.small, styles.muted, css.subtitle]}>
 						{fullName(patient)}
-						{signedAt ? ` · ${t("consentCard.signed", { date: signedAt })}` : ""}
+						{signedAt
+							? ` · ${t("consentCard.signed", { date: signedAt })}`
+							: ""}
 						{langLabel ? ` · ${t("consentView.language")}: ${langLabel}` : ""}
 					</Text>
 
 					<ScrollView style={css.scroll} contentContainerStyle={styles.stack}>
-						<View style={[styles.card, styles.cardPastel, styles.cardPad, css.points]}>
-							<Text style={[styles.text, styles.small]}>• {t("consent.point1", params, consentLanguage)}</Text>
-							<Text style={[styles.text, styles.small]}>• {t("consent.point2", params, consentLanguage)}</Text>
-							<Text style={[styles.text, styles.small]}>• {t("consent.point3", params, consentLanguage)}</Text>
-							<Text style={[styles.text, styles.small]}>• {t("consent.point4", params, consentLanguage)}</Text>
+						<View
+							style={[
+								styles.card,
+								styles.cardPastel,
+								styles.cardPad,
+								css.points,
+							]}
+						>
+							<Text style={[styles.text, styles.small]}>
+								• {t("consent.point1", params, consentLanguage)}
+							</Text>
+							<Text style={[styles.text, styles.small]}>
+								• {t("consent.point2", params, consentLanguage)}
+							</Text>
+							<Text style={[styles.text, styles.small]}>
+								• {t("consent.point3", params, consentLanguage)}
+							</Text>
+							<Text style={[styles.text, styles.small]}>
+								• {t("consent.point4", params, consentLanguage)}
+							</Text>
 						</View>
 
 						<Text style={[styles.text, styles.small, styles.muted]}>
@@ -100,7 +118,9 @@ export default function ConsentViewModal({
 						</Text>
 
 						<View style={styles.field}>
-							<Text style={styles.fieldLabel}>{t("consentView.signature")}</Text>
+							<Text style={styles.fieldLabel}>
+								{t("consentView.signature")}
+							</Text>
 							<View style={[styles.card, css.signatureBox]}>
 								{signatureUri && !imageError ? (
 									<AuthImage

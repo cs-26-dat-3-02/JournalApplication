@@ -4,6 +4,12 @@ import { ApiError, clearFileCache, get, post, setOnLocked } from "./http";
 type LockScreenHandler = () => void;
 let onLockScreen: LockScreenHandler | null = null;
 
+/**
+ * Turns the role from the backend (`FCP`, `CLINIC_ADMIN`, ...) into the app's role name.
+ *
+ * @param role - The role as the backend writes it.
+ * @returns The app's role. Unknown roles become `fcp`.
+ */
 function normalizeRole(role: string): Role {
 	switch (role) {
 		case "FCP":
@@ -20,6 +26,12 @@ function normalizeRole(role: string): Role {
 	}
 }
 
+/**
+ * Returns the user data with the role turned into the app's role name.
+ *
+ * @param raw - The user data from the backend.
+ * @returns The same data with a normalized role.
+ */
 function normalizeUserData(raw: UserData & { role: string }): UserData {
 	return {
 		...raw,
@@ -27,11 +39,24 @@ function normalizeUserData(raw: UserData & { role: string }): UserData {
 	};
 }
 
+/**
+ * Sets the function that `lock` calls to show the lock screen.
+ *
+ * @param handler - The function, or `null` to remove it.
+ */
 export function setOnLockScreen(handler: LockScreenHandler | null): void {
 	onLockScreen = handler;
 	setOnLocked(handler);
 }
 
+/**
+ * Logs the user in. The backend sets a session cookie.
+ *
+ * @param email - The user's email.
+ * @param password - The user's password.
+ * @returns The logged-in user.
+ * @throws ApiError if the login fails.
+ */
 export async function logIn(
 	email: string,
 	password: string,
@@ -60,6 +85,7 @@ export async function getMe(): Promise<UserData | null> {
 	}
 }
 
+/** Logs the user out. */
 export async function logOut(): Promise<void> {
 	try {
 		await post<void>("/user/logout", {});
@@ -68,15 +94,30 @@ export async function logOut(): Promise<void> {
 	}
 }
 
+/** Locks the session and shows the lock screen. */
 export async function lock(): Promise<void> {
 	await post<void>("/user/access/lock", {});
 	onLockScreen?.();
 }
 
+/**
+ * Unlocks the session with the user's password.
+ *
+ * @param password - The user's password.
+ * @throws ApiError if the password is wrong or the call fails.
+ */
 export async function unlock(password: string): Promise<void> {
 	await post<void>("/user/access/unlock", { password });
 }
 
+/**
+ * Sets the password for an invited user and logs them in.
+ *
+ * @param _token - The token from the invitation.
+ * @param _password - The new password.
+ * @returns The new user.
+ * @throws Error always, because it is not implemented yet.
+ */
 export async function acceptInvitation(
 	_token: string,
 	_password: string,
