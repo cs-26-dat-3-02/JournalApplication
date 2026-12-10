@@ -16,21 +16,17 @@
 	"login.successTitle": "Erfolg",
 	"login.successMessage": "Willkommen {email}!",
 	"login.clinicLabel": "KLINIK",
-
+	"login.clinicNamePlaceholder": "Klinikname",
 	"journalField.subjective": "Subjektiv",
 	"journalField.objective": "Objektiv",
 	"journalField.treatmentPlan": "Behandlungsplan",
-
 	"noteTitle.firstConsultation": "Erstberatung",
 	"noteTitle.followUp": "Nachuntersuchung",
-
 	"noteState.draft": "Entwurf",
 	"noteState.approved": "Genehmigt",
 	"noteState.corrected": "Genehmigt · korrigiert",
-
 	"findingState.active": "Aktiv",
 	"findingState.resolved": "Behoben",
-
 	"registration.note.first": "Neuer Befund",
 	"registration.note.continued": "Erneut erfasst",
 	"registration.note.resolved": "Als behoben markiert",
@@ -39,35 +35,27 @@
 	"registration.history.continued": "Erneut erfasst",
 	"registration.history.resolved": "Als behoben markiert",
 	"registration.history.recurred": "Wieder aufgetreten",
-
 	"side.right": "Rechter Fuß",
 	"side.left": "Linker Fuß",
 	"view.top": "Oberseite",
 	"view.sole": "Unterseite",
-
 	"period.all": "Alle Daten",
 	"period.lastThreeMonths": "Letzte 3 Monate",
 	"period.lastYear": "Letztes Jahr",
-
 	"journalMode.combined": "Gesamtakte",
 	"journalMode.notes": "Frühere Einträge",
 	"journalModeHint.combined": "Derselbe Aktenbereich über alle Konsultationen zusammengefasst.",
 	"journalModeHint.notes": "Jeder Eintrag einzeln mit Bildern, Befunden und etwaigen Korrekturen.",
-
 	"patient.age": "{age} Jahre",
 	"patient.cave": "Cave: {name}",
-
 	"journal.loadError": "Die Akte konnte nicht geladen werden.",
-
 	"combined.heading": "{field} · Gesamttext",
 	"combined.count_one": "{count} Eintrag",
 	"combined.count_other": "{count} Einträge",
 	"combined.empty": "Keine genehmigten Einträge in diesem Zeitraum.",
 	"combined.readOnly": "Diese Ansicht ist schreibgeschützt. Daten bleiben erhalten, um den Verlauf über die Zeit zu verfolgen. Tippen Sie auf ein Datum, um den Eintrag zu öffnen.",
-
 	"history.heading": "Einträge ({count})",
 	"history.empty": "Der Patient hat noch keine Einträge.",
-
 	"note.corrected": "Korrigiert",
 	"note.byApproved": "Verfasst von {name} · genehmigt {date}",
 	"note.bySaved": "Verfasst von {name} · zuletzt gespeichert {date}",
@@ -81,14 +69,12 @@
 	"note.save": "Korrektur speichern",
 	"note.saving": "Speichert…",
 	"note.saveError": "Die Korrektur konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
-
 	"correction.summary.closed": "Korrigiert am {date} von {name} – vorherigen Text anzeigen",
 	"correction.summary.open": "Korrigiert am {date} von {name} – vorherigen Text ausblenden",
 	"correction.original": "Originaltext, genehmigt am {date} von {name}:",
 	"correction.after": "Text nach Korrektur am {date} von {name}:",
 	"correction.savedTitle": "Korrektur gespeichert",
 	"correction.savedText": "Der vorherige Text bleibt im Verlauf erhalten.",
-
 	"finding.loadError": "Der Befund konnte nicht geladen werden.",
 	"finding.since.active": "{placement} · aktiv seit {date}",
 	"finding.since.resolved": "{placement} · erfasst seit {date}",
@@ -101,12 +87,10 @@
 	"finding.registeredBy": "Erfasst von {name}",
 	"finding.notice": "Jede Erfassung wird separat gespeichert und nie überschrieben. Kehrt ein abgeschlossener Befund zurück, wird er bei der nächsten Erfassung reaktiviert.",
 	"finding.placement": "Platzierung · {foot} · {view}",
-
 	"closeUps.show_one": "Nahaufnahme anzeigen",
 	"closeUps.show_other": "{count} Nahaufnahmen anzeigen",
 	"closeUps.close": "Schließen",
 	"closeUps.taken": "Aufgenommen {date}",
-
 	"patientOverview.loadError": "Patientenübersicht konnte nicht geladen werden.",
 	"patientOverview.newNote": "Neuer Eintrag",
 	"newNote.createError.title": "Der Eintrag konnte nicht erstellt werden",
@@ -233,6 +217,7 @@
 	"patientHealthCard.title": "Gesundheitsdaten",
 	"patientHealthCard.missingConsent": "Kann jetzt ausgefüllt werden, wird aber erst nach Einwilligung gespeichert.",
 	"patientHealthCard.latestActivity": "Zuletzt aktualisiert",
+	"patientHealthCard.updatedBy": "von {name}",
 	"patientHealthCard.allergies": "Allergien",
 	"patientHealthCard.diagnoses": "Chronische Diagnosen",
 	"patientHealthCard.medicin": "Relevante Medikamente",
@@ -282,7 +267,6 @@
 	"journalHistory.firstConsultation": "Erstkonsultation",
 	"journalHistory.approved": "Freigegeben",
 	"journalHistory.draft": "Entwurf",
-
 	"lock.title": "Bildschirm gesperrt",
 	"lock.subtitle": "Geben Sie Ihr Passwort ein, um zu entsperren.",
 	"lock.passwordLabel": "Passwort",
@@ -290,7 +274,6 @@
 	"lock.unlock": "Entsperren",
 	"lock.unlocking": "Wird entsperrt…",
 	"lock.wrongPassword": "Falsches Passwort",
-
 	"export.title": "Personenbezogene Daten von {name}",
 	"export.created": "Exportiert",
 	"export.masterData": "Stammdaten",
@@ -331,7 +314,6 @@
 	"export.signature": "Unterschrift",
 	"export.imageMissing": "[Das Bild {file} existiert nicht]",
 	"export.imageUnreadable": "[Das Bild {file} konnte nicht gelesen werden]",
-
 	"consent.lockedMode": "Gesperrter Modus",
 	"consent.largerText": "Aa Größerer Text",
 	"consent.normalText": "Aa Normaler Text",
@@ -365,10 +347,10 @@
 	"consent.unlocking": "Wird entsperrt…",
 	"consent.unlockError": "Falsches Passwort. Bitte versuchen Sie es erneut.",
 	"consent.unlockEmptyError": "Geben Sie Ihr Passwort zum Entsperren ein.",
-
 	"general.patients": "Patienten",
+	"general.user": "Benutzer",
 	"app.unavailable.title": "Noch nicht implementiert",
-	"app.unavailable.body": "Diese Seite wurde noch nicht in main übernommen.",
+	"app.unavailable.body": "Diese Seite ist noch nicht verfügbar.",
 	"app.settings.title": "Einstellungen",
 	"app.settings.body": "Die Praxis- und Systemeinstellungen wurden noch nicht integriert.",
 	"patientsList.searchPatient": "Patient suchen",
@@ -427,13 +409,11 @@
 	"datePicker.shortMonth.oct": "Okt",
 	"datePicker.shortMonth.nov": "Nov",
 	"datePicker.shortMonth.dec": "Dez",
-
 	"consentView.language": "Sprache",
 	"consentView.signature": "Unterschrift",
 	"consentView.signatureMissing": "Das Unterschriftsbild konnte nicht geladen werden.",
 	"consentView.close": "Schließen",
 	"language.selfName": "Deutsch",
-
 	"system.organisation": "Innowell",
 	"system.title": "Systemeinstellungen",
 	"system.sub": "Kliniken, die Fodpleje Journal nutzen. Der Systemadministrator hat keinen Zugriff auf Patientendaten.",
@@ -482,6 +462,7 @@
 	"editClinic.deactivatedTitle": "Die Klinik wurde deaktiviert",
 	"system.subtitle": "Systemverwaltung",
 	"header.role.fcp": "Fußpflegekraft",
+	"header.home": "Zur Startseite",
 	"header.role.clinicAdmin": "Klinikadministrator",
 	"header.role.systemAdmin": "Systemadministrator",
 	"header.tab.patient": "Patient",
