@@ -6,7 +6,6 @@ import static org.mockito.Mockito.*;
 import jakarta.servlet.http.Cookie;
 import java.time.LocalDate;
 import java.util.List;
-import journal.TestcontainersConfiguration;
 import journal.function.AccessControl;
 import journal.model.organisation.LoginRequest;
 import journal.model.organisation.RegisterRequest;
@@ -15,7 +14,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -34,7 +32,6 @@ import org.springframework.security.web.context.HttpSessionSecurityContextReposi
  * AccessControl, and the session and cookies live in Spring's mock request and response. The
  * security context is cleared before every test.
  */
-@Import(TestcontainersConfiguration.class)
 class UserControllerTest {
 
 	private UserController controller;
