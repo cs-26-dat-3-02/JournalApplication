@@ -24,7 +24,7 @@ import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
 
 /** A condition on one foot. It lives across several notes. Every time it is seen, resolved or recurs,
-    a new FindingRegistration is added, and earlier registrations are never changed. **/
+ * a new FindingRegistration is added, and earlier registrations are never changed. **/
 @Entity
 public class Finding {
 
@@ -34,7 +34,7 @@ public class Finding {
 		RESOLVED
 	}
 
-	@Id 
+	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
@@ -71,19 +71,21 @@ public class Finding {
 	/**
 	 * A new finding, marked on image in the draft note. It is created together with its first
 	 * registration, so a finding never exists without having been seen at a consultation.
-	**/
-    public static Finding register(JournalNote note, OverviewImage image, SymbolType symbolType, Point position) {
-        requireMark(note, image, position);
+	 **/
+	public static Finding register(JournalNote note, OverviewImage image, SymbolType symbolType, Point position) {
+		requireMark(note, image, position);
 		Finding finding = new Finding(symbolType, image.getFoot(), image.getView());
-		FindingRegistration registration = new FindingRegistration(finding, note, FindingRegistration.Type.FIRST, image, position);
+		FindingRegistration registration =
+				new FindingRegistration(finding, note, FindingRegistration.Type.FIRST, image, position);
 		note.addRegistration(registration);
 		finding.registrations.add(registration);
 		return finding;
-    }
+	}
 
 	public long getId() {
 		return id;
 	}
+
 	public State getState() {
 		return state;
 	}
@@ -98,7 +100,7 @@ public class Finding {
 
 	public SymbolType getSymbolType() {
 		return symbolType;
-	} 
+	}
 
 	public Foot getFoot() {
 		return foot;
@@ -115,7 +117,8 @@ public class Finding {
 			existing.moveTo(image, position);
 			return existing;
 		}
-		FindingRegistration registration = new FindingRegistration(this, note, FindingRegistration.Type.CONTINUED, image, position);
+		FindingRegistration registration =
+				new FindingRegistration(this, note, FindingRegistration.Type.CONTINUED, image, position);
 		note.addRegistration(registration);
 		registrations.add(registration);
 		return registration;
@@ -136,11 +139,13 @@ public class Finding {
 		}
 		FindingRegistration existing = registrationIn(note);
 		if (existing == null) {
-			FindingRegistration registration = new FindingRegistration(this, note, FindingRegistration.Type.RESOLVED, null, null);
-				note.addRegistration(registration);
-				registrations.add(registration);
+			FindingRegistration registration =
+					new FindingRegistration(this, note, FindingRegistration.Type.RESOLVED, null, null);
+			note.addRegistration(registration);
+			registrations.add(registration);
 		} else if (existing.getType() == FindingRegistration.Type.FIRST) {
-			throw new IllegalStateException("A finding first seen in this note cannot be resolved in it, remove it instead");
+			throw new IllegalStateException(
+					"A finding first seen in this note cannot be resolved in it, remove it instead");
 		} else {
 			existing.markResolved();
 		}
@@ -160,7 +165,8 @@ public class Finding {
 			state = State.ACTIVE;
 			return existing;
 		}
-		FindingRegistration registration = new FindingRegistration(this, note, FindingRegistration.Type.RECURRED, image, position);
+		FindingRegistration registration =
+				new FindingRegistration(this, note, FindingRegistration.Type.RECURRED, image, position);
 		note.addRegistration(registration);
 		registrations.add(registration);
 		state = State.ACTIVE;
@@ -176,7 +182,7 @@ public class Finding {
 		switch (registration.getType()) {
 			case RESOLVED -> state = State.ACTIVE;
 			case RECURRED -> state = State.RESOLVED;
-			default -> { }
+			default -> {}
 		}
 		return registrations.isEmpty();
 	}
@@ -188,7 +194,10 @@ public class Finding {
 	}
 
 	private FindingRegistration registrationIn(JournalNote note) {
-		return registrations.stream().filter(r -> r.getNote() == note).findFirst().orElse(null);
+		return registrations.stream()
+				.filter(r -> r.getNote() == note)
+				.findFirst()
+				.orElse(null);
 	}
 
 	private static void requireMark(JournalNote note, OverviewImage image, Point position) {
@@ -202,7 +211,7 @@ public class Finding {
 		if (!note.getOverviewImages().contains(image)) {
 			throw new IllegalStateException("This image belongs to another note");
 		}
- 	}
+	}
 
 	/** Where the finding was last marked, or {@code null} if it never was. */
 	public Point lastPosition() {
