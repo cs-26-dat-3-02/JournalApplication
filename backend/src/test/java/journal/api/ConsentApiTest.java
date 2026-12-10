@@ -45,18 +45,6 @@ import tools.jackson.databind.json.JsonMapper;
 @Transactional
 class ConsentApiTest {
 
-	/** The JSON the create-patient screen sends with the signature, with the optional fields empty. */
-	private static final String CONSENT = """
-			{
-			"language": "en",
-			"data": {
-				"person": {"firstName": "Anna", "lastName": "Testesen", "phone": "12345678",
-						"email": "", "address": "", "dateOfBirth": ""},
-				"occupation": "", "naturalRemedies": "", "other": ""
-			}
-			}
-			""";
-
 	@Autowired
 	private MockMvc mvc;
 
@@ -81,6 +69,18 @@ class ConsentApiTest {
 	// ---------------------------------------------------------------------------
 	// Helpers
 	// ---------------------------------------------------------------------------
+
+	/** The JSON the create-patient screen sends with the signature, with the optional fields empty. */
+	private static final String CONSENT = """
+			{
+			"language": "en",
+			"data": {
+				"person": {"firstName": "Anna", "lastName": "Testesen", "phone": "12345678",
+						"email": "", "address": "", "dateOfBirth": ""},
+				"occupation": "", "naturalRemedies": "", "other": ""
+			}
+			}
+			""";
 
 	/** A patient created without consent, as "Gem uden samtykke" leaves it. */
 	private long pendingPatient() {
@@ -135,10 +135,11 @@ class ConsentApiTest {
 	}
 
 	/**
-	 * Purpose: A signed consent retains the exact original wording after changes to clinic details.
+	 * Purpose: A signed consent keeps the exact text the patient signed, even if the clinic later
+	 * changes its name or retention period.
 	 *
-	 * <p>Signs the English text with the original clinic name and retention period, then changes
-	 * both and retrieves the patient overview. The stored text still includes the original details
+	 * <p>Signs the English text with the original clinic name and retention period, then updates
+	 * both and fetches the patient overview. The saved text must still show the original details
 	 * and line breaks.
 	 */
 	@Test
@@ -160,11 +161,11 @@ class ConsentApiTest {
 	}
 
 	/**
-	 * Purpose: An older signature remains visible without presenting current wording as a historical
-	 * document.
+	 * Purpose: Older signatures without stored wording still load normally, without pretending that
+	 * today's wording is what the patient signed back then.
 	 *
 	 * <p>The seeded patient already has a signature and no stored wording. The patient overview
-	 * returns the signature and explicitly leaves the wording null.
+	 * returns the signature and leaves {@code consentWording} null.
 	 */
 	@Test
 	void legacySignatureHasNoStoredWording() throws Exception {
