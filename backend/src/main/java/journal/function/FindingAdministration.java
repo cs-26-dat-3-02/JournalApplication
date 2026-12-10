@@ -26,7 +26,11 @@ public class FindingAdministration {
 	private final SymbolTypeRepository symbolTypes;
 	private final FindingRegistrationRepository registrations;
 
-	public FindingAdministration(AccessControl accessControl, FindingRepository findings, SymbolTypeRepository symbolTypes, FindingRegistrationRepository registrations) {
+	public FindingAdministration(
+			AccessControl accessControl,
+			FindingRepository findings,
+			SymbolTypeRepository symbolTypes,
+			FindingRegistrationRepository registrations) {
 		this.accessControl = accessControl;
 		this.findings = findings;
 		this.symbolTypes = symbolTypes;
@@ -42,9 +46,9 @@ public class FindingAdministration {
 	@Transactional(readOnly = true)
 	public List<Finding> getActiveFinding(Patient patient, Foot.Side side, View view) {
 		return patient.getFeet().stream()
-			.filter(foot -> foot.getSide() == side)
-			.flatMap(foot -> foot.getActiveFindings(view).stream())
-			.toList();
+				.filter(foot -> foot.getSide() == side)
+				.flatMap(foot -> foot.getActiveFindings(view).stream())
+				.toList();
 	}
 
 	/* Marks a new finding on an image of the draft. */
@@ -53,26 +57,27 @@ public class FindingAdministration {
 		return findings.saveAndFlush(Finding.register(note, image, symbolType, position));
 	}
 
-	@Transactional 
-	public FindingRegistration reRegisterFinding(Finding finding, JournalNote note, OverviewImage image, Point position) {
+	@Transactional
+	public FindingRegistration reRegisterFinding(
+			Finding finding, JournalNote note, OverviewImage image, Point position) {
 		FindingRegistration registration = finding.reRegister(note, image, position);
 		findings.flush();
 		return registration;
 	}
 
 	/* Saves the placement, objective findings and treatment plan the FCP wrote for a registration. */
-	@Transactional 
+	@Transactional
 	public void describeFinding(FindingRegistration registration, String placement, String objective, String plan) {
 		registration.describe(placement, objective, plan);
 	}
 
 	/* The finding is gone: a resolved registration is added to the draft. */
-	@Transactional 
+	@Transactional
 	public void resolveFinding(Finding finding, JournalNote note) {
 		finding.resolve(note);
 	}
 
-	@Transactional 
+	@Transactional
 	public FindingRegistration reopenFinding(Finding finding, JournalNote note, OverviewImage image, Point position) {
 		FindingRegistration registration = finding.reopen(note, image, position);
 		findings.flush();
@@ -80,7 +85,7 @@ public class FindingAdministration {
 	}
 
 	/* Takes a registration back out of its draft. A finding that was first seen there is deleted with it. */
-	@Transactional 
+	@Transactional
 	public void removeFinding(FindingRegistration registration) {
 		Finding finding = registration.getFinding();
 		boolean empty = finding.unregister(registration);
@@ -92,7 +97,7 @@ public class FindingAdministration {
 	}
 
 	/* Adds a closeup photo to a registration */
-	@Transactional 
+	@Transactional
 	public CloseUpImage uploadSubImage(FindingRegistration registration, FileReference file) {
 		CloseUpImage closeUp = registration.addCloseUp(file);
 		registrations.saveAndFlush(registration);

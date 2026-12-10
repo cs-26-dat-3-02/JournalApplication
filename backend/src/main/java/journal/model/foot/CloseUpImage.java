@@ -1,11 +1,10 @@
 package journal.model.foot;
 
-import java.time.LocalDateTime;
-
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import java.time.LocalDateTime;
 import journal.model.FileReference;
 
 /** A close-up photo of a finding, taken at one registration. */

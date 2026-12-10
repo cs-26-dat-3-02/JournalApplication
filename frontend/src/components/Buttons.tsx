@@ -1,10 +1,8 @@
+import { useState } from "react";
+import { Pressable, Text } from "react-native";
 import { colors, styles } from "../../styles";
-import {Pressable, Text, View} from "react-native";
+import type { IconName } from "../assets/icons";
 import Icon from "./Icon";
-import {IconName} from "../assets/icons";
-import {useState} from "react";
-
-
 
 interface Props {
 	text: string;
@@ -12,6 +10,7 @@ interface Props {
 	onPress?: () => void;
 }
 
+/** Shows a big orange button with an icon and text. */
 export function OrangePillButton({ text, iconName, onPress }: Props) {
 	const [hovering, onHover] = useState(false);
 
@@ -28,9 +27,7 @@ export function OrangePillButton({ text, iconName, onPress }: Props) {
 			onPress={onPress}
 		>
 			<Icon name={iconName} color={colors.textInverse} size={24} />
-			<Text style={[styles.h3, { color: colors.textInverse }]}>
-				{text}
-			</Text>
+			<Text style={[styles.h3, { color: colors.textInverse }]}>{text}</Text>
 		</Pressable>
 	);
 }
