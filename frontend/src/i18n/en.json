@@ -97,6 +97,8 @@
 	"newNote.createError.consent": "The patient must give consent before a journal note can be created.",
 	"newNote.createError.retry": "Try again in a moment. If the problem persists, check your connection to the server.",
 	"newNote.loading": "Loading journal note…",
+	"newNote.autosavedAt": "Saved automatically {date}",
+	"newNote.notSaved": "Not saved yet",
 	"newNote.loadError": "Could not load the journal note",
 	"newNote.draftNotFound": "The draft could not be found.",
 	"newNote.error": "An error occurred",

@@ -97,6 +97,8 @@
 	"newNote.createError.consent": "Vor dem Erstellen eines Journaleintrags muss der Patient seine Einwilligung erteilen.",
 	"newNote.createError.retry": "Versuchen Sie es gleich erneut. Prüfen Sie die Verbindung zum Server, wenn das Problem bestehen bleibt.",
 	"newNote.loading": "Journaleintrag wird geladen…",
+	"newNote.autosavedAt": "Automatisch gespeichert {date}",
+	"newNote.notSaved": "Noch nicht gespeichert",
 	"newNote.loadError": "Der Journaleintrag konnte nicht geladen werden",
 	"newNote.draftNotFound": "Der Entwurf wurde nicht gefunden.",
 	"newNote.error": "Es ist ein Fehler aufgetreten",
