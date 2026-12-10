@@ -11,12 +11,10 @@ class JournalNoteTest {
 	// ---------------------------------------------------------------------------
 
 	/**
-	 * Purpose: Collecting a finding twice preserves a single copy of its description even when it
-	 * contains several lines.
+	 * Purpose: Collecting a finding twice does not duplicate a description that spans multiple lines.
 	 *
-	 * <p>The existing text has Windows line endings and the generated description has Unix line
-	 * endings. The existing text is returned verbatim, including the practitioner's surrounding
-	 * notes.
+	 * <p>The existing text uses Windows line endings while the generated description uses Unix line
+	 * endings. The existing text is kept as-is, including the practitioner's surrounding notes.
 	 */
 	@Test
 	void skipsAnExistingMultilineBlock() {
@@ -26,9 +24,9 @@ class JournalNoteTest {
 	}
 
 	/**
-	 * Purpose: A shorter finding description is still added if it only matches part of a line.
+	 * Purpose: A shorter finding description is still added when it only matches part of a line.
 	 *
-	 * <p>The record already mentions persistent redness. A generated line about redness alone is
+	 * <p>The note already mentions persistent redness. A generated line about redness alone is still
 	 * appended because it is a separate observation.
 	 */
 	@Test
