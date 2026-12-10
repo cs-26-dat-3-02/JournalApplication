@@ -41,6 +41,11 @@ export class ApiError extends Error {
 
 let onLocked: (() => void) | null = null;
 
+/**
+ * Sets the function that is called when the backend says the screen is locked.
+ *
+ * @param handler - The function, or `null` to remove it.
+ */
 export function setOnLocked(handler: (() => void) | null): void {
 	onLocked = handler;
 }
@@ -72,6 +77,8 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
 /**
  * Calls the backend and parses its JSON answer.
  *
+ * @param path - The backend path, e.g. `/patients`.
+ * @param init - Method, headers and body for the call.
  * @returns The JSON as `T`, or `undefined` for a 204 answer, which has no body.
  * @throws ApiError if the backend answers with an error status.
  */
@@ -112,6 +119,15 @@ export function post<T>(path: string, body: unknown): Promise<T> {
 	});
 }
 
+/**
+ * Sends data to the backend as JSON with PUT, e.g. to replace a clinic.
+ *
+ * @typeParam T - The type of the answer, `void` when the backend answers 204.
+ * @param path - The path under `/api`, e.g. `/system/clinics/1`.
+ * @param body - The data to send, turned into JSON with `JSON.stringify`.
+ * @returns The answer as `T`.
+ * @throws ApiError if the backend answers with an error status.
+ */
 export function put<T>(path: string, body: unknown): Promise<T> {
 	return request<T>(path, {
 		method: "PUT",
@@ -120,6 +136,15 @@ export function put<T>(path: string, body: unknown): Promise<T> {
 	});
 }
 
+/**
+ * Sends data to the backend as JSON with PATCH, to change part of something.
+ *
+ * @typeParam T - The type of the answer, `void` when the backend answers 204.
+ * @param path - The path under `/api`, e.g. `/journal-notes/3/text`.
+ * @param body - The data to send, turned into JSON with `JSON.stringify`.
+ * @returns The answer as `T`.
+ * @throws ApiError if the backend answers with an error status.
+ */
 export function patch<T>(path: string, body: unknown): Promise<T> {
 	return request<T>(path, {
 		method: "PATCH",

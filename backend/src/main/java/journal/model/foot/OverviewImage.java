@@ -1,7 +1,5 @@
 package journal.model.foot;
 
-import java.util.Objects;
-
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -11,9 +9,10 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import java.time.LocalDateTime;
+import java.util.Objects;
 import journal.model.FileReference;
 import journal.model.View;
-import java.time.LocalDateTime;
 
 /** A photo of a whole foot from one view. Findings are marked on it. */
 @Entity
@@ -62,8 +61,7 @@ public class OverviewImage extends Image {
 	public void usePhoto(FileReference file, LocalDateTime takenAt) {
 		if (file == null) {
 			clearPhoto();
-		}
-		else {
+		} else {
 			setPhoto(file);
 		}
 		setTimestamp(Objects.requireNonNull(takenAt));
