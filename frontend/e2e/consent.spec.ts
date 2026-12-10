@@ -122,6 +122,72 @@ test.describe("ConsentScreen", () => {
 		await expect(acceptBtn).toHaveAttribute("aria-disabled", "true");
 	});
 
+	test("saves the signed language and wording after a language change", async ({
+		page,
+	}) => {
+		const registrationUrl = "**/api/patients/1/consentRegistration";
+		await page.route(registrationUrl, (route) =>
+			route.fulfill({
+				status: 204,
+				headers: {
+					"access-control-allow-credentials": "true",
+					"access-control-allow-origin": new URL(page.url()).origin,
+				},
+			}),
+		);
+		await page.goto("/?screen=consent&patientId=1");
+		const { pad } = await drawSignature(page);
+
+		await page.getByRole("tab", { name: "EN" }).click();
+		const accept = page.getByRole("button", { name: "Yes, I give my consent" });
+		await expect(accept).toBeDisabled();
+		await expect(pad.locator("svg path")).toHaveCount(0);
+
+		const heading = page.getByRole("heading", {
+			name: "May we store your information?",
+		});
+		const retention = page.getByText(
+			"Your information is automatically deleted 5 years after your last visit.",
+		);
+		await page
+			.getByRole("button", { name: "Read the full consent text" })
+			.click();
+		const fullText = page.getByText("Kliniknavn is the data controller.", {
+			exact: false,
+		});
+		await expect(fullText).toBeVisible();
+		const expectedText = await Promise.all([
+			heading.innerText(),
+			retention.innerText(),
+			fullText.innerText(),
+		]);
+
+		await drawSignature(page);
+		const pending = page.waitForRequest(registrationUrl);
+		await accept.click();
+
+		const request = await pending;
+		const body = request.postDataBuffer();
+		const contentType = await request.headerValue("content-type");
+		if (!body || !contentType)
+			throw new Error("Missing multipart consent request");
+		const form = await new Response(new Uint8Array(body), {
+			headers: { "content-type": contentType },
+		}).formData();
+		// The Node test runner supports FormData.get, which React Native's types omit.
+		const formData = form as typeof form & { get(name: string): unknown };
+		const payload = formData.get("consent");
+		if (typeof payload !== "string") throw new Error("Missing consent JSON");
+		const { language, wording } = JSON.parse(payload);
+		expect(language).toBe("en");
+		for (const text of expectedText) {
+			expect(wording).toContain(text);
+		}
+		await expect(
+			page.getByRole("heading", { name: /Thank you/ }),
+		).toBeVisible();
+	});
+
 	test("accepts consent after signing and validates practitioner unlock", async ({
 		page,
 	}) => {

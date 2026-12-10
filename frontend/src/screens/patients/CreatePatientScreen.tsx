@@ -271,8 +271,14 @@ export default function CreatePatientScreen({
 				retentionYears={retentionYears}
 				initialLanguage={consentLanguage}
 				patientData={masterData}
-				onSubmitConsent={async (signature, lang) => {
-					await registerConsent(newPatient.id, signature, lang, masterData);
+				onSubmitConsent={async (signature, lang, wording) => {
+					await registerConsent(
+						newPatient.id,
+						signature,
+						lang,
+						wording,
+						masterData,
+					);
 					if (healthEntries.length > 0) {
 						await updatePatientHealthData(newPatient.id, healthEntries);
 					}

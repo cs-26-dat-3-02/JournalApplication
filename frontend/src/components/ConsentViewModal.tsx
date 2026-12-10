@@ -18,8 +18,7 @@ import Icon from "./Icon";
 interface ConsentViewModalProps {
 	visible: boolean;
 	patient: Patient;
-	clinicName: string;
-	retentionYears: number;
+	wording: string | null;
 	onClose: () => void;
 }
 
@@ -27,11 +26,10 @@ interface ConsentViewModalProps {
 export default function ConsentViewModal({
 	visible,
 	patient,
-	clinicName,
-	retentionYears,
+	wording,
 	onClose,
 }: ConsentViewModalProps) {
-	const uiLanguage = useLanguage();
+	useLanguage();
 	const [imageError, setImageError] = useState(false);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: clears the image error when the modal opens or the signature changes.
@@ -40,15 +38,12 @@ export default function ConsentViewModal({
 	}, [visible, patient.consentSignature]);
 
 	const signedAt = patient.consentDate ? formatDate(patient.consentDate) : "";
-	const consentLanguage = patient.consentLanguage ?? uiLanguage;
 	const langLabel = patient.consentLanguage
-		? t("language.selfName", {}, consentLanguage)
+		? t("language.selfName", {}, patient.consentLanguage)
 		: null;
 	const signatureUri = patient.consentSignature
 		? fileUrl(patient.consentSignature)
 		: null;
-
-	const params = { clinicName, retentionYears };
 
 	return (
 		<Modal
@@ -91,31 +86,15 @@ export default function ConsentViewModal({
 					</Text>
 
 					<ScrollView style={css.scroll} contentContainerStyle={styles.stack}>
-						<View
-							style={[
-								styles.card,
-								styles.cardPastel,
-								styles.cardPad,
-								css.points,
-							]}
-						>
-							<Text style={[styles.text, styles.small]}>
-								• {t("consent.point1", params, consentLanguage)}
+						{wording ? (
+							<Text selectable style={[styles.text, styles.small]}>
+								{wording}
 							</Text>
-							<Text style={[styles.text, styles.small]}>
-								• {t("consent.point2", params, consentLanguage)}
+						) : (
+							<Text style={[styles.text, styles.small, styles.muted]}>
+								{t("consentView.wordingUnavailable")}
 							</Text>
-							<Text style={[styles.text, styles.small]}>
-								• {t("consent.point3", params, consentLanguage)}
-							</Text>
-							<Text style={[styles.text, styles.small]}>
-								• {t("consent.point4", params, consentLanguage)}
-							</Text>
-						</View>
-
-						<Text style={[styles.text, styles.small, styles.muted]}>
-							{t("consent.fullText", params, consentLanguage)}
-						</Text>
+						)}
 
 						<View style={styles.field}>
 							<Text style={styles.fieldLabel}>
@@ -165,10 +144,6 @@ const css = StyleSheet.create({
 	},
 	scroll: {
 		maxHeight: 400,
-	},
-	points: {
-		gap: 6,
-		boxShadow: "none",
 	},
 	signatureBox: {
 		height: 160,
