@@ -78,9 +78,8 @@ public class FindingController {
 	@PostMapping("/{findingId}/registrations")
 	@Transactional
 	public FindingRegistrationJson reRegister(@PathVariable long findingId, @RequestBody MarkRequest request) {
-		JournalNote note = request.noteId() != null
-				? findNote(request.noteId())
-				: findNoteByImage(request.overviewImageId());
+		JournalNote note =
+				request.noteId() != null ? findNote(request.noteId()) : findNoteByImage(request.overviewImageId());
 		return FindingRegistrationJson.of(findingAdministration.reRegisterFinding(
 				find(findingId), note, imageOf(note, request.overviewImageId()), request.position()));
 	}
@@ -95,9 +94,8 @@ public class FindingController {
 	@PostMapping("/{findingId}/reopen")
 	@Transactional
 	public FindingRegistrationJson reopen(@PathVariable long findingId, @RequestBody MarkRequest request) {
-		JournalNote note = request.noteId() != null
-				? findNote(request.noteId())
-				: findNoteByImage(request.overviewImageId());
+		JournalNote note =
+				request.noteId() != null ? findNote(request.noteId()) : findNoteByImage(request.overviewImageId());
 		return FindingRegistrationJson.of(findingAdministration.reopenFinding(
 				find(findingId), note, imageOf(note, request.overviewImageId()), request.position()));
 	}
