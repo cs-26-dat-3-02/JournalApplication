@@ -133,6 +133,28 @@ class JournalApiTest {
 	}
 
 	/**
+	 * Purpose: A finding resolved in a note is named in the note's objective text when the text is
+	 * collected from the findings, so the journal says the finding is gone.
+	 *
+	 * <p>Resolves finding 1 (Nedgroet negl, active) in draft note 4, which has no other
+	 * registrations, and collects the text. The resolved registration has no objective of its own, so
+	 * the line only says it is resolved; the treatment plan stays empty.
+	 */
+	@Test
+	void resolvedFindingIsNamedInComposedText() throws Exception {
+		mvc.perform(post("/api/findings/1/resolve")
+						.session(TestSessions.clinicAdmin(users))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("{\"noteId\": 4}"))
+				.andExpect(status().isNoContent());
+
+		mvc.perform(post("/api/journal-notes/4/compose").session(TestSessions.clinicAdmin(users)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.objective").value("• Nedgroet negl, Højre storetå · medialt: Afsluttet"))
+				.andExpect(jsonPath("$.treatmentPlan").value(""));
+	}
+
+	/**
 	 * Purpose: A draft cannot be corrected, because it is still edited freely and has no approved text
 	 * to keep. Allowing it would fill the draft with corrections nobody needs.
 	 *

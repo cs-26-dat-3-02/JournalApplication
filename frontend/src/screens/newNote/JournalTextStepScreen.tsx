@@ -65,9 +65,14 @@ export default function JournalTextStepScreen({
 
 	// Values for the overview image on the right.
 	const findings = note.registrations;
-	// The findings that have text for a field, so the chip only offers to collect text that exists.
+	// The findings that give a line in a field, so the chip only offers to collect text that exists.
+	// A finding resolved in this note always gives a line in the objective text.
 	const sources = (field: JournalField) =>
-		field === "subjective" ? 0 : findings.filter((r) => r[field].trim() !== "").length;
+		field === "subjective"
+			? 0
+			: findings.filter(
+					(r) => r[field].trim() !== "" || (field === "objective" && r.type === "resolved"),
+				).length;
 	const photos = note.overviewImages.filter((image) => image.photo);
 	const drawings = Math.max(0, 4 - photos.length);
 	// The picture shown as a small thumbnail, which is the first photo, or else the first picture of the note.
