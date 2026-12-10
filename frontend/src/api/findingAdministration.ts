@@ -1,12 +1,29 @@
 import type { Id, ImageFile, Point, View } from "../types/common";
-import type { Finding, FindingRegistration, SymbolType } from "../types/finding";
+import type {
+	Finding,
+	FindingRegistration,
+	SymbolType,
+} from "../types/finding";
 import type { CloseUpImage, Side } from "../types/foot";
 import { del, get, patch, post, postForm } from "./http";
 
+/**
+ * Fetches the kinds of findings, with the symbol that marks each on the foot.
+ *
+ * @returns The kinds of findings.
+ */
 export async function getSymbolTypes(): Promise<SymbolType[]> {
 	return get<SymbolType[]>("/symbol-types");
 }
 
+/**
+ * Gets the patient's active findings on one picture of a foot.
+ *
+ * @param patientId - The patient.
+ * @param side - Which foot.
+ * @param view - Which picture, e.g. the sole.
+ * @returns The active findings.
+ */
 export async function getActiveFinding(
 	patientId: Id,
 	side: Side,
@@ -17,6 +34,14 @@ export async function getActiveFinding(
 	);
 }
 
+/**
+ * Creates a new finding where the symbol is placed on the picture.
+ *
+ * @param imageId - The overview image.
+ * @param symbolTypeId - The kind of finding.
+ * @param position - Where on the picture, from 0 to 1.
+ * @returns The new finding.
+ */
 export async function registerFinding(
 	imageId: Id,
 	symbolTypeId: Id,
@@ -29,6 +54,15 @@ export async function registerFinding(
 	});
 }
 
+/**
+ * Adds a finding from an earlier note to this note, where it is placed on the
+ * picture.
+ *
+ * @param findingId - The finding.
+ * @param imageId - The overview image.
+ * @param position - Where on the picture, from 0 to 1.
+ * @returns The new registration.
+ */
 export async function reRegisterFinding(
 	findingId: Id,
 	imageId: Id,
@@ -40,6 +74,14 @@ export async function reRegisterFinding(
 	});
 }
 
+/**
+ * Saves where a finding is, what was seen and the plan.
+ *
+ * @param registrationId - The finding's registration in the note.
+ * @param placement - Where on the foot, e.g. `Venstre hæl`.
+ * @param objective - What was seen.
+ * @param plan - The plan.
+ */
 export async function describeFinding(
 	registrationId: Id,
 	placement: string,
@@ -53,10 +95,25 @@ export async function describeFinding(
 	});
 }
 
+/**
+ * Marks a finding as resolved in the note.
+ *
+ * @param findingId - The finding.
+ * @param noteId - The note.
+ */
 export async function resolveFinding(findingId: Id, noteId: Id): Promise<void> {
 	return post<void>(`/findings/${findingId}/resolve`, { noteId });
 }
 
+/**
+ * Makes a resolved finding active again, where it is placed on the picture.
+ *
+ * @param findingId - The finding.
+ * @param noteId - The note.
+ * @param imageId - The overview image.
+ * @param position - Where on the picture, from 0 to 1.
+ * @returns The new registration.
+ */
 export async function reopenFinding(
 	findingId: Id,
 	noteId: Id,
@@ -70,10 +127,22 @@ export async function reopenFinding(
 	});
 }
 
+/**
+ * Removes a finding from the draft note.
+ *
+ * @param registrationId - The finding's registration in the note.
+ */
 export async function removeFinding(registrationId: Id): Promise<void> {
 	return del(`/finding-registrations/${registrationId}`);
 }
 
+/**
+ * Uploads a close-up photo of a finding.
+ *
+ * @param registrationId - The finding's registration in the note.
+ * @param file - The photo.
+ * @returns The saved close-up.
+ */
 export async function uploadSubImage(
 	registrationId: Id,
 	file: ImageFile,
