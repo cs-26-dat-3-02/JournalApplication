@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { 
 	Text, 
 	View, 
@@ -382,8 +383,7 @@ export default function DescribeFindingsStepScreen({
 										{ textAlign: "center" },
 									]}
 								>
-									Tryk på en markering på billedet for at åbne dens
-									journaloplysninger.
+									{t("newNote.openFindingHint")}
 								</Text>
 							</View>
 						</View>
