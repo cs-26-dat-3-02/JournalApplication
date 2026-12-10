@@ -10,15 +10,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/symbol-types")
 public class SymbolTypeController {
-    
-    private final FindingAdministration findingAdministration;
 
-    public SymbolTypeController(FindingAdministration findingAdministration) {
-        this.findingAdministration = findingAdministration;
-    }
+	private final FindingAdministration findingAdministration;
 
-    @GetMapping
-    public List<SymbolTypeJson> symbolTypes() {
-        return findingAdministration.getSymbolTypes().stream().map(SymbolTypeJson::of).toList();
-    }
+	public SymbolTypeController(FindingAdministration findingAdministration) {
+		this.findingAdministration = findingAdministration;
+	}
+
+	@GetMapping
+	public List<SymbolTypeJson> symbolTypes() {
+		return findingAdministration.getSymbolTypes().stream()
+				.map(SymbolTypeJson::of)
+				.toList();
+	}
 }
