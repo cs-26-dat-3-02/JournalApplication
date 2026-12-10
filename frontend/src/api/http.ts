@@ -63,6 +63,8 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
 /**
  * Calls the backend and parses its JSON answer.
  *
+ * @param path - The backend path, e.g. `/patients`.
+ * @param init - Method, headers and body for the call.
  * @returns The JSON as `T`, or `undefined` for a 204 answer, which has no body.
  * @throws ApiError if the backend answers with an error status.
  */

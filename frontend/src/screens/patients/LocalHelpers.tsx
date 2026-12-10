@@ -73,7 +73,12 @@ export function toPatientData(f: MasterForm): PatientData {
 	};
 }
 
-/** "dd.MM.yyyy" -> "yyyy-MM-dd" */
+/**
+ * Turns a date like `24.12.2024` into `2024-12-24`. Anything else is returned unchanged.
+ *
+ * @param input - The date as typed.
+ * @returns The date as `yyyy-MM-dd`, or the input if it is not a date.
+ */
 export function toIsoDate(input: string): string {
 	const m = input.trim().match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/);
 	if (!m) return input;
