@@ -151,7 +151,7 @@
 	"editPatient.healthdataHint": "Gesundheitsdaten des Patienten",
 	"editPatient.newRowHint": "Ein neues Feld erscheint beim Tippen. „Wichtig“ markieren, um es oben in der Akte anzuzeigen.",
 	"editPatient.saveError": "Speichern fehlgeschlagen. Bitte erneut versuchen.",
-	"editPatient.save": "Gespeichert",
+	"editPatient.save": "Speichern",
 	"editPatient.deletionError": "Patient konnte nicht gelöscht werden. Bitte erneut versuchen.",
 	"editPatient.noteCount_one": "{count} Eintrag",
 	"editPatient.noteCount_plural": "{count} Einträge",
