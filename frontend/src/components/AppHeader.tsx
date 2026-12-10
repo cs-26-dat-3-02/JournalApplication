@@ -128,7 +128,11 @@ export default function AppHeader({
 		});
 	}
 
-	/** Closes the menu and reports the chosen item to the screen. */
+	/**
+	 * Closes the menu and reports the chosen item to the screen.
+	 *
+	 * @param item - The menu item that was pressed.
+	 */
 	function selectItem(item: ProfileMenuItem) {
 		setMenuOpen(false);
 		onMenuSelect(item);

@@ -41,7 +41,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	);
 }
 
-/** The logged-in user and a way to change it, from the nearest `AuthProvider`. */
+/**
+ * Gets the logged-in user and the functions to change it from the nearest `AuthProvider`.
+ *
+ * @returns The user and the functions.
+ * @throws Error if it is used outside an `AuthProvider`.
+ */
 export function useAuth(): Auth {
 	const auth = useContext(AuthContext);
 	if (!auth) throw new Error("useAuth must be used inside AuthProvider");
