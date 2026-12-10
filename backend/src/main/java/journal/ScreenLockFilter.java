@@ -18,7 +18,6 @@ public class ScreenLockFilter extends OncePerRequestFilter {
 		if (path.startsWith("/api/")
 				&& !path.equals("/api/user/login")
 				&& !path.equals("/api/user/logout")
-				&& !path.equals("/api/user/access/logout")
 				&& !path.equals("/api/user/access/unlock")) {
 			HttpSession session = request.getSession(false);
 			if (session != null && Boolean.TRUE.equals(session.getAttribute(AccessControl.SCREEN_LOCKED_ATTR))) {

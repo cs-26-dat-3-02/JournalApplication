@@ -174,6 +174,7 @@ public class JournalNote {
 	}
 
 	public OverviewImage addOverviewImage(Foot foot, View view, FileReference file) {
+		requireDraft();
 		OverviewImage image = overviewImages.stream()
 				.filter(i -> (i.getFoot() == foot
 								|| (i.getFoot() != null

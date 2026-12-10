@@ -42,12 +42,8 @@ public class Patient extends Person {
 		ACTIVE
 	}
 
-	/*
-	 * can become a problem a note has not yet been saved to database because then
-	 * it is null and therefore thenComparing will throw a NullPointerException
-	 */
-	private static final Comparator<JournalNote> OLDEST_FIRST =
-			Comparator.comparing(JournalNote::getCreatedDate).thenComparing(JournalNote::getId);
+	private static final Comparator<JournalNote> OLDEST_FIRST = Comparator.comparing(JournalNote::getCreatedDate)
+			.thenComparing(JournalNote::getId, Comparator.nullsLast(Comparator.naturalOrder()));
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "clinic_id")

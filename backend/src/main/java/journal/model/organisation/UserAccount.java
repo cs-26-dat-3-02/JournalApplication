@@ -1,6 +1,7 @@
 package journal.model.organisation;
 
 import jakarta.persistence.*;
+import java.io.Serializable;
 import java.time.LocalDate;
 import journal.model.Language;
 import org.mindrot.jbcrypt.BCrypt;
@@ -31,7 +32,9 @@ public class UserAccount {
 		FORMER
 	}
 
-	public class UserData {
+	public static class UserData implements Serializable {
+		private static final long serialVersionUID = 1L;
+
 		String email;
 		Role role;
 		String orgAddress;
@@ -131,7 +134,6 @@ public class UserAccount {
 	@Column(name = "employment_end")
 	private LocalDate employmentEnd;
 
-	// Tom konstruktør påkrævet af Hibernate/JPA
 	protected UserAccount() {}
 
 	public UserAccount(
@@ -274,10 +276,7 @@ public class UserAccount {
 	}
 
 	public static String hashPassword(String password) {
-		// Define a cost factor (work factor). Default is 10.
-		int logRounds = 14; // Increasing this value makes it more secure, but slower
-		String salt = BCrypt.gensalt(logRounds);
-		return BCrypt.hashpw(password, salt);
+		return BCrypt.hashpw(password, BCrypt.gensalt(10));
 	}
 
 	public boolean verifyPassword(String password) {
@@ -299,6 +298,8 @@ public class UserAccount {
 	}
 
 	public void activate(String password) {
+		validatePassword(password);
+		setPassword(password);
 		this.state = State.ACTIVE;
 	}
 
