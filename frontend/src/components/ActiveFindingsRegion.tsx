@@ -166,7 +166,7 @@ function FindingCard({
 	height?: number;
 	onPress?: (finding: Finding) => void;
 }) {
-	// Noter hvor fundet er registreret, nyeste først.
+	// Notes where the finding is registered, newest first.
 	const found = notes.filter((n) =>
 		n.registrations.some((r) => r.finding.id === finding.id),
 	);

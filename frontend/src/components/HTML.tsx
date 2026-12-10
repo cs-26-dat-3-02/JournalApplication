@@ -8,15 +8,6 @@ import {
 } from "react-native";
 import { styles } from "../../styles";
 
-// import {
-//   Pressable,
-//   StyleSheet,
-//   Text,
-//   View,
-//   type StyleProp,
-//   type ViewStyle,
-// } from "react-native";
-
 interface TableProps {
 	style?: StyleProp<ViewStyle>;
 	children?: React.ReactNode;
@@ -59,23 +50,3 @@ export function DlLabel({ style, children }: TableProps) {
 export function DlDescription({ style, children }: TableProps) {
 	return <View style={[styles.dd, style]}>{children}</View>;
 }
-
-/*
-      <View style={styles.groups}>
-        {groups.map((group) => (
-          <View key={group.category} style={styles.groupRow}>
-            <View style={styles.labelCol}>
-              {group.icon}
-              <Text style={styles.label}>{group.label}</Text>
-            </View>
-
-            <View style={styles.entriesCol}>
-              {group.entries.map((entry) => (
-                <EntryItem key={String(entry)} entry={entry} />
-              ))}
-            </View>
-          </View>
-        ))}
-      </View>
-
-*/

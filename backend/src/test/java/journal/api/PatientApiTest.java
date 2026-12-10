@@ -98,8 +98,11 @@ class PatientApiTest {
 	}
 
 	/**
-	 * Purpose: A practitioner can remove the last health entry. An empty list is a valid answer,
-	 * not "nothing changed".
+	 * Purpose: A practitioner can remove the last health entry. An empty list is a valid answer, not
+	 * "nothing changed".
+	 *
+	 * <p>Patient 1 starts with five seeded health entries. Posting {@code []} must return 204 No
+	 * Content and leave no entries stored.
 	 */
 	@Test
 	void emptyListRemovesAllEntries() throws Exception {
@@ -111,6 +114,8 @@ class PatientApiTest {
 	/**
 	 * Purpose: An id that is not one of the patient's entries is rejected instead of being saved as a
 	 * new entry or changing another patient's data.
+	 *
+	 * <p>Posts a health entry with id 999 for patient 1. Expected status is 400 Bad Request.
 	 */
 	@Test
 	void unknownIdIsRejected() throws Exception {
@@ -119,7 +124,11 @@ class PatientApiTest {
 				""").andExpect(status().isBadRequest());
 	}
 
-	/** Purpose: An entry without a name is rejected, since the edit screen never sends one. */
+	/**
+	 * Purpose: An entry without a name is rejected, since the edit screen never sends one.
+	 *
+	 * <p>Posts an allergy with a blank name for patient 1. Expected status is 400 Bad Request.
+	 */
 	@Test
 	void entryWithoutNameIsRejected() throws Exception {
 		postHealth(1, """

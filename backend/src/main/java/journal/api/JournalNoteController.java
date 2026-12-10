@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Corrections of a journal note. */
+/** Editing, image uploads, text composition, approval, discarding, and corrections for a journal note. */
 @RestController
 @RequestMapping("/api/journal-notes/{noteId}")
 @Transactional(readOnly = true)
@@ -44,7 +44,7 @@ public class JournalNoteController {
 
 	public record CorrectionRequest(String field, String text) {}
 
-	public record DraftTextrequest(String field, String text) {}
+	public record DraftTextRequest(String field, String text) {}
 
 	private final JournalNoteRepository notes;
 	private final JournalAdministration journalAdministration;
@@ -89,7 +89,7 @@ public class JournalNoteController {
 	@PatchMapping("/text")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
-	public void editDraftText(@PathVariable long noteId, @RequestBody DraftTextrequest request) {
+	public void editDraftText(@PathVariable long noteId, @RequestBody DraftTextRequest request) {
 		if (request.text() == null) {
 			throw new IllegalArgumentException("text is required");
 		}

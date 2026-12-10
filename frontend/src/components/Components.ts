@@ -1,10 +1,9 @@
-// purpose is cleaner imports in exeternal files
+// Re-exports shared patient overview components for shorter imports.
 
 import AppHeader from "./AppHeader";
 import PatientBar from "./PatientBar";
 
 export { ActiveFindingsRegion } from "./ActiveFindingsRegion";
-export { Avatar } from "./Avatar";
 export { ConsentBanner } from "./ConsentBanner";
 export { ConsentCard } from "./ConsentCard";
 export { HealthDataCard } from "./HealthDataCard";

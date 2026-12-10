@@ -50,9 +50,8 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * A patient's overview and journal. Transactional because open-in-view is off:
- * lazy
- * associations are read while mapping to JSON.
+ * A patient's overview, consent, health data, export, and journal. Transactional because
+ * open-in-view is off and lazy associations are read while mapping to JSON.
  */
 @RestController
 @RequestMapping("/api/patients/{patientId}")
@@ -110,8 +109,6 @@ public class PatientController {
 		this.json = json;
 	}
 
-	// remember gets put on top requestmapping so full address is
-	// /api/patients/{patientId}/overview
 	@GetMapping("/overview")
 	public PatientOverviewJson overview(@PathVariable long patientId) {
 		return PatientOverviewJson.of(patientAdministration.getPatientOverview(find(patientId)));
@@ -134,7 +131,7 @@ public class PatientController {
 				.toList();
 	}
 
-	// All approved notes in a certain period.
+	/** Returns all approved notes in the given period. */
 	@GetMapping("/combined-journal")
 	public List<JournalNoteJson> combinedJournal(
 			@PathVariable long patientId, @RequestParam String field, @RequestParam String period) {

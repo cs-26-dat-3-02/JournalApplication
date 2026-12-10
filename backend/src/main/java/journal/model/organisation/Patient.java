@@ -78,7 +78,6 @@ public class Patient extends Person {
 	@Transient
 	private List<LogEntry> log = new ArrayList<>();
 
-	/* Patient owns his own two feet */
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JoinColumn(name = "patient_id", nullable = false)
 	@OrderBy("side DESC")
@@ -163,8 +162,6 @@ public class Patient extends Person {
 		this.occupation = data.occupation() != null ? data.occupation() : occupation;
 		this.naturalRemedies = data.naturalRemedies() != null ? data.naturalRemedies() : naturalRemedies;
 		this.other = data.other() != null ? data.other() : other;
-
-		// TODO: #28 (patient-rediger)
 	}
 
 	/**

@@ -68,7 +68,13 @@ class ClinicTest {
 	void rejectsUnsupportedRetention() {
 		assertThatThrownBy(() -> new Clinic("K", null, null, 1826)).isInstanceOf(IllegalArgumentException.class);
 	}
-	/** Purpose: Editing a clinic changes its details. */
+
+	/**
+	 * Purpose: Editing a clinic updates its name, contact details and retention period.
+	 *
+	 * <p>Starts with clinic "K" at 5 years retention and updates it to "Ny klinik" at 7 years. Both
+	 * the new name and the new retention period must be stored.
+	 */
 	@Test
 	void updateChangesDetails() {
 		Clinic clinic = new Clinic("K", "Gade 1", "11 11 11 11", 5);
@@ -79,7 +85,12 @@ class ClinicTest {
 		assertThat(clinic.getRetentionYears()).isEqualTo(7);
 	}
 
-	/** Purpose: An invalid retention period is refused, and nothing is changed. */
+	/**
+	 * Purpose: An invalid retention period is refused, and nothing is changed.
+	 *
+	 * <p>Attempts to update clinic "K" to 6 years. Must throw {@code IllegalArgumentException} and
+	 * leave the original name unchanged.
+	 */
 	@Test
 	void updateRejectsInvalidRetention() {
 		Clinic clinic = new Clinic("K", null, null, 5);
@@ -88,7 +99,12 @@ class ClinicTest {
 		assertThat(clinic.getName()).isEqualTo("K");
 	}
 
-	/** Purpose: A clinic can be deactivated once, but not twice. */
+	/**
+	 * Purpose: A clinic can be deactivated once, but not twice.
+	 *
+	 * <p>Deactivates clinic "K" and verifies the state becomes {@code DEACTIVATED}. Calling
+	 * {@code deactivate()} a second time must throw {@code IllegalStateException}.
+	 */
 	@Test
 	void deactivateOnlyOnce() {
 		Clinic clinic = new Clinic("K", null, null, 5);
@@ -99,7 +115,12 @@ class ClinicTest {
 		assertThatThrownBy(clinic::deactivate).isInstanceOf(IllegalStateException.class);
 	}
 
-	/** Purpose: An invalid phone number is refused, and nothing is changed. */
+	/**
+	 * Purpose: An invalid phone number is refused, and nothing is changed.
+	 *
+	 * <p>Calls {@code update} with a two-digit phone number {@code "22"}. Must throw
+	 * {@code IllegalArgumentException} and leave the clinic's name as "K".
+	 */
 	@Test
 	void updateRejectsInvalidPhone() {
 		Clinic clinic = new Clinic("K", "Gade 1", null, 5);

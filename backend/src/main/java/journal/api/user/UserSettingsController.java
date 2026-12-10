@@ -2,7 +2,6 @@ package journal.api.user;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import journal.function.AccessControl;
 import journal.function.ProfileAdministration;
 import journal.model.organisation.UserAccount;
 import org.springframework.http.ResponseEntity;
@@ -15,14 +14,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/user/settings")
 public class UserSettingsController {
-	private final AccessControl accessControl;
 	private final ProfileAdministration profileAdministration;
 
 	public record ChangePasswordRequest(
 			@NotBlank String currentPassword, @NotBlank String newPassword) {}
 
-	public UserSettingsController(AccessControl accessControl, ProfileAdministration profileAdministration) {
-		this.accessControl = accessControl;
+	public UserSettingsController(ProfileAdministration profileAdministration) {
 		this.profileAdministration = profileAdministration;
 	}
 

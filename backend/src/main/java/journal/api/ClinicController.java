@@ -23,8 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * A patient's overview and journal. Transactional because open-in-view is off:
- * lazy
+ * A clinic's overview and patient list. Transactional because open-in-view is off and lazy
  * associations are read while mapping to JSON.
  */
 @RestController
