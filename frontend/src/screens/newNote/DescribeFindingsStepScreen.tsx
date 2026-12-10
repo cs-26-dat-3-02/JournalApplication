@@ -1,3 +1,4 @@
+import { t } from "../../i18n";
 import { 
 	Text, 
 	View, 
@@ -433,7 +434,7 @@ export default function DescribeFindingsStepScreen({
 									/>
 									{placement.trim() === "" && (
 										<Text style={styles.fieldHint}>
-											Skal udfyldes, før noteringen kan godkendes.
+											{t("newNote.placementRequired")}
 										</Text>
 									)}
 								</View>

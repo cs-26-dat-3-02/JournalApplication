@@ -16,6 +16,7 @@ import type { SymbolType } from "../../types/finding";
 import type { JournalNote } from "../../types/journal";
 import type { Patient } from "../../types/organisation";
 import AnnotationStepScreen from "./AnnotationStepScreen";
+import { t, tn } from "../../i18n";
 import JournalFooter from "./components/JournalFooter";
 import JournalStepper from "./components/JournalStepper";
 import DescribeFindingsStepScreen from "./DescribeFindingsStepScreen";
@@ -106,7 +107,7 @@ export default function NewNoteStepsContainer({
 		if (Platform.OS !== "web") {
 			const permission = await ImagePicker.requestCameraPermissionsAsync();
 			if (!permission.granted) {
-				throw new Error("Du skal give adgang til kameraet.");
+				throw new Error(t("newNote.cameraPermission"));
 			}
 		}
 		const result =
@@ -161,7 +162,7 @@ export default function NewNoteStepsContainer({
 				const unplaced = note.registrations.filter((r) => r.finding.placement.trim() === "");
 				if (unplaced.length > 0) {
 					const names = unplaced.map((r) => r.finding.symbolType.name).join(", ");
-					setError(`Angiv placering for ${names} i trin 4, før noteringen godkendes.`);
+					setError(t("newNote.missingPlacement", { names }));
 					return;
 				}
 				await approveJournalNote(note.id);
@@ -221,7 +222,7 @@ export default function NewNoteStepsContainer({
 		return (
 			<View style={[styles.screen, { justifyContent: "center", alignItems: "center", gap: 12 }]}>
 				<ActivityIndicator size="large" color={colors.textAccent} />
-				<Text style={styles.muted}>Indlæser journalnotering...</Text>
+				<Text style={styles.muted}>{t("newNote.loading")}</Text>
 			</View>
 		);
 	}
@@ -231,8 +232,8 @@ export default function NewNoteStepsContainer({
 			<View style={[styles.screen, styles.page]}>
 				<StatusMessage
 					variant="error"
-					title="Kunne ikke indlæse journalnotering"
-					text={error ?? "Kladden blev ikke fundet."}
+					title={t("newNote.loadError")}
+					text={error ?? t("newNote.draftNotFound")}
 					onHide={onSavedDraft}
 				/>
 			</View>
@@ -242,9 +243,9 @@ export default function NewNoteStepsContainer({
 	const findingCount = note.registrations.length;
 	const infoText =
 		step === 3
-			? `${findingCount} fund markeret`
+			? tn("newNote.marked", findingCount)
 			: step === 4
-				? `${findingCount} fund til beskrivelse`
+				? tn("newNote.toDescribe", findingCount)
 				: undefined;
 
 	return (
@@ -258,7 +259,7 @@ export default function NewNoteStepsContainer({
 				<View style={{ paddingHorizontal: 24, paddingTop: 12 }}>
 					<StatusMessage
 						variant="error"
-						title="Der opstod en fejl"
+						title={t("newNote.error")}
 						text={error}
 						onHide={() => setError(null)}
 					/>
@@ -298,16 +299,16 @@ export default function NewNoteStepsContainer({
 
 			<JournalFooter
 				backLabel={
-					step === 3 ? "Billeder" : step === 4 ? "Annotering" : "Beskriv fund"
+					step === 3 ? t("note.images") : step === 4 ? t("newNote.annotation") : t("newNote.describeFindings")
 				}
 				infoText={infoText}
-				skipLabel={step === 3 ? "Spring til journaltekst" : undefined}
+				skipLabel={step === 3 ? t("newNote.skipToText") : undefined}
 				nextLabel={
 					step === 3
-						? "Fortsæt til beskrivelse"
+						? t("newNote.continueToDescription")
 						: step === 4
-							? "Fortsæt til journaltekst"
-							: "Godkend journal"
+							? t("newNote.continueToText")
+							: t("newNote.approve")
 				}
 				isFinalStep={step === 5}
 				onBack={() => void handleBack()}
