@@ -23,11 +23,12 @@ INSERT INTO users (id, clinic_id, role, state, email, password_hash, first_name,
         '$2a$10$cR.8GF6Ib7JRHgiyMKJKQ.2QqRRg4yP66/rIfPocxJJ9JvjYhkA1e', 'System', 'Systemsen');
 
 INSERT INTO patient (id, clinic_id, state, created_date, first_name, last_name, phone, email, address,
-    date_of_birth, occupation, natural_remedies, other, consent_date, consent_signature_path, consent_language)
+    date_of_birth, occupation, natural_remedies, other, consent_date, consent_signature_path, consent_language,
+    health_updated_date)
     OVERRIDING SYSTEM VALUE VALUES
     (1, 1, 'ACTIVE', '2026-08-02', 'Test', 'Testesen', '97 12 34 56', 'test@testesen.dk', 'Testvej 1, 1234 By',
         '1937-10-20', 'Pensionist', 'Ingen', 'Bruger indlægssåler i hverdagssko', '2026-08-02',
-        'consents/1.png', 'DA');
+        'consents/1.png', 'DA', '2026-08-02');
 
 INSERT INTO health_entry (patient_id, category, name, description, important) VALUES
     (1, 'ALLERGY', 'Bistik', 'Anafylaktisk reaktion. Har adrenalinpen med.', true),
