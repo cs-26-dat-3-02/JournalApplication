@@ -217,10 +217,10 @@ export default function CreatePatientScreen({
 	}
 
 	/**
-	 * Creates the patient and goes to the consent screen. For now it only sends
-	 * name, phone and short description.
+	 * Creates the patient. With a language it then opens the consent screen,
+	 * without one it goes straight to the patient.
 	 *
-	 * @param _language - The consent language, or `null` without consent. Not used yet.
+	 * @param language - The consent language, or `null` without consent.
 	 */
 	async function submit(language: Language | null) {
 		if (disabled) return;

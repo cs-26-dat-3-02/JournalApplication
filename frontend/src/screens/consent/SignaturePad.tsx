@@ -28,12 +28,24 @@ export interface PadSize {
 const DEFAULT_PAD_SIZE: PadSize = { width: 640, height: 220 };
 const STROKE_WIDTH = 3;
 
-/** Rounds to 1 decimal place to keep generated SVG path strings compact. */
+/**
+ * Rounds to one decimal, so the SVG path text stays short.
+ *
+ * @param n - The number.
+ * @returns The rounded number as text.
+ */
 function round(n: number): string {
 	return (Math.round(n * 10) / 10).toString();
 }
 
-/** Keeps pointer coordinates inside the pad if the user drags past an edge. */
+/**
+ * Keeps a value between `min` and `max`, so a drag past the edge stays on the pad.
+ *
+ * @param value - The value.
+ * @param min - The lowest allowed value.
+ * @param max - The highest allowed value.
+ * @returns The value, moved inside the limits if needed.
+ */
 function clamp(value: number, min: number, max: number): number {
 	return Math.max(min, Math.min(max, value));
 }
@@ -51,6 +63,9 @@ function clamp(value: number, min: number, max: number): number {
  * look jagged. Instead, each recorded point `curr` acts as the curve's control
  * point and the curve ends halfway to `next` (`midX`, `midY`), so consecutive
  * curve segments join tangentially without sharp corners.
+ *
+ * @param points - The points of one stroke.
+ * @returns The SVG path text, or `""` for a stroke with no points.
  */
 export function strokeToSvgPath(points: Stroke): string {
 	if (points.length === 0) return "";
@@ -85,8 +100,11 @@ export function strokeToSvgPath(points: Stroke): string {
 }
 
 /**
- * Wraps all drawn strokes in a standalone SVG document (white background + black
- * strokes) that can be saved as a `.svg` file and displayed anywhere.
+ * Puts all the strokes in one SVG file with a white background and black lines.
+ *
+ * @param strokes - The drawn strokes.
+ * @param size - The size of the pad.
+ * @returns The SVG as text.
  */
 export function buildSignatureSvg(strokes: Stroke[], size: PadSize): string {
 	// Guard against 0px dimensions if exported before layout finishes.
@@ -115,6 +133,11 @@ export function buildSignatureSvg(strokes: Stroke[], size: PadSize): string {
  *   `<canvas>` and encodes a crisp PNG (`data:image/png;base64,...`).
  * - On **iOS/Android**, builds a standalone SVG data URI (no DOM canvas exists
  *   on native, and the backend accepts both PNG and SVG).
+ *
+ * @param strokes - The drawn strokes.
+ * @param size - The size of the pad.
+ * @param fileBaseName - The file name without extension.
+ * @returns The image, ready to upload.
  */
 export function exportSignatureImage(
 	strokes: Stroke[],
