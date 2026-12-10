@@ -1,6 +1,5 @@
 import type { Id, ImageFile, Language } from "../types/common";
 import type {
-	HealthEntry,
 	HealthEntryInput,
 	Patient,
 	PatientData,
@@ -40,7 +39,12 @@ export async function createPatient(
 	phone: string,
 	description: string,
 ): Promise<Patient> {
-	return post(`/clinics/${clinicId}/patients`, { firstName, lastName, phone, description });
+	return post(`/clinics/${clinicId}/patients`, {
+		firstName,
+		lastName,
+		phone,
+		description,
+	});
 }
 
 /**
@@ -73,26 +77,45 @@ export async function registerConsent(
 	});
 }
 
+/**
+ * Saves the patient's master data.
+ *
+ * @param patientId - The patient.
+ * @param data - The new master data.
+ */
 export async function updateMasterData(
 	patientId: Id,
 	data: PatientData,
 ): Promise<void> {
-
-	return post(`/patients/${patientId}/master`, {data});
+	return post(`/patients/${patientId}/master`, { data });
 }
 
+/**
+ * Saves the patient's health entries. Entries left out are deleted.
+ *
+ * @param patientId - The patient.
+ * @param entries - All the patient's health entries; new ones have no `id`.
+ */
 export async function updatePatientHealthData(
 	patientId: Id,
 	entries: HealthEntryInput[],
 ): Promise<void> {
-
 	return post(`/patients/${patientId}/health`, entries);
 }
 
+/**
+ * Searches the clinic's patients.
+ *
+ * @param _clinicId - The clinic.
+ * @param _query - The search text, e.g. a name.
+ * @param _filter - All patients, or only those with active findings.
+ * @returns The patients that match.
+ * @throws Error always, until #23 is implemented.
+ */
 export async function searchPatient(
-	clinicId: Id,
-	query: string,
-	filter: PatientFilter,
+	_clinicId: Id,
+	_query: string,
+	_filter: PatientFilter,
 ): Promise<Patient[]> {
 	// TODO: #23 (overview)
 	throw new Error("Not implemented");
@@ -130,7 +153,10 @@ export async function exportPersonalData(
 	contents: ExportContent[],
 	format: ExportFormat,
 ): Promise<Blob> {
-	return postForBlob(`/patients/${patientId}/personalData`, { contents, format });
+	return postForBlob(`/patients/${patientId}/personalData`, {
+		contents,
+		format,
+	});
 }
 
 /**
@@ -150,6 +176,12 @@ export async function withdrawConsent(patientId: Id): Promise<void> {
 	return post(`/patients/${patientId}/consentWithdrawal`, {});
 }
 
+/**
+ * Deletes the patient for good.
+ *
+ * @param patientId - The patient.
+ * @param requestedByPatient - Whether the patient asked for it.
+ */
 export async function deletePatient(
 	patientId: Id,
 	requestedByPatient: boolean,

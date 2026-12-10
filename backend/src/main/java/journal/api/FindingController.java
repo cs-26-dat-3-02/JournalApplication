@@ -35,7 +35,8 @@ public class FindingController {
 	private final JournalNoteRepository notes;
 	private final FindingAdministration findingAdministration;
 
-	public FindingController(FindingRepository findings, JournalNoteRepository notes, FindingAdministration findingAdministration) {
+	public FindingController(
+			FindingRepository findings, JournalNoteRepository notes, FindingAdministration findingAdministration) {
 		this.findings = findings;
 		this.notes = notes;
 		this.findingAdministration = findingAdministration;
@@ -55,7 +56,8 @@ public class FindingController {
 	@Transactional
 	public FindingRegistrationJson reRegister(@PathVariable long findingId, @RequestBody MarkRequest request) {
 		JournalNote note = findNote(request.noteId());
-		return FindingRegistrationJson.of(findingAdministration.reRegisterFinding(find(findingId), note, imageOf(note, request.overviewImageId()), request.position()));
+		return FindingRegistrationJson.of(findingAdministration.reRegisterFinding(
+				find(findingId), note, imageOf(note, request.overviewImageId()), request.position()));
 	}
 
 	@PostMapping("/resolve")
@@ -69,24 +71,24 @@ public class FindingController {
 	@Transactional
 	public FindingRegistrationJson reopen(@PathVariable long findingId, @RequestBody MarkRequest request) {
 		JournalNote note = findNote(request.noteId());
-		return FindingRegistrationJson.of(findingAdministration.reopenFinding(find(findingId), note, imageOf(note, request.overviewImageId()), request.position()));
+		return FindingRegistrationJson.of(findingAdministration.reopenFinding(
+				find(findingId), note, imageOf(note, request.overviewImageId()), request.position()));
 	}
 
 	private Finding find(long id) {
 		return findings.findById(id)
-			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Finding not found"));
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Finding not found"));
 	}
 
 	private JournalNote findNote(long id) {
 		return notes.findById(id)
-			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Journal not found"));
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Journal not found"));
 	}
 
 	static OverviewImage imageOf(JournalNote note, long imageId) {
 		return note.getOverviewImages().stream()
-			.filter(i -> i.getId() == imageId)
-			.findFirst()
-			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Image not found in the note"));
+				.filter(i -> i.getId() == imageId)
+				.findFirst()
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Image not found in the note"));
 	}
-
 }

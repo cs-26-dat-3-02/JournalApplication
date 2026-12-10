@@ -1,55 +1,60 @@
-import React, { useMemo } from "react";
 import {
 	Pressable,
+	type StyleProp,
 	StyleSheet,
 	Text,
 	View,
-	type StyleProp,
 	type ViewStyle,
 } from "react-native";
 
 import { colors, styles } from "../../styles";
-import { H2} from "./HTML";
-
-import type { JournalNote } from "../types/journal";
-
 import { t } from "../i18n/index";
-import { patientConsent } from "../screens/patients/PatientOverviewScreen"
-import { RequireConsentCard } from "./RequireConsentCard"
-import { formatDate } from "../utils/format"
+import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
+import type { JournalNote } from "../types/journal";
+import { formatDate } from "../utils/format";
+import { H2 } from "./HTML";
 import Icon from "./Icon";
-
+import { RequireConsentCard } from "./RequireConsentCard";
 
 // --------------------------------------------------------------------------
 // Types
 // --------------------------------------------------------------------------
 
 export interface JournalHistoryProps {
-	notes: JournalNote[] | null ,
-	patientName: string,
-	consent: patientConsent,
-	onNotePress?: (note: JournalNote) => void,
-	onStartFirstNote?: () => void,
-	onOpenCombined?: () => void,
-	getSubtitle?: (note: JournalNote) => string,
-	style?: StyleProp<ViewStyle>,
+	notes: JournalNote[] | null;
+	patientName: string;
+	consent: PatientConsent;
+	onNotePress?: (note: JournalNote) => void;
+	onStartFirstNote?: () => void;
+	onOpenCombined?: () => void;
+	getSubtitle?: (note: JournalNote) => string;
+	style?: StyleProp<ViewStyle>;
 }
-
 
 // --------------------------------------------------------------------------
 // Helpers
 // --------------------------------------------------------------------------
 
-
+/**
+ * Makes the default subtitle of a note: how many findings were created in it.
+ *
+ * @param note - The note.
+ * @returns The text, e.g. `2 fund oprettet`.
+ */
 function defaultSubtitle(note: JournalNote): string {
-	return t("journalHistory.findingsCount", { count: note.registrations.length });
+	return t("journalHistory.findingsCount", {
+		count: note.registrations.length,
+	});
 }
-
 
 // --------------------------------------------------------------------------
 // Component
 // --------------------------------------------------------------------------
 
+/**
+ * Shows the patient's notes, newest first, or a button to start the first note
+ * if there are none. Without consent it shows a locked card.
+ */
 export function JournalHistoryRegion({
 	notes,
 	patientName,
@@ -60,23 +65,21 @@ export function JournalHistoryRegion({
 	getSubtitle = defaultSubtitle,
 	style,
 }: JournalHistoryProps) {
-
-	if (consent == "NoConsent"){
-		return (<RequireConsentCard label={t("journalHistory.title")}>{t("journalHistory.emptyDescription")}</RequireConsentCard>);
-
+	if (consent === "NoConsent") {
+		return (
+			<RequireConsentCard label={t("journalHistory.title")}>
+				{t("journalHistory.emptyDescription")}
+			</RequireConsentCard>
+		);
 	}
 
-	// Removed sorting logic, since it's already sorted
-	const sorted = useMemo(
-		() =>
-			[...(notes ?? [])],
-		[notes],
-	);
+	// The backend already sorts the notes, newest first.
+	const sorted = notes ?? [];
 
 	const isEmpty = sorted.length === 0;
 
 	return (
-		<View style={[style,  {gap: 8}]}>
+		<View style={[style, { gap: 8 }]}>
 			<View style={{ flexDirection: "row", justifyContent: "space-between" }}>
 				<H2>{t("journalHistory.title")}</H2>
 
@@ -92,7 +95,7 @@ export function JournalHistoryRegion({
 							pressed && styles.btnSecondaryPressed,
 						]}
 					>
-						<Icon name="layer" size={20}/>
+						<Icon name="layer" size={20} />
 						<Text style={styles.btnSecondaryText}>
 							{t("journalHistory.combinedJournal")}
 						</Text>
@@ -100,10 +103,9 @@ export function JournalHistoryRegion({
 				)}
 			</View>
 
-
-			{isEmpty  ? (
+			{isEmpty ? (
 				<View style={styles.empty}>
-					<Icon name="file" color="#5C5C5C" size={35}/>
+					<Icon name="file" color="#5C5C5C" size={35} />
 
 					<View style={css.emptyText}>
 						<H2>{t("journalHistory.emptyTitle")}</H2>
@@ -111,9 +113,6 @@ export function JournalHistoryRegion({
 							{t("journalHistory.emptyDescription", { name: patientName })}
 						</Text>
 					</View>
-
-
-
 
 					<Pressable
 						accessibilityRole="button"
@@ -125,12 +124,14 @@ export function JournalHistoryRegion({
 							pressed && styles.btnPrimaryPressed,
 						]}
 					>
-						<Icon name="plus" size={30}/>
-						<Text style={[styles.btnText, styles.btnPrimaryText]}>{t("journalHistory.startFirstNote")}</Text>
+						<Icon name="plus" size={30} />
+						<Text style={[styles.btnText, styles.btnPrimaryText]}>
+							{t("journalHistory.startFirstNote")}
+						</Text>
 					</Pressable>
 				</View>
 			) : (
-				<View style={{gap: 16}}>
+				<View style={{ gap: 16 }}>
 					{sorted.map((note) => (
 						<NoteRow
 							key={String(note.id)}
@@ -145,11 +146,11 @@ export function JournalHistoryRegion({
 	);
 }
 
-
 // --------------------------------------------------------------------------
 // Subcomponents
 // --------------------------------------------------------------------------
 
+/** Shows one note with date, author, title and whether it is a draft, approved or corrected. */
 function NoteRow({
 	note,
 	subtitle,
@@ -170,38 +171,52 @@ function NoteRow({
 		>
 			<View style={css.dateCol}>
 				<Text style={styles.hviewStrong}>{formatDate(note.createdDate)}</Text>
-				<Text style={styles.hviewSub}>{note.author.firstName + " " + note.author.lastName}</Text>
+				<Text style={styles.hviewSub}>
+					{`${note.author.firstName} ${note.author.lastName}`}
+				</Text>
 			</View>
 
 			<View style={css.mainCol}>
-				<Text style={styles.hviewStrong}>{t(`journalHistory.${note.title}`)}</Text>
+				<Text style={styles.hviewStrong}>
+					{t(`journalHistory.${note.title}`)}
+				</Text>
 				<Text style={styles.hviewSub}>{subtitle}</Text>
 			</View>
 
 			<View style={css.badges}>
 				{corrected && (
 					<View style={[styles.chip, styles.chipApproved]}>
-						<Text style={styles.chipApprovedText}>{t("journalHistory.corrected")}</Text>
+						<Text style={styles.chipApprovedText}>
+							{t("journalHistory.corrected")}
+						</Text>
 					</View>
 				)}
-				<View style={[styles.chip, approved ? styles.chipApproved : styles.chipDraft]}>
-					<Text style={[styles.chipText, approved ? styles.chipApprovedText : styles.chipDraftText]}>
-						{approved ? t("journalHistory.approved") : t("journalHistory.draft")}
+				<View
+					style={[
+						styles.chip,
+						approved ? styles.chipApproved : styles.chipDraft,
+					]}
+				>
+					<Text
+						style={[
+							styles.chipText,
+							approved ? styles.chipApprovedText : styles.chipDraftText,
+						]}
+					>
+						{approved
+							? t("journalHistory.approved")
+							: t("journalHistory.draft")}
 					</Text>
 				</View>
-				<Icon name="chev" size={25}/>
+				<Icon name="chev" size={25} />
 			</View>
 		</Pressable>
 	);
 }
 
-
 // --------------------------------------------------------------------------
 // Styles
 // --------------------------------------------------------------------------
-
-const DARK = "#2B2B2B";
-const MUTED = "#6B6B6B";
 
 const css = StyleSheet.create({
 	dateCol: {
@@ -224,14 +239,14 @@ const css = StyleSheet.create({
 		borderColor: "#D9D9D9",
 		backgroundColor: "#FFFFFF",
 	},
-	emptyText: {alignItems: "center", gap: 8},
-		badges: {
+	emptyText: { alignItems: "center", gap: 8 },
+	badges: {
 		flexDirection: "row",
 		alignItems: "center",
 		gap: 10,
 		marginLeft: "auto",
 	},
-		row: {
+	row: {
 		flexDirection: "row",
 		flexWrap: "wrap",
 		alignItems: "center",
@@ -246,4 +261,4 @@ const css = StyleSheet.create({
 	rowPressed: {
 		opacity: 0.7,
 	},
-})
+});
