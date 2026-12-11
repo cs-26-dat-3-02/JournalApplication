@@ -3,23 +3,33 @@ import { Directory, File as ExpoFile, Paths } from "expo-file-system";
 import { Platform } from "react-native";
 import type { FileReference, ImageFile } from "../types/common";
 
-const PORT = 8080;
+const DEV_BACKEND_PORT = 8080;
+const EXPO_WEB_DEV_PORT = "8081";
 
 /**
- * The backend runs on the same host as the Expo dev server, so a tablet on the
- * LAN reaches it without configuration. `EXPO_PUBLIC_API_URL` overrides this.
+ * Resolves the backend origin.
  *
- * @returns The backend's address without a trailing slash, e.g.
- * `http://192.168.1.20:8080`.
+ * - `EXPO_PUBLIC_API_URL` always wins (production mobile builds set an `https://` URL here).
+ * - On web, when served over HTTPS or on the same origin as the backend/reverse proxy
+ *   (any port other than Expo's dev server on 8081), use `window.location.origin` directly so
+ *   encrypted HTTPS requests stay on the proxy port.
+ * - During local Expo dev (web port 8081 or Expo Go on a LAN tablet), point to port 8080 on the
+ *   same host.
  */
 function baseUrl(): string {
 	const env = process.env.EXPO_PUBLIC_API_URL;
 	if (env) return env.replace(/\/$/, "");
 	if (Platform.OS === "web") {
-		return `${window.location.protocol}//${window.location.hostname}:${PORT}`;
+		if (
+			window.location.protocol === "https:" ||
+			window.location.port !== EXPO_WEB_DEV_PORT
+		) {
+			return window.location.origin;
+		}
+		return `${window.location.protocol}//${window.location.hostname}:${DEV_BACKEND_PORT}`;
 	}
 	const host = Constants.expoConfig?.hostUri?.split(":")[0] ?? "localhost";
-	return `http://${host}:${PORT}`;
+	return `http://${host}:${DEV_BACKEND_PORT}`;
 }
 
 const base = baseUrl();
