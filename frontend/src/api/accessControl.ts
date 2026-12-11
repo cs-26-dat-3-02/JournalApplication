@@ -78,18 +78,3 @@ export async function lock(): Promise<void> {
 export async function unlock(password: string): Promise<void> {
 	await post<void>("/user/access/unlock", { password });
 }
-
-/**
- * Sets the password for an invited user and logs them in.
- *
- * @param _token - The token from the invitation.
- * @param _password - The new password.
- * @returns The new user.
- * @throws Error always, because it is not implemented yet.
- */
-export async function acceptInvitation(
-	_token: string,
-	_password: string,
-): Promise<UserData> {
-	throw new Error("Not implemented");
-}
