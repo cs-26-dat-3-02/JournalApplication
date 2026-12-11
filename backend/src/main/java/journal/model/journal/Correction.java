@@ -1,6 +1,7 @@
 package journal.model.journal;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -13,6 +14,7 @@ import jakarta.persistence.ManyToOne;
 import java.time.LocalDateTime;
 import journal.model.JournalField;
 import journal.model.organisation.FootCarePractitioner;
+import journal.security.EncryptedStringConverter;
 
 /** The text a field had before it was corrected. */
 @Entity
@@ -30,6 +32,7 @@ public class Correction {
 	private JournalField field;
 
 	@Column(nullable = false)
+	@Convert(converter = EncryptedStringConverter.class)
 	private String previousText;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)

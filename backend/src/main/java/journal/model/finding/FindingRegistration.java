@@ -4,6 +4,7 @@ import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -24,6 +25,7 @@ import journal.model.Point;
 import journal.model.foot.CloseUpImage;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
+import journal.security.EncryptedStringConverter;
 
 /**
  * One occurrence of a finding in a journal note: where it was marked and what the practitioner
@@ -64,7 +66,10 @@ public class FindingRegistration {
 	})
 	private Point position;
 
+	@Convert(converter = EncryptedStringConverter.class)
 	private String objective;
+
+	@Convert(converter = EncryptedStringConverter.class)
 	private String treatmentPlan;
 
 	@ManyToOne(fetch = FetchType.LAZY)

@@ -8,6 +8,8 @@ import java.nio.file.StandardOpenOption;
 import java.util.Optional;
 import java.util.UUID;
 import journal.model.FileReference;
+import journal.security.FieldEncryptor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -25,9 +27,16 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 public class FileStorage {
 
 	private final Path root;
+	private final FieldEncryptor encryptor;
 
-	public FileStorage(@Value("${journal.storage-dir}") Path root) {
+	public FileStorage(Path root) {
+		this(root, FieldEncryptor.disabled());
+	}
+
+	@Autowired
+	public FileStorage(@Value("${journal.storage-dir}") Path root, FieldEncryptor encryptor) {
 		this.root = root.toAbsolutePath().normalize();
+		this.encryptor = encryptor;
 	}
 
 	/**
@@ -46,7 +55,7 @@ public class FileStorage {
 		Path path = resolve(file);
 		try {
 			Files.createDirectories(path.getParent());
-			Files.write(path, content, StandardOpenOption.CREATE_NEW);
+			Files.write(path, encryptor.encryptBytes(content), StandardOpenOption.CREATE_NEW);
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
@@ -76,7 +85,7 @@ public class FileStorage {
 			return Optional.empty();
 		}
 		try {
-			return Optional.of(Files.readAllBytes(path));
+			return Optional.of(encryptor.decryptBytes(Files.readAllBytes(path)));
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
