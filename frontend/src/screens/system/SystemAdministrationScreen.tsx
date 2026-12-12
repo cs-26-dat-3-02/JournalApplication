@@ -10,9 +10,9 @@ import Icon from "../../components/Icon";
 import SearchBar from "../../components/SearchBar";
 import StatusMessage from "../../components/StatusMessage";
 import { t } from "../../i18n";
+import type { ClinicListItem, ClinicState } from "../../types/organisation";
 import CreateClinicDialog from "./CreateClinicDialog";
 import EditClinicDialog from "./EditClinicDialog";
-import type { ClinicListItem, ClinicState } from "../../types/organisation";
 
 /** The chip color for clinic states. */
 const stateTones: Record<ClinicState, ChipTone> = {
@@ -21,6 +21,7 @@ const stateTones: Record<ClinicState, ChipTone> = {
 	deactivated: "done",
 };
 
+/** The system admin screen with the list of clinics. */
 export default function SystemAdministrationScreen() {
 	const { setMe } = useAuth();
 	const [search, setSearch] = useState("");
@@ -30,8 +31,10 @@ export default function SystemAdministrationScreen() {
 	const [creating, setCreating] = useState(false);
 	const [editing, setEditing] = useState<ClinicListItem | null>(null);
 	const [message, setMessage] = useState<string | null>(null);
+	/** Hides the status message. */
 	const hideMessage = useCallback(() => setMessage(null), []);
 
+	// biome-ignore lint/correctness/useExhaustiveDependencies: reload is a counter that is bumped to fetch the list again.
 	useEffect(() => {
 		getClinics(search)
 			.then((rows) => {
@@ -50,7 +53,6 @@ export default function SystemAdministrationScreen() {
 				lastName="Systemsen"
 				userRole="systemAdmin"
 				settingsActive
-	
 				onSettingsPress={() => {}}
 				onMenuSelect={(item) => {
 					if (item === "logOut") logOut().then(() => setMe(null));
@@ -98,9 +100,9 @@ export default function SystemAdministrationScreen() {
 
 					<View style={{ paddingHorizontal: 24, paddingVertical: 16 }}>
 						<SearchBar
-						placeholderText={t("system.searchClinic")}
-						onChangeText={setSearch}
-					/>
+							placeholderText={t("system.searchClinic")}
+							onChangeText={setSearch}
+						/>
 					</View>
 
 					<View style={styles.table}>
@@ -214,9 +216,17 @@ export default function SystemAdministrationScreen() {
 					onHide={hideMessage}
 				/>
 			)}
-			{message === "saved" && <StatusMessage title={t("editClinic.savedTitle")} onHide={hideMessage} />}
+			{message === "saved" && (
+				<StatusMessage
+					title={t("editClinic.savedTitle")}
+					onHide={hideMessage}
+				/>
+			)}
 			{message === "deactivated" && (
-				<StatusMessage title={t("editClinic.deactivatedTitle")} onHide={hideMessage} />
+				<StatusMessage
+					title={t("editClinic.deactivatedTitle")}
+					onHide={hideMessage}
+				/>
 			)}
 		</View>
 	);

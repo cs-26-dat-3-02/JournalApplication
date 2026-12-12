@@ -90,7 +90,11 @@ export interface ConsentScreenProps {
 	onComplete?: (outcome: ConsentOutcome) => void;
 }
 
-/** Local calendar date as `YYYY-MM-DD` so `formatDate` is unaffected by UTC offsets. */
+/**
+ * Gets today's date as `YYYY-MM-DD` in local time, so the date is not moved by the time zone.
+ *
+ * @returns Today's date.
+ */
 function todayIso(): string {
 	const now = new Date();
 	const y = now.getFullYear();
@@ -158,6 +162,12 @@ export default function ConsentScreen({
 
 	// Scales all patient-facing typography up by 18% when "Aa Større tekst" is active.
 	const scale = largeText ? 1.18 : 1;
+	/**
+	 * Scales a font size for large text.
+	 *
+	 * @param base - The normal font size.
+	 * @returns The scaled size.
+	 */
 	const sz = (base: number) => Math.round(base * scale);
 
 	const hasSignature = strokes.length > 0;
@@ -169,6 +179,7 @@ export default function ConsentScreen({
 		return () => setLanguage(previous);
 	}, [initialLanguage]);
 
+	/** Clears the signature and the error. */
 	const handleClear = () => {
 		setStrokes([]);
 		setSignError(null);

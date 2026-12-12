@@ -1,7 +1,7 @@
-import da from "./da.json";
-import en from "./en.json";
-import de from "./de.json";
 import { useSyncExternalStore } from "react";
+import da from "./da.json";
+import de from "./de.json";
+import en from "./en.json";
 
 /** Every text key, taken from `da.json`, so a missing or misspelt key fails in `tsc`. */
 export type TextKey = keyof typeof da;
@@ -19,25 +19,40 @@ export type Language = "da" | "en" | "de";
 type Listener = (language: Language) => void;
 
 const dictionaries: Record<Language, Record<TextKey, string>> = {
-	da, en, de,
+	da,
+	en,
+	de,
 };
 
 let currentLanguage: Language = "da";
 const listeners = new Set<Listener>();
 
-/** Returns the active UI language code. */
+/**
+ * Gets the language the app is shown in.
+ *
+ * @returns The language code, e.g. `da`.
+ */
 export function getLanguage(): Language {
 	return currentLanguage;
 }
 
-/** Updates the active UI language and notifies any subscribers. */
+/**
+ * Changes the language of the app and tells every subscriber about it.
+ *
+ * @param language - The new language.
+ */
 export function setLanguage(language: Language): void {
 	if (language === currentLanguage) return;
 	currentLanguage = language;
 	for (const listener of listeners) listener(currentLanguage);
 }
 
-/** Subscribes to language changes; returns an unsubscribe function. */
+/**
+ * Calls `listener` every time the language changes.
+ *
+ * @param listener - The function to call with the new language.
+ * @returns A function that stops the calls again.
+ */
 export function subscribeLanguage(listener: Listener): () => void {
 	listeners.add(listener);
 	return () => {
@@ -45,6 +60,11 @@ export function subscribeLanguage(listener: Listener): () => void {
 	};
 }
 
+/**
+ * Gets the current language and re-renders the component when it changes.
+ *
+ * @returns The current language.
+ */
 export function useLanguage() {
 	return useSyncExternalStore(subscribeLanguage, getLanguage);
 }
