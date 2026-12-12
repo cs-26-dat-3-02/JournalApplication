@@ -29,10 +29,15 @@ public class FileStorage {
 	private final Path root;
 	private final FieldEncryptor encryptor;
 
+	/** Convenience constructor without encryption, used by standalone unit tests. */
 	public FileStorage(Path root) {
 		this(root, FieldEncryptor.disabled());
 	}
 
+	/**
+	 * Creates the file storage backed by {@code root}, optionally encrypting stored files through
+	 * {@code encryptor}.
+	 */
 	@Autowired
 	public FileStorage(@Value("${journal.storage-dir}") Path root, FieldEncryptor encryptor) {
 		this.root = root.toAbsolutePath().normalize();
@@ -51,6 +56,7 @@ public class FileStorage {
 	 * @throws IllegalArgumentException if the content is not a PNG or JPEG image
 	 */
 	public FileReference saveImage(String folder, byte[] content) {
+		// Validate the real PNG/JPEG magic bytes before encrypting the payload for disk storage.
 		FileReference file = new FileReference(folder + "/" + UUID.randomUUID() + "." + imageExtension(content));
 		Path path = resolve(file);
 		try {
@@ -73,10 +79,11 @@ public class FileStorage {
 	}
 
 	/**
-	 * Reads a stored file, e.g. to put it in an export.
+	 * Reads a stored file (decrypting it transparently if it was saved with encryption enabled),
+	 * e.g. to serve it via {@code FileController} or embed it in an export.
 	 *
 	 * @param file the file to read
-	 * @return the content, or empty if the file does not exist
+	 * @return the decrypted content, or empty if the file does not exist
 	 * @throws IllegalArgumentException if the path points outside the storage directory
 	 */
 	public Optional<byte[]> read(FileReference file) {

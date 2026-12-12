@@ -19,12 +19,15 @@ import org.springframework.stereotype.Component;
  *
  * <p>Controlled via {@code journal.security.encryption.enabled} and a Base64-encoded 256-bit key in
  * {@code journal.security.encryption.key}. Encrypted values carry a versioned prefix so legacy
- * plaintext rows/files remain readable while migrating or toggling encryption.
+ * plaintext rows and files remain readable while toggling encryption on or off.
  */
 @Component
 public class FieldEncryptor {
 
+	/** Prefix prepended to encrypted database strings so ciphertext can be told apart from plaintext. */
 	public static final String TEXT_PREFIX = "enc:v1:";
+
+	/** 5-byte magic header prepended to encrypted files on disk ({@code JENC} + format version 1). */
 	public static final byte[] FILE_MAGIC = {'J', 'E', 'N', 'C', 1};
 
 	private static final String TRANSFORMATION = "AES/GCM/NoPadding";
@@ -36,6 +39,15 @@ public class FieldEncryptor {
 	private final SecretKey key;
 	private final SecureRandom random = new SecureRandom();
 
+	/**
+	 * Creates an encryptor from Spring configuration properties.
+	 *
+	 * @param enabled whether new writes should be encrypted
+	 * @param base64Key Base64-encoded 32-byte (256-bit) AES key; required when {@code enabled} is
+	 *     {@code true}, and optional when {@code false} (still used to decrypt existing ciphertext if
+	 *     present)
+	 * @throws IllegalStateException if {@code enabled} is {@code true} without a valid 256-bit key
+	 */
 	@Autowired
 	public FieldEncryptor(
 			@Value("${journal.security.encryption.enabled:false}") boolean enabled,
@@ -49,11 +61,20 @@ public class FieldEncryptor {
 		return new FieldEncryptor(false, "");
 	}
 
+	/** Returns {@code true} when new writes are encrypted before hitting PostgreSQL or disk. */
 	public boolean isEnabled() {
 		return enabled;
 	}
 
-	/** Encrypts {@code plaintext} when enabled; returns {@code null} for {@code null}. */
+	/**
+	 * Encrypts a UTF-8 string into {@code enc:v1:<base64(iv || ciphertext || tag)>}.
+	 *
+	 * <p>Returns {@code plaintext} unchanged when encryption is disabled or the value is
+	 * {@code null}.
+	 *
+	 * @param plaintext the unencrypted field value
+	 * @return the prefixed ciphertext, or the original value when disabled/{@code null}
+	 */
 	public String encryptString(String plaintext) {
 		if (plaintext == null || !enabled) {
 			return plaintext;
@@ -63,8 +84,15 @@ public class FieldEncryptor {
 	}
 
 	/**
-	 * Decrypts a stored string if it carries {@link #TEXT_PREFIX}; unprefixed legacy plaintext is
-	 * returned unchanged.
+	 * Decrypts a stored string if it starts with {@link #TEXT_PREFIX}.
+	 *
+	 * <p>Values without the prefix (for example dev seed rows created while encryption was off) are
+	 * returned unchanged so existing plaintext data stays readable.
+	 *
+	 * @param stored the raw column value read from PostgreSQL
+	 * @return the decrypted plaintext, or {@code stored} if it was not encrypted
+	 * @throws IllegalStateException if the value is encrypted but the key is missing/wrong or the
+	 *     data has been tampered with
 	 */
 	public String decryptString(String stored) {
 		if (stored == null || !stored.startsWith(TEXT_PREFIX)) {
@@ -74,7 +102,12 @@ public class FieldEncryptor {
 		return new String(open(sealed), StandardCharsets.UTF_8);
 	}
 
-	/** Encrypts raw file bytes when enabled, prefixing {@link #FILE_MAGIC}. */
+	/**
+	 * Encrypts raw file bytes (such as foot photos or signatures) and prepends {@link #FILE_MAGIC}.
+	 *
+	 * @param plaintext the raw image bytes
+	 * @return {@code FILE_MAGIC || iv || ciphertext || tag}, or {@code plaintext} when disabled
+	 */
 	public byte[] encryptBytes(byte[] plaintext) {
 		if (plaintext == null || !enabled) {
 			return plaintext;
@@ -87,8 +120,12 @@ public class FieldEncryptor {
 	}
 
 	/**
-	 * Decrypts stored file bytes if they start with {@link #FILE_MAGIC}; legacy unencrypted files
-	 * are returned unchanged.
+	 * Decrypts file bytes if they begin with {@link #FILE_MAGIC}; unencrypted legacy files are
+	 * returned unchanged.
+	 *
+	 * @param stored the raw bytes read from disk
+	 * @return the decrypted original file bytes
+	 * @throws IllegalStateException if the file is encrypted but cannot be authenticated/decrypted
 	 */
 	public byte[] decryptBytes(byte[] stored) {
 		if (stored == null || !hasFileMagic(stored)) {
@@ -98,12 +135,17 @@ public class FieldEncryptor {
 		return open(sealed);
 	}
 
+	/**
+	 * Encrypts {@code plaintext} with AES-256-GCM using a fresh random 96-bit IV so encrypting the
+	 * same value twice always yields different ciphertext, and prepends the IV to the output.
+	 */
 	private byte[] seal(byte[] plaintext) {
 		byte[] iv = new byte[IV_BYTES];
 		random.nextBytes(iv);
 		try {
 			Cipher cipher = Cipher.getInstance(TRANSFORMATION);
 			cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, iv));
+			// Java's AES/GCM Cipher appends the 128-bit authentication tag to the end of ciphertext.
 			byte[] ciphertext = cipher.doFinal(plaintext);
 			byte[] output = new byte[IV_BYTES + ciphertext.length];
 			System.arraycopy(iv, 0, output, 0, IV_BYTES);
@@ -114,6 +156,10 @@ public class FieldEncryptor {
 		}
 	}
 
+	/**
+	 * Splits the leading 96-bit IV from the ciphertext+tag and decrypts with AES-256-GCM. GCM
+	 * automatically rejects any bit-flip or wrong key with an {@code AEADBadTagException}.
+	 */
 	private byte[] open(byte[] sealed) {
 		if (key == null) {
 			throw new IllegalStateException(
@@ -133,6 +179,7 @@ public class FieldEncryptor {
 		}
 	}
 
+	/** Checks whether a byte array starts with the 5-byte {@link #FILE_MAGIC} header. */
 	private static boolean hasFileMagic(byte[] data) {
 		if (data.length < FILE_MAGIC.length) {
 			return false;
@@ -145,6 +192,10 @@ public class FieldEncryptor {
 		return true;
 	}
 
+	/**
+	 * Decodes and validates the Base64 256-bit key. Fails fast at startup if encryption is enabled
+	 * without a valid 32-byte key so data is never silently stored in plaintext.
+	 */
 	private static SecretKey parseKey(boolean enabled, String base64Key) {
 		if (base64Key == null || base64Key.isBlank()) {
 			if (enabled) {
