@@ -103,7 +103,7 @@ public class JournalAdministration {
 				files.add(image.getPhoto());
 			}
 		}
-		for (FindingRegistration registration : new ArrayList<>(note.getRegistrations())) {
+		for (FindingRegistration registration : note.getRegistrations()) {
 			registration.getCloseUps().forEach(c -> files.add(c.getFile()));
 			Finding finding = registration.getFinding();
 			boolean empty = finding.unregister(registration);
