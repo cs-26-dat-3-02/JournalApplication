@@ -41,11 +41,11 @@ export function formatDateTime(iso: string): string {
  *
  * @param iso - A date-time from the backend, e.g. `"2026-08-02T11:20:00"`.
  * @param now - The current time. Defaults to now; pass a date in tests.
- * @returns `"11.20"` today, otherwise `"02.08.2026 11.20"`.
+ * @returns `"11:20"` today, otherwise `"02.08.2026 11:20"`.
  */
 export function formatSavedAt(iso: string, now = new Date()): string {
 	const t = new Date(iso);
-	const time = `${pad(t.getHours())}.${pad(t.getMinutes())}`;
+	const time = `${pad(t.getHours())}:${pad(t.getMinutes())}`;
 	if (t.toDateString() === now.toDateString()) return time;
 	return `${pad(t.getDate())}.${pad(t.getMonth() + 1)}.${t.getFullYear()} ${time}`;
 }
