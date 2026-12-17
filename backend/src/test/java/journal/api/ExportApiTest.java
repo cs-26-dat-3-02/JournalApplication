@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.io.ByteArrayInputStream;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.ZipEntry;
@@ -167,6 +169,24 @@ class ExportApiTest {
 				.getContentAsByteArray();
 
 		assertThat(text(pdf)).contains("Testesen", "Bistik", "Journalnotater", "Fund og billeder", "Samtykke");
+	}
+
+	/**
+	 * Purpose: Dates in the PDF are written as in the app, e.g. 02.08.2026, not as ISO dates.
+	 *
+	 * <p>Exports all parts as PDF. Expects today's date as the export date and no ISO date anywhere
+	 * in the extracted text.
+	 */
+	@Test
+	void pdfWritesDatesAsInTheApp() throws Exception {
+		byte[] pdf =
+				export("""
+						{"contents": ["masterAndHealthData", "journalNotes", "imagesAndFindings", "consent"],
+						"format": "pdf"}
+						""").andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+
+		String today = LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+		assertThat(text(pdf)).contains("Udtrukket: " + today).doesNotContainPattern("\\d{4}-\\d{2}-\\d{2}");
 	}
 
 	/**
