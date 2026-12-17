@@ -425,14 +425,12 @@ function EditPatientContent({
 									label={t("editPatient.firstName")}
 									value={form.firstName}
 									onChangeText={set("firstName")}
-									placeholder={t("editPatient.optional")}
 									validateFunc={validateName}
 								/>
 								<Field
 									label={t("editPatient.lastName")}
 									value={form.lastName}
 									onChangeText={set("lastName")}
-									placeholder={t("editPatient.optional")}
 									validateFunc={validateName}
 								/>
 								<DateField
@@ -446,7 +444,6 @@ function EditPatientContent({
 									value={form.phone}
 									onChangeText={set("phone")}
 									keyboardType="phone-pad"
-									placeholder={t("editPatient.optional")}
 									validateFunc={validatePhone}
 								/>
 								<Field
