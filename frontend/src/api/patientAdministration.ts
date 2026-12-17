@@ -53,13 +53,14 @@ export async function createPatient(
  *
  * @remarks
  * Sent as `multipart/form-data` because the signature is a file. The language
- * and data go along as JSON in a text field. A signature from an earlier
+ * and wording go along with the optional master data as JSON. A signature from an earlier
  * consent is replaced.
  *
  * @param patientId - The patient who consents.
  * @param signature - The signature drawn on the tablet, as a PNG or JPEG.
  * @param language - The language the consent was shown in. The data export
  * is written in it too.
+ * @param wording - A copy of the consent text shown when the patient signed.
  * @param data - Optional master data from the consent form.
  * @returns Nothing; the backend answers 204.
  * @throws ApiError with status 400 if the signature is not a PNG or JPEG or
@@ -69,11 +70,12 @@ export async function registerConsent(
 	patientId: Id,
 	signature: ImageFile,
 	language: Language,
+	wording: string,
 	data?: PatientData,
 ): Promise<void> {
 	return postForm(`/patients/${patientId}/consentRegistration`, {
 		signature,
-		consent: JSON.stringify(data ? { language, data } : { language }),
+		consent: JSON.stringify({ language, wording, data }),
 	});
 }
 

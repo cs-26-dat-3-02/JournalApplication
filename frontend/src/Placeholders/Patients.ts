@@ -324,5 +324,6 @@ export const patientOverviewPlaceholder: PatientOverview = {
 			symbolType: { id: 0, name: "awd", category: "skin", icon: "wad" },
 		},
 	],
+	consentWording: null,
 	journalHistory: placeholderJournalNotes,
 };

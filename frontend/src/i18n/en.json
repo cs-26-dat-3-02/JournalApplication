@@ -432,6 +432,7 @@
 	"consentView.signature": "Signature",
 	"consentView.signatureMissing": "Signature image could not be loaded.",
 	"consentView.close": "Close",
+	"consentView.wordingUnavailable": "The wording from the time of signing was not saved.",
 	"language.selfName": "English",
 
 	"system.organisation": "Innowell",

@@ -280,11 +280,12 @@ function Screens() {
 				retentionYears={route.retentionYears}
 				initialLanguage={route.initialLanguage}
 				patientData={route.masterData}
-				onSubmitConsent={async (signature, language) => {
+				onSubmitConsent={async (signature, language, wording) => {
 					await registerConsent(
 						route.patientId,
 						signature,
 						language,
+						wording,
 						route.masterData,
 					);
 					if (route.healthEntries && route.healthEntries.length > 0) {
