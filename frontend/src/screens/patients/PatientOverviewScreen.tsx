@@ -299,8 +299,7 @@ export default function PatientOverviewScreen({
 			<ConsentViewModal
 				visible={consentViewModal}
 				patient={patientOverview.patient}
-				clinicName={clinicOverview.name}
-				retentionYears={clinicOverview.retentionPeriod}
+				wording={patientOverview.consentWording}
 				onClose={() => setConsentViewModal(false)}
 			/>
 
