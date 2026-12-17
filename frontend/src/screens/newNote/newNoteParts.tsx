@@ -1,4 +1,4 @@
-import type { RefObject } from "react";
+import type { ComponentRef, RefObject } from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { colors, shadows, styles } from "../../../styles";
@@ -271,7 +271,7 @@ export function FootCanvas({
 	highlight?: boolean;
 	onPress?: (position: Point) => void;
 	onPressMarker?: (id: number) => void;
-	canvasRef?: RefObject<View | null>;
+	canvasRef?: RefObject<ComponentRef<typeof View> | null>;
 	children?: React.ReactNode;
 }) {
 	const size = Math.round(width / 10);
