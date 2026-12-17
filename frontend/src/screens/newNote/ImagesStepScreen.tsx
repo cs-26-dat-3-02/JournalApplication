@@ -10,13 +10,13 @@ import {
 	Platform,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import { styles } from "../../../styles";
 import { uploadPrimaryImage } from "../../api/journalAdministration";
 import { getPatientOverview } from "../../api/patientAdministration";
 import StatusMessage from "../../components/StatusMessage";
+import { Text } from "../../components/Text";
 import { t, tn } from "../../i18n";
 import type {
 	FileReference,

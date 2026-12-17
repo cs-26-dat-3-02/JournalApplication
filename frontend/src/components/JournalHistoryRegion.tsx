@@ -2,11 +2,9 @@ import {
 	Pressable,
 	type StyleProp,
 	StyleSheet,
-	Text,
 	View,
 	type ViewStyle,
 } from "react-native";
-
 import { colors, styles } from "../../styles";
 import { t, tn } from "../i18n/index";
 import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
@@ -15,6 +13,7 @@ import { formatDate } from "../utils/format";
 import { H2 } from "./HTML";
 import Icon from "./Icon";
 import { RequireConsentCard } from "./RequireConsentCard";
+import { Text } from "./Text";
 
 // --------------------------------------------------------------------------
 // Types

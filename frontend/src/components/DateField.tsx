@@ -1,13 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-	Modal,
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	Text,
-	TextInput,
-	View,
-} from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { colors, radius, styles } from "../../styles";
 import { t, useLanguage } from "../i18n";
 import {
@@ -16,6 +8,7 @@ import {
 	validateDate,
 } from "../utils/validation";
 import Icon from "./Icon";
+import { Text, TextInput } from "./Text";
 
 const MIN_YEAR = 1900;
 

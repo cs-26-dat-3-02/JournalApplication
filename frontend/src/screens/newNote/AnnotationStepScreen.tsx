@@ -6,14 +6,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import {
-	PanResponder,
-	Pressable,
-	ScrollView,
-	Text,
-	TextInput,
-	View,
-} from "react-native";
+import { PanResponder, Pressable, ScrollView, View } from "react-native";
 import { colors, shadows, styles } from "../../../styles";
 import {
 	getActiveFinding,
@@ -26,6 +19,7 @@ import { fileUrl } from "../../api/http";
 import { uploadPrimaryImage } from "../../api/journalAdministration";
 import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
+import { Text, TextInput } from "../../components/Text";
 import { type TextKey, t } from "../../i18n";
 import type { View as FootView, Point } from "../../types/common";
 import type { Finding, SymbolCategory, SymbolType } from "../../types/finding";

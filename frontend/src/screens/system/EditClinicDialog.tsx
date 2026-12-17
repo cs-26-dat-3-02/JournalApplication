@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { ApiError } from "../../api/http";
 import { deactivateClinic, editClinic } from "../../api/systemAdministration";
 import Dropdown from "../../components/Dropdown";
 import Icon from "../../components/Icon";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { ClinicListItem, RetentionPeriod } from "../../types/organisation";
 import { Field, getRetentionOptions } from "./CreateClinicDialog";

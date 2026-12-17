@@ -1,3 +1,4 @@
+import { useFonts } from "expo-font";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
@@ -19,6 +20,7 @@ import AppHeader, {
 } from "./src/components/AppHeader";
 import { LockScreenManager } from "./src/components/LockScreenManager";
 import StatusMessage from "./src/components/StatusMessage";
+import { fonts } from "./src/components/Text";
 import { t, useLanguage } from "./src/i18n";
 import ConsentScreen from "./src/screens/consent/ConsentScreen";
 import FindingDevelopmentScreen from "./src/screens/journal/FindingDevelopmentScreen";
@@ -106,6 +108,10 @@ function getConsentPreviewParams(): {
 export default function App() {
 	const preview = getConsentPreviewParams();
 	const [previewKey, setPreviewKey] = useState(0);
+	const [fontsLoaded, fontError] = useFonts(fonts);
+
+	// Waits for the font, so text does not jump when it arrives. If it fails, the device's font is used.
+	if (!fontsLoaded && !fontError) return null;
 
 	if (preview.active) {
 		return (

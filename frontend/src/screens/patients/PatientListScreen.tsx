@@ -5,7 +5,6 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import { colors, styles } from "../../../styles";
@@ -13,6 +12,7 @@ import { searchPatient } from "../../api/patientAdministration";
 import { OrangePillButton } from "../../components/Buttons";
 import SearchBar from "../../components/SearchBar";
 import Seg from "../../components/Seg";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n/index";
 import type { Id } from "../../types/common";
 import type { Patient, PatientFilter } from "../../types/organisation";

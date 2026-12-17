@@ -1,18 +1,10 @@
-import {
-	Pressable,
-	type StyleProp,
-	Text,
-	View,
-	type ViewStyle,
-} from "react-native";
-
+import { Pressable, type StyleProp, View, type ViewStyle } from "react-native";
 import { styles } from "../../styles";
-
 import { t } from "../i18n/index";
-
 import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
 import { formatDate } from "../utils/format";
 import Icon from "./Icon";
+import { Text } from "./Text";
 
 // --------------------------------------------------------------------------
 // Types

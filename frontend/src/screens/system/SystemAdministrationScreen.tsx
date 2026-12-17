@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { logOut } from "../../api/accessControl";
 import { getClinics } from "../../api/systemAdministration";
@@ -9,6 +9,7 @@ import Chip, { type ChipTone } from "../../components/Chip";
 import Icon from "../../components/Icon";
 import SearchBar from "../../components/SearchBar";
 import StatusMessage from "../../components/StatusMessage";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { ClinicListItem, ClinicState } from "../../types/organisation";
 import CreateClinicDialog from "./CreateClinicDialog";

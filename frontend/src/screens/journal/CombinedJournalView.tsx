@@ -7,7 +7,6 @@ import {
 	ActivityIndicator,
 	Pressable,
 	StyleSheet,
-	Text,
 	useWindowDimensions,
 	View,
 } from "react-native";
@@ -15,6 +14,7 @@ import { colors, styles } from "../../../styles";
 import { getCombinedJournal } from "../../api/journalAdministration";
 import Chip from "../../components/Chip";
 import Seg from "../../components/Seg";
+import { Text } from "../../components/Text";
 import { t, tn } from "../../i18n";
 import type { Id, JournalField } from "../../types/common";
 import type { JournalNote, JournalPeriod } from "../../types/journal";

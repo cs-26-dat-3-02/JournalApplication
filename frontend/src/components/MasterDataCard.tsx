@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { Pressable, type StyleProp, Text, type ViewStyle } from "react-native";
+import { Pressable, type StyleProp, type ViewStyle } from "react-native";
 import { styles } from "../../styles";
 import { type TextKey, t } from "../i18n/index";
 import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
@@ -8,6 +8,7 @@ import { formatDate } from "../utils/format";
 import { Card, CardBody, CardHead } from "./Card";
 import { Dl, DlDescription, DlLabel, DlRow, H3 } from "./HTML";
 import Icon from "./Icon";
+import { Text } from "./Text";
 
 // --------------------------------------------------------------------------
 // Types

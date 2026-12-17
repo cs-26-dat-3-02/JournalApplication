@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { TextInput, type TextStyle, View } from "react-native";
+import { type TextStyle, View } from "react-native";
 import { colors, styles } from "../../styles";
 import Icon from "./Icon";
+import { TextInput } from "./Text";
 
 interface Props {
 	placeholderText?: string;

@@ -3,22 +3,20 @@ import {
 	Pressable,
 	type StyleProp,
 	StyleSheet,
-	Text,
 	View,
 	type ViewStyle,
 } from "react-native";
-
 import { colors, styles } from "../../styles";
 import { t, tn } from "../i18n/index";
 import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
 import type { Finding } from "../types/finding";
 import type { JournalNote } from "../types/journal";
-
 import { formatDate } from "../utils/format";
 import { H2, H3 } from "./HTML";
 import Icon from "./Icon";
 import { RequireConsentCard } from "./RequireConsentCard";
 import SymbolIcon from "./SymbolIcon";
+import { Text } from "./Text";
 
 // --------------------------------------------------------------------------
 // Types

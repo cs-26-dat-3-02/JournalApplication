@@ -12,7 +12,18 @@
 		"rules": {
 			"preset": "recommended",
 			"style": {
-				"useNamingConvention": "error"
+				"useNamingConvention": "error",
+				"noRestrictedImports": {
+					"level": "error",
+					"options": {
+						"paths": {
+							"react-native": {
+								"importNames": ["Text", "TextInput"],
+								"message": "Use Text and TextInput from src/components/Text, so the text gets the app's font."
+							}
+						}
+					}
+				}
 			}
 		}
 	},
@@ -30,6 +41,16 @@
 				"rules": {
 					"style": {
 						"useNamingConvention": "off"
+					}
+				}
+			}
+		},
+		{
+			"includes": ["src/components/Text.tsx"],
+			"linter": {
+				"rules": {
+					"style": {
+						"noRestrictedImports": "off"
 					}
 				}
 			}

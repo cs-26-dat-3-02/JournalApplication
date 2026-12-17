@@ -10,7 +10,6 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	useWindowDimensions,
 	View,
 } from "react-native";
@@ -23,6 +22,7 @@ import CloseUps from "../../components/CloseUps";
 import FootImage, { FootCloseUp } from "../../components/FootImage";
 import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
+import { Text } from "../../components/Text";
 import { t, tn } from "../../i18n";
 import type { Id } from "../../types/common";
 import type { FindingRegistration } from "../../types/finding";

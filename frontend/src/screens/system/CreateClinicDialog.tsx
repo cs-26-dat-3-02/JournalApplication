@@ -1,17 +1,11 @@
 import { useState } from "react";
-import {
-	Modal,
-	Pressable,
-	ScrollView,
-	Text,
-	TextInput,
-	View,
-} from "react-native";
+import { Modal, Pressable, ScrollView, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { ApiError } from "../../api/http";
 import { createClinic } from "../../api/systemAdministration";
 import Dropdown from "../../components/Dropdown";
 import Icon from "../../components/Icon";
+import { Text, TextInput } from "../../components/Text";
 import { t } from "../../i18n";
 import type { RetentionPeriod } from "../../types/organisation";
 

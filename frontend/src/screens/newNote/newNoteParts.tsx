@@ -1,5 +1,5 @@
 import type { ComponentRef, RefObject } from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import { Image, Pressable, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { colors, shadows, styles } from "../../../styles";
 import { footDrawing } from "../../assets/feet";
@@ -7,6 +7,7 @@ import AuthImage from "../../components/AuthImage";
 import Chip from "../../components/Chip";
 import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { View as FootView, Point } from "../../types/common";
 import type { Side } from "../../types/foot";

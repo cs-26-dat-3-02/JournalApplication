@@ -1,8 +1,9 @@
 // Reusable step indicator for the journal note workflow.
 // Displays completed, current, and upcoming steps, and lets the practitioner jump between them.
 
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { styles } from "../../../../styles";
+import { Text } from "../../../components/Text";
 import { t, useLanguage } from "../../../i18n";
 
 const steps = [

@@ -2,14 +2,9 @@
 // chosen note shown with NoteDetail. Without a choice the newest note is shown.
 //
 // Open: http://localhost:8081/ → the Tidligere noteringer tab.
-import {
-	Pressable,
-	StyleSheet,
-	Text,
-	useWindowDimensions,
-	View,
-} from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { colors, shadows, styles } from "../../../styles";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { Id } from "../../types/common";
 import type { Foot } from "../../types/foot";

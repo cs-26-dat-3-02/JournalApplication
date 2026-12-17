@@ -1,6 +1,6 @@
 import * as ImagePicker from "expo-image-picker";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Platform, Text, View } from "react-native";
+import { ActivityIndicator, Platform, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { getSymbolTypes } from "../../api/findingAdministration";
 import {
@@ -11,6 +11,7 @@ import {
 } from "../../api/journalAdministration";
 import { getPatientOverview } from "../../api/patientAdministration";
 import StatusMessage from "../../components/StatusMessage";
+import { Text } from "../../components/Text";
 import { t, tn } from "../../i18n";
 import type { Id, ImageFile } from "../../types/common";
 import type { SymbolType } from "../../types/finding";

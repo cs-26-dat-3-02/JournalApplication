@@ -1,11 +1,5 @@
 import { useMemo } from "react";
-import {
-	Pressable,
-	type StyleProp,
-	Text,
-	View,
-	type ViewStyle,
-} from "react-native";
+import { Pressable, type StyleProp, View, type ViewStyle } from "react-native";
 import { colors, styles } from "../../styles";
 import type { IconName } from "../assets/icons";
 import { type TextKey, t } from "../i18n/index";
@@ -15,6 +9,7 @@ import type { HealthCategory, Patient } from "../types/organisation";
 import { Card, CardBody, CardFooter, CardHead } from "./Card";
 import { Dl, DlDescription, DlLabel, DlRow, H3 } from "./HTML";
 import Icon from "./Icon";
+import { Text } from "./Text";
 
 // --------------------------------------------------------------------------
 // Types

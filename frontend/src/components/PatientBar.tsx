@@ -2,12 +2,13 @@
 // birth date, age, and the health entries marked important, with allergies as
 // a Cave warning, so they are seen before every consultation. Used on the
 // journal screen.
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { colors, styles } from "../../styles";
 import { t } from "../i18n";
 import type { PatientOverview } from "../types/organisation";
 import { age, formatDate, fullName, initials } from "../utils/format";
 import Icon from "./Icon";
+import { Text } from "./Text";
 
 interface Props {
 	overview: PatientOverview;

@@ -10,8 +10,6 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
-	TextInput,
 	useWindowDimensions,
 	View,
 } from "react-native";
@@ -20,6 +18,7 @@ import { colors, radius, styles } from "../../../styles";
 import { lock, unlock } from "../../api/accessControl";
 import { registerConsent } from "../../api/patientAdministration";
 import Icon from "../../components/Icon";
+import { Text, TextInput } from "../../components/Text";
 import {
 	getLanguage,
 	setLanguage,

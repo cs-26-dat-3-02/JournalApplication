@@ -5,19 +5,13 @@
 // Open: http://localhost:8081/ → Tidligere noteringer → a note in the list.
 // In the seed, 09.10.2026 has findings, close-ups and room for a correction.
 import { useState } from "react";
-import {
-	Pressable,
-	StyleSheet,
-	Text,
-	TextInput,
-	useWindowDimensions,
-	View,
-} from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { correctJournalNote } from "../../api/journalAdministration";
 import Chip from "../../components/Chip";
 import FootImage from "../../components/FootImage";
 import Icon from "../../components/Icon";
+import { Text, TextInput } from "../../components/Text";
 import { t } from "../../i18n";
 import type { Id, JournalField } from "../../types/common";
 import type { Foot } from "../../types/foot";
