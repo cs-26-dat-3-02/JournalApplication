@@ -149,7 +149,7 @@ public class Clinic {
 		if (address == null || address.isBlank() || !Sanitize.sanitizeAddress(address)) {
 			throw new IllegalArgumentException("Clinic address is required");
 		}
-		if (phone == null || phone.isBlank() || !Sanitize.sanitizePhone(phone)) {
+		if (!Sanitize.sanitizePhone(phone)) {
 			throw new IllegalArgumentException("Invalid phone number");
 		}
 	}

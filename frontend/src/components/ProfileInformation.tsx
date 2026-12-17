@@ -87,7 +87,7 @@ export default function ProfileInformation({
                         onChangeText={(value) =>
                             onChangeField(
                                 "phone",
-                                value.replace(/\s/g, "")
+                                value
                             )
                         }
                     />

@@ -7,8 +7,7 @@ import journal.model.organisation.PersonData;
 import journal.model.organisation.RegisterRequest;
 
 public class Sanitize {
-	private static final Pattern DATE_PATTERN = Pattern.compile("[./]");
-	private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?[1-9]\\d{6,14}$");
+	private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?[0-9\\s-]{8,15}$");
 	private static final Pattern USERNAME_PATTERN = Pattern.compile("[\\p{L}\\p{M}\\p{Pd}'\\s]+$");
 	private static final Pattern BIGTEXT_PATTERN = Pattern.compile("^[\\p{L}\\p{M}\\p{N}\\p{P}\\p{Z}\\r\\n]*$");
 	private static final Pattern ADDRESS_PATTERN = Pattern
