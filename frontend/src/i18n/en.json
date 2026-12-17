@@ -263,7 +263,7 @@
 	"activeFindings.registrations": "{count} recordings",
 	"activeFindings.seeProgress": "See progress",
 	"sanitize.nameHint": "Only letters, spaces, hyphens and apostrophes are allowed.",
-	"sanitize.phoneHint": "Only digits and an optional '+' before the number are allowed (7–15 digits).",
+	"sanitize.phoneHint": "Only digits, spaces and an optional '+' before the number are allowed (7–15 digits).",
 	"sanitize.addressHint": "Only letters, numbers, spaces and common address characters are allowed.",
 	"sanitize.bigtextHint": "Only letters, numbers, punctuation and spaces are allowed.",
 	"sanitize.emailHint": "Only a valid email address is allowed (e.g. name@example.com).",
