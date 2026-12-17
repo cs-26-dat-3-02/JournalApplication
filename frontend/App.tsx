@@ -1,6 +1,7 @@
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { Platform, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { logOut } from "./src/api/accessControl";
 import { getClinicOverview } from "./src/api/clinicAdministration";
 import { ApiError } from "./src/api/http";
@@ -39,6 +40,7 @@ import type {
 	RetentionPeriod,
 } from "./src/types/organisation";
 import { fullName } from "./src/utils/format";
+import { colors } from "./styles";
 
 type Route =
 	| { screen: "patients" }
@@ -128,13 +130,26 @@ export default function App() {
 	}
 
 	return (
-		<AuthProvider>
-			<Screens />
-			<LockScreenManager />
-			<StatusBar style="auto" />
-		</AuthProvider>
+		<SafeAreaProvider>
+			<SafeAreaView edges={["top"]} style={safe.top}>
+				<SafeAreaView edges={["left", "right", "bottom"]} style={safe.rest}>
+					<AuthProvider>
+						<Screens />
+						<LockScreenManager />
+						<StatusBar style="auto" />
+					</AuthProvider>
+				</SafeAreaView>
+			</SafeAreaView>
+		</SafeAreaProvider>
 	);
 }
+
+// Keeps the app clear of the status bar, the camera cutout and the gesture bar, since the app
+// is drawn under them. The top gets the header's color and the rest the page color.
+const safe = StyleSheet.create({
+	top: { flex: 1, backgroundColor: colors.surface },
+	rest: { flex: 1, backgroundColor: colors.background },
+});
 
 /** Temporary navigation until a navigation library is added. */
 function Screens() {
