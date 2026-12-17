@@ -28,6 +28,7 @@
 	"noteState.corrected": "Genehmigt · korrigiert",
 	"findingState.active": "Aktiv",
 	"findingState.resolved": "Behoben",
+	"journalText.resolved": "Abgeschlossen",
 	"registration.note.first": "Neuer Befund",
 	"registration.note.continued": "Erneut erfasst",
 	"registration.note.resolved": "Als behoben markiert",

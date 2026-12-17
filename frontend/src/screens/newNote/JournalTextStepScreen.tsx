@@ -75,7 +75,11 @@ export default function JournalTextStepScreen({
 	const sources = (field: JournalField) =>
 		field === "subjective"
 			? 0
-			: findings.filter((r) => r[field].trim() !== "").length;
+			: findings.filter(
+					(r) =>
+						r[field].trim() !== "" ||
+						(field === "objective" && r.type === "resolved"),
+				).length;
 	const photos = note.overviewImages.filter((image) => image.photo);
 	const drawings = Math.max(0, 4 - photos.length);
 	// The picture shown as a small thumbnail, which is the first photo, or else the first picture of the note.

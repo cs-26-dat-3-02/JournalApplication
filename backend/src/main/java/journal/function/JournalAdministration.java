@@ -3,8 +3,10 @@ package journal.function;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import journal.api.export.Texts;
 import journal.model.FileReference;
 import journal.model.JournalField;
+import journal.model.Language;
 import journal.model.View;
 import journal.model.finding.Finding;
 import journal.model.finding.FindingRegistration;
@@ -29,16 +31,19 @@ public class JournalAdministration {
 	private final JournalNoteRepository journalNoteRepository;
 	private final FindingRepository findings;
 	private final FindingRegistrationRepository registrations;
+	private final Texts texts;
 	private final FileStorage fileStorage;
 
 	public JournalAdministration(
 			JournalNoteRepository journalNoteRepository,
 			FindingRepository findings,
 			FindingRegistrationRepository registrations,
+			Texts texts,
 			FileStorage fileStorage) {
 		this.journalNoteRepository = journalNoteRepository;
 		this.findings = findings;
 		this.registrations = registrations;
+		this.texts = texts;
 		this.fileStorage = fileStorage;
 	}
 
@@ -88,7 +93,8 @@ public class JournalAdministration {
 	/* Write the findings' descriptions into the objective text and the treatment plan. */
 	@Transactional
 	public void composeJournalText(JournalNote note) {
-		note.composeText();
+		Language language = Objects.requireNonNullElse(note.getPatient().getConsentLanguage(), Language.DA);
+		note.composeText(texts.get(language, "journalText.resolved"));
 	}
 
 	/* Approves and locks note. */
