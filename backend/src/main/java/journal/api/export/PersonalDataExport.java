@@ -1,17 +1,14 @@
 package journal.api.export;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.LinkedHashSet;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 import journal.api.json.Names;
 import journal.function.ExportContent;
 import journal.function.ExportFormat;
@@ -33,6 +30,9 @@ import org.springframework.stereotype.Component;
  * Builds the file a patient gets when they ask for their data, as in the design's "Eksportér
  * persondata": a PDF a person can read, or a ZIP with that PDF and the original images. Only the
  * chosen parts are included, in the language the patient gave consent in.
+ *
+ * <p>Format-specific packaging is delegated to {@link ExportFormatStrategy} implementations
+ * injected by Spring.
  */
 @Component
 public class PersonalDataExport {
@@ -50,10 +50,17 @@ public class PersonalDataExport {
 
 	private final FileStorage files;
 	private final Texts texts;
+	private final Map<ExportFormat, ExportFormatStrategy> strategies;
 
-	public PersonalDataExport(FileStorage files, Texts texts) {
+	public PersonalDataExport(FileStorage files, Texts texts, List<ExportFormatStrategy> strategies) {
 		this.files = files;
 		this.texts = texts;
+		this.strategies = new EnumMap<>(ExportFormat.class);
+		for (ExportFormatStrategy strategy : strategies) {
+			if (this.strategies.put(strategy.format(), strategy) != null) {
+				throw new IllegalStateException("Duplicate export strategy for format " + strategy.format());
+			}
+		}
 	}
 
 	/**
@@ -66,64 +73,24 @@ public class PersonalDataExport {
 	 * @param contents the parts to include
 	 * @param format a PDF, or a ZIP with the PDF and the original images
 	 * @return the file with its name and content type
-	 * @throws IllegalArgumentException if no content is chosen
+	 * @throws IllegalArgumentException if no content is chosen or the format is not supported
 	 */
 	public ExportFile export(Patient patient, Set<ExportContent> contents, ExportFormat format) {
 		if (contents.isEmpty()) {
 			throw new IllegalArgumentException("Choose at least one part to export");
 		}
+		ExportFormatStrategy strategy = format == null ? null : strategies.get(format);
+		if (strategy == null) {
+			throw new IllegalArgumentException("Unsupported export format: " + format);
+		}
 		Language language = patient.getConsentLanguage() == null ? Language.DA : patient.getConsentLanguage();
 		String name = "persondata-" + patient.getId() + "-" + LocalDate.now();
 		try {
 			byte[] pdf = new Document(patient, language).write(contents);
-			return switch (format) {
-				case PDF -> new ExportFile(name + ".pdf", "application/pdf", pdf);
-				case ZIP -> new ExportFile(name + ".zip", "application/zip", zip(pdf, images(patient, contents)));
-			};
+			return strategy.export(name, pdf, patient, contents);
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
-	}
-
-	private byte[] zip(byte[] pdf, Set<FileReference> images) throws IOException {
-		ByteArrayOutputStream out = new ByteArrayOutputStream();
-		try (ZipOutputStream zip = new ZipOutputStream(out)) {
-			entry(zip, "persondata.pdf", pdf);
-			for (FileReference file : images) {
-				Optional<byte[]> content = files.read(file);
-				if (content.isPresent()) {
-					entry(zip, file.path(), content.get());
-				}
-			}
-		}
-		return out.toByteArray();
-	}
-
-	private static void entry(ZipOutputStream zip, String name, byte[] content) throws IOException {
-		zip.putNextEntry(new ZipEntry(name));
-		zip.write(content);
-		zip.closeEntry();
-	}
-
-	/**
-	 * Finds the images that belong to the chosen parts, for the ZIP.
-	 *
-	 * @return the close-ups, overview photos and signature, in the order they appear in the PDF
-	 */
-	private static Set<FileReference> images(Patient patient, Set<ExportContent> contents) {
-		Set<FileReference> images = new LinkedHashSet<>();
-		if (contents.contains(ExportContent.IMAGES_AND_FINDINGS)) {
-			findings(patient).stream()
-					.flatMap(f -> f.getHistory().stream())
-					.flatMap(r -> r.getCloseUps().stream())
-					.map(CloseUpImage::getFile)
-					.forEach(images::add);
-			overviewImages(patient).stream().map(OverviewImage::getPhoto).forEach(images::add);
-		}
-		if (contents.contains(ExportContent.CONSENT) && patient.getConsentSignature() != null) {
-			images.add(patient.getConsentSignature());
-		}
-		return images;
 	}
 
 	private static List<Finding> findings(Patient patient) {
