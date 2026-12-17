@@ -42,7 +42,11 @@ export function ShortDescriptionCard({
 					</Text>
 				</View>
 				<Card style={[styles.cardPad, style]}>
-					<Text>{description}</Text>
+					{description.trim() !== "" ? (
+						<Text>{description}</Text>
+					) : (
+						<Text style={styles.fieldHint}>{t("shortDescription.empty")}</Text>
+					)}
 				</Card>
 			</>
 		);
