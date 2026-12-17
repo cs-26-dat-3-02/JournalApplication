@@ -2,12 +2,13 @@
 // findings marked where they are. FootCloseUp crops the same image around one
 // finding and stands in for a close-up when a registration has none. Used for
 // a note's images and on a finding's development page.
-import { Image, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { colors, shadows } from "../../styles";
 import { fileUrl } from "../api/http";
 import { FOOT_ASPECT, footDrawing } from "../assets/feet";
 import type { FileReference, View as FootView, Point } from "../types/common";
 import type { Side } from "../types/foot";
+import AuthImage from "./AuthImage";
 import SymbolIcon from "./SymbolIcon";
 
 export interface Marker {
@@ -51,7 +52,7 @@ export default function FootImage({
 	const height = width / FOOT_ASPECT;
 	return (
 		<View style={[css.photo, { width, height }]}>
-			<Image
+			<AuthImage
 				source={source(side, view, photo)}
 				style={{ width, height }}
 				resizeMode="contain"
@@ -107,7 +108,7 @@ export function FootCloseUp({
 	const top = Math.min(0, Math.max(size - h, size / 2 - position.y * h));
 	return (
 		<View style={[css.closeUp, { width: size, height: size }]}>
-			<Image
+			<AuthImage
 				source={source(side, view, photo)}
 				style={{ position: "absolute", width: w, height: h, left, top }}
 				resizeMode="contain"
