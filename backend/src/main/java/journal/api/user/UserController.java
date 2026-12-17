@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
  * creating new users.
  */
 @RestController
+@IsClinicAdmin 
 @RequestMapping("/api/user")
 public class UserController {
 

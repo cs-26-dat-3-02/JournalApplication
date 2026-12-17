@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
+import org.springframework.security.web.context.SecurityContextRepository;
+
 class UserSettingsControllerTest {
 
 	// ---------------------------------------------------------------------------
@@ -29,14 +31,15 @@ class UserSettingsControllerTest {
 	@Test
 	void changePasswordReturnsNoContent() {
 		ProfileAdministration profileAdministration = mock(ProfileAdministration.class);
-		UserSettingsController controller = new UserSettingsController(profileAdministration);
+		SecurityContextRepository securityContextRepository = mock(SecurityContextRepository.class);
+		UserSettingsController controller = new UserSettingsController(profileAdministration, securityContextRepository);
 		UserAccount.UserData userData = mock(UserAccount.UserData.class);
 		var request = new UserSettingsController.ChangePasswordRequest("OldPass1!", "NewPass1!");
 
 		ResponseEntity<Void> response = controller.changePassword(request, userData);
 
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
-		verify(profileAdministration).changePassword(userData, "OldPass1!", "NewPass1!");
+		verify(profileAdministration).updatePassword(userData, "OldPass1!", "NewPass1!");
 	}
 
 	/**
@@ -49,12 +52,13 @@ class UserSettingsControllerTest {
 	@Test
 	void changePasswordPropagatesInvalidPasswordError() {
 		ProfileAdministration profileAdministration = mock(ProfileAdministration.class);
-		UserSettingsController controller = new UserSettingsController(profileAdministration);
+		SecurityContextRepository securityContextRepository = mock(SecurityContextRepository.class);
+		UserSettingsController controller = new UserSettingsController(profileAdministration, securityContextRepository);
 		UserAccount.UserData userData = mock(UserAccount.UserData.class);
 		var request = new UserSettingsController.ChangePasswordRequest("Wrong1!", "NewPass1!");
 		doThrow(new IllegalArgumentException("Current password is incorrect"))
 				.when(profileAdministration)
-				.changePassword(userData, "Wrong1!", "NewPass1!");
+				.updatePassword(userData, "Wrong1!", "NewPass1!");
 
 		assertThatThrownBy(() -> controller.changePassword(request, userData))
 				.isInstanceOf(IllegalArgumentException.class);

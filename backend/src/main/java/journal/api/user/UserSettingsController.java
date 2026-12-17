@@ -7,6 +7,8 @@ import jakarta.validation.constraints.NotBlank;
 
 import java.util.List;
 
+import journal.SecurityConfig.IsClinicAdmin;
+import journal.SecurityConfig.IsFcp;
 import journal.function.ProfileAdministration;
 import journal.model.organisation.PersonData;
 import journal.model.organisation.UserAccount;
@@ -32,6 +34,7 @@ import org.springframework.web.bind.annotation.RestController;
  * account information, password and preferences.
  */
 @RestController
+@IsClinicAdmin 
 @RequestMapping("/api/user/settings")
 public class UserSettingsController {
 	private final ProfileAdministration profileAdministration;
@@ -56,7 +59,7 @@ public class UserSettingsController {
 	 *         or an error status if the request fails
 	 */
 	@GetMapping("/profile")
-	public ResponseEntity<PersonData> profile(
+	public ResponseEntity<PersonData> getProfile(
 			@AuthenticationPrincipal UserAccount.UserData userData) {
 		if (userData == null)
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
@@ -89,7 +92,7 @@ public class UserSettingsController {
 	 *                                  requirements
 	 */
 	@PostMapping("/password")
-	public ResponseEntity<Void> changePassword(
+	public ResponseEntity<Void> updatePassword(
 			@Valid @RequestBody ChangePasswordRequest request, @AuthenticationPrincipal UserAccount.UserData userData) {
 		if (userData == null)
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();

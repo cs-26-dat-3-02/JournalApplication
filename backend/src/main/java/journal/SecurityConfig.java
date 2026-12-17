@@ -34,6 +34,7 @@ public class SecurityConfig {
 
 	@Retention(RetentionPolicy.RUNTIME)
 	@Target({ElementType.METHOD, ElementType.TYPE})
+	@IsFcp
 	@PreAuthorize("hasRole(T(journal.model.organisation.UserAccount$Role).CLINIC_ADMIN.name())")
 	public @interface IsClinicAdmin {}
 
