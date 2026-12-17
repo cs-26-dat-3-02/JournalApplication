@@ -17,7 +17,7 @@ import {
 } from "react-native";
 import Svg, { Circle, Rect } from "react-native-svg";
 import { colors, radius, styles } from "../../../styles";
-import { unlock } from "../../api/accessControl";
+import { lock, unlock } from "../../api/accessControl";
 import { registerConsent } from "../../api/patientAdministration";
 import Icon from "../../components/Icon";
 import {
@@ -225,6 +225,9 @@ export default function ConsentScreen({
 					patientData,
 				);
 			}
+			if (!onUnlock) {
+				await lock(false).catch(() => undefined);
+			}
 			setSignedDate(formatDate(todayIso()));
 			setStep("accepted");
 		} catch {
@@ -241,6 +244,9 @@ export default function ConsentScreen({
 		setSignError(null);
 		try {
 			await onDeclineConsent?.();
+			if (!onUnlock) {
+				await lock(false).catch(() => undefined);
+			}
 			setStep("declined");
 		} catch {
 			setSignError(t("consent.saveError"));

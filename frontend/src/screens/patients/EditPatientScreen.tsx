@@ -49,18 +49,6 @@ import {
 } from "./LocalHelpers";
 
 // --------------------------------------------------------------------------
-// TODO
-// --------------------------------------------------------------------------
-
-// TODO: add insert app header
-
-// TODO: make the backend
-
-// TODO: sanitze
-
-// TODO: feedback on invalid input
-
-// --------------------------------------------------------------------------
 // Types
 // --------------------------------------------------------------------------
 
@@ -602,7 +590,7 @@ function EditPatientContent({
 							styles.btn,
 							styles.btnPrimary,
 							pressed && styles.btnPrimaryPressed,
-							saving && styles.btnDisabled,
+							disabled && styles.btnDisabled,
 						]}
 					>
 						<Icon name="check" size={30} color={styles.btnPrimaryText.color} />

@@ -180,12 +180,18 @@ export default function ImagesStepScreen({
 					return;
 				}
 			}
-			//opens the camera
-			const result = await ImagePicker.launchCameraAsync({
-				mediaTypes: ["images"],
-				allowsEditing: true,
-				quality: 0.8,
-			});
+			// Web browsers do not reliably expose native camera capture, so fall back to the file picker.
+			const result =
+				Platform.OS === "web"
+					? await ImagePicker.launchImageLibraryAsync({
+							mediaTypes: ["images"],
+							quality: 0.8,
+						})
+					: await ImagePicker.launchCameraAsync({
+							mediaTypes: ["images"],
+							allowsEditing: true,
+							quality: 0.8,
+						});
 
 			//Stops the function if the user cancels.
 			if (result.canceled) return;
@@ -221,7 +227,7 @@ export default function ImagesStepScreen({
 				[position]: updatedImage.photo,
 			}));
 		} catch (err) {
-			console.error("Fejl ved fotografering:", err);
+			console.error("Failed to take or upload foot photo:", err);
 
 			setActionError("Kunne ikke tage eller gemme billedet.");
 		}
