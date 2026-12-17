@@ -474,6 +474,11 @@ export default function DescribeFindingsStepScreen({
 										placeholderTextColor={colors.textPlaceholder}
 										style={styles.input}
 									/>
+									{placement.trim() === "" && (
+										<Text style={styles.fieldHint}>
+											{t("newNote.placementRequired")}
+										</Text>
+									)}
 								</View>
 								<View style={styles.field}>
 									<Text style={styles.fieldLabel}>Objektiv</Text>
