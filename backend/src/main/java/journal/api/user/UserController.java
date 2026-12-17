@@ -27,7 +27,6 @@ import org.springframework.web.bind.annotation.*;
  * creating new users.
  */
 @RestController
-@IsClinicAdmin 
 @RequestMapping("/api/user")
 public class UserController {
 
@@ -41,12 +40,12 @@ public class UserController {
 
 	/**
 	 * Returns information about the currently authenticated user.
-	 *
-	 * @param userData the authenticated user's session data injected by Spring
-	 *                 Security
-	 * @return a response containing the authenticated user's data, or
-	 *         {@code 401 Unauthorized} if no user is authenticated
-	 */
+	*
+	* @param userData the authenticated user's session data injected by Spring
+	*                 Security
+	* @return a response containing the authenticated user's data, or
+	*         {@code 401 Unauthorized} if no user is authenticated
+	*/
 	@GetMapping("/me")
 	ResponseEntity<UserAccount.UserData> me(@AuthenticationPrincipal UserAccount.UserData userData) {
 		if (userData == null)
@@ -149,15 +148,15 @@ public class UserController {
 	 *         succeeds;
 	 *         otherwise an appropriate error response
 	 */
-	@PostMapping("/register")
 	@IsClinicAdmin
+	@PostMapping("/register")
 	ResponseEntity<UserAccount.UserData> register(
 			@Valid @RequestBody RegisterRequest registerRequest,
 			@AuthenticationPrincipal UserAccount.UserData userData) {
 		final UserAccount account;
 		try {
 			account = registerAccount(registerRequest, userData);
-		} catch (Exception e) {
+		} catch (IllegalArgumentException e) {
 			return ResponseEntity.badRequest().build();
 		}
 

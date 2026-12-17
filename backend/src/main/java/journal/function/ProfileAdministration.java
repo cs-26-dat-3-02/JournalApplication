@@ -64,7 +64,6 @@ public class ProfileAdministration {
 			}
 			user.setEmail(personData.email());
 		}
-		user.setEmail(personData.email());
 		user.setAddress(personData.address());
 		if (user.getDateOfBirth() == null) {
 			user.setDateOfBirth(personData.dateOfBirth());

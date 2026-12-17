@@ -3,7 +3,6 @@ package journal.api;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-import journal.SecurityConfig.IsClinicAdmin;
 import journal.function.AccessControl;
 import journal.model.organisation.UserAccount;
 import org.springframework.http.HttpStatus;
@@ -15,7 +14,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@IsClinicAdmin 
 @RequestMapping("/api/user/access")
 public class LockScreenController {
 

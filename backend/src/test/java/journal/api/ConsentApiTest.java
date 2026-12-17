@@ -16,6 +16,7 @@ import java.time.LocalDate;
 import java.util.Map;
 import journal.TestImages;
 import journal.TestcontainersConfiguration;
+import journal.api.PatientController.ConsentRequest;
 import journal.model.Language;
 import journal.model.organisation.Patient;
 import journal.repository.ClinicRepository;
@@ -35,8 +36,10 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Registers and withdraws consent through MockMvc against the dev seed in a real Postgres. Each test
- * is rolled back, and a signature saved during the test is deleted again with the rollback.
+ * Registers and withdraws consent through MockMvc against the dev seed in a
+ * real Postgres. Each test
+ * is rolled back, and a signature saved during the test is deleted again with
+ * the rollback.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -70,7 +73,10 @@ class ConsentApiTest {
 	// Helpers
 	// ---------------------------------------------------------------------------
 
-	/** The JSON the create-patient screen sends with the signature, with the optional fields empty. */
+	/**
+	 * The JSON the create-patient screen sends with the signature, with the
+	 * optional fields empty.
+	 */
 	private static final String CONSENT = """
 			{
 			"language": "en",
@@ -88,7 +94,10 @@ class ConsentApiTest {
 				.getId();
 	}
 
-	/** Sends the multipart request the consent screen sends: the signature as a file and the JSON. */
+	/**
+	 * Sends the multipart request the consent screen sends: the signature as a file
+	 * and the JSON.
+	 */
 	private ResultActions registerConsent(long patientId, byte[] signature, String consent) throws Exception {
 		return mvc.perform(multipart("/api/patients/" + patientId + "/consentRegistration")
 				.file(new MockMultipartFile("signature", "signature.png", "image/png", signature))
@@ -108,11 +117,15 @@ class ConsentApiTest {
 	// ---------------------------------------------------------------------------
 
 	/**
-	 * Purpose: When the patient signs on the tablet, the signature is kept as documentation and the
+	 * Purpose: When the patient signs on the tablet, the signature is kept as
+	 * documentation and the
 	 * patient becomes active with the data filled in before the consent.
 	 *
-	 * <p>Registers an English consent with a PNG for a new pending patient. Expects 204, the patient
-	 * active with today's date and the data, and the PNG stored under {@code consents/}. The empty
+	 * <p>
+	 * Registers an English consent with a PNG for a new pending patient. Expects
+	 * 204, the patient
+	 * active with today's date and the data, and the PNG stored under
+	 * {@code consents/}. The empty
 	 * date of birth is stored as {@code null}.
 	 */
 	@Test
@@ -120,7 +133,16 @@ class ConsentApiTest {
 		long id = pendingPatient();
 		byte[] png = TestImages.png();
 
-		registerConsent(id, png, CONSENT).andExpect(status().isNoContent());
+		registerConsent(id, png, CONSENT)
+				.andDo(result -> {
+					System.out.println(
+							"Resolved exception: " + result.getResolvedException());
+
+					if (result.getResolvedException() != null) {
+						result.getResolvedException().printStackTrace();
+					}
+				})
+				.andExpect(status().isNoContent());
 
 		Patient patient = stored(id);
 		assertThat(patient.getState()).isEqualTo(Patient.State.ACTIVE);
@@ -130,16 +152,20 @@ class ConsentApiTest {
 		assertThat(patient.getDateOfBirth()).isNull();
 		assertThat(patient.getConsentSignature().path()).startsWith("consents/").endsWith(".png");
 		assertThat(Files.readAllBytes(
-						storageDir.resolve(patient.getConsentSignature().path())))
+				storageDir.resolve(patient.getConsentSignature().path())))
 				.isEqualTo(png);
 	}
 
 	/**
-	 * Purpose: A signed consent keeps the exact text the patient signed, even if the clinic later
+	 * Purpose: A signed consent keeps the exact text the patient signed, even if
+	 * the clinic later
 	 * changes its name or retention period.
 	 *
-	 * <p>Signs the English text with the original clinic name and retention period, then updates
-	 * both and fetches the patient overview. The saved text must still show the original details
+	 * <p>
+	 * Signs the English text with the original clinic name and retention period,
+	 * then updates
+	 * both and fetches the patient overview. The saved text must still show the
+	 * original details
 	 * and line breaks.
 	 */
 	@Test
@@ -161,10 +187,13 @@ class ConsentApiTest {
 	}
 
 	/**
-	 * Purpose: Older signatures without stored wording still load normally, without pretending that
+	 * Purpose: Older signatures without stored wording still load normally, without
+	 * pretending that
 	 * today's wording is what the patient signed back then.
 	 *
-	 * <p>The seeded patient already has a signature and no stored wording. The patient overview
+	 * <p>
+	 * The seeded patient already has a signature and no stored wording. The patient
+	 * overview
 	 * returns the signature and leaves {@code consentWording} null.
 	 */
 	@Test
@@ -176,10 +205,13 @@ class ConsentApiTest {
 	}
 
 	/**
-	 * Purpose: A file that is not an image is not accepted as a signature, since the signature must be
+	 * Purpose: A file that is not an image is not accepted as a signature, since
+	 * the signature must be
 	 * shown in the app and the export.
 	 *
-	 * <p>Sends plain text as the signature. Expects 400 from {@code FileStorage.saveImage}, and the
+	 * <p>
+	 * Sends plain text as the signature. Expects 400 from
+	 * {@code FileStorage.saveImage}, and the
 	 * patient still pending.
 	 */
 	@Test
@@ -193,10 +225,13 @@ class ConsentApiTest {
 	}
 
 	/**
-	 * Purpose: Invalid consent JSON is answered with 400, not a server error, so the app can show that
+	 * Purpose: Invalid consent JSON is answered with 400, not a server error, so
+	 * the app can show that
 	 * the request was wrong.
 	 *
-	 * <p>Sends an unknown language ({@code fr}), malformed JSON and empty wording. All are answered
+	 * <p>
+	 * Sends an unknown language ({@code fr}), malformed JSON and empty wording. All
+	 * are answered
 	 * with 400 by {@code PatientController.consentRegistration}.
 	 */
 	@Test
@@ -212,12 +247,17 @@ class ConsentApiTest {
 	}
 
 	/**
-	 * Purpose: Withdrawing consent deletes the patient permanently, as the design's "Træk samtykke
+	 * Purpose: Withdrawing consent deletes the patient permanently, as the design's
+	 * "Træk samtykke
 	 * tilbage" says, so no data is kept without consent.
 	 *
-	 * <p>Withdraws consent for patient 1 in the seed, which has health entries, journal notes and
-	 * findings. Expects 204, the patient gone, and no rows left in {@code journal_note}, {@code foot}
-	 * or {@code health_entry}. The files are not deleted, since the test rolls back.
+	 * <p>
+	 * Withdraws consent for patient 1 in the seed, which has health entries,
+	 * journal notes and
+	 * findings. Expects 204, the patient gone, and no rows left in
+	 * {@code journal_note}, {@code foot}
+	 * or {@code health_entry}. The files are not deleted, since the test rolls
+	 * back.
 	 */
 	@Test
 	void withdrawingConsentDeletesThePatient() throws Exception {
@@ -226,7 +266,7 @@ class ConsentApiTest {
 
 		em.clear();
 		assertThat(patients.findById(1L)).isEmpty();
-		for (String table : new String[] {"journal_note", "foot", "health_entry"}) {
+		for (String table : new String[] { "journal_note", "foot", "health_entry" }) {
 			Object rows = em.createNativeQuery("SELECT count(*) FROM " + table + " WHERE patient_id = 1")
 					.getSingleResult();
 			assertThat(((Number) rows).longValue()).as(table).isZero();

@@ -20,50 +20,39 @@ public class Sanitize {
 
 	/** Returns {@code true} if {@code name} is {@code null} or matches the allowed name pattern. */
 	public static boolean sanitizeName(String name) {
-		if (name == null) return true;
+		if (name == null || name.isEmpty()) return true;
 		return USERNAME_PATTERN.matcher(name).matches();
 	}
 
 	/**
-	 * Returns {@code true} if {@code phone} is {@code null} or matches the phone pattern after
-	 * ignoring spaces.
+	 * Returns {@code true} if {@code phone} is {@code null} or matches the phone pattern.
 	 */
 	public static boolean sanitizePhone(String phone) {
-		if (phone == null)
-			return true;
-
-		// Numbers are written in groups, e.g. "+45 12 34 56 78", as the dev seed and the screens show
-		// them, so spaces are ignored when the digits are checked.
+		if (phone == null || phone.isEmpty()) return true;
 		return PHONE_PATTERN.matcher(phone.replace(" ", "")).matches();
 	}
 
 	/** Returns {@code true} if {@code address} is {@code null} or matches the allowed address pattern. */
 	public static boolean sanitizeAddress(String address) {
-		if (address == null) return true;
+		if (address == null || address.isEmpty()) return true;
 		return ADDRESS_PATTERN.matcher(address).matches();
 	}
 
 	/** Returns {@code true} if {@code text} is {@code null} or matches the free-text pattern. */
 	public static boolean sanitizeBigtext(String text) {
-		if (text == null) return true;
+		if (text == null || text.isEmpty()) return true;
 		return BIGTEXT_PATTERN.matcher(text).matches();
 	}
 
 	/** Returns {@code true} if {@code email} is {@code null} or matches the email pattern. */
 	public static boolean sanitizeEmail(String email) {
-		if (email == null) return true;
+		if (email == null || email.isEmpty()) return true;
 		return MAIL_PATTERN.matcher(email).matches();
 	}
 
-	/**
-	 * Purpose to check for volations with the given string against the pattern for
-	 * said string.
-	 *
-	 * @param email string
-	 * @return true if null, or 0 violations otherwise false
-	 */
+	/** Returns {@code true} if {@code password} is {@code null} or matches the password pattern. */
 	public static boolean sanitizePassword(String password) {
-		if (password == null) return true;
+		if (password == null || password.isEmpty()) return true;
 		return PASSWORD_PATTERN.matcher(password).matches();
 	}
 
@@ -103,9 +92,11 @@ public class Sanitize {
 				&& sanitizeBigtext(data.other());
 	}
 
+	/** Validates all fields of {@code request}, allowing a blank optional occupation field. */
 	public static boolean sanitizeRegistration(RegisterRequest request) {
+		if (request == null) return false;
 		return sanitizeName(request.firstName())
-				&&	sanitizeName(request.lastName())
+				&& sanitizeName(request.lastName())
 				&& sanitizePhone(request.phone())
 				&& sanitizeEmail(request.email())
 				&& sanitizeAddress(request.address())
@@ -140,10 +131,10 @@ public class Sanitize {
 	 */
 	public static PersonData trimPersonData(PersonData data) {
 		return new PersonData(
-				trim(data.firstName()),
-				trim(data.lastName()),
+				emptyToNull(data.firstName()),
+				emptyToNull(data.lastName()),
 				emptyToNull(data.phone()),
-				trim(data.email()),
+				emptyToNull(data.email()),
 				emptyToNull(data.address()),
 				data.dateOfBirth());
 	}

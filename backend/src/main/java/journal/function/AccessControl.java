@@ -42,7 +42,7 @@ public class AccessControl {
 		if (!Sanitize.sanitizeEmail(email)) {
 			throw new IllegalArgumentException("Login failed");
 		}
-		UserAccount user = findUser(loginRequest.email(), "Login failed");
+		UserAccount user = findUser(email, "Login failed");
 		if (user.verifyPassword(loginRequest.password())) {
 			return user;
 		}
@@ -86,19 +86,19 @@ public class AccessControl {
 
     // Role annotations handle role checks; this verifies that the signed-in user belongs to the clinic.
     @Transactional(readOnly = true)
-    public void checkAccess(Clinic patientClinic) {
+    public void checkAccess(Clinic clinic) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         if (auth == null || !(auth.getPrincipal() instanceof UserAccount.UserData userData)) {
             throw new AccessDeniedException("Not logged in as a clinic user");
         }
-        checkAccess(userData, patientClinic);
+        checkAccess(userData, clinic);
     }
 
     @Transactional(readOnly = true)
-    public void checkAccess(UserAccount.UserData userData, Clinic patientClinic) {
+    public void checkAccess(UserAccount.UserData userData, Clinic clinic) {
         UserAccount user = findUser(userData.getEmail(), "User not found");
-        if (!Objects.equals(user.getClinicId(), patientClinic.getId())) {
-            throw new AccessDeniedException("Patient does not belong to user's clinic");
+        if (!Objects.equals(user.getClinicId(), clinic.getId())) {
+            throw new AccessDeniedException("User is not permitted to access the clinic");
         }
     }
 
