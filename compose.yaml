@@ -23,11 +23,26 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-journal}
       MAX_IMAGE_SIZE: ${MAX_IMAGE_SIZE:-10MB}
       MAX_REQUEST_SIZE: ${MAX_REQUEST_SIZE:-11MB}
-    ports:
-      - "${BACKEND_PORT:-8080}:8080"
+      REQUIRE_HTTPS: "true"
     depends_on:
       db:
         condition: service_healthy
+
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-https://localhost}
+    ports:
+      - "${HTTP_PORT:-8080}:80"
+      - "${HTTPS_PORT:-8443}:443"
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - backend
 
   pgadmin:
     image: dpage/pgadmin4:9
@@ -66,6 +81,13 @@ services:
     command: sh -c "npm ci && npx playwright test; s=$$?; chown -R $$(stat -c %u:%g .) .expo test-results playwright-report; exit $$s"
 
 configs:
+  caddyfile:
+    content: |
+      # Terminates TLS (automatic Let's Encrypt for real domains, internal CA for localhost)
+      # and forwards X-Forwarded-Proto: https to Spring Boot on the internal Docker network.
+      {$$SITE_ADDRESS:https://localhost} {
+          reverse_proxy backend:8080
+      }
   pgadmin-servers:
     content: |
       {
@@ -89,3 +111,5 @@ volumes:
   db-data:
   e2e-node-modules:
   pgadmin-data:
+  caddy-data:
+  caddy-config:

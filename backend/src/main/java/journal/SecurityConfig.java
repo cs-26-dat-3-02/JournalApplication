@@ -5,6 +5,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import journal.model.organisation.UserAccount;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
@@ -42,7 +43,16 @@ public class SecurityConfig {
 	public @interface IsFcp {}
 
 	@Bean // only allows api calls to selected endpoints without an active session
-	SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+	SecurityFilterChain filterChain(
+			HttpSecurity http, @Value("${journal.security.require-https:true}") boolean requireHttps) throws Exception {
+		if (requireHttps) {
+			// Redirect plaintext HTTP traffic to HTTPS (except internal container healthchecks)
+			// and advertise HSTS so browsers always stick to HTTPS.
+			http.redirectToHttps(https ->
+							https.requestMatchers(request -> !"/actuator/health".equals(request.getRequestURI())))
+					.headers(headers -> headers.httpStrictTransportSecurity(
+							hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31_536_000)));
+		}
 		http.authorizeHttpRequests(auth -> auth.requestMatchers("/api/user/login")
 						.permitAll()
 						.requestMatchers("/api/**")
