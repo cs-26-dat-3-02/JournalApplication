@@ -224,15 +224,20 @@ public class JournalNote {
 
 	/* Collects descriptions of findings into the objective text and treatment plan.
 	Registrations are in order they were made. Text the practitioner wrote directly is kept,
-	and lines that are already there are skipped. */
-	public void composeText() {
+	and lines that are already there are skipped. A finding resolved in this note always gets a
+	line, so the journal says it is gone even when nothing more was written about it. */
+	public void composeText(String resolvedLabel) {
 		requireDraft();
 		for (FindingRegistration registration : registrations) {
 			String name = registration.getFinding().getSymbolType().getName();
 			String placement = registration.getFinding().getPlacement();
 			String where = placement == null || placement.isBlank() ? name : name + ", " + placement;
 			String observed = registration.getObjective();
-			if (observed != null && !observed.isBlank()) {
+			boolean described = observed != null && !observed.isBlank();
+			if (registration.getType() == FindingRegistration.Type.RESOLVED) {
+				String line = "• " + where + ": " + resolvedLabel + (described ? ". " + observed : "");
+				setText(JournalField.OBJECTIVE, appendLine(getText(JournalField.OBJECTIVE), line));
+			} else if (described) {
 				String line = "• " + where + ": " + observed;
 				setText(JournalField.OBJECTIVE, appendLine(getText(JournalField.OBJECTIVE), line));
 			}

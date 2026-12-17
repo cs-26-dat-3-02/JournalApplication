@@ -28,6 +28,7 @@
 	"noteState.corrected": "Approved · corrected",
 	"findingState.active": "Active",
 	"findingState.resolved": "Resolved",
+	"journalText.resolved": "Resolved",
 	"registration.note.first": "New finding",
 	"registration.note.continued": "Recorded again",
 	"registration.note.resolved": "Marked resolved",

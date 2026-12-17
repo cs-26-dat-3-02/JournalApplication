@@ -28,6 +28,7 @@
 	"noteState.corrected": "Godkendt · rettet",
 	"findingState.active": "Aktiv",
 	"findingState.resolved": "Løst",
+	"journalText.resolved": "Afsluttet",
 	"registration.note.first": "Nyt fund",
 	"registration.note.continued": "Registreret igen",
 	"registration.note.resolved": "Markeret løst",

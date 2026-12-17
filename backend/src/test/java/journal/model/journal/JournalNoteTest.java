@@ -121,8 +121,8 @@ class JournalNoteTest {
 		Finding.register(note, sole, symbolType("Revne / fissur"), new Point(0.4, 0.8));
 		note.getRegistrations().getFirst().describe("Højre hæl", "Fortykket hud.", "Reduceres med skalpel.");
 
-		note.composeText();
-		note.composeText();
+		note.composeText("Afsluttet");
+		note.composeText("Afsluttet");
 
 		assertThat(note.getText(JournalField.OBJECTIVE))
 				.isEqualTo("Egen tekst.\n• Hård hud, Højre hæl: Fortykket hud.");
@@ -163,7 +163,7 @@ class JournalNoteTest {
 		assertThat(note.getApprovedDate()).isNotNull();
 		assertThatThrownBy(() -> note.editDraftText(JournalField.SUBJECTIVE, "x"))
 				.isInstanceOf(IllegalStateException.class);
-		assertThatThrownBy(note::composeText).isInstanceOf(IllegalStateException.class);
+		assertThatThrownBy(() -> note.composeText("Afsluttet")).isInstanceOf(IllegalStateException.class);
 		assertThatThrownBy(note::approve).isInstanceOf(IllegalStateException.class);
 	}
 
