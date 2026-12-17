@@ -83,6 +83,8 @@ export default function EditClinicDialog({
 					style={[styles.dialogPanel, styles.dialogPanelWide, { flexGrow: 0 }]}
 				>
 					<Pressable
+						accessibilityRole="button"
+						accessibilityLabel={t("createClinic.close")}
 						style={[styles.iconBtn, styles.dialogClose, { zIndex: 1 }]}
 						onPress={onClose}
 					>
@@ -129,6 +131,7 @@ export default function EditClinicDialog({
 							<Pressable
 								style={[styles.btn, styles.btnGhost, { marginRight: "auto" }]}
 								onPress={deactivate}
+								accessibilityRole="button"
 								disabled={saving}
 							>
 								<Text style={[styles.btnText, styles.btnGhostText]}>
@@ -139,6 +142,7 @@ export default function EditClinicDialog({
 							</Pressable>
 						)}
 						<Pressable
+							accessibilityRole="button"
 							style={[styles.btn, styles.btnSecondary]}
 							onPress={onClose}
 						>
@@ -153,6 +157,7 @@ export default function EditClinicDialog({
 								saving && styles.btnDisabled,
 							]}
 							onPress={save}
+							accessibilityRole="button"
 							disabled={saving}
 						>
 							<Text style={[styles.btnText, styles.btnPrimaryText]}>

@@ -206,6 +206,8 @@ export interface CanvasMarker {
 	id: number;
 	position: Point;
 	icon: string;
+	/** What a screen reader says for the marker, such as the name of the finding. */
+	label?: string;
 	/* The marker of the finding that is open. */
 	selected?: boolean;
 }
@@ -311,6 +313,9 @@ export function FootCanvas({
 					key={marker.id}
 					disabled={!onPressMarker}
 					onPress={() => onPressMarker?.(marker.id)}
+					accessibilityRole={onPressMarker ? "button" : "image"}
+					accessibilityLabel={marker.label}
+					accessibilityState={{ selected: marker.selected }}
 					style={{
 						position: "absolute",
 						left: `${marker.position.x * 100}%`,

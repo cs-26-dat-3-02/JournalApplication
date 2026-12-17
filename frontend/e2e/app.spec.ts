@@ -75,7 +75,7 @@ test("opens a patient from the patient list", async ({ page }) => {
  */
 test("shows the combined journal", async ({ page }) => {
 	await openPatient(page);
-	await page.getByRole("button", { name: "Samlet journal" }).click();
+	await page.getByRole("tab", { name: "Samlet journal" }).click();
 	await expect(page.getByText("Subjektiv · samlet tekst")).toBeVisible();
 	await expect(page.getByText("3 noteringer")).toBeVisible();
 });

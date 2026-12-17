@@ -371,6 +371,8 @@ export default function DescribeFindingsStepScreen({
 										<Pressable
 											key={registration.id}
 											onPress={() => open(registration)}
+											accessibilityRole="button"
+											accessibilityState={{ selected: on }}
 											style={[
 												styles.row,
 												{
@@ -425,6 +427,7 @@ export default function DescribeFindingsStepScreen({
 										id: registration.id,
 										position: registration.position ?? { x: 0, y: 0 },
 										icon: registration.finding.symbolType.icon,
+										label: registration.finding.symbolType.name,
 										selected: registration.id === selectedId,
 									}))}
 								/>
@@ -545,6 +548,7 @@ export default function DescribeFindingsStepScreen({
 											</View>
 										))}
 										<Pressable
+											accessibilityRole="button"
 											onPress={() =>
 												run(async () => {
 													const file = await takePhoto();
@@ -590,6 +594,7 @@ export default function DescribeFindingsStepScreen({
 								{/* Saved the open finding. */}
 								<Pressable
 									onPress={() => run(save)}
+									accessibilityRole="button"
 									style={[
 										styles.btn,
 										styles.btnPrimary,
@@ -611,6 +616,7 @@ export default function DescribeFindingsStepScreen({
 
 								{/* Removes the finding from the note, then opens another one if there is any. */}
 								<Pressable
+									accessibilityRole="button"
 									onPress={() =>
 										run(async () => {
 											await removeFinding(selected.id);

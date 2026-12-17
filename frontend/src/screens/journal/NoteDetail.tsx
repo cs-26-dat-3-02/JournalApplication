@@ -122,6 +122,7 @@ export default function NoteDetail({
 					{approved && texts === null && (
 						<Pressable
 							onPress={() => setTexts(textsOf(note))}
+							accessibilityRole="button"
 							style={({ pressed }) => [
 								styles.btn,
 								styles.btnSecondary,
@@ -239,6 +240,7 @@ export default function NoteDetail({
 					<View style={css.actions}>
 						<Pressable
 							onPress={cancel}
+							accessibilityRole="button"
 							disabled={saving}
 							style={({ pressed }) => [
 								styles.btn,
@@ -254,6 +256,7 @@ export default function NoteDetail({
 						<View style={styles.spacer} />
 						<Pressable
 							onPress={save}
+							accessibilityRole="button"
 							disabled={saving || changed.length === 0}
 							style={({ pressed }) => [
 								styles.btn,

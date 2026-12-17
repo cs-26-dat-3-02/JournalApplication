@@ -206,6 +206,7 @@ function PatientList({ data, onRowPress, empty }: PatientListProps) {
 				renderItem={({ item: p }) => (
 					<Pressable
 						onPress={() => onRowPress?.(p)}
+						accessibilityRole="button"
 						style={({ hovered }) => [
 							styles.patientsListIndex,
 							hovered && { backgroundColor: colors.listIndexHover },

@@ -29,7 +29,7 @@ test("walks a new note through steps 1–5", async ({ page }) => {
 			r.request().method() === "POST" &&
 			r.url().endsWith("/api/patients/1/journal-notes"),
 	);
-	await page.getByRole("button", { name: "Ny notering" }).click();
+	await page.getByRole("tab", { name: "Ny notering" }).click();
 	const noteId: number = (await (await created).json()).id;
 
 	await page
@@ -66,5 +66,5 @@ test("walks a new note through steps 1–5", async ({ page }) => {
 	);
 	await page.getByText("Slet kladde").click();
 	expect((await deleted).status()).toBe(204);
-	await expect(page.getByRole("button", { name: "Ny notering" })).toBeVisible();
+	await expect(page.getByRole("tab", { name: "Ny notering" })).toBeVisible();
 });

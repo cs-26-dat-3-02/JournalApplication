@@ -115,6 +115,8 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 									key={code}
 									style={[styles.langBtn, isActive && styles.langBtnActive]}
 									onPress={() => setLanguage(code)}
+									accessibilityRole="button"
+									accessibilityState={{ selected: isActive }}
 								>
 									<Text
 										style={[styles.langText, isActive && styles.langTextActive]}
@@ -196,6 +198,7 @@ export default function LogInScreen({ onLoginSuccess }: LogInScreenProps) {
 								{ marginTop: 28 },
 							]}
 							onPress={handleLogin}
+							accessibilityRole="button"
 							disabled={loading}
 						>
 							<Text style={[styles.btnText, styles.btnPrimaryText]}>

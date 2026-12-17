@@ -26,6 +26,7 @@ export function OrangePillButton({ text, iconName, onPress }: Props) {
 			onHoverIn={() => onHover(true)}
 			onHoverOut={() => onHover(false)}
 			onPress={onPress}
+			accessibilityRole="button"
 		>
 			<Icon name={iconName} color={colors.textInverse} size={24} />
 			<Text style={[styles.h3, { color: colors.textInverse }]}>{text}</Text>

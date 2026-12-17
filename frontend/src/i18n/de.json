@@ -133,6 +133,7 @@
 	"newNote.placementIntro": "Markieren Sie Befunde direkt auf dem Fußbild, indem Sie ein Symbol darauf ziehen.",
 	"newNote.symbols": "Symbole",
 	"newNote.markResolved": "Als abgeschlossen markieren",
+	"newNote.markResolvedNamed": "{name} als abgeschlossen markieren",
 	"newNote.searchSymbol": "Symbole suchen",
 	"newNote.symbolLegend": "Die Form zeigt den Typ. Die Farbe zeigt den Status:",
 	"newNote.activeFinding": "aktiver Befund",
@@ -149,6 +150,7 @@
 	"newNote.placedToday": "Heute markiert",
 	"newNote.noPlacedFindings": "Noch keine Befunde markiert.",
 	"newNote.remove": "Entfernen",
+	"newNote.removeNamed": "{name} entfernen",
 	"newNote.describeIntro": "Tippen Sie auf ein Symbol, um eine objektive Beschreibung und einen Behandlungsplan zu erfassen.",
 	"newNote.nothingToDescribe": "Es sind keine Befunde zu beschreiben. Gehen Sie zurück und markieren Sie Befunde.",
 	"newNote.remainingDescriptions": "Die Zahl zeigt, wie viele Befunde noch eine Beschreibung benötigen",
@@ -548,6 +550,7 @@
 	"system.column.retention": "Aufbewahrung",
 	"system.column.state": "Status",
 	"system.edit": "Bearbeiten",
+	"system.editNamed": "{name} bearbeiten",
 	"system.years": "{count} Jahre",
 	"system.empty": "Keine Kliniken gefunden",
 	"system.loadError": "Die Kliniken konnten nicht geladen werden",
@@ -570,6 +573,7 @@
 	"createClinic.password": "Passwort",
 	"createClinic.passwordHint": "Mindestens 8 Zeichen mit Großbuchstaben, Zahl und Sonderzeichen. Kann unter Mein Profil geändert werden.",
 	"createClinic.cancel": "Abbrechen",
+	"createClinic.close": "Schließen",
 	"createClinic.emailTaken": "Es gibt bereits einen Benutzer mit dieser E-Mail.",
 	"createClinic.invalid": "Bitte die Felder prüfen: etwas ist nicht korrekt ausgefüllt.",
 	"createClinic.failed": "Die Klinik konnte nicht angelegt werden. Bitte erneut versuchen.",
@@ -594,5 +598,7 @@
 	"header.menu.activity": "Meine Aktivität",
 	"header.menu.preferences": "Einstellungen",
 	"header.menu.language": "Sprache",
-	"header.menu.logOut": "Abmelden"
+	"header.menu.logOut": "Abmelden",
+	"header.profileMenu": "Profilmenü für {name}",
+	"header.closeMenu": "Menü schließen"
 }

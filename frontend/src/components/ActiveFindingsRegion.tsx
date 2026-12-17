@@ -114,6 +114,8 @@ export function ActiveFindingsRegion({
 					<Pressable
 						style={styles.hlabel}
 						onPress={() => setResolvedOpen(!resolvedOpen)}
+						accessibilityRole="button"
+						accessibilityState={{ expanded: resolvedOpen }}
 					>
 						<Text style={[styles.xs, styles.muted]}>
 							{resolvedOpen ? "▼" : "▶"}
@@ -178,7 +180,10 @@ function FindingCard({
 	);
 
 	return (
-		<Pressable onPress={() => onPress?.(finding)}>
+		<Pressable
+			accessibilityRole={onPress ? "button" : undefined}
+			onPress={() => onPress?.(finding)}
+		>
 			<View
 				style={[
 					styles.card,

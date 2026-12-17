@@ -96,6 +96,7 @@ export default function SystemAdministrationScreen() {
 								(hovered || pressed) && styles.btnPrimaryPressed,
 							]}
 							onPress={() => setCreating(true)}
+							accessibilityRole="button"
 						>
 							<Icon name="plus" size={18} color={colors.textInverse} />
 							<Text
@@ -169,6 +170,10 @@ export default function SystemAdministrationScreen() {
 											(hovered || pressed) && styles.btnGhostPressed,
 										]}
 										onPress={() => setEditing(clinic)}
+										accessibilityRole="button"
+										accessibilityLabel={t("system.editNamed", {
+											name: clinic.name,
+										})}
 									>
 										<Icon name="edit" size={16} color={colors.text} />
 										<Text
