@@ -1,19 +1,19 @@
-// Reuseable step indicator for the journal note workflow.
-// Displays completed, current and upcoming steps.
-// Allows navigation betweeen the steps through a callback
+// Reusable step indicator for the journal note workflow.
+// Displays completed, current, and upcoming steps, and lets the practitioner jump between them.
 
 import { Pressable, Text, View } from "react-native";
 import { styles } from "../../../../styles";
+import { t, useLanguage } from "../../../i18n";
 
 const steps = [
-	"Gennemgå",
-	"Billeder",
-	"Annotering",
-	"Beskriv fund",
-	"Journaltekst",
-];
+	"newNote.review",
+	"note.images",
+	"newNote.annotation",
+	"newNote.describeFindings",
+	"newNote.journalText",
+] as const;
 interface JournalStepperProps {
-	//The currently active step.
+	// The currently active step.
 	currentStep: number;
 	// Called when the practitioner selects a step.
 	onStepPress?: (step: number) => void;
@@ -24,12 +24,13 @@ export default function JournalStepper({
 	currentStep,
 	onStepPress,
 }: JournalStepperProps) {
+	useLanguage();
 	return (
 		<View style={styles.stepper}>
 			{steps.map((step, index) => {
 				const stepNumber = index + 1;
 
-				// Deermine whether the step is completed, current or upcoming
+				// Determine whether the step is completed, current, or upcoming.
 				const isDone = stepNumber < currentStep;
 				const isCurrent = stepNumber === currentStep;
 
@@ -69,7 +70,7 @@ export default function JournalStepper({
 								!isDone && !isCurrent && styles.stepTitleTodo,
 							]}
 						>
-							{step}
+							{t(step)}
 						</Text>
 					</Pressable>
 				);

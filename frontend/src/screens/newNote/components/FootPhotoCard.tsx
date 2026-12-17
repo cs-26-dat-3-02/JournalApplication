@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { styles } from "../../../../styles";
 import FootImage, { type Marker } from "../../../components/FootImage";
+import { t } from "../../../i18n";
 import type { FileReference, View as FootView } from "../../../types/common";
 import type { Side } from "../../../types/foot";
 
@@ -37,7 +38,7 @@ export default function Card({
 				/>
 				<View style={localStyles.status}>
 					<Text style={localStyles.statusText}>
-						{photo ? "Foto taget" : "Fodgrafik"}
+						{photo ? t("newNote.photoTaken") : t("newNote.footDiagram")}
 					</Text>
 				</View>
 			</View>
@@ -52,12 +53,14 @@ export default function Card({
 						photo && localStyles.primaryButtonText,
 					]}
 				>
-					{photo ? "📷 Tag igen" : "📷 Tag billede i stedet"}
+					{photo ? t("newNote.retakePhoto") : t("newNote.takePhotoInstead")}
 				</Text>
 			</Pressable>
 			{photo && (
 				<Pressable style={localStyles.drawingButton} onPress={onUseDrawing}>
-					<Text style={localStyles.buttonText}>Brug fodgrafik</Text>
+					<Text style={localStyles.buttonText}>
+						{t("newNote.useFootDiagram")}
+					</Text>
 				</Pressable>
 			)}
 		</View>

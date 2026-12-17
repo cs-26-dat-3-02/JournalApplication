@@ -1,6 +1,7 @@
 import {
 	type ComponentRef,
 	type ReactNode,
+	useCallback,
 	useEffect,
 	useRef,
 	useState,
@@ -25,7 +26,7 @@ import { fileUrl } from "../../api/http";
 import { uploadPrimaryImage } from "../../api/journalAdministration";
 import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
-import { t } from "../../i18n";
+import { type TextKey, t } from "../../i18n";
 import type { View as FootView, Point } from "../../types/common";
 import type { Finding, SymbolCategory, SymbolType } from "../../types/finding";
 import type { Side } from "../../types/foot";
@@ -36,11 +37,8 @@ import {
 	FootCanvas,
 	FootTabs,
 	PageHead,
-	registrationNames,
-	sideNames,
 	sides,
 	UiIcon,
-	viewNames,
 	views,
 } from "./newNoteParts";
 
@@ -69,10 +67,10 @@ interface Rectangle {
 }
 
 /* The headings of the symbol groups. */
-const categoryNames: Record<SymbolCategory, string> = {
-	skin: "Hud",
-	nail: "Negle",
-	other: "Øvrige",
+const categoryNames: Record<SymbolCategory, TextKey> = {
+	skin: "newNote.skin",
+	nail: "newNote.nails",
+	other: "newNote.otherSymbols",
 };
 
 /* Both kinds of item (a new symbol, a finding from an ealier note), are shown and named the same way. */
@@ -268,30 +266,34 @@ export default function AnnotationStepScreen({
 	const previousMarks = previousNote ? markedOn(previousNote, side, view) : [];
 	const query = search.trim().toLowerCase();
 
-	// The note is a dependency so the lists are reloaded after every change.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: note is only the trigger, so the lists are fetched again after every change.
-	useEffect(() => {
-		// Loads the active findings for all four pictures at once.
-		Promise.all(
-			sides.flatMap((s) =>
+	/** Fetches the patient's active findings for all four pictures at once. */
+	const loadActive = useCallback(async () => {
+		const entries = await Promise.all(
+			sides.flatMap((side) =>
 				views.map(
-					async (v) =>
-						[`${s}-${v}`, await getActiveFinding(patient.id, s, v)] as const,
+					async (view) =>
+						[
+							`${side}-${view}`,
+							await getActiveFinding(patient.id, side, view),
+						] as const,
 				),
 			),
-		)
-			.then((entries) => setActive(Object.fromEntries(entries)))
-			.catch(fail);
-	}, [patient.id, note]);
+		);
+		setActive(Object.fromEntries(entries));
+	}, [patient.id]);
 
 	/**
 	 * Shows the error message on the screen.
 	 *
 	 * @param failure - The caught error.
 	 */
-	function fail(failure: unknown) {
+	const fail = useCallback((failure: unknown) => {
 		setError(failure instanceof Error ? failure.message : String(failure));
-	}
+	}, []);
+
+	useEffect(() => {
+		void loadActive().catch(fail);
+	}, [fail, loadActive]);
 
 	/**
 	 * Places an item on the picture. A new symbol becomes a new finding; an old finding is registered again.
@@ -316,6 +318,7 @@ export default function AnnotationStepScreen({
 				await reRegisterFinding(item.finding.id, target.id, position);
 			}
 			await refreshNote();
+			void loadActive().catch(fail);
 			setSavedAt(new Date().toISOString());
 		} catch (failure) {
 			setArmed(item);
@@ -339,6 +342,7 @@ export default function AnnotationStepScreen({
 		try {
 			await action();
 			await refreshNote();
+			void loadActive().catch(fail);
 			setSavedAt(new Date().toISOString());
 		} catch (failure) {
 			fail(failure);
@@ -414,9 +418,9 @@ export default function AnnotationStepScreen({
 
 	// The help text under the picture, which changes with what the user is doing.
 	const hint = armed
-		? `Tryk på billedet for at placere ${nameOf(armed)}.`
+		? t("newNote.placeOnImage", { name: nameOf(armed) })
 		: missingHere.length > 0
-			? `Træk tidligere fund fra "Mangler her" ind på billedet, eller træk et nyt symbol ind.`
+			? t("newNote.dragMissing")
 			: t("newNote.dragSymbol");
 
 	return (
@@ -426,10 +430,10 @@ export default function AnnotationStepScreen({
 					note={note}
 					title={
 						note.title === "followUp"
-							? "Placér nye og eksisterende fund"
-							: "Placér fund"
+							? t("newNote.placeFollowUp")
+							: t("newNote.placeFindings")
 					}
-					subtitle="Fundene markeres direkte på billedet af foden - træk et symbol fra listen ind på billedet."
+					subtitle={t("newNote.placementIntro")}
 					savedAt={savedAt}
 				/>
 
@@ -444,7 +448,7 @@ export default function AnnotationStepScreen({
 					{/* Left: the symbols */}
 					<View style={[styles.card, { width: 300 }]}>
 						<View style={styles.cardHead}>
-							<Text style={styles.h3}>Symboler</Text>
+							<Text style={styles.h3}>{t("newNote.symbols")}</Text>
 						</View>
 						{/* Findings from the last consultation, that are not yet placed on this picture.*/}
 						{/* They are dragged onto the picture again, or marked as resolved. */}
@@ -462,7 +466,7 @@ export default function AnnotationStepScreen({
 									}}
 								>
 									<Text style={[styles.label, { color: colors.textAccent }]}>
-										Mangler her · {missingHere.length}
+										{t("newNote.missingHere", { count: missingHere.length })}
 									</Text>
 									<Text style={[styles.xs, styles.muted]}>
 										{t("newNote.dragOntoImage")}
@@ -528,7 +532,7 @@ export default function AnnotationStepScreen({
 															styles.btnSmText,
 														]}
 													>
-														Markér løst
+														{t("newNote.markResolved")}
 													</Text>
 												</Pressable>
 											</View>
@@ -540,7 +544,7 @@ export default function AnnotationStepScreen({
 							<TextInput
 								value={search}
 								onChangeText={setSearched}
-								placeholder="Søg symbol"
+								placeholder={t("newNote.searchSymbol")}
 								placeholderTextColor={colors.textPlaceholder}
 								style={styles.input}
 							/>
@@ -558,7 +562,7 @@ export default function AnnotationStepScreen({
 									return (
 										<View key={category} style={{ gap: 8 }}>
 											<Text style={styles.label}>
-												{categoryNames[category]}
+												{t(categoryNames[category])}
 											</Text>
 											<View
 												style={{
@@ -627,7 +631,7 @@ export default function AnnotationStepScreen({
 							{/* Explains the symbols: the shape shows the type, the color shows the status. */}
 							<View style={[styles.row, { gap: 8 }]}>
 								<Text style={[styles.xs, styles.muted]}>
-									Formen viser typen. Farve viser status:
+									{t("newNote.symbolLegend")}
 								</Text>
 								<View
 									style={{
@@ -637,7 +641,9 @@ export default function AnnotationStepScreen({
 										backgroundColor: colors.accent,
 									}}
 								/>
-								<Text style={[styles.xs, styles.muted]}>aktivt fund</Text>
+								<Text style={[styles.xs, styles.muted]}>
+									{t("newNote.activeFinding")}
+								</Text>
 								<View
 									style={{
 										width: 10,
@@ -646,7 +652,9 @@ export default function AnnotationStepScreen({
 										backgroundColor: colors.textMuted,
 									}}
 								/>
-								<Text style={[styles.xs, styles.muted]}>afsluttet</Text>
+								<Text style={[styles.xs, styles.muted]}>
+									{t("newNote.resolvedFinding")}
+								</Text>
 							</View>
 						</View>
 					</View>
@@ -675,7 +683,7 @@ export default function AnnotationStepScreen({
 							]}
 						>
 							<Text style={styles.label}>
-								{sideNames[side]} · {viewNames[view].toLowerCase()}
+								{t(`side.${side}`)} · {t(`view.${view}`).toLowerCase()}
 							</Text>
 							{/* The picture. Tapping places the chosen item. Its markers are the findings placed. */}
 							<FootCanvas
@@ -707,7 +715,7 @@ export default function AnnotationStepScreen({
 										<Text
 											style={[styles.chipText, { color: colors.textInverse }]}
 										>
-											Nyt foto · i dag
+											{t("newNote.newPhoto")}
 										</Text>
 									</View>
 								)}
@@ -731,13 +739,13 @@ export default function AnnotationStepScreen({
 							<>
 								<View style={styles.card}>
 									<View style={styles.cardHead}>
-										<Text style={styles.h3}>Sidste konsultation</Text>
+										<Text style={styles.h3}>{t("newNote.lastVisit")}</Text>
 										<Text style={[styles.xs, styles.muted]}>
 											{formatDate(
 												previousNote.approvedDate ?? previousNote.createdDate,
 											)}
 											{" · "}
-											{sideNames[side]} · {viewNames[view].toLowerCase()}
+											{t(`side.${side}`)} · {t(`view.${view}`).toLowerCase()}
 										</Text>
 									</View>
 									<View style={[styles.cardBody, { gap: 12 }]}>
@@ -759,7 +767,7 @@ export default function AnnotationStepScreen({
 										/>
 										{previousMarks.length === 0 && (
 											<Text style={[styles.text, styles.small, styles.muted]}>
-												Ingen fund på dette billede.
+												{t("newNote.noFindingsOnImage")}
 											</Text>
 										)}
 										{previousMarks.map((registration) => (
@@ -771,7 +779,9 @@ export default function AnnotationStepScreen({
 													{registration.finding.symbolType.name}
 												</Text>{" "}
 												{registration.objective || t("finding.noObjective")}{" "}
-												<Text style={{ fontWeight: "700" }}>Plan:</Text>{" "}
+												<Text style={{ fontWeight: "700" }}>
+													{t("newNote.plan")}
+												</Text>{" "}
 												{registration.treatmentPlan || t("finding.noPlan")}
 											</Text>
 										))}
@@ -779,12 +789,12 @@ export default function AnnotationStepScreen({
 								</View>
 								<View style={styles.card}>
 									<View style={styles.cardHead}>
-										<Text style={styles.h3}>Andre steder på fødderne</Text>
+										<Text style={styles.h3}>{t("newNote.otherLocations")}</Text>
 									</View>
 									<View style={[styles.cardBody, { gap: 8 }]}>
 										{elsewhere.length === 0 && (
 											<Text style={[styles.text, styles.small, styles.muted]}>
-												Ingen andre aktive fund.
+												{t("newNote.noOtherFindings")}
 											</Text>
 										)}
 										{elsewhere.map(({ finding, side: s, view: v }) => (
@@ -808,7 +818,7 @@ export default function AnnotationStepScreen({
 														{finding.symbolType.name}
 													</Text>
 													<Text style={[styles.xs, styles.muted]}>
-														{sideNames[s]} · {viewNames[v].toLowerCase()}
+														{t(`side.${s}`)} · {t(`view.${v}`).toLowerCase()}
 													</Text>
 												</View>
 											</Pressable>
@@ -819,17 +829,18 @@ export default function AnnotationStepScreen({
 						) : (
 							<View style={styles.card}>
 								<View style={styles.cardHead}>
-									<Text style={styles.h3}>Første konsultation</Text>
+									<Text style={styles.h3}>
+										{t("noteTitle.firstConsultation")}
+									</Text>
 								</View>
 								<View style={[styles.cardBody, styles.stack]}>
 									<Text style={[styles.text, styles.small, styles.muted]}>
-										Ingen tidligere fund. Alle symboler, du placerer, bliver nye
-										fund.
+										{t("newNote.firstVisitHint")}
 									</Text>
 									{[
 										t("newNote.dragSymbol"),
-										"Skift billede øverst for at markere på den anden fod eller undersiden.",
-										"Beskriv hvert fund i næste trin.",
+										t("newNote.switchImageHint"),
+										t("newNote.describeNextStep"),
 									].map((tip, index) => (
 										<View
 											key={tip}
@@ -853,10 +864,10 @@ export default function AnnotationStepScreen({
 						)}
 						{/* Everything placed in this note, on all four pictures. Each can be removed. */}
 						<View style={[styles.card, styles.cardPad, styles.stack]}>
-							<Text style={styles.label}>Placeret i dag</Text>
+							<Text style={styles.label}>{t("newNote.placedToday")}</Text>
 							{note.registrations.length === 0 && (
 								<Text style={[styles.text, styles.small, styles.muted]}>
-									Ingen fund placeret endnu.
+									{t("newNote.noPlacedFindings")}
 								</Text>
 							)}
 							{note.registrations.map((registration) => {
@@ -903,7 +914,7 @@ export default function AnnotationStepScreen({
 													resolved ? styles.chipDoneText : styles.chipNewText,
 												]}
 											>
-												{registrationNames[registration.type].short}
+												{t(`newNote.badge.${registration.type}`)}
 											</Text>
 										</View>
 										<Pressable
@@ -922,7 +933,7 @@ export default function AnnotationStepScreen({
 													styles.btnSmText,
 												]}
 											>
-												Fjern
+												{t("newNote.remove")}
 											</Text>
 										</Pressable>
 									</View>
