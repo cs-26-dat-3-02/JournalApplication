@@ -67,7 +67,6 @@ export type ClinicState = "setup" | "active" | "deactivated";
 /** Years a patient's data is kept after their last activity. */
 export type RetentionPeriod = 5 | 7 | 10;
 
-/** A foot care clinic using the system. */
 /** One row in the system administrator's list of clinics. */
 export interface ClinicListItem {
 	id: Id;
@@ -100,6 +99,7 @@ export interface UpdateClinicRequest {
 	retentionPeriod: RetentionPeriod;
 }
 
+/** A foot care clinic using the system. */
 export interface Clinic {
 	id: Id;
 	name: string;

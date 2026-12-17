@@ -12,8 +12,6 @@
  *   `style={({ pressed }) => [styles.btn, styles.btnPrimary, pressed && styles.btnPrimaryPressed]}`
  * - `...On`, `...Current`, `...Done` and `...Focus` styles are toggled from your own state.
  *
- * TODO: Replace the example below with references to real usages once screens use these styles.
- *
  * @example
  * <Pressable style={({ pressed }) => [styles.btn, styles.btnPrimary, pressed && styles.btnPrimaryPressed]}>
  * 	<Text style={[styles.btnText, styles.btnPrimaryText]}>Gem</Text>
@@ -1412,7 +1410,7 @@ export const styles = StyleSheet.create({
 		gap: 6,
 	},
 
-	// Hearing view
+	// Health view
 
 	/** Vertical list of read-only items (`.hview`). Each item is a `hviewItem`. */
 	hview: {
