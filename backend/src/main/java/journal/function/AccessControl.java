@@ -12,6 +12,8 @@ import journal.model.organisation.UserAccount;
 import journal.repository.FootCarePractitionerRepository;
 import journal.repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -82,21 +84,23 @@ public class AccessControl {
 		return userRepository.save(newUser);
 	}
 
-	/**
-	 * Checks whether the authenticated user belongs to the patient's clinic.
-	 *
-	 * @param userData      the authenticated user's information
-	 * @param patientClinic the clinic associated with the patient
-	 * @throws AccessDeniedException if the user does not belong to the patient's
-	 *                               clinic
-	 */
-	@Transactional(readOnly = true)
-	public void checkAccess(UserAccount.UserData userData, Clinic patientClinic) {
-		UserAccount user = findUser(userData.getEmail(), "User not found");
-		if (!Objects.equals(user.getClinicId(), patientClinic.getId())) {
-			throw new AccessDeniedException("Patient does not belong to user's clinic");
-		}
-	}
+    // Role annotations handle role checks; this verifies that the signed-in user belongs to the clinic.
+    @Transactional(readOnly = true)
+    public void checkAccess(Clinic patientClinic) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof UserAccount.UserData userData)) {
+            throw new AccessDeniedException("Not logged in as a clinic user");
+        }
+        checkAccess(userData, patientClinic);
+    }
+
+    @Transactional(readOnly = true)
+    public void checkAccess(UserAccount.UserData userData, Clinic patientClinic) {
+        UserAccount user = findUser(userData.getEmail(), "User not found");
+        if (!Objects.equals(user.getClinicId(), patientClinic.getId())) {
+            throw new AccessDeniedException("Patient does not belong to user's clinic");
+        }
+    }
 
 	/**
 	 * Locks the current user's session screen.

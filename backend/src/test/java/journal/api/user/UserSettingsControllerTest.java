@@ -36,7 +36,7 @@ class UserSettingsControllerTest {
 		UserAccount.UserData userData = mock(UserAccount.UserData.class);
 		var request = new UserSettingsController.ChangePasswordRequest("OldPass1!", "NewPass1!");
 
-		ResponseEntity<Void> response = controller.changePassword(request, userData);
+		ResponseEntity<Void> response = controller.updatePassword(request, userData);
 
 		assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
 		verify(profileAdministration).updatePassword(userData, "OldPass1!", "NewPass1!");
@@ -60,7 +60,7 @@ class UserSettingsControllerTest {
 				.when(profileAdministration)
 				.updatePassword(userData, "Wrong1!", "NewPass1!");
 
-		assertThatThrownBy(() -> controller.changePassword(request, userData))
+		assertThatThrownBy(() -> controller.updatePassword(request, userData))
 				.isInstanceOf(IllegalArgumentException.class);
 	}
 }
