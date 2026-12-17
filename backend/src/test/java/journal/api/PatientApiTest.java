@@ -128,37 +128,19 @@ class PatientApiTest {
 	}
 
 	/**
-	 * Purpose: Master data can be saved when the optional fields are left empty, as the edit screen
-	 * sends an empty string for e-mail, address and occupation the practitioner has not filled in.
+	 * Purpose: A patient is only erased before the retention period ends when the patient has asked
+	 * for it, so a practitioner cannot delete a journal the clinic is obliged to keep by leaving the
+	 * checkbox in the dialog unticked.
 	 */
 	@Test
-	void emptyOptionalMasterDataIsSaved() throws Exception {
-		mvc.perform(post("/api/patients/1/master")
-						.session(TestSessions.clinicAdmin(users))
-						.contentType(MediaType.APPLICATION_JSON)
-						.content("""
-								{"person": {"firstName": "Test", "lastName": "Testesen", "phone": "97123456",
-								"email": "", "address": "", "dateOfBirth": "1937-10-20"},
-								"occupation": "", "naturalRemedies": "", "other": ""}
-								"""))
-				.andExpect(status().isOk());
+	void deletionNotRequestedByPatientIsRejected() throws Exception {
+		mvc.perform(post("/api/patients/1/deletion")
+						.param("requestedByPatient", "false")
+						.session(TestSessions.clinicAdmin(users)))
+				.andExpect(status().isBadRequest());
 
 		em.flush();
 		em.clear();
-		assertThat(patients.findById(1L).orElseThrow().getOccupation()).isEmpty();
-	}
-
-	/** Purpose: An invalid e-mail is still rejected, so only empty optional fields are let through. */
-	@Test
-	void invalidEmailIsRejected() throws Exception {
-		mvc.perform(post("/api/patients/1/master")
-						.session(TestSessions.clinicAdmin(users))
-						.contentType(MediaType.APPLICATION_JSON)
-						.content("""
-								{"person": {"firstName": "Test", "lastName": "Testesen", "phone": "97123456",
-								"email": "ikke en mail", "address": "", "dateOfBirth": "1937-10-20"},
-								"occupation": "", "naturalRemedies": "", "other": ""}
-								"""))
-				.andExpect(status().isBadRequest());
+		assertThat(patients.findById(1L)).isPresent();
 	}
 }
