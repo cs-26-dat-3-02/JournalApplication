@@ -6,16 +6,20 @@ import java.util.List;
 import java.util.Set;
 import journal.api.export.PersonalDataExport;
 import journal.api.export.PersonalDataExport.ExportFile;
+import journal.api.json.FindingJson;
 import journal.api.json.JournalNoteJson;
 import journal.api.json.Names;
 import journal.api.json.PatientOverviewJson;
 import journal.function.AccessControl;
 import journal.function.ExportContent;
 import journal.function.ExportFormat;
+import journal.function.FindingAdministration;
 import journal.function.JournalAdministration;
 import journal.function.PatientAdministration;
 import journal.model.JournalField;
 import journal.model.Language;
+import journal.model.View;
+import journal.model.foot.Foot;
 import journal.model.journal.JournalPeriod;
 import journal.model.organisation.HealthEntry;
 import journal.model.organisation.HealthEntryData;
@@ -82,6 +86,7 @@ public class PatientController {
 	private final PatientRepository patients;
 	private final PatientAdministration patientAdministration;
 	private final JournalAdministration journalAdministration;
+	private final FindingAdministration findingAdministration;
 	private final AccessControl accessControl;
 	private final PersonalDataExport personalDataExport;
 	private final JsonMapper json;
@@ -90,12 +95,14 @@ public class PatientController {
 			PatientRepository patients,
 			PatientAdministration patientAdministration,
 			JournalAdministration journalAdministration,
+			FindingAdministration findingAdministration,
 			AccessControl accessControl,
 			PersonalDataExport personalDataExport,
 			JsonMapper json) {
 		this.patients = patients;
 		this.patientAdministration = patientAdministration;
 		this.journalAdministration = journalAdministration;
+		this.findingAdministration = findingAdministration;
 		this.accessControl = accessControl;
 		this.personalDataExport = personalDataExport;
 		this.json = json;
@@ -106,6 +113,16 @@ public class PatientController {
 	@GetMapping("/overview")
 	public PatientOverviewJson overview(@PathVariable long patientId) {
 		return PatientOverviewJson.of(patientAdministration.getPatientOverview(find(patientId)));
+	}
+
+	@GetMapping("/findings")
+	public List<FindingJson> activeFindings(
+			@PathVariable long patientId, @RequestParam String side, @RequestParam String view) {
+		return findingAdministration
+				.getActiveFinding(find(patientId), Names.parse(Foot.Side.class, side), Names.parse(View.class, view))
+				.stream()
+				.map(FindingJson::of)
+				.toList();
 	}
 
 	@GetMapping("/journal-notes")

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
 import { logOut } from "./src/api/accessControl";
 import { getClinicOverview } from "./src/api/clinicAdministration";
+import { createJournalNote } from "./src/api/journalAdministration";
 import {
 	registerConsent,
 	updatePatientHealthData,
@@ -22,6 +23,9 @@ import JournalScreen, {
 	type JournalMode,
 } from "./src/screens/journal/JournalScreen";
 import LogInScreen from "./src/screens/login/LogInScreen";
+import ImagesStepScreen from "./src/screens/newNote/ImagesStepScreen";
+import NewNoteStepsContainer from "./src/screens/newNote/NewNoteStepsContainer";
+import ReviewStepScreen from "./src/screens/newNote/ReviewStepScreen";
 import CreatePatientScreen from "./src/screens/patients/CreatePatientScreen";
 import PatientListScreen from "./src/screens/patients/PatientListScreen";
 import PatientOverviewScreen from "./src/screens/patients/PatientOverviewScreen";
@@ -60,6 +64,12 @@ type Route =
 			patientId: Id;
 			findingId: Id;
 			fromNoteId: Id | null;
+	  }
+	| {
+			screen: "newNote";
+			patientId: Id;
+			noteId: Id;
+			step: 1 | 2 | 3 | 4 | 5;
 	  };
 
 /**
@@ -178,7 +188,29 @@ function Screens() {
 			? "patient"
 			: route.screen === "journal" || route.screen === "finding"
 				? "journal"
-				: undefined;
+				: route.screen === "newNote"
+					? "newNote"
+					: undefined;
+
+	/**
+	 * Creates a new draft note for the patient and opens step 1 of it. Shows an
+	 * error if the note cannot be created, e.g. because consent is missing.
+	 *
+	 * @param patientId - The patient.
+	 */
+	async function startNewNote(patientId: Id) {
+		setNotice(null);
+		try {
+			const note = await createJournalNote(patientId);
+			setRoute({ screen: "newNote", patientId, noteId: note.id, step: 1 });
+		} catch {
+			setNotice({
+				variant: "error",
+				title: t("newNote.createError.title"),
+				text: t("newNote.createError.consent"),
+			});
+		}
+	}
 
 	/**
 	 * Opens the patient page or the journal for the open patient when a header tab is pressed.
@@ -197,6 +229,10 @@ function Screens() {
 				mode: "combined",
 				noteId: null,
 			});
+		} else if (tab === "newNote") {
+			if (route.screen !== "newNote") {
+				void startNewNote(activePatientId);
+			}
 		}
 	}
 
@@ -219,6 +255,19 @@ function Screens() {
 			title: t("app.unavailable.title"),
 			text: t("app.unavailable.body"),
 		});
+	}
+
+	/**
+	 * Goes to another step of the new note. Only steps 1 to 5 are allowed.
+	 *
+	 * @param step - The step to go to.
+	 */
+	function handleNewNoteStep(step: number) {
+		if (route.screen !== "newNote") return;
+		if (step === 1 || step === 2 || step === 3 || step === 4 || step === 5) {
+			setNotice(null);
+			setRoute({ ...route, step });
+		}
 	}
 
 	if (route.screen === "consent") {
@@ -349,6 +398,7 @@ function Screens() {
 						patientId={route.patientId}
 						clinicId={clinicId}
 						onDeleted={() => setRoute({ screen: "patients" })}
+						onNewNote={(patientId) => void startNewNote(patientId)}
 						onRequestConsent={(patient, cName, retYears) =>
 							setRoute({
 								screen: "consent",
@@ -367,14 +417,23 @@ function Screens() {
 								fromNoteId,
 							})
 						}
-						onOpenNote={(noteId) =>
-							setRoute({
-								screen: "journal",
-								patientId: route.patientId,
-								mode: "notes",
-								noteId,
-							})
-						}
+						onOpenNote={(noteId, state) => {
+							if (state === "draft") {
+								setRoute({
+									screen: "newNote",
+									patientId: route.patientId,
+									noteId,
+									step: 1,
+								});
+							} else {
+								setRoute({
+									screen: "journal",
+									patientId: route.patientId,
+									mode: "notes",
+									noteId,
+								});
+							}
+						}}
 						onOpenCombined={() =>
 							setRoute({
 								screen: "journal",
@@ -429,6 +488,64 @@ function Screens() {
 						}
 					/>
 				)}
+
+				{route.screen === "newNote" && route.step === 1 && (
+					<ReviewStepScreen
+						patientId={route.patientId}
+						noteId={route.noteId}
+						onBack={() =>
+							setRoute({ screen: "patient", patientId: route.patientId })
+						}
+						onNext={() => setRoute({ ...route, step: 2 })}
+						onStepPress={handleNewNoteStep}
+						onOpenNote={(noteId) =>
+							setRoute({
+								screen: "journal",
+								patientId: route.patientId,
+								mode: "notes",
+								noteId,
+							})
+						}
+					/>
+				)}
+
+				{route.screen === "newNote" && route.step === 2 && (
+					<ImagesStepScreen
+						patientId={route.patientId}
+						noteId={route.noteId}
+						onBack={() => setRoute({ ...route, step: 1 })}
+						onNext={() => handleNewNoteStep(3)}
+						onSkip={() => handleNewNoteStep(5)}
+						onStepPress={handleNewNoteStep}
+					/>
+				)}
+
+				{route.screen === "newNote" &&
+					(route.step === 3 || route.step === 4 || route.step === 5) && (
+						<NewNoteStepsContainer
+							patientId={route.patientId}
+							noteId={route.noteId}
+							step={route.step}
+							onStepPress={handleNewNoteStep}
+							onBack={() => handleNewNoteStep(route.step - 1)}
+							onNext={() => handleNewNoteStep(route.step + 1)}
+							onSkipToText={() => handleNewNoteStep(5)}
+							onApproved={(approvedNoteId) =>
+								setRoute({
+									screen: "journal",
+									patientId: route.patientId,
+									mode: "notes",
+									noteId: approvedNoteId,
+								})
+							}
+							onDiscarded={() =>
+								setRoute({ screen: "patient", patientId: route.patientId })
+							}
+							onSavedDraft={() =>
+								setRoute({ screen: "patient", patientId: route.patientId })
+							}
+						/>
+					)}
 			</View>
 		</View>
 	);

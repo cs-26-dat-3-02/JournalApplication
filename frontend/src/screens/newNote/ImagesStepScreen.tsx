@@ -17,6 +17,7 @@ import { styles } from "../../../styles";
 import { uploadPrimaryImage } from "../../api/journalAdministration";
 import { getPatientOverview } from "../../api/patientAdministration";
 import StatusMessage from "../../components/StatusMessage";
+import { t } from "../../i18n";
 import type {
 	FileReference,
 	View as FootView,
@@ -31,10 +32,21 @@ import JournalStepper from "./components/JournalStepper";
 type Props = {
 	noteId: number;
 	patientId: number;
+	onBack?: () => void;
+	onNext?: () => void;
+	onSkip?: () => void;
+	onStepPress?: (step: number) => void;
 };
 
 /** Step 2: choose a photo or the foot drawing for each side of each foot. */
-export default function ImagesStepScreen({ patientId, noteId }: Props) {
+export default function ImagesStepScreen({
+	patientId,
+	noteId,
+	onBack,
+	onNext,
+	onSkip,
+	onStepPress,
+}: Props) {
 	const [photos, setPhotos] = useState<{
 		rightTop: FileReference | null;
 		rightSole: FileReference | null;
@@ -310,12 +322,7 @@ export default function ImagesStepScreen({ patientId, noteId }: Props) {
 			>
 				<View style={styles.page}>
 					{/* The stepper */}
-					<JournalStepper
-						currentStep={2}
-						onStepPress={() => {
-							//TODO: Implement navigation betweeen journal steps.
-						}}
-					/>
+					<JournalStepper currentStep={2} onStepPress={onStepPress} />
 
 					<View style={localStyles.header}>
 						<Text style={styles.h1}>Foto eller fodgrafik</Text>
@@ -346,17 +353,11 @@ export default function ImagesStepScreen({ patientId, noteId }: Props) {
 			<JournalFooter
 				backLabel="Gennemgå"
 				infoText={infotext}
-				skipLabel="Spring til journaltekst"
+				skipLabel={onSkip ? t("newNote.skipToText") : undefined}
 				nextLabel="Fortsæt til annotering"
-				onBack={() => {
-					// TODO: Navigation will be implemeted later
-				}}
-				onSkip={() => {
-					// TODO: Navigation will be implemeted later
-				}}
-				onNext={() => {
-					// TODO: Navigation will be implemeted later
-				}}
+				onBack={() => onBack?.()}
+				onSkip={onSkip}
+				onNext={() => onNext?.()}
 			/>
 		</View>
 	);
