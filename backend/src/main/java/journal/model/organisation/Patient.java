@@ -29,7 +29,7 @@ import journal.model.Language;
 import journal.model.finding.Finding;
 import journal.model.foot.Foot;
 import journal.model.journal.JournalNote;
-import journal.model.journal.JournalPeriod;
+import journal.model.journal.PeriodStartStrategy;
 
 /**
  * A patient at a clinic, with master data, health data, feet and journal notes.
@@ -247,11 +247,11 @@ public class Patient extends Person {
 	}
 
 	/**
-	 * Approved notes with text in {@code field} within {@code period}, oldest
+	 * Approved notes with text in {@code field} within the period defined by {@code period}, oldest
 	 * first.
 	 */
-	public List<JournalNote> getCombinedJournal(JournalField field, JournalPeriod period) {
-		LocalDate start = period.start(LocalDate.now());
+	public List<JournalNote> getCombinedJournal(JournalField field, PeriodStartStrategy period) {
+		LocalDate start = period.startDate(LocalDate.now());
 		return journalNotes.stream()
 				.filter(n -> n.getState() == JournalNote.State.APPROVED)
 				.filter(n -> !n.getText(field).isBlank())
