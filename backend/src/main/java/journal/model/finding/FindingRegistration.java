@@ -25,9 +25,11 @@ import journal.model.foot.CloseUpImage;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
 
-/** One occurence of a finding in one note: where it was marked, and what the practitioner wrote about it.
- * The type, image, and position are fixed when it is created. Only the text and the close-up photos
- * can change afterwards, and only while in draft. **/
+/**
+ * One occurrence of a finding in a journal note: where it was marked and what the practitioner
+ * wrote about it. Position, type, text, and close-up photos can only be changed while the note is a
+ * draft.
+ */
 @Entity
 public class FindingRegistration {
 
@@ -76,7 +78,7 @@ public class FindingRegistration {
 
 	protected FindingRegistration() {}
 
-	/* markedOn and position are null for a resolved registration. */
+	/** Creates a registration; {@code markedOn} and {@code position} are {@code null} when resolved. */
 	public FindingRegistration(Finding finding, JournalNote note, Type type, OverviewImage markedOn, Point position) {
 		this.finding = finding;
 		this.note = note;
@@ -124,13 +126,16 @@ public class FindingRegistration {
 		return markedOn;
 	}
 
-	/* A copy is returned, so the list can only be changed through addCloseUp. */
+	/** Returns an unmodifiable copy so close-ups are only added through {@link #addCloseUp}. */
 	public List<CloseUpImage> getCloseUps() {
 		return List.copyOf(closeUps);
 	}
 
-	/* Saved what is written about the finding in step 4 ("Gem fund"). The placement belongs to the
-	finding itself, since its the same in every note. Objective and treatment plan belong to this registration.  */
+	/**
+	 * Saves what was written about the finding in step 4 ("Gem fund"). The placement belongs to the
+	 * finding itself since it stays the same across notes, while objective and treatment plan belong
+	 * to this registration.
+	 */
 	public void describe(String placement, String objective, String plan) {
 		requireDraft();
 		finding.setPlacement(clean(placement));
@@ -142,7 +147,7 @@ public class FindingRegistration {
 		return text == null ? "" : text.strip();
 	}
 
-	/* Adds a close-up photo, to this registration. */
+	/** Adds a close-up photo to this registration. */
 	public CloseUpImage addCloseUp(FileReference file) {
 		requireDraft();
 		CloseUpImage closeUp = new CloseUpImage(file);
@@ -163,16 +168,16 @@ public class FindingRegistration {
 		this.position = null;
 	}
 
-	void resumeAt(OverviewImage image, Point position) {
+	void resumeAt(Type type, OverviewImage image, Point position) {
 		requireDraft();
-		this.type = Type.CONTINUED;
+		this.type = type;
 		this.markedOn = image;
 		this.position = position;
 	}
 
-	// Approved notes are locked. A registration with no note yet cannot be changed either.
+	// Approved notes are locked; a registration without a note cannot be changed either.
 	private void requireDraft() {
-		if (!note.isDraft()) {
+		if (note == null || !note.isDraft()) {
 			throw new IllegalStateException("Only registrations in a draft note can be changed");
 		}
 	}

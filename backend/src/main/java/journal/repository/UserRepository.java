@@ -7,10 +7,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface UserRepository extends JpaRepository<UserAccount, Long> {
 	Optional<UserAccount> findByEmail(String email);
 
-	Optional<UserAccount> findFirstByClinicIdAndRoleOrderByIdAsc(
-			Long clinicId, UserAccount.Role role); // The clinic's first admin.
+	Optional<UserAccount> findByEmailIgnoreCase(String email);
 
-	long countByClinicIdAndState(Long clinicId, UserAccount.State state); // The number of active users in a clinic.
+	Optional<UserAccount> findFirstByClinicIdAndRoleOrderByIdAsc(Long clinicId, UserAccount.Role role);
 
-	boolean existsByEmailIgnoreCase(String email); // Checks if email is taken when creating a new clinic.
+	long countByClinicIdAndState(Long clinicId, UserAccount.State state);
+
+	boolean existsByEmailIgnoreCase(String email);
 }

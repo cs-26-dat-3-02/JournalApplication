@@ -23,12 +23,15 @@ import journal.model.foot.Foot;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
 
-/** A condition on one foot. It lives across several notes. Every time it is seen, resolved or recurs,
- * a new FindingRegistration is added, and earlier registrations are never changed. **/
+/**
+ * A condition on one foot that lives across several notes. Each time it is seen, resolved, or
+ * recurs, a new {@link FindingRegistration} is added while earlier approved registrations stay
+ * unchanged.
+ */
 @Entity
 public class Finding {
 
-	/* A resolved finding is no longer active but can be reopened if it comes back. */
+	/** A resolved finding is no longer active, but can be reopened if it comes back. */
 	public enum State {
 		ACTIVE,
 		RESOLVED
@@ -69,9 +72,9 @@ public class Finding {
 	}
 
 	/**
-	 * A new finding, marked on image in the draft note. It is created together with its first
-	 * registration, so a finding never exists without having been seen at a consultation.
-	 **/
+	 * Marks a new finding on an image in the draft note together with its first registration, so a
+	 * finding never exists without having been seen at a consultation.
+	 */
 	public static Finding register(JournalNote note, OverviewImage image, SymbolType symbolType, Point position) {
 		requireMark(note, image, position);
 		Finding finding = new Finding(symbolType, image.getFoot(), image.getView());
@@ -108,7 +111,7 @@ public class Finding {
 
 	public FindingRegistration reRegister(JournalNote note, OverviewImage image, Point position) {
 		if (state != State.ACTIVE) {
-			throw new IllegalStateException("Only and active finding can be marked again");
+			throw new IllegalStateException("Only an active finding can be marked again");
 		}
 		requireMark(note, image, position);
 		requireSameFootAndView(image);
@@ -124,12 +127,12 @@ public class Finding {
 		return registration;
 	}
 
-	/* Where on the foot the finding is. Written by {@link FindingRegistration#describe} only. */
+	/** Where on the foot the finding is. Written by {@link FindingRegistration#describe} only. */
 	void setPlacement(String placement) {
 		this.placement = placement;
 	}
 
-	/* The finding is gone. The resolved registration has no position of its own */
+	/** Marks the finding as gone. The resolved registration has no position of its own. */
 	public void resolve(JournalNote note) {
 		if (state != State.ACTIVE) {
 			throw new IllegalStateException("Only an active finding can be resolved");
@@ -160,8 +163,11 @@ public class Finding {
 		requireSameFootAndView(image);
 		FindingRegistration existing = registrationIn(note);
 		if (existing != null) {
-			// Resolved in the same draft, the resolution is undone and the registration is marked again.
-			existing.resumeAt(image, position);
+			// Resolved in the same draft: undo the resolution and restore the type that matches prior history.
+			FindingRegistration.Type resumedType = latestTypeExcluding(existing) == FindingRegistration.Type.RESOLVED
+					? FindingRegistration.Type.RECURRED
+					: FindingRegistration.Type.CONTINUED;
+			existing.resumeAt(resumedType, image, position);
 			state = State.ACTIVE;
 			return existing;
 		}
@@ -186,12 +192,19 @@ public class Finding {
 		}
 		registration.getNote().removeRegistration(registration);
 		registrations.remove(match);
-		switch (registration.getType()) {
-			case RESOLVED -> state = State.ACTIVE;
-			case RECURRED -> state = State.RESOLVED;
-			default -> {}
+		FindingRegistration.Type latest = latestTypeExcluding(null);
+		if (latest != null) {
+			state = latest == FindingRegistration.Type.RESOLVED ? State.RESOLVED : State.ACTIVE;
 		}
 		return registrations.isEmpty();
+	}
+
+	private FindingRegistration.Type latestTypeExcluding(FindingRegistration excluded) {
+		return getHistory().stream()
+				.filter(r -> r != excluded)
+				.map(FindingRegistration::getType)
+				.findFirst()
+				.orElse(null);
 	}
 
 	private void requireSameFootAndView(OverviewImage image) {
@@ -243,7 +256,8 @@ public class Finding {
 	public List<FindingRegistration> getHistory() {
 		return registrations.stream()
 				.sorted(Comparator.comparing(FindingRegistration::getDate)
-						.thenComparing(FindingRegistration::getId)
+						.thenComparing(FindingRegistration::getId, Comparator.nullsLast(Comparator.naturalOrder()))
+						.thenComparingInt(registrations::indexOf)
 						.reversed())
 				.toList();
 	}
