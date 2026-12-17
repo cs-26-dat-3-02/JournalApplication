@@ -47,7 +47,8 @@ const LIST_SPACING = StyleSheet.create({
 	birthDate: { flex: 1.5 },
 	lastNote: { flex: 1.5 },
 	findings: { flex: 2 },
-	openNote: { flex: 1, alignItems: "flex-end" },
+	// Wide enough for "Åben journal ›" on one line in every language.
+	openNote: { flex: 1, minWidth: 160, alignItems: "flex-end" },
 });
 
 /**
@@ -255,9 +256,9 @@ function PatientList({ data, onRowPress, empty }: PatientListProps) {
 
 						<View style={LIST_SPACING.openNote}>
 							<Text
+								numberOfLines={1}
 								style={[styles.h3, { color: colors.focus, paddingEnd: 10 }]}
 							>
-								{" "}
 								{t("patientsList.openJournal")} ›
 							</Text>
 						</View>
