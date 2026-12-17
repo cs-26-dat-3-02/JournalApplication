@@ -11,7 +11,6 @@ import {
 	Plus,
 	Settings,
 	User,
-	Video,
 } from "lucide-react-native";
 import { type ComponentRef, Fragment, useRef, useState } from "react";
 import {
@@ -65,19 +64,13 @@ const tabs = [
 ] as const;
 
 /** Profile menu items. */
-export type ProfileMenuItem =
-	| "profile"
-	| "activity"
-	| "preferences"
-	| "help"
-	| "logOut";
+export type ProfileMenuItem = "profile" | "activity" | "preferences" | "logOut";
 
 /** Profile menu items above the divider with icons. */
 const menuItems = [
 	{ key: "profile", label: "header.menu.profile", icon: User },
 	{ key: "activity", label: "header.menu.activity", icon: History },
 	{ key: "preferences", label: "header.menu.preferences", icon: Eye },
-	{ key: "help", label: "header.menu.help", icon: Video },
 ] as const;
 
 const languages: { code: Language; label: string }[] = [
