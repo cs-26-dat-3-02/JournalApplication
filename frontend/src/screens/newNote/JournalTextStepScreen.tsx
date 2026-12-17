@@ -202,6 +202,7 @@ export default function JournalTextStepScreen({
 									{composed && sources(field) > 0 && (
 										<Pressable
 											onPress={compose}
+											accessibilityRole="button"
 											style={[styles.chip, styles.chipOutline]}
 										>
 											<UiIcon name="sparkle" color={colors.text} size={14} />

@@ -47,6 +47,7 @@ export default function Card({
 			<Pressable
 				style={[localStyles.photoButton, photo && localStyles.primaryButton]}
 				onPress={onTakePhoto}
+				accessibilityRole="button"
 			>
 				<Text
 					style={[
@@ -58,7 +59,11 @@ export default function Card({
 				</Text>
 			</Pressable>
 			{photo && (
-				<Pressable style={localStyles.drawingButton} onPress={onUseDrawing}>
+				<Pressable
+					style={localStyles.drawingButton}
+					onPress={onUseDrawing}
+					accessibilityRole="button"
+				>
 					<Text style={localStyles.buttonText}>
 						{t("newNote.useFootDiagram")}
 					</Text>

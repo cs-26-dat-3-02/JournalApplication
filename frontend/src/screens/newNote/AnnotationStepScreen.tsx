@@ -478,6 +478,7 @@ export default function AnnotationStepScreen({
 												>
 													<Pressable
 														onPress={() => setArmed(item)}
+														accessibilityRole="button"
 														style={[
 															styles.row,
 															{
@@ -518,6 +519,10 @@ export default function AnnotationStepScreen({
 													onPress={() =>
 														run(() => resolveFinding(finding.id, note.id))
 													}
+													accessibilityRole="button"
+													accessibilityLabel={t("newNote.markResolvedNamed", {
+														name: finding.symbolType.name,
+													})}
 													style={[styles.btn, styles.btnGhost, styles.btnSm]}
 												>
 													<Icon name="check" color={colors.text} size={18} />
@@ -581,6 +586,8 @@ export default function AnnotationStepScreen({
 														>
 															<Pressable
 																onPress={() => setArmed(item)}
+																accessibilityRole="button"
+																accessibilityState={{ selected: on }}
 																style={{
 																	width: 78,
 																	minHeight: 88,
@@ -694,6 +701,7 @@ export default function AnnotationStepScreen({
 									id: registration.id,
 									position: registration.position ?? { x: 0, y: 0 },
 									icon: registration.finding.symbolType.icon,
+									label: registration.finding.symbolType.name,
 								}))}
 							>
 								{photoUrl && (
@@ -759,6 +767,7 @@ export default function AnnotationStepScreen({
 												id: registration.id,
 												position: registration.position ?? { x: 0, y: 0 },
 												icon: registration.finding.symbolType.icon,
+												label: registration.finding.symbolType.name,
 											}))}
 										/>
 										{previousMarks.length === 0 && (
@@ -797,6 +806,7 @@ export default function AnnotationStepScreen({
 											<Pressable
 												key={`${s}-${v}-${finding.id}`}
 												onPress={() => selectImage(s, v)}
+												accessibilityRole="button"
 												style={[
 													styles.row,
 													{
@@ -915,6 +925,10 @@ export default function AnnotationStepScreen({
 										</View>
 										<Pressable
 											onPress={() => run(() => removeFinding(registration.id))}
+											accessibilityRole="button"
+											accessibilityLabel={t("newNote.removeNamed", {
+												name: registration.finding.symbolType.name,
+											})}
 											style={[
 												styles.btn,
 												styles.btnGhost,

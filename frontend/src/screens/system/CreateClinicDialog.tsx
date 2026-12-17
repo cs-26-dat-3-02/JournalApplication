@@ -105,6 +105,8 @@ export default function CreateClinicDialog({ onClose, onCreated }: Props) {
 					style={[styles.dialogPanel, styles.dialogPanelWide, { flexGrow: 0 }]}
 				>
 					<Pressable
+						accessibilityRole="button"
+						accessibilityLabel={t("createClinic.close")}
 						style={[styles.iconBtn, styles.dialogClose, { zIndex: 1 }]}
 						onPress={onClose}
 					>
@@ -182,6 +184,7 @@ export default function CreateClinicDialog({ onClose, onCreated }: Props) {
 
 					<View style={styles.dialogActions}>
 						<Pressable
+							accessibilityRole="button"
 							style={[styles.btn, styles.btnSecondary]}
 							onPress={onClose}
 						>
@@ -196,6 +199,7 @@ export default function CreateClinicDialog({ onClose, onCreated }: Props) {
 								saving && styles.btnDisabled,
 							]}
 							onPress={submit}
+							accessibilityRole="button"
 							disabled={saving}
 						>
 							<Text style={[styles.btnText, styles.btnPrimaryText]}>

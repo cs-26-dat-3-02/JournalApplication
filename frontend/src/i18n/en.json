@@ -133,6 +133,7 @@
 	"newNote.placementIntro": "Mark findings directly on the foot image by dragging a symbol onto it.",
 	"newNote.symbols": "Symbols",
 	"newNote.markResolved": "Mark as resolved",
+	"newNote.markResolvedNamed": "Mark {name} as resolved",
 	"newNote.searchSymbol": "Search symbols",
 	"newNote.symbolLegend": "Shape indicates type. Colour indicates status:",
 	"newNote.activeFinding": "active finding",
@@ -149,6 +150,7 @@
 	"newNote.placedToday": "Placed today",
 	"newNote.noPlacedFindings": "No findings placed yet.",
 	"newNote.remove": "Remove",
+	"newNote.removeNamed": "Remove {name}",
 	"newNote.describeIntro": "Tap a symbol to write an objective description and treatment plan for the finding.",
 	"newNote.nothingToDescribe": "There are no findings to describe. Go back and place findings.",
 	"newNote.remainingDescriptions": "The number shows how many findings still need a description",
@@ -548,6 +550,7 @@
 	"system.column.retention": "Retention",
 	"system.column.state": "Status",
 	"system.edit": "Edit",
+	"system.editNamed": "Edit {name}",
 	"system.years": "{count} years",
 	"system.empty": "No clinics found",
 	"system.loadError": "The clinics could not be loaded",
@@ -570,6 +573,7 @@
 	"createClinic.password": "Password",
 	"createClinic.passwordHint": "At least 8 characters with a capital letter, a number and a special character. Can be changed under My profile.",
 	"createClinic.cancel": "Cancel",
+	"createClinic.close": "Close",
 	"createClinic.emailTaken": "A user with that e-mail already exists.",
 	"createClinic.invalid": "Check the fields: something is not filled in correctly.",
 	"createClinic.failed": "The clinic could not be created. Try again.",
@@ -594,5 +598,7 @@
 	"header.menu.activity": "My activity",
 	"header.menu.preferences": "Preferences",
 	"header.menu.language": "Language",
-	"header.menu.logOut": "Log out"
+	"header.menu.logOut": "Log out",
+	"header.profileMenu": "Profile menu for {name}",
+	"header.closeMenu": "Close menu"
 }

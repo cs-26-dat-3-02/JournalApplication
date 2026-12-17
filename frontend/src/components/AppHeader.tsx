@@ -153,7 +153,10 @@ export default function AppHeader({
 				</View>
 			</Pressable>
 			{activeTab && (
-				<View style={[styles.seg, { alignSelf: "center" }]}>
+				<View
+					style={[styles.seg, { alignSelf: "center" }]}
+					accessibilityRole="tablist"
+				>
 					{tabs.map(({ key, label, icon: Icon }) => {
 						const isActive = key === activeTab;
 						const isDisabled = disabledTabs.includes(key);
@@ -172,6 +175,11 @@ export default function AppHeader({
 								]}
 								key={key}
 								disabled={isDisabled}
+								accessibilityRole="tab"
+								accessibilityState={{
+									selected: isActive,
+									disabled: isDisabled,
+								}}
 								onPress={() => onTabPress?.(key)}
 							>
 								<Icon size={18} color={color} />
@@ -197,6 +205,8 @@ export default function AppHeader({
 							hovered && styles.iconBtnPressed,
 						]}
 						onPress={onHomePress}
+						accessibilityRole="button"
+						accessibilityLabel={t("header.home")}
 					>
 						<House size={22} color={palette.ink} />
 					</Pressable>
@@ -208,6 +218,8 @@ export default function AppHeader({
 						settingsActive && styles.iconBtnCurrent,
 					]}
 					onPress={onSettingsPress}
+					accessibilityRole="button"
+					accessibilityLabel={t("app.settings.title")}
 				>
 					<Settings
 						size={22}
@@ -222,6 +234,9 @@ export default function AppHeader({
 							(hovered || menuOpen) && styles.iconBtnPressed,
 						]}
 						onPress={openMenu}
+						accessibilityRole="button"
+						accessibilityLabel={t("header.profileMenu", { name })}
+						accessibilityState={{ expanded: menuOpen }}
 					>
 						<View style={styles.avatar}>
 							<Text style={styles.avatarText}>{userInitials}</Text>
@@ -244,8 +259,10 @@ export default function AppHeader({
 						<Pressable
 							style={StyleSheet.absoluteFill}
 							onPress={() => setMenuOpen(false)}
+							accessibilityRole="button"
+							accessibilityLabel={t("header.closeMenu")}
 						/>
-						<View style={[styles.menu, menuPosition]}>
+						<View style={[styles.menu, menuPosition]} accessibilityRole="menu">
 							<View style={styles.menuHead}>
 								<View style={styles.avatar}>
 									<Text style={styles.avatarText}>{userInitials}</Text>
@@ -266,6 +283,7 @@ export default function AppHeader({
 											(hovered || pressed) && styles.menuItemPressed,
 										]}
 										onPress={() => selectItem(key)}
+										accessibilityRole="menuitem"
 									>
 										<Icon size={20} color={palette.ink} />
 										<Text style={styles.menuItemText}>{t(label)}</Text>
@@ -278,6 +296,8 @@ export default function AppHeader({
 													(hovered || pressed) && styles.menuItemPressed,
 												]}
 												onPress={() => setLanguageOpen(!languageOpen)}
+												accessibilityRole="menuitem"
+												accessibilityState={{ expanded: languageOpen }}
 											>
 												<Globe size={20} color={palette.ink} />
 												<Text style={[styles.menuItemText, { flex: 1 }]}>
@@ -305,6 +325,8 @@ export default function AppHeader({
 															setLanguage(code);
 															setLanguageOpen(false);
 														}}
+														accessibilityRole="menuitem"
+														accessibilityState={{ selected: code === language }}
 													>
 														<Text style={[styles.menuItemText, { flex: 1 }]}>
 															{name}
@@ -327,6 +349,7 @@ export default function AppHeader({
 									(hovered || pressed) && styles.menuItemPressed,
 								]}
 								onPress={() => selectItem("logOut")}
+								accessibilityRole="menuitem"
 							>
 								<LogOut size={20} color={palette.ink} />
 								<Text style={styles.menuItemText}>

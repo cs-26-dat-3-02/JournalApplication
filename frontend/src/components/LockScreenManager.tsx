@@ -97,6 +97,7 @@ export function LockScreenManager() {
 								submitting && styles.btnDisabled,
 							]}
 							onPress={handleUnlock}
+							accessibilityRole="button"
 							disabled={submitting}
 						>
 							<Text style={[styles.btnText, styles.btnPrimaryText]}>

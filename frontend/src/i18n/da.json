@@ -133,6 +133,7 @@
 	"newNote.placementIntro": "Fundene markeres direkte på billedet af foden - træk et symbol fra listen ind på billedet.",
 	"newNote.symbols": "Symboler",
 	"newNote.markResolved": "Markér løst",
+	"newNote.markResolvedNamed": "Markér {name} løst",
 	"newNote.searchSymbol": "Søg symbol",
 	"newNote.symbolLegend": "Formen viser typen. Farve viser status:",
 	"newNote.activeFinding": "aktivt fund",
@@ -149,6 +150,7 @@
 	"newNote.placedToday": "Placeret i dag",
 	"newNote.noPlacedFindings": "Ingen fund placeret endnu.",
 	"newNote.remove": "Fjern",
+	"newNote.removeNamed": "Fjern {name}",
 	"newNote.describeIntro": "Tryk på et symbol for at skrive objektiv beskrivelse og behandlingsplan for fundet.",
 	"newNote.nothingToDescribe": "Der er ingen fund at beskrive. Gå tilbage og placér fund.",
 	"newNote.remainingDescriptions": "Tallet viser fund, der mangler beskrivelse",
@@ -548,6 +550,7 @@
 	"system.column.retention": "Opbevaring",
 	"system.column.state": "Status",
 	"system.edit": "Rediger",
+	"system.editNamed": "Rediger {name}",
 	"system.years": "{count} år",
 	"system.empty": "Ingen klinikker fundet",
 	"system.loadError": "Klinikkerne kunne ikke hentes",
@@ -570,6 +573,7 @@
 	"createClinic.password": "Adgangskode",
 	"createClinic.passwordHint": "Mindst 8 tegn med stort bogstav, tal og specialtegn. Kan ændres under Min profil.",
 	"createClinic.cancel": "Annullér",
+	"createClinic.close": "Luk",
 	"createClinic.emailTaken": "Der findes allerede en bruger med den e-mail.",
 	"createClinic.invalid": "Tjek felterne: noget er ikke udfyldt korrekt.",
 	"createClinic.failed": "Klinikken kunne ikke oprettes. Prøv igen.",
@@ -594,5 +598,7 @@
 	"header.menu.activity": "Min aktivitet",
 	"header.menu.preferences": "Præferencer",
 	"header.menu.language": "Sprog",
-	"header.menu.logOut": "Log ud"
+	"header.menu.logOut": "Log ud",
+	"header.profileMenu": "Profilmenu for {name}",
+	"header.closeMenu": "Luk menuen"
 }
