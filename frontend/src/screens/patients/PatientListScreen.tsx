@@ -47,7 +47,7 @@ const LIST_SPACING = StyleSheet.create({
 	birthDate: { flex: 1.5 },
 	lastNote: { flex: 1.5 },
 	findings: { flex: 2 },
-	// Wide enough for "Åben journal ›" on one line in every language.
+	// Wide enough for "Åbn journal ›" on one line in every language.
 	openNote: { flex: 1, minWidth: 160, alignItems: "flex-end" },
 });
 

@@ -23,7 +23,6 @@ export const views: FootView[] = ["top", "sole"];
 export const canvasWidth = 360;
 export const canvasHeight = 504;
 
-
 /* The small icons of the wireframe. They take the color of the 'color' prop. */
 const uiIcons = {
 	trash:

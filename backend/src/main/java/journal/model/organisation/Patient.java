@@ -3,6 +3,8 @@ package journal.model.organisation;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Converts;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -29,12 +31,20 @@ import journal.model.Language;
 import journal.model.finding.Finding;
 import journal.model.foot.Foot;
 import journal.model.journal.JournalNote;
-import journal.model.journal.JournalPeriod;
+import journal.model.journal.PeriodStartStrategy;
+import journal.security.EncryptedStringConverter;
 
 /**
  * A patient at a clinic, with master data, health data, feet and journal notes.
  */
 @Entity
+@Converts({
+	@Convert(attributeName = "firstName", converter = EncryptedStringConverter.class),
+	@Convert(attributeName = "lastName", converter = EncryptedStringConverter.class),
+	@Convert(attributeName = "phone", converter = EncryptedStringConverter.class),
+	@Convert(attributeName = "email", converter = EncryptedStringConverter.class),
+	@Convert(attributeName = "address", converter = EncryptedStringConverter.class)
+})
 public class Patient extends Person {
 
 	/** A patient is pending until consent is registered. */
@@ -57,10 +67,18 @@ public class Patient extends Person {
 	@Column(nullable = false)
 	private LocalDate createdDate;
 
+	@Convert(converter = EncryptedStringConverter.class)
 	private String shortDescription;
+
+	@Convert(converter = EncryptedStringConverter.class)
 	private String occupation;
+
+	@Convert(converter = EncryptedStringConverter.class)
 	private String naturalRemedies;
+
+	@Convert(converter = EncryptedStringConverter.class)
 	private String other;
+
 	private LocalDate consentDate;
 	private LocalDate healthUpdatedDate;
 
@@ -71,6 +89,7 @@ public class Patient extends Person {
 	@Enumerated(EnumType.STRING)
 	private Language consentLanguage;
 
+	@Convert(converter = EncryptedStringConverter.class)
 	private String consentWording;
 
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
@@ -247,11 +266,11 @@ public class Patient extends Person {
 	}
 
 	/**
-	 * Approved notes with text in {@code field} within {@code period}, oldest
+	 * Approved notes with text in {@code field} within the period defined by {@code period}, oldest
 	 * first.
 	 */
-	public List<JournalNote> getCombinedJournal(JournalField field, JournalPeriod period) {
-		LocalDate start = period.start(LocalDate.now());
+	public List<JournalNote> getCombinedJournal(JournalField field, PeriodStartStrategy period) {
+		LocalDate start = period.startDate(LocalDate.now());
 		return journalNotes.stream()
 				.filter(n -> n.getState() == JournalNote.State.APPROVED)
 				.filter(n -> !n.getText(field).isBlank())

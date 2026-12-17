@@ -170,7 +170,6 @@ export default function ImagesStepScreen({
 		const side: Side = position.startsWith("right") ? "right" : "left";
 		const view: FootView = position.endsWith("Top") ? "top" : "sole";
 
-		//Requests access to the camera on the device.
 		try {
 			if (Platform.OS !== "web") {
 				const permission = await ImagePicker.requestCameraPermissionsAsync();
@@ -180,6 +179,7 @@ export default function ImagesStepScreen({
 					return;
 				}
 			}
+
 			// Web browsers do not reliably expose native camera capture, so fall back to the file picker.
 			const result =
 				Platform.OS === "web"
@@ -193,18 +193,14 @@ export default function ImagesStepScreen({
 							quality: 0.8,
 						});
 
-			//Stops the function if the user cancels.
 			if (result.canceled) return;
 
-			//Gets information about the image.
 			const asset = result.assets[0];
-
 			const mimeType = asset.mimeType;
 
 			if (mimeType !== "image/jpeg" && mimeType !== "image/png") {
 				throw new Error(t("newNote.unsupportedImage"));
 			}
-			//Adapts the image to the existing type.
 			const file: ImageFile = {
 				uri: asset.uri,
 				name:
@@ -213,7 +209,6 @@ export default function ImagesStepScreen({
 				type: mimeType,
 			};
 
-			//Sends the image to backend.
 			const updatedImage = await uploadPrimaryImage(
 				noteId,
 				footIds[side],
@@ -221,7 +216,6 @@ export default function ImagesStepScreen({
 				file,
 			);
 
-			//Updates the image on the screen.
 			setPhotos((previous) => ({
 				...previous,
 				[position]: updatedImage.photo,
@@ -258,7 +252,7 @@ export default function ImagesStepScreen({
 				[position]: updatedImage.photo,
 			}));
 		} catch (err) {
-			console.error("Fejl ved skift til fodgrafik:", err);
+			console.error("Failed to switch back to foot drawing:", err);
 			setActionError(t("newNote.drawingError"));
 		}
 	};

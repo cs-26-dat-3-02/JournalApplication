@@ -196,4 +196,47 @@ class PatientApiTest {
 		em.clear();
 		assertThat(patients.findById(1L)).isPresent();
 	}
+
+	/**
+	 * Purpose: Master data can be saved when the optional fields are left empty, as the edit screen
+	 * sends an empty string for e-mail, address and occupation the practitioner has not filled in.
+	 *
+	 * <p>Posts patient 1's master data with empty strings for e-mail, address, occupation, natural
+	 * remedies and other. Expected status is 200 OK and occupation stored as empty.
+	 */
+	@Test
+	void emptyOptionalMasterDataIsSaved() throws Exception {
+		mvc.perform(post("/api/patients/1/master")
+						.session(TestSessions.clinicAdmin(users))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"person": {"firstName": "Test", "lastName": "Testesen", "phone": "97123456",
+								"email": "", "address": "", "dateOfBirth": "1937-10-20"},
+								"occupation": "", "naturalRemedies": "", "other": ""}
+								"""))
+				.andExpect(status().isOk());
+
+		em.flush();
+		em.clear();
+		assertThat(patients.findById(1L).orElseThrow().getOccupation()).isEmpty();
+	}
+
+	/**
+	 * Purpose: An invalid e-mail is still rejected, so only empty optional fields are let through.
+	 *
+	 * <p>Posts patient 1's master data with {@code "ikke en mail"} as e-mail. Expected status is 400
+	 * Bad Request.
+	 */
+	@Test
+	void invalidEmailIsRejected() throws Exception {
+		mvc.perform(post("/api/patients/1/master")
+						.session(TestSessions.clinicAdmin(users))
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{"person": {"firstName": "Test", "lastName": "Testesen", "phone": "97123456",
+								"email": "ikke en mail", "address": "", "dateOfBirth": "1937-10-20"},
+								"occupation": "", "naturalRemedies": "", "other": ""}
+								"""))
+				.andExpect(status().isBadRequest());
+	}
 }

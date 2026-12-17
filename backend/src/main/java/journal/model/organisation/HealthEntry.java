@@ -1,12 +1,14 @@
 package journal.model.organisation;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import journal.security.EncryptedStringConverter;
 
 /** An allergy, diagnosis or medication in a patient's health data. */
 @Entity
@@ -27,9 +29,12 @@ public class HealthEntry {
 	private Category category;
 
 	@Column(nullable = false)
+	@Convert(converter = EncryptedStringConverter.class)
 	private String name;
 
+	@Convert(converter = EncryptedStringConverter.class)
 	private String description;
+
 	private boolean important;
 
 	protected HealthEntry() {}
