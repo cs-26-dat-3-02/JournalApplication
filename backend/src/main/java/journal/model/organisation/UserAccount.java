@@ -114,7 +114,8 @@ public class UserAccount {
 	private LocalDate employmentEnd;
 
 	// Tom konstruktør påkrævet af Hibernate/JPA
-	protected UserAccount() {}
+	protected UserAccount() {
+	}
 
 	public UserAccount(
 			Long clinicId,
@@ -127,7 +128,7 @@ public class UserAccount {
 			String address,
 			String phone,
 			LocalDate dateOfBirth,
-			int lockAfterMinutes,
+			Integer lockAfterMinutes,
 			EmploymentState employmentState) {
 		this.clinicId = clinicId;
 		this.role = role;
@@ -143,6 +144,7 @@ public class UserAccount {
 		this.employmentState = employmentState;
 	}
 
+	//Getters for user fields
 	public Long getId() {
 		return id;
 	}
@@ -187,85 +189,7 @@ public class UserAccount {
 		return employmentState;
 	}
 
-	public static void validateEmail(String email) {
-		if (email == null
-				|| !email.matches(
-						"^(?!.*\\.\\.)(?!\\.)([A-Za-z0-9_+%-]+(?:\\.[A-Za-z0-9_+%-]+)*)@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+$"))
-			throw new IllegalArgumentException("Email doesn't match specifications");
-	}
-
-	public static void validatePassword(String password) {
-		if (password == null || !password.matches("^(?=.*[0-9])(?=.*[A-ZÆØÅ])(?=.*[^a-zA-Z0-9æøåÆØÅ]).{8,}$")) {
-			throw new IllegalArgumentException(
-					"Password must be at least 8 characters long and contain at least 1 uppercase letter, 1 number, and 1 special character");
-		}
-	}
-
-	public static void validateName(String name, String fieldName) {
-		if (name == null || name.trim().isEmpty() || !name.matches("^[A-Za-zÆØÅæøåÀ-ÿ\\s'-]+$")) {
-			throw new IllegalArgumentException(fieldName + " contains invalid characters or is empty");
-		}
-	}
-
-	public static void validateAddress(String address) {
-		if (address != null && address.isBlank()) {
-			throw new IllegalArgumentException("Address cannot be empty if provided");
-		}
-	}
-
-	public static void validatePhone(String phone) {
-		if (phone != null && !phone.isBlank()) {
-			if (!phone.matches("^\\+?[0-9\\s-]{8,15}$")) {
-				throw new IllegalArgumentException("Phone number doesn't match specifications");
-			}
-		}
-	}
-
-	public static void validateDateOfBirth(LocalDate dateOfBirth) {
-		if (dateOfBirth != null) {
-			LocalDate eighteenYearsAgo = LocalDate.now().minusYears(18);
-			if (dateOfBirth.isAfter(eighteenYearsAgo)) {
-				throw new IllegalArgumentException("Person must be at least 18 years old");
-			}
-		}
-	}
-
-	public static void validateLockAfterMinutes(int lockAfterMinutes) {
-		if (!(lockAfterMinutes > 0)) {
-			throw new IllegalArgumentException("lockAfterMinutes must be greater than 0");
-		}
-	}
-
-	public static void validateRegistration(
-			String email,
-			String password,
-			String firstName,
-			String lastName,
-			String address,
-			String phone,
-			LocalDate dateOfBirth,
-			int lockAfterMinutes) {
-		validateEmail(email);
-		validatePassword(password);
-		validateName(firstName, "First name");
-		validateName(lastName, "Last name");
-		validateAddress(address);
-		validatePhone(phone);
-		validateDateOfBirth(dateOfBirth);
-		validateLockAfterMinutes(lockAfterMinutes);
-	}
-
-	public static String hashPassword(String password) {
-		// Define a cost factor (work factor). Default is 10.
-		int logRounds = 14; // Increasing this value makes it more secure, but slower
-		String salt = BCrypt.gensalt(logRounds);
-		return BCrypt.hashpw(password, salt);
-	}
-
-	public boolean verifyPassword(String password) {
-		return BCrypt.checkpw(password, this.passwordHash);
-	}
-
+	//Setters for user fields
 	public void setPassword(String newPassword) {
 		this.passwordHash = hashPassword(newPassword);
 	}
@@ -277,7 +201,31 @@ public class UserAccount {
 	public void setPreferences(Preferences preferences) {
 		this.language = preferences.language();
 		this.textSize = preferences.textSize();
-		this.lockAfterMinutes = (int) preferences.lockAfter().toMinutes();
+		this.lockAfterMinutes = preferences.lockAfterMinutes();
+	}
+
+	public void setFirstName(String firstName) {
+		this.firstName = firstName;
+	}
+
+	public void setLastName(String lastName) {
+		this.lastName = lastName;
+	}
+
+	public void setEmail(String email) {
+		this.email = email;
+	}
+
+	public void setPhone(String phone) {
+		this.phone = phone;
+	}
+
+	public void setAddress(String address) {
+		this.address = address;
+	}
+
+	public void setDateOfBirth(LocalDate dateOfBirth) {
+		this.dateOfBirth = dateOfBirth;
 	}
 
 	public void activate(String password) {
@@ -286,5 +234,17 @@ public class UserAccount {
 
 	public void deactivate() {
 		this.state = State.INACTIVE;
+	}
+
+	//Hashing functions for generating and verifying hash
+	public static String hashPassword(String password) {
+		// Define a cost factor (work factor). Default is 10.
+		int logRounds = 14; // Increasing this value makes it more secure, but slower
+		String salt = BCrypt.gensalt(logRounds);
+		return BCrypt.hashpw(password, salt);
+	}
+
+	public boolean verifyPassword(String password) {
+		return BCrypt.checkpw(password, this.passwordHash);
 	}
 }

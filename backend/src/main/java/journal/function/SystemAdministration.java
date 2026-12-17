@@ -10,6 +10,8 @@ import journal.model.organisation.SystemAdministrator;
 import journal.model.organisation.UserAccount;
 import journal.repository.ClinicRepository;
 import journal.repository.UserRepository;
+import util.Sanitize;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +29,10 @@ public class SystemAdministration {
 		this.userRepository = userRepository;
 	}
 
-	/** The clinics for the system administrator's list, filtered by name when search is given. */
+	/**
+	 * The clinics for the system administrator's list, filtered by name when search
+	 * is given.
+	 */
 	@Transactional(readOnly = true)
 	public List<ClinicListItem> getClinics(String search) {
 		List<Clinic> found = search == null || search.isBlank()
@@ -36,14 +41,16 @@ public class SystemAdministration {
 		return found.stream().map(this::toListItem).toList();
 	}
 
-	/** Builds one row of the list: the clinic with its administrator's name and number of users. */
+	/**
+	 * Builds one row of the list: the clinic with its administrator's name and
+	 * number of users.
+	 */
 	private ClinicListItem toListItem(Clinic clinic) {
 		// Finds the clinic admin
-		Optional<UserAccount> admin =
-				userRepository.findFirstByClinicIdAndRoleOrderByIdAsc(clinic.getId(), UserAccount.Role.CLINIC_ADMIN);
+		Optional<UserAccount> admin = userRepository.findFirstByClinicIdAndRoleOrderByIdAsc(clinic.getId(),
+				UserAccount.Role.CLINIC_ADMIN);
 		// Gets the full name of the admin or NULL if none exists
-		String adminName =
-				admin.map(a -> a.getFirstName() + " " + a.getLastName()).orElse(null);
+		String adminName = admin.map(a -> a.getFirstName() + " " + a.getLastName()).orElse(null);
 
 		// Counts the active users of the clinc.
 		long userCount = userRepository.countByClinicIdAndState(clinic.getId(), UserAccount.State.ACTIVE);
@@ -60,7 +67,8 @@ public class SystemAdministration {
 	}
 
 	/**
-	 * Creates a clinic together with its first clinic administrator*/
+	 * Creates a clinic together with its first clinic administrator
+	 */
 	@Transactional
 	public Clinic createClinic(
 			ClinicData data,
@@ -72,10 +80,12 @@ public class SystemAdministration {
 
 		// Validating the data
 		Clinic.validateDetails(data.name(), data.address(), data.phone());
-		UserAccount.validateName(adminFirstName, "First name");
-		UserAccount.validateName(adminLastName, "Last name");
-		UserAccount.validateEmail(adminEmail);
-		UserAccount.validatePassword(adminPassword);
+		if (!Sanitize.sanitizeName(adminFirstName)
+				|| !Sanitize.sanitizeName(adminLastName)
+				|| !Sanitize.sanitizeEmail(adminEmail)
+				|| !Sanitize.sanitizePassword(adminPassword)) {
+			throw new IllegalArgumentException("Invalid admin data");
+		}
 		if (userRepository.existsByEmailIgnoreCase(adminEmail)) {
 			throw new IllegalStateException("Email address already in use");
 		}
@@ -101,7 +111,7 @@ public class SystemAdministration {
 		return clinic;
 	}
 
-	/** Changes a clinic's details.*/
+	/** Changes a clinic's details. */
 	@Transactional
 	public void editClinic(Clinic clinic, ClinicData data, int retentionYears) {
 		clinic.update(data.name(), data.address(), data.phone(), retentionYears);
@@ -115,7 +125,7 @@ public class SystemAdministration {
 		clinicRepository.save(clinic);
 	}
 
-	/**Disse 3 giver som udgangspunkt ikke mening og er derfor ikke lavet. */
+	/** Disse 3 giver som udgangspunkt ikke mening og er derfor ikke lavet. */
 	public SystemAdministrator createSystemAdministrator(PersonData data) {
 		// TODO: #31 (systemadministratorindstillinger)
 		throw new UnsupportedOperationException("Not implemented");

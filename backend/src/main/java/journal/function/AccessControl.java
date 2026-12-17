@@ -3,6 +3,7 @@ package journal.function;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.util.Objects;
+import util.Sanitize;
 import journal.model.organisation.Clinic;
 import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.LoginRequest;
@@ -26,9 +27,19 @@ public class AccessControl {
 		this.practitioners = practitioners;
 	}
 
+	/**
+	 * Authenticates a user using their email and password.
+	 *
+	 * @param loginRequest the user's login credentials
+	 * @return the authenticated UserAccount
+	 * @throws IllegalArgumentException if the email or password is invalid
+	 */
 	@Transactional(readOnly = true)
 	public UserAccount logIn(LoginRequest loginRequest) {
-		UserAccount.validateEmail(loginRequest.email());
+		String email = Sanitize.trim(loginRequest.email());
+		if (!Sanitize.sanitizeEmail(email)) {
+			throw new IllegalArgumentException("Login failed");
+		}
 		UserAccount user = findUser(loginRequest.email(), "Login failed");
 		if (user.verifyPassword(loginRequest.password())) {
 			return user;
@@ -36,18 +47,25 @@ public class AccessControl {
 		throw new IllegalArgumentException("Login failed");
 	}
 
+	/**
+	 * Registers a new user within the authenticated user's clinic.
+	 *
+	 * @param registerRequest the registration details of the new user
+	 * @param userData        the authenticated user's information
+	 * @return the newly registered UserAccount
+	 * @throws IllegalArgumentException if the registration data is invalid
+	 *                                  or the email is already registered
+	 */
 	@Transactional
 	public UserAccount register(RegisterRequest registerRequest, UserAccount.UserData userData) {
-		UserAccount.validateRegistration(
-				registerRequest.email(),
-				registerRequest.password(),
-				registerRequest.firstName(),
-				registerRequest.lastName(),
-				registerRequest.address(),
-				registerRequest.phone(),
-				registerRequest.dateOfBirth(),
-				registerRequest.lockAfterMinutes());
+		registerRequest = Sanitize.trimRegisterRequest(registerRequest);
+		if (!Sanitize.sanitizeRegistration(registerRequest)) {
+			throw new IllegalArgumentException("Invalid registration data");
+		}
 		UserAccount user = findUser(userData.getEmail(), "User not found");
+		if (userRepository.existsByEmailIgnoreCase(registerRequest.email())) {
+			throw new IllegalArgumentException("Email is already registered");
+		}
 		UserAccount newUser = new UserAccount(
 				user.getClinicId(),
 				registerRequest.role(),
@@ -61,12 +79,17 @@ public class AccessControl {
 				registerRequest.dateOfBirth(),
 				registerRequest.lockAfterMinutes(),
 				UserAccount.EmploymentState.EMPLOYED);
-		UserAccount savedUser = userRepository.save(newUser);
-		return savedUser;
+		return userRepository.save(newUser);
 	}
 
-	// We have role annotations, therefore it is only important to check for the
-	// user's clinic id and the patient's clinic id
+	/**
+	 * Checks whether the authenticated user belongs to the patient's clinic.
+	 *
+	 * @param userData      the authenticated user's information
+	 * @param patientClinic the clinic associated with the patient
+	 * @throws AccessDeniedException if the user does not belong to the patient's
+	 *                               clinic
+	 */
 	@Transactional(readOnly = true)
 	public void checkAccess(UserAccount.UserData userData, Clinic patientClinic) {
 		UserAccount user = findUser(userData.getEmail(), "User not found");
@@ -75,6 +98,11 @@ public class AccessControl {
 		}
 	}
 
+	/**
+	 * Locks the current user's session screen.
+	 *
+	 * @param request the HTTP request containing the user's session
+	 */
 	public void lockScreen(HttpServletRequest request) {
 		HttpSession session = request.getSession(false);
 		if (session != null) {
@@ -82,6 +110,14 @@ public class AccessControl {
 		}
 	}
 
+	/**
+	 * Unlocks the user's session screen after verifying their password.
+	 *
+	 * @param request  the HTTP request containing the user's session
+	 * @param password the user's password for verification
+	 * @param userData the authenticated user's information
+	 * @throws IllegalArgumentException if the password is incorrect
+	 */
 	@Transactional(readOnly = true)
 	public void unlock(HttpServletRequest request, String password, UserAccount.UserData userData) {
 		UserAccount user = findUser(userData.getEmail(), "User not found");
@@ -94,11 +130,26 @@ public class AccessControl {
 		}
 	}
 
+	/**
+	 * Retrieves the foot care practitioner associated with the authenticated user.
+	 *
+	 * @param userData the authenticated user's information
+	 * @return the authenticated user's FootCarePractitioner
+	 * @throws NotLoggedInException if no associated practitioner is found
+	 */
 	public FootCarePractitioner currentPractitioner(UserAccount.UserData userData) {
 		UserAccount user = findUser(userData.getEmail(), "User not found");
 		return practitioners.findById(user.getId()).orElseThrow(NotLoggedInException::new);
 	}
 
+	/**
+	 * Finds a user by their email address.
+	 *
+	 * @param email  the email address of the user to find
+	 * @param errMsg the error message to display if the user is not found
+	 * @return the UserAccount associated with the email
+	 * @throws IllegalArgumentException if the user cannot be found
+	 */
 	public UserAccount findUser(String email, String errMsg) {
 		return userRepository.findByEmail(email).orElseThrow(() -> new IllegalArgumentException(errMsg));
 	}

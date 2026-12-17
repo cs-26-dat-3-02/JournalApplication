@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import journal.model.FileReference;
+import util.Sanitize;
 
 @Entity
 public class Clinic {
@@ -55,7 +56,8 @@ public class Clinic {
 	@Transient
 	private List<FootCarePractitioner> employees = new ArrayList<>();
 
-	protected Clinic() {}
+	protected Clinic() {
+	}
 
 	public Clinic(String name, String address, String phone, int retentionYears) {
 		if (!RETENTION_YEARS.contains(retentionYears)) {
@@ -139,19 +141,24 @@ public class Clinic {
 		this.retentionYears = years;
 	}
 
-	/**Validating  the details of a clinic*/
+	/** Validating the details of a clinic */
 	public static void validateDetails(String name, String address, String phone) {
-		if (name == null || name.isBlank()) {
+		if (name == null || name.isBlank() || !Sanitize.sanitizeName(name)) {
 			throw new IllegalArgumentException("Clinic name is required");
 		}
-		if (address == null || address.isBlank()) {
+		if (address == null || address.isBlank() || !Sanitize.sanitizeAddress(address)) {
 			throw new IllegalArgumentException("Clinic address is required");
 		}
-		UserAccount.validatePhone(phone);
+		if (phone == null || phone.isBlank() || !Sanitize.sanitizePhone(phone)) {
+			throw new IllegalArgumentException("Invalid phone number");
+		}
 	}
 
-	/**For updating the details of a clinic*/
+	/** For updating the details of a clinic */
 	public void update(String name, String address, String phone, int retentionYears) {
+		name = Sanitize.trim(name);
+		address = Sanitize.trim(address);
+		phone = Sanitize.trim(phone);
 		validateDetails(name, address, phone);
 		setRetentionYears(retentionYears);
 		this.name = name;

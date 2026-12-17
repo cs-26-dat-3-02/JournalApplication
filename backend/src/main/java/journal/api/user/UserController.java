@@ -22,6 +22,10 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.*;
 
+/**
+ * Handles user related requests in this case logging in and out, aswell as
+ * creating new users.
+ */
 @RestController
 @RequestMapping("/api/user")
 public class UserController {
@@ -34,6 +38,37 @@ public class UserController {
 		this.contextRepository = contextRep;
 	}
 
+	/**
+	 * Returns information about the currently authenticated user.
+	 *
+	 * @param userData the authenticated user's session data injected by Spring
+	 *                 Security
+	 * @return a response containing the authenticated user's data, or
+	 *         {@code 401 Unauthorized} if no user is authenticated
+	 */
+	@GetMapping("/me")
+	ResponseEntity<UserAccount.UserData> me(@AuthenticationPrincipal UserAccount.UserData userData) {
+		if (userData == null)
+			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+		return ResponseEntity.ok(userData);
+	}
+
+	/**
+	 * Authenticates a user and creates an authenticated security session.
+	 *
+	 * <p>
+	 * The supplied credentials are validated against the stored user account.
+	 * If authentication succeeds and the account is active, a Spring Security
+	 * context is created and stored in the user's session.
+	 *
+	 * @param loginRequest contains the user's email and password
+	 * @param request      the HTTP request used to access and update the user's
+	 *                     session
+	 * @param response     the HTTP response used when storing the security context
+	 * @return a response containing the authenticated user's data if login
+	 *         succeeds;
+	 *         otherwise an appropriate HTTP error response
+	 */
 	@PostMapping("/login")
 	ResponseEntity<UserAccount.UserData> logIn(
 			@Valid @RequestBody LoginRequest loginRequest, HttpServletRequest request, HttpServletResponse response) {
@@ -68,13 +103,17 @@ public class UserController {
 		return ResponseEntity.ok(userData);
 	}
 
-	@GetMapping("/me")
-	ResponseEntity<UserAccount.UserData> me(@AuthenticationPrincipal UserAccount.UserData userData) {
-		if (userData == null)
-			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-		return ResponseEntity.ok(userData);
-	}
-
+	/**
+	 * Logs out the current user and invalidates the active session.
+	 *
+	 * <p>
+	 * The method clears the Spring Security context, invalidates the HTTP
+	 * session, and removes the session cookie from the client.
+	 *
+	 * @param request  the current HTTP request
+	 * @param response the HTTP response used to clear the session cookie
+	 * @return a {@code 204 No Content} response when logout succeeds
+	 */
 	@PostMapping("/logout")
 	ResponseEntity<Void> logOut(HttpServletRequest request, HttpServletResponse response) {
 		HttpSession session = request.getSession(false);
@@ -92,6 +131,20 @@ public class UserController {
 		return ResponseEntity.noContent().build();
 	}
 
+	/**
+	 * Creates a new user account within the authenticated user's clinic.
+	 *
+	 * <p>
+	 * This endpoint is restricted to users with the Clinic Administrator role.
+	 * The registration request is validated before the account is created.
+	 *
+	 * @param registerRequest contains the details of the account to be created
+	 * @param userData        information about the authenticated Clinic
+	 *                        Administrator performing the registration
+	 * @return a response containing the created user's data if registration
+	 *         succeeds;
+	 *         otherwise an appropriate error response
+	 */
 	@PostMapping("/register")
 	@IsClinicAdmin
 	ResponseEntity<UserAccount.UserData> register(
@@ -115,7 +168,7 @@ public class UserController {
 		return accessControl.logIn(loginRequest);
 	}
 
-	public UserAccount registerAccount(RegisterRequest loginRequest, UserAccount.UserData userData) {
-		return accessControl.register(loginRequest, userData);
+	public UserAccount registerAccount(RegisterRequest registerRequest, UserAccount.UserData userData) {
+		return accessControl.register(registerRequest, userData);
 	}
 }

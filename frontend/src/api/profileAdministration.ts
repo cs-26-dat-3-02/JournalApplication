@@ -1,37 +1,60 @@
+import { put, post, get } from "./http";
 import type { Activity, PersonData, Preferences } from "../types/organisation";
+
+/**
+ * Retrieves the authenticated user's personal information.
+ *
+ * @returns the user's current personal information
+ * @throws ApiError if the request fails
+ */
+export async function getProfile(): Promise<PersonData> {
+    return get<PersonData>("/user/settings/profile");
+}
 
 /**
  * Saves the user's own name and contact info.
  *
- * @param _data - The new data.
- * @throws Error always, because it is not implemented yet.
+ * @param data - The new personal information.
+ * @throws ApiError if the update fails.
  */
-export async function updateProfile(_data: PersonData): Promise<void> {
-	throw new Error("Not implemented");
+export async function updateProfile(data: PersonData): Promise<void> {
+	await post<void>("/user/settings/profile", data);
 }
 
 /**
  * Changes the user's password.
  *
- * @param _oldPassword - The current password.
- * @param _newPassword - The new password.
- * @throws Error always, because it is not implemented yet.
+ * @param oldPassword - The current password.
+ * @param newPassword - The new password.
+ * @throws ApiError if the password change fails.
  */
 export async function changePassword(
-	_oldPassword: string,
-	_newPassword: string,
+	oldPassword: string,
+	newPassword: string,
 ): Promise<void> {
-	throw new Error("Not implemented");
+	await post<void>("/user/settings/password", {
+		currentPassword: oldPassword,
+		newPassword: newPassword,
+	});
 }
 
 /**
  * Saves the user's settings: language, text size and when the screen locks.
  *
- * @param _preferences - The new settings.
- * @throws Error always, because it is not implemented yet.
+ * @param preferences - The new settings.
+ * @throws ApiError if the update fails.
  */
-export async function setPreferences(_preferences: Preferences): Promise<void> {
-	throw new Error("Not implemented");
+export async function setPreferences(
+	preferences: Preferences,
+): Promise<void> {
+	const backendPreferences = {
+		language: preferences.language.toUpperCase(),
+		textSize: preferences.textSize
+			.replace(/([A-Z])/g, "_$1")
+			.toUpperCase(),
+		lockAfterMinutes: preferences.lockAfterMinutes,
+	};
+	await put<void>("/user/settings/preferences", backendPreferences);
 }
 
 /**

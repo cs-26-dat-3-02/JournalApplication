@@ -81,7 +81,7 @@ class ProfileAdministrationTest {
 		 */
 		@Test
 		void changesPasswordWhenCurrentPasswordIsCorrect() {
-			profileAdministration.changePassword(savedAdmin.getUserData(), "AdminPass123!", "NewSecurePass123!");
+			profileAdministration.updatePassword(savedAdmin.getUserData(), "AdminPass123!", "NewSecurePass123!");
 			em.flush();
 			em.clear();
 
@@ -103,7 +103,7 @@ class ProfileAdministrationTest {
 		void throwsWhenCurrentPasswordIsIncorrect() {
 			IllegalArgumentException ex = assertThrows(
 					IllegalArgumentException.class,
-					() -> profileAdministration.changePassword(
+					() -> profileAdministration.updatePassword(
 							savedAdmin.getUserData(), "WrongPassword123!", "NewSecurePass123!"));
 
 			assertEquals("Password is incorrect", ex.getMessage());
@@ -127,7 +127,7 @@ class ProfileAdministrationTest {
 		void throwsWhenCurrentPasswordIsNull() {
 			IllegalArgumentException ex = assertThrows(
 					IllegalArgumentException.class,
-					() -> profileAdministration.changePassword(savedAdmin.getUserData(), null, "NewSecurePass123!"));
+					() -> profileAdministration.updatePassword(savedAdmin.getUserData(), null, "NewSecurePass123!"));
 
 			assertEquals("Password is incorrect", ex.getMessage());
 		}
@@ -158,7 +158,7 @@ class ProfileAdministrationTest {
 
 			IllegalArgumentException ex = assertThrows(
 					IllegalArgumentException.class,
-					() -> profileAdministration.changePassword(
+					() -> profileAdministration.updatePassword(
 							ghostUser.getUserData(), "AdminPass123!", "NewSecurePass123!"));
 
 			assertEquals("User not found", ex.getMessage());
