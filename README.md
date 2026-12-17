@@ -75,7 +75,7 @@ Enable Docker in your system config (`virtualisation.docker.enable = true;` and 
 nix develop
 ```
 
-Playwright's downloaded browsers don't run on NixOS — use the Docker setup in step 4.
+Playwright's downloaded browsers don't run on NixOS — use the Docker setup in step 4. All commands from steps 3 and 4, wrapped for the dev shell, are collected in [NixOS commands](#5-nixos-commands).
 
 ## 2. Configure
 
@@ -91,16 +91,35 @@ There are two ways to run the app. For everyday work, and for the Playwright and
 
 ### Development (the normal way)
 
-The database runs in Docker. The backend and the Expo dev server run on your machine. Use two terminals and start both from the repository root. On NixOS, run each command inside `nix develop` as shown. On other OSes, drop the `nix develop -c bash -c '…'` wrapper.
+The database runs in Docker. The backend and the Expo dev server run on your machine. Use two terminals and start both from the repository root.
+
+macOS / Linux:
 
 ```sh
 # Terminal 1: database + backend with example data (keep it running)
 docker compose up -d db
-nix develop -c bash -c 'cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev'
+cd backend
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
 
 # Terminal 2: Expo dev server, which reloads on every save
-nix develop -c bash -c 'cd frontend && npm install && npm start'
+cd frontend
+npm install
+npm start
 # press w for web (http://localhost:8081), a for Android, i for iOS simulator, or scan the QR code with Expo Go
+```
+
+Windows (PowerShell):
+
+```powershell
+# Terminal 1
+docker compose up -d db
+cd backend
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
+
+# Terminal 2
+cd frontend
+npm install
+npm start
 ```
 
 Log in as `bruger@kliniknavn.dk` with the password `not-a-real-hash`. The `dev` profile loads `db/dev/R__dev_seed.sql`, which contains a patient with notes, findings and close-ups. It also serves files from `backend/dev-storage/`, allows the Expo dev server as a CORS origin and turns off the HTTPS requirement. The seed empties all tables before it inserts, so anything you create by hand disappears when the seed file changes.
@@ -137,12 +156,13 @@ Stop everything with `docker compose down`. Add `-v` to also delete the database
 ### Backend — JUnit
 
 ```sh
-nix develop -c bash -c 'cd backend && ./mvnw test'    # other OSes: cd backend && ./mvnw test (Windows: mvnw.cmd test)
+cd backend
+./mvnw test        # Windows: .\mvnw.cmd test
 ```
 
 Integration tests start a real PostgreSQL container through Testcontainers, so Docker must be running. Tests therefore exercise the same database and Flyway migrations as production, rather than an in-memory substitute.
 
-On NixOS, run Maven inside `nix develop`. A system JDK older than 25 fails with `release version 25 not supported`.
+`release version 25 not supported` means Maven runs on a JDK older than 25. Check `java -version` and `JAVA_HOME`.
 
 ### Web — Playwright
 
@@ -166,27 +186,43 @@ Playwright starts the Expo web server itself, so don't run `npm start` at the sa
 
 ### Mobile — Maestro
 
-The flows run the app in Expo Go, the same way we test by hand, so no native build is needed. Maestro drives the device over `adb`, so it runs on your machine and not in Docker. `nix develop` provides Maestro but not `adb` or an emulator: install Android Studio, or `android-tools` for a physical phone.
+The flows run the app in Expo Go, the same way we test by hand, so no native build is needed. Maestro drives the device over `adb`, so it runs on your machine and not in Docker. You need Android Studio for an emulator, or just `adb` for a physical phone.
 
-Use three terminals, all from the repository root:
+Use three terminals, all from the repository root. Terminals 1 and 2 are the same as in [Development](#development-the-normal-way): the backend with the `dev` profile and `npm start` in `frontend`. In terminal 3, start an emulator or connect a phone with USB debugging (`adb devices` must list it), install Expo Go on it, and run the flows with the address Metro is reached on:
 
 ```sh
-# Terminal 1: database + backend with the dev seed
-docker compose up -d db
-nix develop -c bash -c 'cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev'
-
-# Terminal 2: Metro
-nix develop -c bash -c 'cd frontend && npm start'
-
-# Terminal 3: start an emulator or connect a phone with USB debugging (adb devices must list it),
-# install Expo Go on it, then run the flows with the address Metro is reached on
-nix develop -c bash -c 'cd frontend && npm run test:mobile -- -e METRO_HOST=10.0.2.2'       # Android emulator on this machine
-nix develop -c bash -c 'cd frontend && npm run test:mobile -- -e METRO_HOST=192.168.1.20'   # phone on the LAN: your machine's IP
+cd frontend
+npm run test:mobile -- -e METRO_HOST=10.0.2.2       # Android emulator on this machine
+npm run test:mobile -- -e METRO_HOST=192.168.1.20   # phone on the LAN: your machine's IP
 ```
 
 `.maestro/subflows/open-app.yaml` opens `exp://$METRO_HOST:8081` in Expo Go and logs in as the dev seed's user (`bruger@kliniknavn.dk` / `not-a-real-hash`). `new-note.yaml` walks a note through steps 1–5 and deletes the draft again, so the seed is unchanged afterwards.
 
-## 5. Code style
+## 5. NixOS commands
+
+The commands from steps 3 and 4, run in the dev shell from `flake.nix` so that JDK 25, Node 24 and Maestro are on the path. Run them from the repository root. You can also run `nix develop` once per terminal and then use the plain commands above.
+
+```sh
+# Development: terminal 1 (keep it running)
+docker compose up -d db
+nix develop -c bash -c 'cd backend && ./mvnw spring-boot:run -Dspring-boot.run.profiles=dev'
+
+# Development: terminal 2
+nix develop -c bash -c 'cd frontend && npm install && npm start'
+
+# JUnit
+nix develop -c bash -c 'cd backend && ./mvnw test'
+
+# Playwright (backend from terminal 1 must be running)
+docker compose --profile test run --rm e2e-web
+
+# Maestro (terminals 1 and 2 running, emulator or phone connected)
+nix develop -c bash -c 'cd frontend && npm run test:mobile -- -e METRO_HOST=10.0.2.2'
+```
+
+`nix develop` doesn't provide `adb` or an Android emulator. Install Android Studio or `android-tools` in your system config for Maestro. A shell outside `nix develop` may use an older system JDK, which fails with `release version 25 not supported`.
+
+## 6. Code style
 
 Tabs for indentation and camelCase names everywhere. Both are enforced by tools, and `.editorconfig` makes most editors (IntelliJ, VS Code, Neovim) use tabs automatically.
 
