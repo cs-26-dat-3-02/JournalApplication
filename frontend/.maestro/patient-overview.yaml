@@ -1,0 +1,11 @@
+# Logs in, opens patient 1 from the patient list and goes on to the combined
+# journal. Needs the backend with the dev seed, like the Playwright tests.
+appId: host.exp.exponent
+---
+- runFlow: subflows/open-app.yaml
+- tapOn: "Test Testesen"
+- assertVisible: "Aktive fund"
+- assertVisible: "Nedgroet negl"
+- tapOn: "Samlet journal"
+- assertVisible: "Subjektiv · samlet tekst"
+- assertVisible: "3 noteringer"
