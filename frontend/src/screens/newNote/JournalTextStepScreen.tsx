@@ -61,7 +61,9 @@ export default function JournalTextStepScreen({
 
 	// The text as last sent to the backend. Used to save only what has changed.
 	const saved = useRef({ ...text });
-	const [savedAt, setSavedAt] = useState<string | undefined>(note.lastSaved);
+	const [savedAt, setSavedAt] = useState<string | undefined>(
+		note.lastSaved ?? undefined,
+	);
 	const [error, setError] = useState<string | null>(null);
 
 	// Values for the overview image on the right.

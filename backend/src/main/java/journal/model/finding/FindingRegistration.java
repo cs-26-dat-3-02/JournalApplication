@@ -141,6 +141,7 @@ public class FindingRegistration {
 		finding.setPlacement(clean(placement));
 		this.objective = clean(objective);
 		this.treatmentPlan = clean(plan);
+		note.markSaved();
 	}
 
 	private static String clean(String text) {
@@ -152,6 +153,7 @@ public class FindingRegistration {
 		requireDraft();
 		CloseUpImage closeUp = new CloseUpImage(file);
 		closeUps.add(closeUp);
+		note.markSaved();
 		return closeUp;
 	}
 
@@ -159,6 +161,7 @@ public class FindingRegistration {
 		requireDraft();
 		this.markedOn = image;
 		this.position = position;
+		note.markSaved();
 	}
 
 	void markResolved() {
@@ -166,6 +169,7 @@ public class FindingRegistration {
 		this.type = Type.RESOLVED;
 		this.markedOn = null;
 		this.position = null;
+		note.markSaved();
 	}
 
 	void resumeAt(Type type, OverviewImage image, Point position) {
@@ -173,6 +177,7 @@ public class FindingRegistration {
 		this.type = type;
 		this.markedOn = image;
 		this.position = position;
+		note.markSaved();
 	}
 
 	// Approved notes are locked; a registration without a note cannot be changed either.

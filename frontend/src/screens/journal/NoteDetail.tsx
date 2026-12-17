@@ -15,7 +15,7 @@ import { Text, TextInput } from "../../components/Text";
 import { t } from "../../i18n";
 import type { Id, JournalField } from "../../types/common";
 import type { Foot } from "../../types/foot";
-import type { JournalNote } from "../../types/journal";
+import type { JournalNote, SavedJournalNote } from "../../types/journal";
 import {
 	formatDate,
 	formatDateTime,
@@ -32,7 +32,7 @@ import FindingRow from "./FindingRow";
 type Texts = Record<JournalField, string>;
 
 interface Props {
-	note: JournalNote;
+	note: SavedJournalNote;
 	feet: Foot[];
 	onOpenFinding: (findingId: Id) => void;
 	/** Called after a correction is saved, so the parent can reload the notes. */

@@ -104,6 +104,46 @@ test("corrects an approved note and keeps the previous text", async ({
 });
 
 /**
+ * Purpose: A consultation that was started and left before anything was saved
+ * must not break the note history. Such a draft has no save time, and showing
+ * it used to crash the history and leave a white screen.
+ *
+ * The answer to the patient's notes gets an extra draft from 24.12.2026 with
+ * no save time, the way the backend sends a draft "Ny notering" has only just
+ * created. The history must still show note 09.10.2026 and leave the empty
+ * draft out. The draft is only in the answer, so nothing is left in the
+ * database.
+ */
+test("leaves a draft that was never saved out of the history", async ({
+	page,
+}) => {
+	await page.route("**/api/patients/1/journal-notes", async (route) => {
+		if (route.request().method() !== "GET") return route.continue();
+		const response = await route.fetch();
+		const notes = (await response.json()) as Record<string, unknown>[];
+		const draft = {
+			...notes[0],
+			id: 999_999,
+			state: "draft",
+			createdDate: "2026-12-24",
+			approvedDate: null,
+			lastSaved: null,
+			corrections: [],
+		};
+		await route.fulfill({ response, json: [draft, ...notes] });
+	});
+	await openPatient(page);
+	await page.getByRole("button", { name: "Samlet journal" }).click();
+	await page.getByText("Tidligere noteringer").click();
+	await expect(
+		page.getByRole("button", { name: /^09\.10\.2026/ }),
+	).toBeVisible();
+	await expect(page.getByRole("button", { name: /^24\.12\.2026/ })).toHaveCount(
+		0,
+	);
+});
+
+/**
  * Purpose: A finding in a note links to its development, so the practitioner
  * can go from one consultation to how the finding has changed over time.
  *

@@ -173,7 +173,9 @@ export default function AnnotationStepScreen({
 	// The active findings of the patient.
 	const [active, setActive] = useState<Record<string, Finding[]>>({});
 	// When the draft was last saved.
-	const [savedAt, setSavedAt] = useState<string | undefined>(note.lastSaved);
+	const [savedAt, setSavedAt] = useState<string | undefined>(
+		note.lastSaved ?? undefined,
+	);
 	// The message of the last failed call.
 	const [error, setError] = useState<string | null>(null);
 	// Used to drag. rootOrigin is the top left corner of the screen,

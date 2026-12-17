@@ -151,6 +151,27 @@ class JournalNoteTest {
 	}
 
 	/**
+	 * Purpose: A draft gets a save time as soon as anything in it is saved, also when only photos or
+	 * findings were added. The note history leaves out drafts without a save time, so a consultation
+	 * that was started and left is hidden, but one with saved work is not.
+	 *
+	 * <p>A new draft has no save time until the right sole is photographed. A second new draft has none
+	 * until a finding is marked on it.
+	 */
+	@Test
+	void draftIsSavedWhenPhotoOrFindingIsAdded() {
+		JournalNote other = patient.createJournalNote(author);
+		assertThat(note.getLastSaved()).isNull();
+		assertThat(other.getLastSaved()).isNull();
+
+		note.addOverviewImage(rightFoot(), View.SOLE, PHOTO);
+		Finding.register(other, image(other, Foot.Side.RIGHT, View.SOLE), symbolType("Hård hud"), MIDDLE);
+
+		assertThat(note.getLastSaved()).isNotNull();
+		assertThat(other.getLastSaved()).isNotNull();
+	}
+
+	/**
 	 * Purpose: Approving locks the note, so the record cannot be edited as if it were still a draft.
 	 *
 	 * <p>After approve, the note has an approval time, and editing the text, composing it or approving
