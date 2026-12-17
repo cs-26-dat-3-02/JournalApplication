@@ -770,9 +770,9 @@ export default function AnnotationStepScreen({
 												<Text style={{ fontWeight: "700" }}>
 													{registration.finding.symbolType.name}
 												</Text>{" "}
-												{registration.objective}{" "}
+												{registration.objective || t("finding.noObjective")}{" "}
 												<Text style={{ fontWeight: "700" }}>Plan:</Text>{" "}
-												{registration.treatmentPlan}
+												{registration.treatmentPlan || t("finding.noPlan")}
 											</Text>
 										))}
 									</View>
