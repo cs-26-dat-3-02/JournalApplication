@@ -8,7 +8,7 @@ import {
 } from "react-native";
 
 import { colors, styles } from "../../styles";
-import { t } from "../i18n/index";
+import { t, tn } from "../i18n/index";
 import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
 import type { JournalNote } from "../types/journal";
 import { formatDate } from "../utils/format";
@@ -42,9 +42,7 @@ export interface JournalHistoryProps {
  * @returns The text, e.g. `2 fund oprettet`.
  */
 function defaultSubtitle(note: JournalNote): string {
-	return t("journalHistory.findingsCount", {
-		count: note.registrations.length,
-	});
+	return tn("journalHistory.findingsCount", note.registrations.length);
 }
 
 // --------------------------------------------------------------------------
@@ -71,7 +69,7 @@ export function JournalHistoryRegion({
 	if (consent === "NoConsent") {
 		return (
 			<RequireConsentCard label={t("journalHistory.title")}>
-				{t("journalHistory.emptyDescription")}
+				{t("journalHistory.emptyDescription", { name: patientName })}
 			</RequireConsentCard>
 		);
 	}

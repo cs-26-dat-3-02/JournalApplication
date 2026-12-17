@@ -16,6 +16,7 @@ import {
 import { fileUrl } from "../../api/http";
 import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
+import { t } from "../../i18n";
 import type { View as FootView, ImageFile } from "../../types/common";
 import type { FindingRegistration } from "../../types/finding";
 import type { Side } from "../../types/foot";
@@ -430,8 +431,7 @@ export default function DescribeFindingsStepScreen({
 										{ textAlign: "center" },
 									]}
 								>
-									Tryk på en markering på billedet for åbne dens
-									journaloplysninger.
+									{t("newNote.openFindingHint")}
 								</Text>
 							</View>
 						</View>

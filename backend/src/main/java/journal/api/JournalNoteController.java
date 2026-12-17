@@ -17,10 +17,12 @@ import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
 import journal.model.organisation.UserAccount;
 import journal.repository.JournalNoteRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.unit.DataSize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -48,16 +50,19 @@ public class JournalNoteController {
 	private final JournalAdministration journalAdministration;
 	private final AccessControl accessControl;
 	private final FileStorage fileStorage;
+	private final DataSize maxImageSize;
 
 	public JournalNoteController(
 			JournalNoteRepository notes,
 			JournalAdministration journalAdministration,
 			AccessControl accessControl,
-			FileStorage fileStorage) {
+			FileStorage fileStorage,
+			@Value("${journal.max-image-size}") DataSize maxImageSize) {
 		this.notes = notes;
 		this.journalAdministration = journalAdministration;
 		this.accessControl = accessControl;
 		this.fileStorage = fileStorage;
+		this.maxImageSize = maxImageSize;
 	}
 
 	@PostMapping("/corrections")
@@ -120,7 +125,7 @@ public class JournalNoteController {
 			if (file.isEmpty()) {
 				throw new IllegalArgumentException("Image file is required");
 			}
-			if (file.getSize() > 10L * 1024 * 1024) {
+			if (file.getSize() > maxImageSize.toBytes()) {
 				throw new IllegalArgumentException("Image file is too large");
 			}
 			reference = fileStorage.saveImage("overview-images", file.getBytes());
