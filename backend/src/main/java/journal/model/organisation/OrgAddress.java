@@ -3,11 +3,13 @@ package journal.model.organisation;
 public final class OrgAddress {
 
 	public static String fromEmail(String email) {
-		final int cnt = email.lastIndexOf('@');
-		if (cnt == 0 /* || regex?*/) {
+		if (email == null) {
 			return null;
-		} else {
-			return email.substring(cnt);
 		}
+		int at = email.lastIndexOf('@');
+		if (at <= 0 || at == email.length() - 1) {
+			return null;
+		}
+		return email.substring(at);
 	}
 }

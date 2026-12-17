@@ -1,8 +1,10 @@
 package journal.api;
 
 import java.util.List;
+import journal.SecurityConfig.IsFcp;
 import journal.api.json.FindingJson;
 import journal.api.json.FindingRegistrationJson;
+import journal.function.AccessControl;
 import journal.function.FindingAdministration;
 import journal.model.Point;
 import journal.model.finding.Finding;
@@ -11,6 +13,7 @@ import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
 import journal.repository.FindingRepository;
 import journal.repository.JournalNoteRepository;
+import journal.repository.PatientRepository;
 import journal.repository.SymbolTypeRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,9 +30,10 @@ import org.springframework.web.server.ResponseStatusException;
 @RestController
 @RequestMapping("/api/findings")
 @Transactional(readOnly = true)
+@IsFcp
 public class FindingController {
 
-	/* A mark on one of the draft's images: which note (optional if resolved from overviewImageId), which image and where on it. */
+	/** A mark on a draft image: optional note id (otherwise resolved from {@code overviewImageId}), image id, and position. */
 	public record MarkRequest(Long noteId, long overviewImageId, Point position) {}
 
 	public record RegisterRequest(long overviewImageId, long symbolTypeId, Point position) {}
@@ -39,20 +43,26 @@ public class FindingController {
 	private final FindingRepository findings;
 	private final JournalNoteRepository notes;
 	private final SymbolTypeRepository symbolTypes;
+	private final PatientRepository patients;
 	private final FindingAdministration findingAdministration;
+	private final AccessControl accessControl;
 
 	public FindingController(
 			FindingRepository findings,
 			JournalNoteRepository notes,
 			SymbolTypeRepository symbolTypes,
-			FindingAdministration findingAdministration) {
+			PatientRepository patients,
+			FindingAdministration findingAdministration,
+			AccessControl accessControl) {
 		this.findings = findings;
 		this.notes = notes;
 		this.symbolTypes = symbolTypes;
+		this.patients = patients;
 		this.findingAdministration = findingAdministration;
+		this.accessControl = accessControl;
 	}
 
-	/* Marks a new finding on an overview image of the draft. */
+	/** Marks a new finding on an overview image of the draft. */
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	@Transactional
@@ -67,14 +77,12 @@ public class FindingController {
 
 	@GetMapping("/{findingId}/registrations")
 	public List<FindingRegistrationJson> history(@PathVariable long findingId) {
-		Finding finding = findings.findById(findingId)
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Finding not found"));
-		return findingAdministration.getFindingHistory(finding).stream()
+		return findingAdministration.getFindingHistory(find(findingId)).stream()
 				.map(FindingRegistrationJson::of)
 				.toList();
 	}
 
-	/* Marks an existing finding again at the draft, or moves its mark if it is already there. */
+	/** Marks an existing finding again in the draft, or moves its mark if it is already there. */
 	@PostMapping("/{findingId}/registrations")
 	@Transactional
 	public FindingRegistrationJson reRegister(@PathVariable long findingId, @RequestBody MarkRequest request) {
@@ -88,7 +96,14 @@ public class FindingController {
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
 	public void resolve(@PathVariable long findingId, @RequestBody ResolveRequest request) {
-		findingAdministration.resolveFinding(find(findingId), findNote(request.noteId()));
+		Finding finding = find(findingId);
+		JournalNote note = findNote(request.noteId());
+		boolean samePatient = note.getPatient().getFeet().stream()
+				.anyMatch(foot -> foot.getId().equals(finding.getFoot().getId()));
+		if (!samePatient) {
+			throw new IllegalArgumentException("Finding and journal note belong to different patients");
+		}
+		findingAdministration.resolveFinding(finding, note);
 	}
 
 	@PostMapping("/{findingId}/reopen")
@@ -101,18 +116,26 @@ public class FindingController {
 	}
 
 	private Finding find(long id) {
-		return findings.findById(id)
+		Finding finding = findings.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Finding not found"));
+		accessControl.checkAccess(
+				patients.findByFeetId(finding.getFoot().getId()).orElseThrow().getClinic());
+		return finding;
 	}
 
 	private JournalNote findNote(long id) {
-		return notes.findById(id)
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Journal not found"));
+		return checked(notes.findById(id)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Journal not found")));
 	}
 
 	private JournalNote findNoteByImage(long overviewImageId) {
-		return notes.findByOverviewImagesId(overviewImageId)
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Image not found in any note"));
+		return checked(notes.findByOverviewImagesId(overviewImageId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Image not found in any note")));
+	}
+
+	private JournalNote checked(JournalNote note) {
+		accessControl.checkAccess(note.getPatient().getClinic());
+		return note;
 	}
 
 	static OverviewImage imageOf(JournalNote note, long imageId) {

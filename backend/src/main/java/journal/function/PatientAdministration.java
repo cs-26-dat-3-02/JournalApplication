@@ -25,12 +25,9 @@ import util.Sanitize;
 public class PatientAdministration {
 
 	private final PatientRepository patientRepository;
-	private final AccessControl accessControl;
 	private final FileStorage fileStorage;
 
-	public PatientAdministration(
-			AccessControl accessControl, PatientRepository patientRepository, FileStorage fileStorage) {
-		this.accessControl = accessControl;
+	public PatientAdministration(PatientRepository patientRepository, FileStorage fileStorage) {
 		this.patientRepository = patientRepository;
 		this.fileStorage = fileStorage;
 	}
@@ -87,8 +84,9 @@ public class PatientAdministration {
 		if (wording != null && wording.isBlank()) {
 			throw new IllegalArgumentException("The consent wording cannot be blank");
 		}
+		PatientData cleanData = data == null ? null : sanitizeAndTrim(data);
 		FileReference previous = patient.getConsentSignature();
-		patient.registerConsent(fileStorage.saveImage("consents", signature), language, wording, data);
+		patient.registerConsent(fileStorage.saveImage("consents", signature), language, wording, cleanData);
 		if (previous != null) {
 			fileStorage.delete(previous);
 		}
@@ -96,20 +94,18 @@ public class PatientAdministration {
 
 	@Transactional
 	public void updateMasterData(Patient patient, PatientData data) {
-		if (!Sanitize.sanitizePatientData(data))
-			throw new IllegalArgumentException("PatientData does not comply with sanitization");
+		patient.updateMasterData(sanitizeAndTrim(data));
+	}
 
-		var trimmedData = new PatientData(
+	private static PatientData sanitizeAndTrim(PatientData data) {
+		if (!Sanitize.sanitizePatientData(data)) {
+			throw new IllegalArgumentException("PatientData does not comply with sanitization");
+		}
+		return new PatientData(
 				data.person(),
 				data.occupation() != null ? data.occupation().trim() : null,
 				data.naturalRemedies() != null ? data.naturalRemedies().trim() : null,
 				data.other() != null ? data.other().trim() : null);
-
-		patient.updateMasterData(trimmedData);
-
-		// Hibernate makes sure that the entry in the database gets updated
-
-		return;
 	}
 
 	@Transactional
