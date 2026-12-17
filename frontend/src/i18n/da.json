@@ -96,6 +96,7 @@
 	"patientOverview.newNote": "Ny notering",
 	"newNote.createError.title": "Kunne ikke oprette notering",
 	"newNote.createError.consent": "Patienten skal have givet samtykke, før en ny journalnotering kan oprettes.",
+	"newNote.createError.retry": "Prøv igen om lidt. Bliver det ved, så tjek forbindelsen til serveren.",
 	"newNote.loading": "Indlæser journalnotering…",
 	"newNote.loadError": "Kunne ikke indlæse journalnotering",
 	"newNote.draftNotFound": "Kladden blev ikke fundet.",

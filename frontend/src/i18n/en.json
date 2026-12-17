@@ -96,6 +96,7 @@
 	"patientOverview.newNote": "New note",
 	"newNote.createError.title": "Could not create the note",
 	"newNote.createError.consent": "The patient must give consent before a journal note can be created.",
+	"newNote.createError.retry": "Try again in a moment. If the problem persists, check your connection to the server.",
 	"newNote.loading": "Loading journal note…",
 	"newNote.loadError": "Could not load the journal note",
 	"newNote.draftNotFound": "The draft could not be found.",

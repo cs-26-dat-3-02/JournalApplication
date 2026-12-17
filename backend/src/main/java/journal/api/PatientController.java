@@ -267,7 +267,10 @@ public class PatientController {
 	@Transactional
 	public JournalNoteJson createJournalNote(
 			@PathVariable long patientId, @AuthenticationPrincipal UserAccount.UserData userData) {
-		return JournalNoteJson.of(
-				journalAdministration.createJournalNote(find(patientId), accessControl.currentPractitioner(userData)));
+		var practitioner = accessControl.currentPractitioner(userData);
+		Patient patient = patients.findForJournalNoteCreation(patientId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+		accessControl.checkAccess(patient.getClinic());
+		return JournalNoteJson.of(journalAdministration.createJournalNote(patient, practitioner));
 	}
 }

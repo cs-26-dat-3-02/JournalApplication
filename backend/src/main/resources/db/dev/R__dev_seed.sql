@@ -76,7 +76,12 @@ INSERT INTO overview_image (id, journal_note_id, foot_id, view, created_at) OVER
     (21, 2, 1, 'TOP', '2026-09-12 13:50'),
     (22, 2, 1, 'SOLE', '2026-09-12 13:51'),
     (23, 2, 2, 'SOLE', '2026-09-12 13:52'),
-    (31, 3, 1, 'TOP', '2026-10-09 10:30');
+    (31, 3, 1, 'TOP', '2026-10-09 10:30'),
+    -- The draft gets an empty slot per foot and view, like a note started in the app.
+    (41, 4, 1, 'TOP', '2026-10-28 09:30'),
+    (42, 4, 1, 'SOLE', '2026-10-28 09:30'),
+    (43, 4, 2, 'TOP', '2026-10-28 09:30'),
+    (44, 4, 2, 'SOLE', '2026-10-28 09:30');
 
 INSERT INTO finding (id, foot_id, symbol_type_id, state, view, placement) OVERRIDING SYSTEM VALUE VALUES
     (1, 1, 1, 'ACTIVE', 'TOP', 'Højre storetå · medialt'),

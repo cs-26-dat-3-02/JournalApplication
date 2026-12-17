@@ -1,9 +1,11 @@
 package journal.repository;
 
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import journal.model.organisation.Patient;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,6 +17,11 @@ public interface PatientRepository extends JpaRepository<Patient, Long> {
 	Optional<Patient> findByFeetId(long footId);
 
 	Optional<Patient> findByConsentSignaturePath(String path);
+
+	/** Locks the patient before checking for an existing draft in the same transaction. */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("SELECT patient FROM Patient patient WHERE patient.id = :id")
+	Optional<Patient> findForJournalNoteCreation(@Param("id") long id);
 
 	/**
 	 * Deletes the patient and everything that belongs to it, e.g. when consent is withdrawn.
