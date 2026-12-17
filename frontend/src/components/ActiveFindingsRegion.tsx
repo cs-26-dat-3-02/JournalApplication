@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-	Image,
 	Pressable,
 	type StyleProp,
 	StyleSheet,
@@ -10,7 +9,6 @@ import {
 } from "react-native";
 
 import { colors, styles } from "../../styles";
-import { fileUrl } from "../api/http";
 import { t, tn } from "../i18n/index";
 import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
 import type { Finding } from "../types/finding";
@@ -20,6 +18,7 @@ import { formatDate } from "../utils/format";
 import { H2, H3 } from "./HTML";
 import Icon from "./Icon";
 import { RequireConsentCard } from "./RequireConsentCard";
+import SymbolIcon from "./SymbolIcon";
 
 // --------------------------------------------------------------------------
 // Types
@@ -190,14 +189,10 @@ function FindingCard({
 			>
 				<View style={css.cardHead}>
 					{finding.symbolType.icon ? (
-						<Image
-							style={{
-								minWidth: "30%",
-								minHeight: "30%",
-								maxWidth: "30%",
-								maxHeight: "30%",
-							}}
-							source={{ uri: fileUrl(finding.symbolType.icon) }}
+						<SymbolIcon
+							icon={finding.symbolType.icon}
+							size={40}
+							resolved={resolved}
 						/>
 					) : (
 						<Icon name="alert" size={20} />
