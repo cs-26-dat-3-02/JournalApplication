@@ -23,6 +23,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-journal}
       MAX_IMAGE_SIZE: ${MAX_IMAGE_SIZE:-10MB}
       MAX_REQUEST_SIZE: ${MAX_REQUEST_SIZE:-11MB}
+      ENCRYPTION_ENABLED: ${ENCRYPTION_ENABLED:-false}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
       REQUIRE_HTTPS: "true"
     depends_on:
       db:

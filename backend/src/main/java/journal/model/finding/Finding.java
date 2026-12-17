@@ -2,6 +2,7 @@ package journal.model.finding;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -22,6 +23,7 @@ import journal.model.View;
 import journal.model.foot.Foot;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
+import journal.security.EncryptedStringConverter;
 
 /**
  * A condition on one foot that lives across several notes. Each time it is seen, resolved, or
@@ -49,6 +51,7 @@ public class Finding {
 	@Column(nullable = false)
 	private View view;
 
+	@Convert(converter = EncryptedStringConverter.class)
 	private String placement;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)

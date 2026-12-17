@@ -8,6 +8,8 @@ import java.nio.file.StandardOpenOption;
 import java.util.Optional;
 import java.util.UUID;
 import journal.model.FileReference;
+import journal.security.FieldEncryptor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -25,9 +27,21 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 public class FileStorage {
 
 	private final Path root;
+	private final FieldEncryptor encryptor;
 
-	public FileStorage(@Value("${journal.storage-dir}") Path root) {
+	/** Convenience constructor without encryption, used by standalone unit tests. */
+	public FileStorage(Path root) {
+		this(root, FieldEncryptor.disabled());
+	}
+
+	/**
+	 * Creates the file storage backed by {@code root}, optionally encrypting stored files through
+	 * {@code encryptor}.
+	 */
+	@Autowired
+	public FileStorage(@Value("${journal.storage-dir}") Path root, FieldEncryptor encryptor) {
 		this.root = root.toAbsolutePath().normalize();
+		this.encryptor = encryptor;
 	}
 
 	/**
@@ -42,11 +56,12 @@ public class FileStorage {
 	 * @throws IllegalArgumentException if the content is not a PNG or JPEG image
 	 */
 	public FileReference saveImage(String folder, byte[] content) {
+		// Validate the real PNG/JPEG magic bytes before encrypting the payload for disk storage.
 		FileReference file = new FileReference(folder + "/" + UUID.randomUUID() + "." + imageExtension(content));
 		Path path = resolve(file);
 		try {
 			Files.createDirectories(path.getParent());
-			Files.write(path, content, StandardOpenOption.CREATE_NEW);
+			Files.write(path, encryptor.encryptBytes(content), StandardOpenOption.CREATE_NEW);
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
@@ -64,10 +79,11 @@ public class FileStorage {
 	}
 
 	/**
-	 * Reads a stored file, e.g. to put it in an export.
+	 * Reads a stored file (decrypting it transparently if it was saved with encryption enabled),
+	 * e.g. to serve it via {@code FileController} or embed it in an export.
 	 *
 	 * @param file the file to read
-	 * @return the content, or empty if the file does not exist
+	 * @return the decrypted content, or empty if the file does not exist
 	 * @throws IllegalArgumentException if the path points outside the storage directory
 	 */
 	public Optional<byte[]> read(FileReference file) {
@@ -76,7 +92,7 @@ public class FileStorage {
 			return Optional.empty();
 		}
 		try {
-			return Optional.of(Files.readAllBytes(path));
+			return Optional.of(encryptor.decryptBytes(Files.readAllBytes(path)));
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}

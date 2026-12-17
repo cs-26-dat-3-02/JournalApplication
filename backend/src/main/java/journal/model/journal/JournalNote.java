@@ -2,6 +2,7 @@ package journal.model.journal;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -27,6 +28,7 @@ import journal.model.foot.Foot;
 import journal.model.foot.OverviewImage;
 import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.Patient;
+import journal.security.EncryptedStringConverter;
 
 /**
  * One consultation in a patient's journal, written as subjective, objective and treatment plan.
@@ -62,9 +64,16 @@ public class JournalNote {
 	private LocalDate createdDate;
 
 	private LocalDateTime approvedDate;
+
+	@Convert(converter = EncryptedStringConverter.class)
 	private String subjective;
+
+	@Convert(converter = EncryptedStringConverter.class)
 	private String objective;
+
+	@Convert(converter = EncryptedStringConverter.class)
 	private String treatmentPlan;
+
 	private LocalDateTime lastSaved;
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
