@@ -91,7 +91,10 @@ public class JournalNote {
 		this.author = Objects.requireNonNull(author);
 		this.state = State.DRAFT;
 		this.createdDate = LocalDate.now();
-		this.subjective = "";
+		// The short description from when the patient was created is promised as the starting point of
+		// the first consultation's subjective text; later notes start empty.
+		String description = patient.getShortDescription();
+		this.subjective = patient.getJournalHistory().isEmpty() && description != null ? description : "";
 		this.objective = "";
 		this.treatmentPlan = "";
 
