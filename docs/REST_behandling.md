@@ -7,7 +7,7 @@ Netkoden benytter to specifikke biblioteker til behandling
 - **Spring Security**: annoteringsbaseret REST behandling med server og bruger sikkerhedsfunktioner.
 - **Jakarta EE (tidl. Java Platform, Enterprise Edition)**: virksomheds-niveau formatering og integration af web-udvikling standarder i java.
 
-Relateret klasser bevares i folderen "journalingapp" (main->java->com->innowell->journalingapp).
+Relaterede klasser ligger i pakken `journal` (`backend/src/main/java/journal/`).
 
 
 ## URL
@@ -15,7 +15,7 @@ Relateret klasser bevares i folderen "journalingapp" (main->java->com->innowell-
 URLen for given funktioner er selvvalgte, de skal bare følge et enkelt konvention, med og uden /api prefixen.
 Denne distinktion udnyttes til at definere forskellen mellem webside replikation med ingen prefix, og med /api prefixen, til requests som serveren skal behandle.
 
-Som generel sikkerhedsforstaltning, tillader kun api requests, hvis en given klient har en aktiv session, med mindre en given endpoint er inkluderet i den "SecurityFilterChain" Bean der ligger i "SecurityConfig" (journalingapp->config->SecurityConfig), såsom login api requesten.
+Som generel sikkerhedsforanstaltning tillades API-requests kun, hvis en klient har en aktiv session, med mindre et endpoint er inkluderet i `SecurityFilterChain`-bean'en i `SecurityConfig` (`journal.SecurityConfig`), såsom login-endpointet.
 
 ### Eksempel
 ```
@@ -46,7 +46,7 @@ Vores projekt har også dets egne annotationer, der automatisk kun tillader requ
 
 | Rolle | annotering |
 | --- | --- |
-| Foot Care Practicioner | @IsFCP |
+| Foot Care Practitioner | @IsFcp |
 | Klinik admin | @IsClinicAdmin |
 | System admin | @IsSystemAdmin |
 
