@@ -23,6 +23,7 @@ export const patientPlaceholder: Patient = {
 	consentSignature: "awd",
 	consentLanguage: "en",
 	lastActivity: "2007-12-03",
+	healthUpdatedDate: "2007-12-03",
 	healthEntries: [
 		{
 			id: 0,

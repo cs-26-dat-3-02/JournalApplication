@@ -245,7 +245,11 @@ export default function PatientOverviewScreen({
 						<HealthDataCard
 							patient={patientOverview.patient}
 							consent={consent}
-							lastUpdatedAt={formatDate(patientOverview.patient.lastActivity)}
+							lastUpdatedAt={
+								patientOverview.patient.healthUpdatedDate
+									? formatDate(patientOverview.patient.healthUpdatedDate)
+									: undefined
+							}
 							onEditPress={() => setPatientOverviewScreen("Edit")}
 						/>
 						<ConsentCard

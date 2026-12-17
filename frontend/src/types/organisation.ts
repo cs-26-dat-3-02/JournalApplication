@@ -34,6 +34,8 @@ export interface Patient extends Person {
 	 * date and the dates of the patient's notes.
 	 */
 	lastActivity: string;
+	/** When the health entries, natural remedies or other last changed, or `null` if never. */
+	healthUpdatedDate: string | null;
 	healthEntries: HealthEntry[];
 	feet: Foot[];
 }
