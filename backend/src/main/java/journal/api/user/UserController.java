@@ -89,6 +89,7 @@ public class UserController {
 		Cookie cookie = new Cookie("JSESSIONID", null);
 		cookie.setPath("/");
 		cookie.setHttpOnly(true);
+		cookie.setSecure(request.isSecure());
 		cookie.setMaxAge(0);
 		response.addCookie(cookie);
 		return ResponseEntity.noContent().build();
