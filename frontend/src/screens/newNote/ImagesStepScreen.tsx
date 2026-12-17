@@ -84,7 +84,7 @@ export default function ImagesStepScreen({
 				);
 
 				if (!currentNote) {
-					throw new Error("Journalnotatet blev ikke fundet");
+					throw new Error(t("newNote.noteNotFound"));
 				}
 
 				const rightFoot = overview.patient.feet.find(
@@ -95,7 +95,7 @@ export default function ImagesStepScreen({
 				);
 
 				if (!rightFoot || !leftFoot) {
-					throw new Error("Patientens foddata kunne ikke findes");
+					throw new Error(t("newNote.footDataNotFound"));
 				}
 
 				const images = currentNote.overviewImages;
@@ -131,7 +131,7 @@ export default function ImagesStepScreen({
 			} catch (err) {
 				if (!cancelled) {
 					setError(
-						err instanceof Error ? err.message : "Kunne ikke hente billeder",
+						err instanceof Error ? err.message : t("newNote.imagesLoadError"),
 					);
 				}
 			} finally {
@@ -176,7 +176,7 @@ export default function ImagesStepScreen({
 				const permission = await ImagePicker.requestCameraPermissionsAsync();
 
 				if (!permission.granted) {
-					setActionError("Du skal give adgang til kameraet.");
+					setActionError(t("newNote.cameraPermission"));
 					return;
 				}
 			}
@@ -202,7 +202,7 @@ export default function ImagesStepScreen({
 			const mimeType = asset.mimeType;
 
 			if (mimeType !== "image/jpeg" && mimeType !== "image/png") {
-				throw new Error("Billedformatet understøttes ikke.");
+				throw new Error(t("newNote.unsupportedImage"));
 			}
 			//Adapts the image to the existing type.
 			const file: ImageFile = {
@@ -229,7 +229,7 @@ export default function ImagesStepScreen({
 		} catch (err) {
 			console.error("Failed to take or upload foot photo:", err);
 
-			setActionError("Kunne ikke tage eller gemme billedet.");
+			setActionError(t("newNote.takePhotoError"));
 		}
 	};
 
@@ -258,8 +258,8 @@ export default function ImagesStepScreen({
 				[position]: updatedImage.photo,
 			}));
 		} catch (err) {
-			console.error("Fejl ved sift til fodgrafik:", err);
-			setActionError("Kunne ikke skifte til fodgrafik.");
+			console.error("Fejl ved skift til fodgrafik:", err);
+			setActionError(t("newNote.drawingError"));
 		}
 	};
 
@@ -267,7 +267,7 @@ export default function ImagesStepScreen({
 		return (
 			<View style={localStyles.center}>
 				<ActivityIndicator size="large" />
-				<Text style={styles.text}>Henter billeder...</Text>
+				<Text style={styles.text}>{t("newNote.loadingImages")}</Text>
 			</View>
 		);
 	}
@@ -275,7 +275,7 @@ export default function ImagesStepScreen({
 	if (error) {
 		return (
 			<View style={localStyles.center}>
-				<Text style={styles.h3}>Kunne ikke hente billeder</Text>
+				<Text style={styles.h3}>{t("newNote.imagesLoadError")}</Text>
 				<Text style={styles.text}>{error}</Text>
 			</View>
 		);
@@ -304,7 +304,7 @@ export default function ImagesStepScreen({
 					<FootPhotoCard
 						side={side}
 						view="top"
-						title="Overside"
+						title={t("view.top")}
 						photo={photos[topPosition]}
 						onTakePhoto={() => takePhoto(topPosition)}
 						onUseDrawing={() => handleUseDrawing(topPosition)}
@@ -313,7 +313,7 @@ export default function ImagesStepScreen({
 					<FootPhotoCard
 						side={side}
 						view="sole"
-						title="Underside"
+						title={t("view.sole")}
 						photo={photos[solePosition]}
 						onTakePhoto={() => takePhoto(solePosition)}
 						onUseDrawing={() => handleUseDrawing(solePosition)}
@@ -334,25 +334,22 @@ export default function ImagesStepScreen({
 					<JournalStepper currentStep={2} onStepPress={onStepPress} />
 
 					<View style={localStyles.header}>
-						<Text style={styles.h1}>Foto eller fodgrafik</Text>
-						<Text style={styles.text}>
-							Vælg for hver side af foden, om du vil tage et foto eller markere
-							på fodgrafikken.
-						</Text>
+						<Text style={styles.h1}>{t("newNote.photoOrDrawing")}</Text>
+						<Text style={styles.text}>{t("newNote.photoOrDrawingHint")}</Text>
 					</View>
 
 					{actionError && (
 						<StatusMessage
 							variant="error"
-							title="Fejl"
+							title={t("newNote.error")}
 							text={actionError}
 							onHide={() => setActionError(null)}
 						/>
 					)}
 
 					<View style={localStyles.feetRow}>
-						{renderFoot("right", "Højre fod")}
-						{renderFoot("left", "Venstre fod")}
+						{renderFoot("right", t("side.right"))}
+						{renderFoot("left", t("side.left"))}
 					</View>
 				</View>
 			</ScrollView>
@@ -360,10 +357,10 @@ export default function ImagesStepScreen({
 			{/* Footer */}
 
 			<JournalFooter
-				backLabel="Gennemgå"
+				backLabel={t("newNote.review")}
 				infoText={infotext}
 				skipLabel={onSkip ? t("newNote.skipToText") : undefined}
-				nextLabel="Fortsæt til annotering"
+				nextLabel={t("newNote.continueToAnnotation")}
 				onBack={() => onBack?.()}
 				onSkip={onSkip}
 				onNext={() => onNext?.()}
