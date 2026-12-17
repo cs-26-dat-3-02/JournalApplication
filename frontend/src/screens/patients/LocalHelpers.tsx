@@ -16,7 +16,11 @@ import type {
 	HealthEntryInput,
 	PatientData,
 } from "../../types/organisation";
-import { validateBigtext, validateName } from "../../utils/validation";
+import {
+	toIsoDate,
+	validateBigtext,
+	validateName,
+} from "../../utils/validation";
 
 // --------------------------------------------------------------------------
 // Types
@@ -51,6 +55,8 @@ export type ValidateFailFuncType = () => void;
 // Helpers
 // --------------------------------------------------------------------------
 
+export { toIsoDate };
+
 /**
  * Turns the form into patient data for the backend.
  *
@@ -71,18 +77,6 @@ export function toPatientData(f: MasterForm): PatientData {
 		naturalRemedies: f.naturalRemedies,
 		other: f.other,
 	};
-}
-
-/**
- * Turns a date like `24.12.2024` into `2024-12-24`. Anything else is returned unchanged.
- *
- * @param input - The date as typed.
- * @returns The date as `yyyy-MM-dd`, or the input if it is not a date.
- */
-export function toIsoDate(input: string): string {
-	const m = input.trim().match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/);
-	if (!m) return input;
-	return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
 }
 
 export const CATEGORIES: {

@@ -52,10 +52,17 @@ export function Field(props: {
 	);
 }
 
-export const retentionOptions = (["5", "7", "10"] as const).map((years) => ({
-	value: years,
-	label: t("createClinic.retentionOption", { count: years }),
-}));
+/**
+ * Lists the retention periods a clinic can choose (5, 7 or 10 years) with their labels.
+ *
+ * @returns The options for the dropdown.
+ */
+export function getRetentionOptions() {
+	return (["5", "7", "10"] as const).map((years) => ({
+		value: years,
+		label: t("createClinic.retentionOption", { count: years }),
+	}));
+}
 
 /** Dialog for creating a clinic and its admin. */
 export default function CreateClinicDialog({ onClose, onCreated }: Props) {
@@ -142,7 +149,7 @@ export default function CreateClinicDialog({ onClose, onCreated }: Props) {
 								{t("createClinic.retention")}
 							</Text>
 							<Dropdown
-								options={retentionOptions}
+								options={getRetentionOptions()}
 								value={retention}
 								onChange={setRetention}
 							/>

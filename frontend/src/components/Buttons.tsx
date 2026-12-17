@@ -7,10 +7,11 @@ import Icon from "./Icon";
 interface Props {
 	text: string;
 	iconName: IconName;
+	onPress?: () => void;
 }
 
 /** Shows a big orange button with an icon and text. */
-export function OrangePillButton({ text, iconName }: Props) {
+export function OrangePillButton({ text, iconName, onPress }: Props) {
 	const [hovering, onHover] = useState(false);
 
 	return (
@@ -23,6 +24,7 @@ export function OrangePillButton({ text, iconName }: Props) {
 			]}
 			onHoverIn={() => onHover(true)}
 			onHoverOut={() => onHover(false)}
+			onPress={onPress}
 		>
 			<Icon name={iconName} color={colors.textInverse} size={24} />
 			<Text style={[styles.h3, { color: colors.textInverse }]}>{text}</Text>

@@ -87,7 +87,7 @@ export async function updateMasterData(
 	patientId: Id,
 	data: PatientData,
 ): Promise<void> {
-	return post(`/patients/${patientId}/master`, { data });
+	return post(`/patients/${patientId}/master`, data);
 }
 
 /**
@@ -106,19 +106,18 @@ export async function updatePatientHealthData(
 /**
  * Searches the clinic's patients.
  *
- * @param _clinicId - The clinic.
- * @param _query - The search text, e.g. a name.
- * @param _filter - All patients, or only those with active findings.
+ * @param clinicId - The clinic.
+ * @param query - The search text, e.g. a name.
+ * @param filter - All patients, or only those with active findings.
  * @returns The patients that match.
- * @throws Error always, until #23 is implemented.
  */
 export async function searchPatient(
-	_clinicId: Id,
-	_query: string,
-	_filter: PatientFilter,
+	clinicId: Id,
+	query: string,
+	filter: PatientFilter = "all",
 ): Promise<Patient[]> {
-	// TODO: #23 (overview)
-	throw new Error("Not implemented");
+	const params = new URLSearchParams({ query, filter });
+	return get(`/clinics/${clinicId}/patients?${params.toString()}`);
 }
 
 /**
@@ -186,5 +185,8 @@ export async function deletePatient(
 	patientId: Id,
 	requestedByPatient: boolean,
 ): Promise<void> {
-	return post(`/patients/${patientId}/deletion?rBP=${requestedByPatient}`, {});
+	return post(
+		`/patients/${patientId}/deletion?requestedByPatient=${requestedByPatient}`,
+		{},
+	);
 }

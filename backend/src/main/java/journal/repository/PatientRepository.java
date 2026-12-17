@@ -1,5 +1,6 @@
 package journal.repository;
 
+import java.util.List;
 import journal.model.organisation.Patient;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -7,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 public interface PatientRepository extends JpaRepository<Patient, Long> {
+
+	List<Patient> findByClinicIdOrderByIdDesc(long clinicId);
 
 	/**
 	 * Deletes the patient and everything that belongs to it, e.g. when consent is withdrawn.

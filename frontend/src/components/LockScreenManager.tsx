@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Modal, Pressable, Text, TextInput, View } from "react-native";
 import { colors, styles } from "../../styles";
-import { setOnLockScreen, unlock } from "../api/accessControl";
+import { getMe, setOnLockScreen, unlock } from "../api/accessControl";
+import { useAuth } from "../auth/AuthContext";
 import { t } from "../i18n";
 
 /** Shows the lock screen when the session is locked and asks for the password. */
 export function LockScreenManager() {
+	const { me, setMe } = useAuth();
 	const [locked, setLocked] = useState(false);
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
@@ -29,6 +31,10 @@ export function LockScreenManager() {
 		setError(null);
 		try {
 			await unlock(password);
+			if (!me) {
+				const user = await getMe().catch(() => null);
+				if (user) setMe(user);
+			}
 			setPassword("");
 			setLocked(false);
 		} catch {

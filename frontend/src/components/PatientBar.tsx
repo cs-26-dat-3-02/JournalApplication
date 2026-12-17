@@ -39,8 +39,9 @@ export default function PatientBar({ overview }: Props) {
 				<Text style={[styles.patientName, css.name]}>{fullName(patient)}</Text>
 				<View style={styles.patientMeta}>
 					<Text style={styles.patientMetaText}>
-						{formatDate(patient.dateOfBirth)} ·{" "}
-						{t("patient.age", { age: age(patient.dateOfBirth) })}
+						{patient.dateOfBirth
+							? `${formatDate(patient.dateOfBirth)} · ${t("patient.age", { age: age(patient.dateOfBirth) })}`
+							: patient.phone}
 					</Text>
 				</View>
 			</View>

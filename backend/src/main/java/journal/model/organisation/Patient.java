@@ -97,6 +97,8 @@ public class Patient extends Person {
 		this.shortDescription = description != null ? description.trim() : null;
 		this.state = State.PENDING;
 		this.createdDate = LocalDate.now();
+		this.feet.add(new Foot(Foot.Side.RIGHT));
+		this.feet.add(new Foot(Foot.Side.LEFT));
 	}
 
 	protected Patient() {}

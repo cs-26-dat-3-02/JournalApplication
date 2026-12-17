@@ -65,6 +65,9 @@ export function JournalHistoryRegion({
 	getSubtitle = defaultSubtitle,
 	style,
 }: JournalHistoryProps) {
+	// The backend already sorts the notes, newest first.
+	const sorted = notes ?? [];
+
 	if (consent === "NoConsent") {
 		return (
 			<RequireConsentCard label={t("journalHistory.title")}>
@@ -72,9 +75,6 @@ export function JournalHistoryRegion({
 			</RequireConsentCard>
 		);
 	}
-
-	// The backend already sorts the notes, newest first.
-	const sorted = notes ?? [];
 
 	const isEmpty = sorted.length === 0;
 

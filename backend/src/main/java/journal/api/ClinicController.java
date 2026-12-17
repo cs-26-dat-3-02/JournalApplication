@@ -1,6 +1,8 @@
 package journal.api;
 
+import java.util.List;
 import journal.api.json.ClinicOverviewJson;
+import journal.api.json.Names;
 import journal.api.json.PatientJson;
 import journal.function.ClinicAdministration;
 import journal.function.PatientAdministration;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -53,6 +56,19 @@ public class ClinicController {
 	@GetMapping("/overview")
 	public ClinicOverviewJson overview(@PathVariable long clinicId) {
 		return ClinicOverviewJson.of(clinicAdministration.getClinicOverview(find(clinicId)));
+	}
+
+	@GetMapping("/patients")
+	public List<PatientJson> searchPatients(
+			@PathVariable long clinicId,
+			@RequestParam(defaultValue = "") String query,
+			@RequestParam(defaultValue = "all") String filter) {
+		return patientAdministration
+				.searchPatient(
+						find(clinicId), query, Names.parse(journal.model.organisation.PatientFilter.class, filter))
+				.stream()
+				.map(PatientJson::of)
+				.toList();
 	}
 
 	/**

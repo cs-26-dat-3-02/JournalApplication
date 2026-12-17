@@ -66,6 +66,93 @@ export function validateEmail(email: string): Hint | null {
 		: t("sanitize.emailHint");
 }
 
+export interface ParsedDate {
+	year: number;
+	month: number;
+	day: number;
+}
+
+/**
+ * Reads a date written as `DDMMYYYY`, `DD-MM-YYYY`, `DD.MM.YYYY`, `DD/MM/YYYY`,
+ * `DD MM YYYY` or `YYYY-MM-DD`, and checks that the day exists.
+ *
+ * @param input - The date as typed.
+ * @returns The day, month and year, or `null` if it is not a real date.
+ */
+export function parseDateInput(input: string): ParsedDate | null {
+	const trimmed = input.trim();
+	if (!trimmed) return null;
+
+	let day: number;
+	let month: number;
+	let year: number;
+
+	const compact = trimmed.match(/^(\d{2})(\d{2})(\d{4})$/);
+	const dmy = trimmed.match(/^(\d{1,2})[.\-/\s](\d{1,2})[.\-/\s](\d{4})$/);
+	const iso = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+	if (compact) {
+		day = Number(compact[1]);
+		month = Number(compact[2]);
+		year = Number(compact[3]);
+	} else if (dmy) {
+		day = Number(dmy[1]);
+		month = Number(dmy[2]);
+		year = Number(dmy[3]);
+	} else if (iso) {
+		year = Number(iso[1]);
+		month = Number(iso[2]);
+		day = Number(iso[3]);
+	} else {
+		return null;
+	}
+
+	if (year < 1900 || month < 1 || month > 12 || day < 1 || day > 31) {
+		return null;
+	}
+
+	const check = new Date(year, month - 1, day);
+	if (
+		check.getFullYear() !== year ||
+		check.getMonth() !== month - 1 ||
+		check.getDate() !== day
+	) {
+		return null;
+	}
+
+	return { year, month, day };
+}
+
+/**
+ * Writes a date as `DD-MM-YYYY`.
+ *
+ * @param year - The year.
+ * @param month - The month, 1 to 12.
+ * @param day - The day of the month.
+ * @returns The date as text.
+ */
+export function formatDateInput(
+	year: number,
+	month: number,
+	day: number,
+): string {
+	return `${String(day).padStart(2, "0")}-${String(month).padStart(2, "0")}-${year}`;
+}
+
+/**
+ * Turns any date the field accepts into `YYYY-MM-DD`.
+ *
+ * @param input - The date as typed.
+ * @returns The date as `YYYY-MM-DD`, `""` for an empty field, or the input if it is not a date.
+ */
+export function toIsoDate(input: string): string {
+	const trimmed = input.trim();
+	if (!trimmed) return "";
+	const parsed = parseDateInput(trimmed);
+	if (!parsed) return trimmed;
+	return `${parsed.year}-${String(parsed.month).padStart(2, "0")}-${String(parsed.day).padStart(2, "0")}`;
+}
+
 /**
  * Checks that a date is written like `DD-MM-YYYY`; `/` and `.` also work.
  *
@@ -73,7 +160,18 @@ export function validateEmail(email: string): Hint | null {
  * @returns A hint to show, or `null` if the date is fine or empty.
  */
 export function validateDate(date: string): Hint | null {
-	if (date === "") return null;
-	const regex = /^\d{2}[-/.]\d{2}[-/.]\d{4}$/;
-	return regex.test(date.trim()) ? null : t("sanitize.dateHint");
+	if (date.trim() === "") return null;
+	const parsed = parseDateInput(date);
+	if (!parsed) return t("sanitize.dateHint");
+
+	const today = new Date();
+	const candidate = new Date(parsed.year, parsed.month - 1, parsed.day);
+	const todayEnd = new Date(
+		today.getFullYear(),
+		today.getMonth(),
+		today.getDate(),
+	);
+	if (candidate > todayEnd) return t("sanitize.dateHint");
+
+	return null;
 }

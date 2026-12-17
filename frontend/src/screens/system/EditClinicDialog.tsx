@@ -7,7 +7,7 @@ import Dropdown from "../../components/Dropdown";
 import Icon from "../../components/Icon";
 import { t } from "../../i18n";
 import type { ClinicListItem, RetentionPeriod } from "../../types/organisation";
-import { Field, retentionOptions } from "./CreateClinicDialog";
+import { Field, getRetentionOptions } from "./CreateClinicDialog";
 
 interface Props {
 	clinic: ClinicListItem;
@@ -114,7 +114,7 @@ export default function EditClinicDialog({
 								{t("createClinic.retention")}
 							</Text>
 							<Dropdown
-								options={retentionOptions}
+								options={getRetentionOptions()}
 								value={retention}
 								onChange={setRetention}
 							/>

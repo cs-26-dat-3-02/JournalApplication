@@ -17,7 +17,7 @@ import { get } from "./http";
  * @returns The clinic's basic data.
  */
 export async function getClinicOverview(clinicId: Id): Promise<ClinicOverview> {
-	return get(`/clinic/${clinicId}/overview`);
+	return get(`/clinics/${clinicId}/overview`);
 }
 
 /**

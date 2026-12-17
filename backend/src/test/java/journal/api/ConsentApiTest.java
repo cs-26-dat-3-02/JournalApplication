@@ -16,6 +16,7 @@ import journal.model.Language;
 import journal.model.organisation.Patient;
 import journal.repository.ClinicRepository;
 import journal.repository.PatientRepository;
+import journal.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -61,6 +62,9 @@ class ConsentApiTest {
 	private ClinicRepository clinics;
 
 	@Autowired
+	private UserRepository users;
+
+	@Autowired
 	private EntityManager em;
 
 	@Value("${journal.storage-dir}")
@@ -80,7 +84,8 @@ class ConsentApiTest {
 	private ResultActions registerConsent(long patientId, byte[] signature, String consent) throws Exception {
 		return mvc.perform(multipart("/api/patients/" + patientId + "/consentRegistration")
 				.file(new MockMultipartFile("signature", "signature.png", "image/png", signature))
-				.param("consent", consent));
+				.param("consent", consent)
+				.session(TestSessions.clinicAdmin(users)));
 	}
 
 	/** The patient as stored in the database, not as cached in the session. */
@@ -164,7 +169,8 @@ class ConsentApiTest {
 	 */
 	@Test
 	void withdrawingConsentDeletesThePatient() throws Exception {
-		mvc.perform(post("/api/patients/1/consentWithdrawal")).andExpect(status().isNoContent());
+		mvc.perform(post("/api/patients/1/consentWithdrawal").session(TestSessions.clinicAdmin(users)))
+				.andExpect(status().isNoContent());
 
 		em.clear();
 		assertThat(patients.findById(1L)).isEmpty();

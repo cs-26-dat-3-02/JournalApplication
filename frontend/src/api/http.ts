@@ -39,6 +39,17 @@ export class ApiError extends Error {
 	}
 }
 
+let onLocked: (() => void) | null = null;
+
+/**
+ * Sets the function that is called when the backend says the screen is locked.
+ *
+ * @param handler - The function, or `null` to remove it.
+ */
+export function setOnLocked(handler: (() => void) | null): void {
+	onLocked = handler;
+}
+
 /**
  * Calls the backend.
  *
@@ -54,6 +65,9 @@ async function send(path: string, init?: RequestInit): Promise<Response> {
 		...init,
 	});
 	if (!res.ok) {
+		if (res.status === 423) {
+			onLocked?.();
+		}
 		const body: { detail?: string } = await res.json().catch(() => ({}));
 		throw new ApiError(res.status, body.detail ?? res.statusText);
 	}

@@ -15,8 +15,8 @@ import {
 	updateMasterData,
 	updatePatientHealthData,
 } from "../../api/patientAdministration";
-import AppHeader from "../../components/AppHeader";
 import { Card, CardBody, CardHead } from "../../components/Card";
+import DateField from "../../components/DateField";
 import { H1, H3 } from "../../components/HTML";
 import Icon from "../../components/Icon";
 import { t } from "../../i18n";
@@ -387,23 +387,6 @@ function EditPatientContent({
 
 	return (
 		<View style={styles.screen}>
-			{/* TODO: insert app header */}
-			<AppHeader
-				clinicName="PlaceHodler"
-				firstName="So"
-				lastName="Young"
-				userRole="fcp"
-				onHomePress={() => {
-					/* Navigate to Home */
-				}}
-				onSettingsPress={() => {
-					/* Navigate to Settings */
-				}}
-				onMenuSelect={(_e) => {
-					/* Navigate to 'e'' */
-				}}
-			/>
-
 			<ScrollView contentContainerStyle={styles.page}>
 				<View style={[styles.stack, css.column]}>
 					<View>
@@ -449,11 +432,10 @@ function EditPatientContent({
 									placeholder={t("editPatient.optional")}
 									validateFunc={validateName}
 								/>
-								<Field
+								<DateField
 									label={t("editPatient.birthDate")}
 									value={form.dateOfBirth}
 									onChangeText={set("dateOfBirth")}
-									placeholder={t("editPatient.optional")}
 									validateFunc={validateDate}
 								/>
 								<Field

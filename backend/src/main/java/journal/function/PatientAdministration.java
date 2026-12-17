@@ -117,9 +117,26 @@ public class PatientAdministration {
 		patient.updateHealthData(entries);
 	}
 
+	@Transactional(readOnly = true)
 	public List<Patient> searchPatient(Clinic clinic, String query, PatientFilter filter) {
-		// TODO: #23 (overview)
-		throw new UnsupportedOperationException("Not implemented");
+		String needle = query == null ? "" : query.trim().toLowerCase();
+		PatientFilter effectiveFilter = filter == null ? PatientFilter.ALL : filter;
+		return patientRepository.findByClinicIdOrderByIdDesc(clinic.getId()).stream()
+				.filter(p -> {
+					if (needle.isEmpty()) return true;
+					String fullName = ((p.getFirstName() != null ? p.getFirstName() : "")
+									+ " "
+									+ (p.getLastName() != null ? p.getLastName() : ""))
+							.toLowerCase();
+					String phone = p.getPhone() != null ? p.getPhone().toLowerCase() : "";
+					String email = p.getEmail() != null ? p.getEmail().toLowerCase() : "";
+					return fullName.contains(needle) || phone.contains(needle) || email.contains(needle);
+				})
+				.filter(p -> effectiveFilter != PatientFilter.WITH_ACTIVE_FINDINGS
+						|| p.getFeet().stream()
+								.flatMap(f -> f.getFindings().stream())
+								.anyMatch(finding -> finding.getState() == Finding.State.ACTIVE))
+				.toList();
 	}
 
 	@Transactional(readOnly = true)
@@ -161,8 +178,8 @@ public class PatientAdministration {
 		files.forEach(fileStorage::delete);
 	}
 
+	@Transactional
 	public void deletePatient(Patient patient, boolean requestedByPatient) {
-		// TODO: #28 (patient-rediger)
-		throw new UnsupportedOperationException("Not implemented");
+		withdrawConsent(patient);
 	}
 }
