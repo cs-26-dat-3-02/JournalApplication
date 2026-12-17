@@ -99,7 +99,9 @@ public class FindingAdministration {
 	/* Adds a closeup photo to a registration */
 	@Transactional
 	public CloseUpImage uploadSubImage(FindingRegistration registration, FileReference file) {
-		return registration.addCloseUp(file);
+		CloseUpImage closeUp = registration.addCloseUp(file);
+		registrations.saveAndFlush(registration);
+		return closeUp;
 	}
 
 	/* All registrations of a finding, where oldest are first. This shows how the page has developed. */

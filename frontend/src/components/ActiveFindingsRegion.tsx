@@ -11,7 +11,7 @@ import {
 
 import { colors, styles } from "../../styles";
 import { fileUrl } from "../api/http";
-import { t } from "../i18n/index";
+import { t, tn } from "../i18n/index";
 import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
 import type { Finding } from "../types/finding";
 import type { JournalNote } from "../types/journal";
@@ -244,7 +244,7 @@ function FindingCard({
 						date: formatDate(finding.firstRegistered),
 					})}
 					{" · "}
-					{t("activeFindings.registrations", { count: found.length })}
+					{tn("finding.registrations", found.length)}
 					{" · "}
 					<Text>{t("activeFindings.seeProgress")} →</Text>
 				</Text>

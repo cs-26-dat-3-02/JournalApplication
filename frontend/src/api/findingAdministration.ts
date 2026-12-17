@@ -5,7 +5,7 @@ import type {
 	SymbolType,
 } from "../types/finding";
 import type { CloseUpImage, Side } from "../types/foot";
-import { del, get, patch, post } from "./http";
+import { del, get, patch, post, postForm } from "./http";
 
 /**
  * Fetches the kinds of findings, with the symbol that marks each on the foot.
@@ -139,17 +139,18 @@ export async function removeFinding(registrationId: Id): Promise<void> {
 /**
  * Uploads a close-up photo of a finding.
  *
- * @param _registrationId - The finding's registration in the note.
- * @param _file - The photo.
+ * @param registrationId - The finding's registration in the note.
+ * @param file - The photo.
  * @returns The saved close-up.
- * @throws Error always, until #25 is implemented.
  */
 export async function uploadSubImage(
-	_registrationId: Id,
-	_file: ImageFile,
+	registrationId: Id,
+	file: ImageFile,
 ): Promise<CloseUpImage> {
-	// TODO: #25 (annotering step3+4+5)
-	throw new Error("Nærbilleder kan endnu ikke gemmes.");
+	return postForm<CloseUpImage>(
+		`/finding-registrations/${registrationId}/close-ups`,
+		{ file },
+	);
 }
 
 /**
