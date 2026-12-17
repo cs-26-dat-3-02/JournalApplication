@@ -31,8 +31,8 @@ import journal.model.Language;
 import journal.model.finding.Finding;
 import journal.model.foot.Foot;
 import journal.model.journal.JournalNote;
-import journal.security.EncryptedStringConverter;
 import journal.model.journal.PeriodStartStrategy;
+import journal.security.EncryptedStringConverter;
 
 /**
  * A patient at a clinic, with master data, health data, feet and journal notes.
