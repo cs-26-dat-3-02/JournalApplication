@@ -188,6 +188,7 @@ export default function JournalTextStepScreen({
 									)}
 								</View>
 								<TextInput
+									testID={`note-text-${field}`}
 									value={text[field]}
 									onChangeText={(value) =>
 										setText((current) => ({ ...current, [field]: value }))
