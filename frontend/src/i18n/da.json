@@ -113,6 +113,8 @@
 	"newNote.continueToDescription": "Fortsæt til beskrivelse",
 	"newNote.continueToText": "Fortsæt til journaltekst",
 	"newNote.approve": "Godkend journal",
+	"newNote.placementRequired": "Skal udfyldes, før noteringen kan godkendes.",
+	"newNote.missingPlacement": "Angiv placering for {names} i trin 4, før noteringen godkendes.",
 	"patientOverview.exportDataTitle": "Eksportér persondata",
 	"patientOverview.exportDataSub": "Samler alt, klinikken har gemt om {name}, i én fil, der kan udleveres til patienten.",
 	"patientOverview.exportDataMaster": "Stamdata og sundhedsdata",

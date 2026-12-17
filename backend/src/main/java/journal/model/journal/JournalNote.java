@@ -248,6 +248,14 @@ public class JournalNote {
 	/* After this is called, the content is locked up. */
 	public void approve() {
 		requireDraft();
+		// A finding is followed from note to note by where it is, so it needs a placement. Objective
+		// and treatment plan may be left empty.
+		boolean unplaced = registrations.stream()
+				.map(FindingRegistration::getFinding)
+				.anyMatch(f -> f.getPlacement() == null || f.getPlacement().isBlank());
+		if (unplaced) {
+			throw new IllegalStateException("Every finding needs a placement before the note is approved");
+		}
 		approvedDate = LocalDateTime.now();
 		lastSaved = approvedDate;
 		state = State.APPROVED;
