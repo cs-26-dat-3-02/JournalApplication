@@ -6,6 +6,7 @@ import { getClinicOverview } from "./src/api/clinicAdministration";
 import { ApiError } from "./src/api/http";
 import { createJournalNote } from "./src/api/journalAdministration";
 import {
+	getPatientOverview,
 	registerConsent,
 	updatePatientHealthData,
 	withdrawConsent,
@@ -167,6 +168,28 @@ function Screens() {
 		};
 	}, [me]);
 
+	// Whether the open patient has consented. "Ny notering" in the header is off until then. Read
+	// again when the consent screen closes, since consent is given or withdrawn there.
+	const openPatientId: Id | null =
+		"patientId" in route ? route.patientId : null;
+	const onConsentScreen = route.screen === "consent";
+	const [consented, setConsented] = useState(false);
+	useEffect(() => {
+		setConsented(false);
+		if (openPatientId == null || onConsentScreen) return;
+		let cancelled = false;
+		getPatientOverview(openPatientId)
+			.then((overview) => {
+				if (!cancelled) setConsented(overview.patient.state === "active");
+			})
+			.catch(() => {
+				// Leave the tab off; pressing it would fail without consent anyway.
+			});
+		return () => {
+			cancelled = true;
+		};
+	}, [openPatientId, onConsentScreen]);
+
 	if (loading) return null;
 	if (!me) {
 		return (
@@ -323,6 +346,7 @@ function Screens() {
 				userRole={me.role}
 				activeTab={activeTab}
 				onTabPress={handleTabPress}
+				disabledTabs={consented ? [] : ["newNote"]}
 				onHomePress={() => {
 					setNotice(null);
 					setRoute({ screen: "patients" });
