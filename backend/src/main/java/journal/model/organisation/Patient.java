@@ -19,6 +19,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -65,6 +66,7 @@ public class Patient extends Person {
 	private String naturalRemedies;
 	private String other;
 	private LocalDate consentDate;
+	private LocalDate healthUpdatedDate;
 
 	@Embedded
 	@AttributeOverride(name = "path", column = @Column(name = "consent_signature_path"))
@@ -135,6 +137,11 @@ public class Patient extends Person {
 		return consentDate;
 	}
 
+	/** The date the health entries, natural remedies or other last changed, or {@code null} if never. */
+	public LocalDate getHealthUpdatedDate() {
+		return healthUpdatedDate;
+	}
+
 	public FileReference getConsentSignature() {
 		return consentSignature;
 	}
@@ -165,8 +172,14 @@ public class Patient extends Person {
 
 		this.updatePersonData(data.person());
 		this.occupation = data.occupation() != null ? data.occupation() : occupation;
-		this.naturalRemedies = data.naturalRemedies() != null ? data.naturalRemedies() : naturalRemedies;
-		this.other = data.other() != null ? data.other() : other;
+		String remedies = data.naturalRemedies() != null ? data.naturalRemedies() : naturalRemedies;
+		String otherText = data.other() != null ? data.other() : other;
+		// Natural remedies and other are shown on the health card, so changing them is a health change.
+		if (!Objects.equals(remedies, naturalRemedies) || !Objects.equals(otherText, other)) {
+			this.healthUpdatedDate = LocalDate.now();
+		}
+		this.naturalRemedies = remedies;
+		this.other = otherText;
 
 		// TODO: #28 (patient-rediger)
 	}
@@ -195,6 +208,7 @@ public class Patient extends Person {
 		healthEntries.removeIf(e -> !kept.containsKey(e.getId()));
 		healthEntries.forEach(e -> e.update(kept.get(e.getId())));
 		entries.stream().filter(d -> d.id() == null).map(HealthEntry::new).forEach(healthEntries::add);
+		this.healthUpdatedDate = LocalDate.now();
 	}
 
 	/**
