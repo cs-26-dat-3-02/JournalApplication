@@ -237,6 +237,7 @@
 	"patientHealthCard.important": "Important",
 	"patientHealthCard.naturalMedication": "Natural remedies",
 	"patientHealthCard.other": "Other",
+	"patientHealthCard.empty": "No health data recorded yet.",
 	"consentBanner.title": "Awaiting consent.",
 	"consentBanner.description": "Only name, phone and a short description are saved. Master data, health data, images and notes are unlocked once {name} has given consent.",
 	"consentBanner.requestConsent": "Request consent",

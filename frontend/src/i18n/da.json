@@ -241,6 +241,7 @@
 	"patientHealthCard.important": "Vigtig",
 	"patientHealthCard.naturalMedication": "Naturlægemidler",
 	"patientHealthCard.other": "Øvrigt",
+	"patientHealthCard.empty": "Ingen sundhedsdata registreret endnu.",
 
 	"consentBanner.title": "Afventer samtykke.",
 	"consentBanner.description": "Kun navn, telefon og en kort beskrivelse er gemt. Stamdata, sundhedsdata, billeder og noteringer låses op, når {name} har givet samtykke.",
