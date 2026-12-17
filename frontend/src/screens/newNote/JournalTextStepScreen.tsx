@@ -65,6 +65,17 @@ export default function JournalTextStepScreen({
 
 	// Values for the overview image on the right.
 	const findings = note.registrations;
+	/**
+	 * Counts the findings that have text in a field, so the chip only offers to
+	 * collect text that exists. The subjective field has no findings text.
+	 *
+	 * @param field - The journal field.
+	 * @returns How many findings have text in the field.
+	 */
+	const sources = (field: JournalField) =>
+		field === "subjective"
+			? 0
+			: findings.filter((r) => r[field].trim() !== "").length;
 	const photos = note.overviewImages.filter((image) => image.photo);
 	const drawings = Math.max(0, 4 - photos.length);
 	// The picture shown as a small thumbnail, which is the first photo, or else the first picture of the note.
@@ -175,14 +186,14 @@ export default function JournalTextStepScreen({
 							<View key={field} style={styles.field}>
 								<View style={[styles.row, { justifyContent: "space-between" }]}>
 									<Text style={styles.fieldLabel}>{label}</Text>
-									{composed && (
+									{composed && sources(field) > 0 && (
 										<Pressable
 											onPress={compose}
 											style={[styles.chip, styles.chipOutline]}
 										>
 											<UiIcon name="sparkle" color={colors.text} size={14} />
 											<Text style={styles.chipText}>
-												Samlet fra {findings.length} fund
+												Samlet fra {sources(field)} fund
 											</Text>
 										</Pressable>
 									)}
