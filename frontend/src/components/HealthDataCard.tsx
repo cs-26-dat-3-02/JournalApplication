@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { colors, styles } from "../../styles";
 import type { IconName } from "../assets/icons";
-import { t } from "../i18n/index";
+import { type TextKey, t } from "../i18n/index";
 import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
 import type { Id } from "../types/common";
 import type { HealthCategory, Patient } from "../types/organisation";
@@ -45,33 +45,33 @@ export interface HealthEntryEx {
 
 type CategoryConfig = {
 	category: HealthCategoryEx;
-	label: string;
+	label: TextKey;
 	icon?: IconName;
 };
 
 const CATEGORY_CONFIG: CategoryConfig[] = [
 	{
 		category: "allergy",
-		label: t("patientHealthCard.allergies"),
+		label: "patientHealthCard.allergies",
 		icon: "alert",
 	},
 	{
 		category: "diagnosis",
-		label: t("patientHealthCard.diagnoses"),
+		label: "patientHealthCard.diagnoses",
 		icon: "dna",
 	},
 	{
 		category: "medication",
-		label: t("patientHealthCard.medicin"),
+		label: "patientHealthCard.medicin",
 		icon: "pill",
 	},
 	{
 		category: "natural",
-		label: t("patientHealthCard.naturalMedication"),
+		label: "patientHealthCard.naturalMedication",
 	},
 	{
 		category: "other",
-		label: t("patientHealthCard.other"),
+		label: "patientHealthCard.other",
 	},
 ];
 
@@ -193,7 +193,7 @@ export function HealthDataCard({
 							<DlLabel>
 								<View style={[styles.hlabel]}>
 									{group.icon && <Icon name={group.icon} size={20} />}
-									<Text style={styles.dt}>{group.label}</Text>
+									<Text style={styles.dt}>{t(group.label)}</Text>
 								</View>
 							</DlLabel>
 
