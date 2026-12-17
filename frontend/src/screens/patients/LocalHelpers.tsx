@@ -79,12 +79,18 @@ export function toPatientData(f: MasterForm): PatientData {
 	};
 }
 
-export const CATEGORIES: {
+/**
+ * Lists the health categories with their label, placeholder and icon, in the
+ * language the app is shown in.
+ *
+ * @returns The categories.
+ */
+export const categories = (): {
 	category: HealthCategory;
 	label: string;
 	addPlaceholder: string;
 	icon: React.ReactNode;
-}[] = [
+}[] => [
 	{
 		category: "allergy",
 		label: t("editPatient.allergies"),
@@ -112,7 +118,7 @@ export const CATEGORIES: {
  * @returns The health entries.
  */
 export function collectEntries(drafts: Drafts): HealthEntryInput[] {
-	return CATEGORIES.flatMap(({ category }) =>
+	return categories().flatMap(({ category }) =>
 		drafts[category]
 			.filter((d) => d.name.trim() !== "")
 			.map((d) => ({
