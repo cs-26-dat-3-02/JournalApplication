@@ -273,7 +273,7 @@
 	"activeFindings.seeProgress": "Se udvikling",
 
 	"sanitize.nameHint": "Kun bogstaver, mellemrum, bindestreger og apostroffer er tilladt.",
-	"sanitize.phoneHint": "Kun cifre og et valgfrit '+' foran nummeret er tilladt (7-15 cifre).",
+	"sanitize.phoneHint": "Kun cifre, mellemrum og et valgfrit '+' foran nummeret er tilladt (7-15 cifre).",
 	"sanitize.addressHint": "Kun bogstaver, tal, mellemrum og almindelige adressetegn er tilladt.",
 	"sanitize.bigtextHint": "Kun bogstaver, tal, tegnsætning og mellemrum er tilladt.",
 	"sanitize.emailHint": "Kun en gyldig e-mailadresse er tilladt (f.eks. navn@eksempel.dk).",
