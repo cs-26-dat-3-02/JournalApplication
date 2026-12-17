@@ -23,6 +23,6 @@
 		"web": {
 			"favicon": "./assets/favicon.png"
 		},
-		"plugins": ["expo-sharing"]
+		"plugins": ["expo-sharing", "expo-status-bar"]
 	}
 }

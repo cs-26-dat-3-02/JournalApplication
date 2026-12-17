@@ -1,4 +1,10 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import {
+	type ComponentRef,
+	type ReactNode,
+	useEffect,
+	useRef,
+	useState,
+} from "react";
 import {
 	PanResponder,
 	Pressable,
@@ -68,6 +74,7 @@ const categoryNames: Record<SymbolCategory, string> = {
 	other: "Øvrige",
 };
 
+/* Both kinds of item (a new symbol, a finding from an ealier note), are shown and named the same way. */
 /**
  * Gets the icon of a new symbol or an old finding.
  *
@@ -178,8 +185,8 @@ export default function AnnotationStepScreen({
 	const [error, setError] = useState<string | null>(null);
 	// Used to drag. rootOrigin is the top left corner of the screen,
 	// and canvasRect is the picture in window coordinates.
-	const rootRef = useRef<View>(null);
-	const canvasRef = useRef<View>(null);
+	const rootRef = useRef<ComponentRef<typeof View>>(null);
+	const canvasRef = useRef<ComponentRef<typeof View>>(null);
 	const rootOrigin = useRef({ x: 0, y: 0 });
 	const canvasRect = useRef<Rectangle | null>(null);
 
@@ -261,7 +268,7 @@ export default function AnnotationStepScreen({
 	const query = search.trim().toLowerCase();
 
 	// The note is a dependency so the lists are reloaded after every change.
-	// biome-ignore lint/correctness/useExhaustiveDependencies: note is a trigger, so the lists are reloaded after every change.
+	// biome-ignore lint/correctness/useExhaustiveDependencies: note is only the trigger, so the lists are fetched again after every change.
 	useEffect(() => {
 		// Loads the active findings for all four pictures at once.
 		Promise.all(
