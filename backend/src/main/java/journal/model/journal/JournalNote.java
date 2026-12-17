@@ -173,6 +173,15 @@ public class JournalNote {
 		Objects.requireNonNull(field, "field must not be null");
 		Objects.requireNonNull(text, "text must not be null");
 		setText(field, text);
+		markSaved();
+	}
+
+	/**
+	 * Records that the draft was saved just now. Every change to the draft calls this, also changes to
+	 * its findings, so a draft that has only had findings or photos added still counts as saved.
+	 */
+	public void markSaved() {
+		requireDraft();
 		lastSaved = LocalDateTime.now();
 	}
 
@@ -193,6 +202,7 @@ public class JournalNote {
 				});
 
 		image.usePhoto(file, LocalDateTime.now());
+		markSaved();
 		return image;
 	}
 
@@ -214,12 +224,14 @@ public class JournalNote {
 			throw new IllegalArgumentException("The finding is already registered in this note");
 		}
 		registrations.add(registration);
+		markSaved();
 	}
 
 	public void removeRegistration(FindingRegistration registration) {
 		requireDraft();
 		registrations.removeIf(
 				r -> r == registration || (r.getId() != null && r.getId().equals(registration.getId())));
+		markSaved();
 	}
 
 	/* Collects descriptions of findings into the objective text and treatment plan.
@@ -247,7 +259,7 @@ public class JournalNote {
 				setText(JournalField.TREATMENT_PLAN, appendLine(getText(JournalField.TREATMENT_PLAN), line));
 			}
 		}
-		lastSaved = LocalDateTime.now();
+		markSaved();
 	}
 
 	/* After this is called, the content is locked up. */

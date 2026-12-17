@@ -100,7 +100,9 @@ export default function DescribeFindingsStepScreen({
 	const [objective, setObjective] = useState(first?.objective ?? "");
 	const [plan, setPlan] = useState(first?.treatmentPlan ?? "");
 	const [error, setError] = useState<string | null>(null);
-	const [savedAt, setSavedAt] = useState<string | undefined>(note.lastSaved);
+	const [savedAt, setSavedAt] = useState<string | undefined>(
+		note.lastSaved ?? undefined,
+	);
 
 	// The open registration, found again in the note so it always shows the last latest saved data.
 	const selected = describable.find(

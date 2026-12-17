@@ -59,6 +59,32 @@ class FindingRegistrationTest {
 	}
 
 	/**
+	 * Purpose: Describing a finding and adding a close-up are saves of the draft, so a draft where only
+	 * findings were worked on still has a save time and is shown in the note history.
+	 *
+	 * <p>Two new drafts each get a registration that is built directly, so neither draft has a save time
+	 * yet. One registration is described and the other gets a close-up. Both drafts must then have a
+	 * save time.
+	 */
+	@Test
+	void describingOrAddingCloseUpSavesTheDraft() {
+		JournalNote described = activePatient().createJournalNote(practitioner());
+		JournalNote photographed = activePatient().createJournalNote(practitioner());
+		FindingRegistration first = new FindingRegistration(
+				finding, described, FindingRegistration.Type.CONTINUED, null, new Point(0.5, 0.5));
+		FindingRegistration second = new FindingRegistration(
+				finding, photographed, FindingRegistration.Type.CONTINUED, null, new Point(0.5, 0.5));
+		assertThat(described.getLastSaved()).isNull();
+		assertThat(photographed.getLastSaved()).isNull();
+
+		first.describe("Højre hæl", "Fortykket hud.", "");
+		second.addCloseUp(new FileReference("closeups/a.jpg"));
+
+		assertThat(described.getLastSaved()).isNotNull();
+		assertThat(photographed.getLastSaved()).isNotNull();
+	}
+
+	/**
 	 * Purpose: Once the note is approved, what was written and photographed for a finding is locked, so
 	 * the record cannot change without a trace.
 	 *

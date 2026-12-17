@@ -8,7 +8,7 @@ import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { Id } from "../../types/common";
 import type { Foot } from "../../types/foot";
-import type { JournalNote } from "../../types/journal";
+import type { JournalNote, SavedJournalNote } from "../../types/journal";
 import { formatDate, fullName } from "../../utils/format";
 import NoteDetail from "./NoteDetail";
 
@@ -19,6 +19,17 @@ interface Props {
 	onSelect: (noteId: Id) => void;
 	onOpenFinding: (findingId: Id, fromNoteId: Id) => void;
 	onCorrected: () => void;
+}
+
+/**
+ * Tells whether a note belongs in the history. A draft that was never saved is
+ * only a consultation that was started and left, so it is not shown.
+ *
+ * @param note - The note to check.
+ * @returns `true` if the note is approved or its draft has been saved.
+ */
+function isSaved(note: JournalNote): note is SavedJournalNote {
+	return note.lastSaved !== null;
 }
 
 /**
@@ -34,7 +45,8 @@ function status(note: JournalNote): string {
 
 /**
  * The notes tab: the list of notes next to the selected one. Without a
- * selection the first note in `notes` is shown.
+ * selection the first note in `notes` is shown. Drafts that were never saved
+ * are left out.
  */
 export default function NoteHistoryView({
 	notes,
@@ -45,7 +57,8 @@ export default function NoteHistoryView({
 	onCorrected,
 }: Props) {
 	const { width } = useWindowDimensions();
-	const selected = notes.find((n) => n.id === selectedId) ?? notes[0];
+	const saved = notes.filter(isSaved);
+	const selected = saved.find((n) => n.id === selectedId) ?? saved[0];
 
 	if (!selected) {
 		return (
@@ -59,9 +72,9 @@ export default function NoteHistoryView({
 		<View style={[css.layout, width < 900 && css.stacked]}>
 			<View style={[css.list, width < 900 && css.listStacked]}>
 				<Text style={styles.label}>
-					{t("history.heading", { count: notes.length })}
+					{t("history.heading", { count: saved.length })}
 				</Text>
-				{notes.map((n) => {
+				{saved.map((n) => {
 					const on = n.id === selected.id;
 					return (
 						<Pressable
