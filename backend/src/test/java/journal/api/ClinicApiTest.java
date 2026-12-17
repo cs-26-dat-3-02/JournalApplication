@@ -1,6 +1,7 @@
 package journal.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -10,6 +11,7 @@ import jakarta.persistence.EntityManager;
 import journal.TestcontainersConfiguration;
 import journal.model.organisation.Patient;
 import journal.repository.PatientRepository;
+import journal.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -39,6 +41,9 @@ class ClinicApiTest {
 	private PatientRepository patients;
 
 	@Autowired
+	private UserRepository users;
+
+	@Autowired
 	private EntityManager em;
 
 	// ---------------------------------------------------------------------------
@@ -48,6 +53,7 @@ class ClinicApiTest {
 	/** Sends the request "Opret patient" sends. */
 	private ResultActions createPatient(long clinicId, String json) throws Exception {
 		return mvc.perform(post("/api/clinics/" + clinicId + "/patients")
+				.session(TestSessions.clinicAdmin(users))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(json));
 	}
@@ -92,7 +98,7 @@ class ClinicApiTest {
 	 * Purpose: Invalid or missing fields are answered with 400, as the form's own validation, so the
 	 * backend never stores a patient the form would not accept.
 	 *
-	 * <p>Sends a phone with spaces, and a patient without a last name. Both are answered with 400 by
+	 * <p>Sends a phone with only four digits, and a patient without a last name. Both are answered with 400 by
 	 * the {@link IllegalArgumentException} from {@code PatientAdministration.createPatient}.
 	 */
 	@Test
@@ -117,5 +123,44 @@ class ClinicApiTest {
 		createPatient(999, """
 						{"firstName": "Anna", "lastName": "Hansen", "phone": "12345678", "description": ""}
 						""").andExpect(status().isNotFound());
+	}
+
+	/**
+	 * Purpose: A phone number can be typed in groups, the way the clinic writes it and the screens
+	 * show it, so creating a patient does not fail on "+45 12 34 56 78".
+	 *
+	 * <p>Expects 201, and the number stored as typed.
+	 */
+	@Test
+	void phoneWithSpacesIsAccepted() throws Exception {
+		String body = createPatient(1, """
+						{"firstName": "Anna", "lastName": "Hansen", "phone": "+45 12 34 56 78",
+						"description": ""}
+						""")
+				.andExpect(status().isCreated())
+				.andReturn()
+				.getResponse()
+				.getContentAsString();
+
+		long id = ((Number) JsonPath.read(body, "$.id")).longValue();
+		em.flush();
+		em.clear();
+		assertThat(patients.findById(id).orElseThrow().getPhone()).isEqualTo("+45 12 34 56 78");
+	}
+
+	/**
+	 * Purpose: A patient is found by phone number however the number is spaced, so the practitioner
+	 * does not have to guess how it was typed when the patient was created.
+	 *
+	 * <p>Patient 1 has "97 12 34 56" in the seed. Searching for "97123456" and "9712 3456" both find
+	 * patient 1.
+	 */
+	@Test
+	void searchFindsPhoneRegardlessOfSpaces() throws Exception {
+		for (String query : new String[] {"97123456", "9712 3456"}) {
+			mvc.perform(get("/api/clinics/1/patients").param("query", query).session(TestSessions.clinicAdmin(users)))
+					.andExpect(status().isOk())
+					.andExpect(jsonPath("$[?(@.id == 1)]").exists());
+		}
 	}
 }

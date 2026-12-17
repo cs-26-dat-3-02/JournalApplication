@@ -10,28 +10,37 @@ import { expect, type Page, test } from "@playwright/test";
 // ---------------------------------------------------------------------------
 
 /**
- * Logs in as the dev seed's user, which opens the combined journal.
+ * Logs in as the dev seed's user, which opens the clinic's patient list.
  *
  * @param page - The page Playwright gives the test.
  */
 async function logIn(page: Page) {
 	await page.goto("/");
 	await page.getByPlaceholder("[e-mail]").fill("bruger@kliniknavn.dk");
-	await page.getByPlaceholder("••••••••••••").fill("Test1234!");
+	await page.getByPlaceholder("••••••••••••").fill("not-a-real-hash");
 	await page.getByText("Log ind →").click();
 }
 
 /**
- * Opens the journal, switches to the note history and opens the note from
- * `date`, the way a practitioner finds an earlier consultation.
+ * Logs in and opens patient 1, Test Testesen, from the patient list.
+ *
+ * @param page - The page Playwright gives the test.
+ */
+async function openPatient(page: Page) {
+	await logIn(page);
+	await page.getByText("Test Testesen").click();
+}
+
+/**
+ * Opens the note from `date` in the patient overview's journal history, the
+ * way a practitioner finds an earlier consultation.
  *
  * @param page - The page Playwright gives the test.
  * @param date - The note's date as the list shows it, e.g. `"09.10.2026"`.
  */
 async function openNote(page: Page, date: string) {
-	await logIn(page);
-	await page.getByRole("tab", { name: "Tidligere noteringer" }).click();
-	await page.getByRole("button", { name: new RegExp(date) }).click();
+	await openPatient(page);
+	await page.getByRole("button", { name: new RegExp(`^${date}`) }).click();
 }
 
 // ---------------------------------------------------------------------------
@@ -39,15 +48,34 @@ async function openNote(page: Page, date: string) {
 // ---------------------------------------------------------------------------
 
 /**
- * Purpose: The journal opens on the combined journal, so the practitioner sees
- * the course of treatment for one field before anything else. If the frontend
- * and the API disagreed on the request or the JSON, this would be empty.
+ * Purpose: Logging in opens the clinic's patient list, and a patient opens on
+ * the overview with their active findings. If the frontend and the API
+ * disagreed on the request or the JSON, the list or the findings would be
+ * empty.
+ *
+ * The seed has one patient, with an active Nedgroet negl among the findings.
+ * Not a count, because new-note.spec.ts may have a draft finding open.
+ */
+test("opens a patient from the patient list", async ({ page }) => {
+	await logIn(page);
+	await expect(
+		page.getByRole("textbox", { name: "Søg patient" }),
+	).toBeVisible();
+	await page.getByText("Test Testesen").click();
+	await expect(page.getByText("Aktive fund")).toBeVisible();
+	await expect(page.getByText("Nedgroet negl")).toBeVisible();
+});
+
+/**
+ * Purpose: The combined journal shows the course of treatment for one field
+ * across all approved notes.
  *
  * The default is the subjective field over all time, and the seed has three
  * approved notes, so "3 noteringer" is expected. Draft note 4 must not count.
  */
 test("shows the combined journal", async ({ page }) => {
-	await logIn(page);
+	await openPatient(page);
+	await page.getByRole("tab", { name: "Samlet journal" }).click();
 	await expect(page.getByText("Subjektiv · samlet tekst")).toBeVisible();
 	await expect(page.getByText("3 noteringer")).toBeVisible();
 });
@@ -73,6 +101,46 @@ test("corrects an approved note and keeps the previous text", async ({
 	await page.getByText("Gem rettelse").click();
 	await expect(page.getByText("Rettelsen er gemt")).toBeVisible();
 	await expect(page.getByText(/vis tidligere tekst/)).toBeVisible();
+});
+
+/**
+ * Purpose: A consultation that was started and left before anything was saved
+ * must not break the note history. Such a draft has no save time, and showing
+ * it used to crash the history and leave a white screen.
+ *
+ * The answer to the patient's notes gets an extra draft from 24.12.2026 with
+ * no save time, the way the backend sends a draft "Ny notering" has only just
+ * created. The history must still show note 09.10.2026 and leave the empty
+ * draft out. The draft is only in the answer, so nothing is left in the
+ * database.
+ */
+test("leaves a draft that was never saved out of the history", async ({
+	page,
+}) => {
+	await page.route("**/api/patients/1/journal-notes", async (route) => {
+		if (route.request().method() !== "GET") return route.continue();
+		const response = await route.fetch();
+		const notes = (await response.json()) as Record<string, unknown>[];
+		const draft = {
+			...notes[0],
+			id: 999_999,
+			state: "draft",
+			createdDate: "2026-12-24",
+			approvedDate: null,
+			lastSaved: null,
+			corrections: [],
+		};
+		await route.fulfill({ response, json: [draft, ...notes] });
+	});
+	await openPatient(page);
+	await page.getByRole("button", { name: "Samlet journal" }).click();
+	await page.getByText("Tidligere noteringer").click();
+	await expect(
+		page.getByRole("button", { name: /^09\.10\.2026/ }),
+	).toBeVisible();
+	await expect(page.getByRole("button", { name: /^24\.12\.2026/ })).toHaveCount(
+		0,
+	);
 });
 
 /**
@@ -111,12 +179,12 @@ test("shows a registration's close-ups", async ({ page }) => {
  * the app does not send them back to the login screen.
  *
  * After logging in and reloading, the app asks `/user/me` who is logged in and
- * must open the combined journal again without showing the login form.
+ * must open the patient list again without showing the login form.
  */
 test("stays logged in after a reload", async ({ page }) => {
 	await logIn(page);
-	await expect(page.getByText("Subjektiv · samlet tekst")).toBeVisible();
+	await expect(page.getByText("Test Testesen")).toBeVisible();
 	await page.reload();
-	await expect(page.getByText("Subjektiv · samlet tekst")).toBeVisible();
+	await expect(page.getByText("Test Testesen")).toBeVisible();
 	await expect(page.getByText("Log ind →")).toHaveCount(0);
 });

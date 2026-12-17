@@ -2,9 +2,10 @@
 // itself, e.g. Rettelsen er gemt. The screen showing it removes it in onHide.
 // Used on the journal screen after a correction is saved.
 import { useEffect } from "react";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { colors, styles } from "../../styles";
 import Icon from "./Icon";
+import { Text } from "./Text";
 
 interface Props {
 	title: string;

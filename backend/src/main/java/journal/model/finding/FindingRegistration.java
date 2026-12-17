@@ -4,6 +4,7 @@ import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -24,10 +25,13 @@ import journal.model.Point;
 import journal.model.foot.CloseUpImage;
 import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
+import journal.security.EncryptedStringConverter;
 
-/** One occurence of a finding in one note: where it was marked, and what the practitioner wrote about it.
- * The type, image, and position are fixed when it is created. Only the text and the close-up photos
- * can change afterwards, and only while in draft. **/
+/**
+ * One occurrence of a finding in a journal note: where it was marked and what the practitioner
+ * wrote about it. Position, type, text, and close-up photos can only be changed while the note is a
+ * draft.
+ */
 @Entity
 public class FindingRegistration {
 
@@ -62,7 +66,10 @@ public class FindingRegistration {
 	})
 	private Point position;
 
+	@Convert(converter = EncryptedStringConverter.class)
 	private String objective;
+
+	@Convert(converter = EncryptedStringConverter.class)
 	private String treatmentPlan;
 
 	@ManyToOne(fetch = FetchType.LAZY)
@@ -76,7 +83,7 @@ public class FindingRegistration {
 
 	protected FindingRegistration() {}
 
-	/* markedOn and position are null for a resolved registration. */
+	/** Creates a registration; {@code markedOn} and {@code position} are {@code null} when resolved. */
 	public FindingRegistration(Finding finding, JournalNote note, Type type, OverviewImage markedOn, Point position) {
 		this.finding = finding;
 		this.note = note;
@@ -124,29 +131,34 @@ public class FindingRegistration {
 		return markedOn;
 	}
 
-	/* A copy is returned, so the list can only be changed through addCloseUp. */
+	/** Returns an unmodifiable copy so close-ups are only added through {@link #addCloseUp}. */
 	public List<CloseUpImage> getCloseUps() {
 		return List.copyOf(closeUps);
 	}
 
-	/* Saved what is written about the finding in step 4 ("Gem fund"). The placement belongs to the
-	finding itself, since its the same in every note. Objective and treatment plan belong to this registration.  */
+	/**
+	 * Saves what was written about the finding in step 4 ("Gem fund"). The placement belongs to the
+	 * finding itself since it stays the same across notes, while objective and treatment plan belong
+	 * to this registration.
+	 */
 	public void describe(String placement, String objective, String plan) {
 		requireDraft();
 		finding.setPlacement(clean(placement));
 		this.objective = clean(objective);
 		this.treatmentPlan = clean(plan);
+		note.markSaved();
 	}
 
 	private static String clean(String text) {
 		return text == null ? "" : text.strip();
 	}
 
-	/* Adds a close-up photo, to this registration. */
+	/** Adds a close-up photo to this registration. */
 	public CloseUpImage addCloseUp(FileReference file) {
 		requireDraft();
 		CloseUpImage closeUp = new CloseUpImage(file);
 		closeUps.add(closeUp);
+		note.markSaved();
 		return closeUp;
 	}
 
@@ -154,6 +166,7 @@ public class FindingRegistration {
 		requireDraft();
 		this.markedOn = image;
 		this.position = position;
+		note.markSaved();
 	}
 
 	void markResolved() {
@@ -161,18 +174,20 @@ public class FindingRegistration {
 		this.type = Type.RESOLVED;
 		this.markedOn = null;
 		this.position = null;
+		note.markSaved();
 	}
 
-	void resumeAt(OverviewImage image, Point position) {
+	void resumeAt(Type type, OverviewImage image, Point position) {
 		requireDraft();
-		this.type = Type.CONTINUED;
+		this.type = type;
 		this.markedOn = image;
 		this.position = position;
+		note.markSaved();
 	}
 
-	// Approved notes are locked. A registration with no note yet cannot be changed either.
+	// Approved notes are locked; a registration without a note cannot be changed either.
 	private void requireDraft() {
-		if (!note.isDraft()) {
+		if (note == null || !note.isDraft()) {
 			throw new IllegalStateException("Only registrations in a draft note can be changed");
 		}
 	}

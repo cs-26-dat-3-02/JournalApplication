@@ -5,14 +5,9 @@
 // Open: http://localhost:8081/ → Tidligere noteringer → 09.10.2026 → Ret tekst,
 // change a field and save. The field then shows Rettet and "vis tidligere tekst".
 import { useState } from "react";
-import {
-	Pressable,
-	StyleSheet,
-	Text,
-	type TextStyle,
-	View,
-} from "react-native";
+import { Pressable, StyleSheet, type TextStyle, View } from "react-native";
 import { colors, styles } from "../../../styles";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { JournalField } from "../../types/common";
 import type { Correction, JournalNote } from "../../types/journal";

@@ -5,7 +5,6 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import { colors, styles } from "../../../styles";
@@ -15,10 +14,11 @@ import {
 	updateMasterData,
 	updatePatientHealthData,
 } from "../../api/patientAdministration";
-import AppHeader from "../../components/AppHeader";
 import { Card, CardBody, CardHead } from "../../components/Card";
+import DateField from "../../components/DateField";
 import { H1, H3 } from "../../components/HTML";
 import Icon from "../../components/Icon";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { Id } from "../../types/common";
 import type { JournalNote } from "../../types/journal";
@@ -38,7 +38,7 @@ import {
 	validatePhone,
 } from "../../utils/validation";
 import {
-	CATEGORIES,
+	categories,
 	collectEntries,
 	type Draft,
 	type Drafts,
@@ -47,18 +47,6 @@ import {
 	type MasterForm,
 	toPatientData,
 } from "./LocalHelpers";
-
-// --------------------------------------------------------------------------
-// TODO
-// --------------------------------------------------------------------------
-
-// TODO: add insert app header
-
-// TODO: make the backend
-
-// TODO: sanitze
-
-// TODO: feedback on invalid input
 
 // --------------------------------------------------------------------------
 // Types
@@ -119,8 +107,11 @@ function getDeletionSummary(journalHistory: JournalNote[] | null) {
 		notes: notes.length,
 		corrections: notes.reduce((sum, n) => sum + n.corrections.length, 0),
 		images:
-			notes.reduce((sum, n) => sum + n.overviewImages.length, 0) +
-			registrations.reduce((sum, r) => sum + r.closeUps.length, 0),
+			notes.reduce(
+				(sum, n) =>
+					sum + n.overviewImages.filter((i) => i.photo != null).length,
+				0,
+			) + registrations.reduce((sum, r) => sum + r.closeUps.length, 0),
 		findings: new Set(registrations.map((r) => r.finding.id)).size,
 	};
 }
@@ -387,23 +378,6 @@ function EditPatientContent({
 
 	return (
 		<View style={styles.screen}>
-			{/* TODO: insert app header */}
-			<AppHeader
-				clinicName="PlaceHodler"
-				firstName="So"
-				lastName="Young"
-				userRole="fcp"
-				onHomePress={() => {
-					/* Navigate to Home */
-				}}
-				onSettingsPress={() => {
-					/* Navigate to Settings */
-				}}
-				onMenuSelect={(_e) => {
-					/* Navigate to 'e'' */
-				}}
-			/>
-
 			<ScrollView contentContainerStyle={styles.page}>
 				<View style={[styles.stack, css.column]}>
 					<View>
@@ -439,21 +413,18 @@ function EditPatientContent({
 									label={t("editPatient.firstName")}
 									value={form.firstName}
 									onChangeText={set("firstName")}
-									placeholder={t("editPatient.optional")}
 									validateFunc={validateName}
 								/>
 								<Field
 									label={t("editPatient.lastName")}
 									value={form.lastName}
 									onChangeText={set("lastName")}
-									placeholder={t("editPatient.optional")}
 									validateFunc={validateName}
 								/>
-								<Field
+								<DateField
 									label={t("editPatient.birthDate")}
 									value={form.dateOfBirth}
 									onChangeText={set("dateOfBirth")}
-									placeholder={t("editPatient.optional")}
 									validateFunc={validateDate}
 								/>
 								<Field
@@ -461,7 +432,6 @@ function EditPatientContent({
 									value={form.phone}
 									onChangeText={set("phone")}
 									keyboardType="phone-pad"
-									placeholder={t("editPatient.optional")}
 									validateFunc={validatePhone}
 								/>
 								<Field
@@ -503,32 +473,34 @@ function EditPatientContent({
 
 						<CardBody>
 							<View style={styles.stack}>
-								{CATEGORIES.map(({ category, label, addPlaceholder, icon }) => (
-									<View key={category} style={css.group}>
-										<View style={styles.hlabel}>
-											{icon}
-											<Text style={styles.fieldLabel}>{label}</Text>
-										</View>
+								{categories().map(
+									({ category, label, addPlaceholder, icon }) => (
+										<View key={category} style={css.group}>
+											<View style={styles.hlabel}>
+												{icon}
+												<Text style={styles.fieldLabel}>{label}</Text>
+											</View>
 
-										<View style={styles.hlist}>
-											{drafts[category].map((draft) => (
-												<HealthRow
-													key={draft.key}
-													draft={draft}
-													addPlaceholder={addPlaceholder}
-													onChange={(patch) =>
-														updateDraft(category, draft.key, patch)
-													}
-													onRemove={() => removeDraft(category, draft.key)}
-												/>
-											))}
-										</View>
+											<View style={styles.hlist}>
+												{drafts[category].map((draft) => (
+													<HealthRow
+														key={draft.key}
+														draft={draft}
+														addPlaceholder={addPlaceholder}
+														onChange={(patch) =>
+															updateDraft(category, draft.key, patch)
+														}
+														onRemove={() => removeDraft(category, draft.key)}
+													/>
+												))}
+											</View>
 
-										<Text style={styles.fieldHint}>
-											{t("editPatient.newRowHint")}
-										</Text>
-									</View>
-								))}
+											<Text style={styles.fieldHint}>
+												{t("editPatient.newRowHint")}
+											</Text>
+										</View>
+									),
+								)}
 
 								<View style={styles.formGrid}>
 									<Field
@@ -618,7 +590,7 @@ function EditPatientContent({
 							styles.btn,
 							styles.btnPrimary,
 							pressed && styles.btnPrimaryPressed,
-							saving && styles.btnDisabled,
+							disabled && styles.btnDisabled,
 						]}
 					>
 						<Icon name="check" size={30} color={styles.btnPrimaryText.color} />
@@ -735,13 +707,13 @@ function EditPatientContent({
 
 							<Pressable
 								accessibilityRole="button"
-								disabled={deleting}
+								disabled={deleting || !requestedByPatient}
 								onPress={handleDelete}
 								style={({ pressed }) => [
 									styles.btn,
 									styles.btnDark,
 									pressed && styles.btnDarkPressed,
-									deleting && styles.btnDisabled,
+									(deleting || !requestedByPatient) && styles.btnDisabled,
 								]}
 							>
 								<Icon name="bin" size={25} color={styles.btnDarkText.color} />

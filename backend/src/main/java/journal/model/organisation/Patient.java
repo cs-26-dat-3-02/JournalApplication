@@ -3,6 +3,8 @@ package journal.model.organisation;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Converts;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -19,6 +21,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -28,12 +31,20 @@ import journal.model.Language;
 import journal.model.finding.Finding;
 import journal.model.foot.Foot;
 import journal.model.journal.JournalNote;
-import journal.model.journal.JournalPeriod;
+import journal.model.journal.PeriodStartStrategy;
+import journal.security.EncryptedStringConverter;
 
 /**
  * A patient at a clinic, with master data, health data, feet and journal notes.
  */
 @Entity
+@Converts({
+	@Convert(attributeName = "firstName", converter = EncryptedStringConverter.class),
+	@Convert(attributeName = "lastName", converter = EncryptedStringConverter.class),
+	@Convert(attributeName = "phone", converter = EncryptedStringConverter.class),
+	@Convert(attributeName = "email", converter = EncryptedStringConverter.class),
+	@Convert(attributeName = "address", converter = EncryptedStringConverter.class)
+})
 public class Patient extends Person {
 
 	/** A patient is pending until consent is registered. */
@@ -42,12 +53,8 @@ public class Patient extends Person {
 		ACTIVE
 	}
 
-	/*
-	 * can become a problem a note has not yet been saved to database because then
-	 * it is null and therefore thenComparing will throw a NullPointerException
-	 */
-	private static final Comparator<JournalNote> OLDEST_FIRST =
-			Comparator.comparing(JournalNote::getCreatedDate).thenComparing(JournalNote::getId);
+	private static final Comparator<JournalNote> OLDEST_FIRST = Comparator.comparing(JournalNote::getCreatedDate)
+			.thenComparing(JournalNote::getId, Comparator.nullsLast(Comparator.naturalOrder()));
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "clinic_id")
@@ -60,11 +67,20 @@ public class Patient extends Person {
 	@Column(nullable = false)
 	private LocalDate createdDate;
 
+	@Convert(converter = EncryptedStringConverter.class)
 	private String shortDescription;
+
+	@Convert(converter = EncryptedStringConverter.class)
 	private String occupation;
+
+	@Convert(converter = EncryptedStringConverter.class)
 	private String naturalRemedies;
+
+	@Convert(converter = EncryptedStringConverter.class)
 	private String other;
+
 	private LocalDate consentDate;
+	private LocalDate healthUpdatedDate;
 
 	@Embedded
 	@AttributeOverride(name = "path", column = @Column(name = "consent_signature_path"))
@@ -72,6 +88,9 @@ public class Patient extends Person {
 
 	@Enumerated(EnumType.STRING)
 	private Language consentLanguage;
+
+	@Convert(converter = EncryptedStringConverter.class)
+	private String consentWording;
 
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JoinColumn(name = "patient_id", nullable = false)
@@ -82,7 +101,6 @@ public class Patient extends Person {
 	@Transient
 	private List<LogEntry> log = new ArrayList<>();
 
-	/* Patient owns his own two feet */
 	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
 	@JoinColumn(name = "patient_id", nullable = false)
 	@OrderBy("side DESC")
@@ -97,6 +115,8 @@ public class Patient extends Person {
 		this.shortDescription = description != null ? description.trim() : null;
 		this.state = State.PENDING;
 		this.createdDate = LocalDate.now();
+		this.feet.add(new Foot(Foot.Side.RIGHT));
+		this.feet.add(new Foot(Foot.Side.LEFT));
 	}
 
 	protected Patient() {}
@@ -133,12 +153,21 @@ public class Patient extends Person {
 		return consentDate;
 	}
 
+	/** The date the health entries, natural remedies or other last changed, or {@code null} if never. */
+	public LocalDate getHealthUpdatedDate() {
+		return healthUpdatedDate;
+	}
+
 	public FileReference getConsentSignature() {
 		return consentSignature;
 	}
 
 	public Language getConsentLanguage() {
 		return consentLanguage;
+	}
+
+	public String getConsentWording() {
+		return consentWording;
 	}
 
 	public List<HealthEntry> getHealthEntries() {
@@ -149,9 +178,10 @@ public class Patient extends Person {
 		return List.copyOf(feet);
 	}
 
-	public void registerConsent(FileReference signature, Language language, PatientData data) {
+	public void registerConsent(FileReference signature, Language language, String wording, PatientData data) {
 		this.consentSignature = signature;
 		this.consentLanguage = language;
+		this.consentWording = wording;
 		this.consentDate = LocalDate.now();
 		this.state = State.ACTIVE;
 		if (data != null) {
@@ -163,10 +193,14 @@ public class Patient extends Person {
 
 		this.updatePersonData(data.person());
 		this.occupation = data.occupation() != null ? data.occupation() : occupation;
-		this.naturalRemedies = data.naturalRemedies() != null ? data.naturalRemedies() : naturalRemedies;
-		this.other = data.other() != null ? data.other() : other;
-
-		// TODO: #28 (patient-rediger)
+		String remedies = data.naturalRemedies() != null ? data.naturalRemedies() : naturalRemedies;
+		String otherText = data.other() != null ? data.other() : other;
+		// Natural remedies and other are shown on the health card, so changing them is a health change.
+		if (!Objects.equals(remedies, naturalRemedies) || !Objects.equals(otherText, other)) {
+			this.healthUpdatedDate = LocalDate.now();
+		}
+		this.naturalRemedies = remedies;
+		this.other = otherText;
 	}
 
 	/**
@@ -193,6 +227,7 @@ public class Patient extends Person {
 		healthEntries.removeIf(e -> !kept.containsKey(e.getId()));
 		healthEntries.forEach(e -> e.update(kept.get(e.getId())));
 		entries.stream().filter(d -> d.id() == null).map(HealthEntry::new).forEach(healthEntries::add);
+		this.healthUpdatedDate = LocalDate.now();
 	}
 
 	/**
@@ -231,11 +266,11 @@ public class Patient extends Person {
 	}
 
 	/**
-	 * Approved notes with text in {@code field} within {@code period}, oldest
+	 * Approved notes with text in {@code field} within the period defined by {@code period}, oldest
 	 * first.
 	 */
-	public List<JournalNote> getCombinedJournal(JournalField field, JournalPeriod period) {
-		LocalDate start = period.start(LocalDate.now());
+	public List<JournalNote> getCombinedJournal(JournalField field, PeriodStartStrategy period) {
+		LocalDate start = period.startDate(LocalDate.now());
 		return journalNotes.stream()
 				.filter(n -> n.getState() == JournalNote.State.APPROVED)
 				.filter(n -> !n.getText(field).isBlank())

@@ -1,24 +1,15 @@
-// The patient's journal: the patient bar, and two tabs, Samlet journal and
-// Tidligere noteringer. It fetches the patient and the notes, and reloads them
-// and shows a confirmation after a correction. The app's start screen, for the
-// seeded patient until patient search exists.
-//
-// Open: http://localhost:8081/ (npm run web). There are no URLs per screen
-// until a navigation library is added; App.tsx switches screens in state.
+// The patient's journal: patient bar and two tabs, Samlet journal and
+// Tidligere noteringer. Loads the patient and notes, and reloads with a
+// confirmation after a correction.
 import { useCallback, useEffect, useState } from "react";
-import {
-	ActivityIndicator,
-	ScrollView,
-	StyleSheet,
-	Text,
-	View,
-} from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { getJournalHistory } from "../../api/journalAdministration";
 import { getPatientOverview } from "../../api/patientAdministration";
 import PatientBar from "../../components/PatientBar";
 import Seg from "../../components/Seg";
 import StatusMessage from "../../components/StatusMessage";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { Id } from "../../types/common";
 import type { JournalNote } from "../../types/journal";

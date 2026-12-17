@@ -1,64 +1,27 @@
-import type { RefObject } from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import type { ComponentRef, RefObject } from "react";
+import { Image, Pressable, View } from "react-native";
 import { SvgXml } from "react-native-svg";
 import { colors, shadows, styles } from "../../../styles";
 import { footDrawing } from "../../assets/feet";
+import AuthImage from "../../components/AuthImage";
 import Chip from "../../components/Chip";
 import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { View as FootView, Point } from "../../types/common";
-import type { RegistrationType } from "../../types/finding";
 import type { Side } from "../../types/foot";
 import type { JournalNote } from "../../types/journal";
 import type { Patient } from "../../types/organisation";
-import { formatDate } from "../../utils/format";
+import { formatDate, formatSavedAt } from "../../utils/format";
 
 /** The part that step 3, 4 and 5 of a new note have in common. **/
 
 export const sides: Side[] = ["right", "left"];
 export const views: FootView[] = ["top", "sole"];
-export const sideNames: Record<Side, string> = {
-	right: "Højre fod",
-	left: "Venstre fod",
-};
-export const viewNames: Record<FootView, string> = {
-	top: "Overside",
-	sole: "Underside",
-};
-
 /* The size of the image of a foot is drawn at on steps 3 and 4. Positions are saved as fractions, so it can change. */
 export const canvasWidth = 360;
 export const canvasHeight = 504;
-
-/* How a registration is named. Short in lists, long in the headings of steps 4 and 5. */
-export const registrationNames: Record<
-	RegistrationType,
-	{ short: string; long: string }
-> = {
-	first: { short: "Ny", long: "Nyt fund" },
-	continued: { short: "Fortsat", long: "Fortsat fund" },
-	resolved: { short: "Afsluttet", long: "Afsluttet fund" },
-	recurred: { short: "Vendt tilbage", long: "Fund vendt tilbage" },
-};
-
-/**
- * Formats a timestamp as hours and minutes, e.g. `14.05`.
- *
- * @param iso - The timestamp.
- * @returns The time as text.
- */
-function formatTime(iso: string): string {
-	const date = new Date(iso);
-	/**
-	 * Adds a leading zero, e.g. `5` becomes `05`.
-	 *
-	 * @param value - The number.
-	 * @returns The number with two digits.
-	 */
-	const pad = (value: number) => String(value).padStart(2, "0");
-	return `${pad(date.getHours())}.${pad(date.getMinutes())}`;
-}
 
 /* The small icons of the wireframe. They take the color of the 'color' prop. */
 const uiIcons = {
@@ -86,7 +49,7 @@ export function UiIcon({
 	return <SvgXml xml={xml} width={size} height={size} color={color} />;
 }
 
-/** Shows the top of every step: date, title, draft chip and save time. May be deleted later. */
+/** Shows the top of every step: date, title, draft chip, and save time. */
 export function PageHead({
 	note,
 	title,
@@ -103,7 +66,7 @@ export function PageHead({
 		<View style={styles.flowhead}>
 			<View style={{ flexShrink: 1, maxWidth: 700 }}>
 				<Text style={[styles.label, { marginBottom: 6 }]}>
-					Ny notering · {formatDate(note.createdDate)}
+					{t("newNote.noteCreated", { date: formatDate(note.createdDate) })}
 				</Text>
 				<Text style={[styles.h1, { fontSize: 26 }]}>{title}</Text>
 				<Text style={[styles.text, styles.muted, { marginTop: 6 }]}>
@@ -116,7 +79,7 @@ export function PageHead({
 					<View style={styles.draftState}>
 						<Icon name="clock" color={colors.textMuted} size={18} />
 						<Text style={styles.draftStateText}>
-							Gemt automatisk {formatTime(savedAt)}
+							{t("newNote.autosavedAt", { date: formatSavedAt(savedAt) })}
 						</Text>
 					</View>
 				)}
@@ -125,8 +88,10 @@ export function PageHead({
 	);
 }
 
-/** Choose one of for images of the foot. The number on a picture is given by "badge". 
-    A dashed border means the image has not been created in the note yet. **/
+/**
+ * Chooses one of the four views of the feet. The number on a picture is given by `badge`;
+ * a dashed border means the image has not been photographed in the note yet.
+ */
 export function FootTabs({
 	patient,
 	note,
@@ -159,7 +124,7 @@ export function FootTabs({
 		<View style={[styles.row, { gap: 24 }]}>
 			{sides.map((tabSide) => (
 				<View key={tabSide} style={{ gap: 6 }}>
-					<Text style={styles.label}>{sideNames[tabSide]}</Text>
+					<Text style={styles.label}>{t(`side.${tabSide}`)}</Text>
 					<View style={{ flexDirection: "row", gap: 6 }}>
 						{views.map((tabView) => {
 							const on = side === tabSide && view === tabView;
@@ -167,7 +132,7 @@ export function FootTabs({
 							return (
 								<Pressable
 									key={tabView}
-									accessibilityLabel={`${sideNames[tabSide]} - ${viewNames[tabView]}`}
+									accessibilityLabel={`${t(`side.${tabSide}`)} - ${t(`view.${tabView}`)}`}
 									onPress={() => onSelect(tabSide, tabView)}
 									style={{ alignItems: "center", gap: 4 }}
 								>
@@ -224,7 +189,7 @@ export function FootTabs({
 											},
 										]}
 									>
-										{viewNames[tabView]}
+										{t(`view.${tabView}`)}
 									</Text>
 								</Pressable>
 							);
@@ -240,6 +205,8 @@ export interface CanvasMarker {
 	id: number;
 	position: Point;
 	icon: string;
+	/** What a screen reader says for the marker, such as the name of the finding. */
+	label?: string;
 	/* The marker of the finding that is open. */
 	selected?: boolean;
 }
@@ -258,6 +225,7 @@ export function FootCanvas({
 	onPress,
 	onPressMarker,
 	canvasRef,
+	testId,
 	children,
 }: {
 	side: Side;
@@ -270,21 +238,51 @@ export function FootCanvas({
 	highlight?: boolean;
 	onPress?: (position: Point) => void;
 	onPressMarker?: (id: number) => void;
-	canvasRef?: RefObject<View | null>;
+	canvasRef?: RefObject<ComponentRef<typeof View> | null>;
+	testId?: string;
 	children?: React.ReactNode;
 }) {
 	const size = Math.round(width / 10);
 	return (
 		<Pressable
 			ref={canvasRef}
+			testID={testId}
 			disabled={!onPress}
-			accessibilityLabel={`${sideNames[side]} - ${viewNames[view]}`}
-			onPress={(event) =>
-				onPress?.({
-					x: event.nativeEvent.locationX / width,
-					y: event.nativeEvent.locationY / height,
-				})
-			}
+			accessibilityLabel={`${t(`side.${side}`)} - ${t(`view.${view}`)}`}
+			onPress={(event) => {
+				if (!onPress) return;
+				const native = event.nativeEvent as unknown as {
+					locationX?: number;
+					locationY?: number;
+					clientX?: number;
+					clientY?: number;
+					offsetX?: number;
+					offsetY?: number;
+				};
+				let px = native.locationX;
+				let py = native.locationY;
+				if (typeof px !== "number" || typeof py !== "number") {
+					const target = event.currentTarget as unknown as {
+						getBoundingClientRect?: () => { left: number; top: number };
+					} | null;
+					const rect = target?.getBoundingClientRect?.();
+					if (
+						rect &&
+						typeof native.clientX === "number" &&
+						typeof native.clientY === "number"
+					) {
+						px = native.clientX - rect.left;
+						py = native.clientY - rect.top;
+					} else {
+						px = native.offsetX ?? width / 2;
+						py = native.offsetY ?? height / 2;
+					}
+				}
+				onPress({
+					x: Math.min(1, Math.max(0, px / width)),
+					y: Math.min(1, Math.max(0, py / height)),
+				});
+			}}
 			style={{
 				width,
 				height,
@@ -297,7 +295,7 @@ export function FootCanvas({
 			}}
 		>
 			{photoUrl ? (
-				<Image
+				<AuthImage
 					source={{ uri: photoUrl }}
 					resizeMode="cover"
 					style={{ width: "100%", height: "100%" }}
@@ -314,6 +312,9 @@ export function FootCanvas({
 					key={marker.id}
 					disabled={!onPressMarker}
 					onPress={() => onPressMarker?.(marker.id)}
+					accessibilityRole={onPressMarker ? "button" : "image"}
+					accessibilityLabel={marker.label}
+					accessibilityState={{ selected: marker.selected }}
 					style={{
 						position: "absolute",
 						left: `${marker.position.x * 100}%`,

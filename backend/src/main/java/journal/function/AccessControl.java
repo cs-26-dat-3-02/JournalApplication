@@ -137,6 +137,7 @@ public class AccessControl {
 	 * @return the authenticated user's FootCarePractitioner
 	 * @throws NotLoggedInException if no associated practitioner is found
 	 */
+	@Transactional(readOnly = true)
 	public FootCarePractitioner currentPractitioner(UserAccount.UserData userData) {
 		UserAccount user = findUser(userData.getEmail(), "User not found");
 		return practitioners.findById(user.getId()).orElseThrow(NotLoggedInException::new);
@@ -150,7 +151,8 @@ public class AccessControl {
 	 * @return the UserAccount associated with the email
 	 * @throws IllegalArgumentException if the user cannot be found
 	 */
+	@Transactional(readOnly = true)
 	public UserAccount findUser(String email, String errMsg) {
-		return userRepository.findByEmail(email).orElseThrow(() -> new IllegalArgumentException(errMsg));
+		return userRepository.findByEmailIgnoreCase(email).orElseThrow(() -> new IllegalArgumentException(errMsg));
 	}
 }

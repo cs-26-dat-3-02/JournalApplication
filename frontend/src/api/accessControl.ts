@@ -1,8 +1,43 @@
 import type { Role, UserData } from "../types/organisation";
-import { ApiError, get, post } from "./http";
+import { ApiError, clearFileCache, get, post, setOnLocked } from "./http";
 
 type LockScreenHandler = () => void;
 let onLockScreen: LockScreenHandler | null = null;
+
+/**
+ * Turns the role from the backend (`FCP`, `CLINIC_ADMIN`, ...) into the app's role name.
+ *
+ * @param role - The role as the backend writes it.
+ * @returns The app's role. Unknown roles become `fcp`.
+ */
+function normalizeRole(role: string): Role {
+	switch (role) {
+		case "FCP":
+		case "fcp":
+			return "fcp";
+		case "CLINIC_ADMIN":
+		case "clinicAdmin":
+			return "clinicAdmin";
+		case "SYSTEM_ADMIN":
+		case "systemAdmin":
+			return "systemAdmin";
+		default:
+			return "fcp";
+	}
+}
+
+/**
+ * Returns the user data with the role turned into the app's role name.
+ *
+ * @param raw - The user data from the backend.
+ * @returns The same data with a normalized role.
+ */
+function normalizeUserData(raw: UserData & { role: string }): UserData {
+	return {
+		...raw,
+		role: normalizeRole(raw.role),
+	};
+}
 
 /**
  * Sets the function that `lock` calls to show the lock screen.
@@ -11,19 +46,7 @@ let onLockScreen: LockScreenHandler | null = null;
  */
 export function setOnLockScreen(handler: LockScreenHandler | null): void {
 	onLockScreen = handler;
-}
-
-/**
- * Turns the role from the backend, e.g. `SYSTEM_ADMIN`, into the app's form, e.g. `systemAdmin`.
- *
- * @param data - The user as the backend sends it.
- * @returns The same user with the role in the app's form.
- */
-function toUserData(data: UserData): UserData {
-	const role = data.role
-		.toLowerCase()
-		.replace(/_(\w)/g, (_, c: string) => c.toUpperCase()) as Role;
-	return { ...data, role };
+	setOnLocked(handler);
 }
 
 /**
@@ -38,7 +61,11 @@ export async function logIn(
 	email: string,
 	password: string,
 ): Promise<UserData> {
-	return toUserData(await post<UserData>("/user/login", { email, password }));
+	const data = await post<UserData & { role: string }>("/user/login", {
+		email,
+		password,
+	});
+	return normalizeUserData(data);
 }
 
 /**
@@ -49,8 +76,8 @@ export async function logIn(
  */
 export async function getMe(): Promise<UserData | null> {
 	try {
-		const me = await get<UserData | null>("/user/me");
-		return me && toUserData(me);
+		const data = await get<(UserData & { role: string }) | null>("/user/me");
+		return data ? normalizeUserData(data) : null;
 	} catch (e) {
 		if (e instanceof ApiError && (e.status === 401 || e.status === 403))
 			return null;
@@ -60,13 +87,23 @@ export async function getMe(): Promise<UserData | null> {
 
 /** Logs the user out. */
 export async function logOut(): Promise<void> {
-	await post<void>("/user/logout", {});
+	try {
+		await post<void>("/user/logout", {});
+	} finally {
+		clearFileCache();
+	}
 }
 
-/** Locks the session and shows the lock screen. */
-export async function lock(): Promise<void> {
+/**
+ * Locks the session, so the backend refuses every call until the password is
+ * entered again.
+ *
+ * @param showLockScreen - Whether to show the app's lock screen. A screen with
+ * its own way of unlocking, like the consent handback, passes `false`.
+ */
+export async function lock(showLockScreen = true): Promise<void> {
 	await post<void>("/user/access/lock", {});
-	onLockScreen?.();
+	if (showLockScreen) onLockScreen?.();
 }
 
 /**

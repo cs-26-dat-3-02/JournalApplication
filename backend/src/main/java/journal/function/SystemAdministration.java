@@ -18,13 +18,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class SystemAdministration {
 
-	private final AccessControl accessControl;
 	private final ClinicRepository clinicRepository;
 	private final UserRepository userRepository;
 
-	public SystemAdministration(
-			AccessControl accessControl, ClinicRepository clinicRepository, UserRepository userRepository) {
-		this.accessControl = accessControl;
+	public SystemAdministration(ClinicRepository clinicRepository, UserRepository userRepository) {
 		this.clinicRepository = clinicRepository;
 		this.userRepository = userRepository;
 	}
@@ -41,18 +38,12 @@ public class SystemAdministration {
 		return found.stream().map(this::toListItem).toList();
 	}
 
-	/**
-	 * Builds one row of the list: the clinic with its administrator's name and
-	 * number of users.
-	 */
+	/** Builds one row of the list: the clinic with its administrator's name and active user count. */
 	private ClinicListItem toListItem(Clinic clinic) {
-		// Finds the clinic admin
-		Optional<UserAccount> admin = userRepository.findFirstByClinicIdAndRoleOrderByIdAsc(clinic.getId(),
-				UserAccount.Role.CLINIC_ADMIN);
-		// Gets the full name of the admin or NULL if none exists
-		String adminName = admin.map(a -> a.getFirstName() + " " + a.getLastName()).orElse(null);
-
-		// Counts the active users of the clinc.
+		Optional<UserAccount> admin =
+				userRepository.findFirstByClinicIdAndRoleOrderByIdAsc(clinic.getId(), UserAccount.Role.CLINIC_ADMIN);
+		String adminName =
+				admin.map(a -> a.getFirstName() + " " + a.getLastName()).orElse(null);
 		long userCount = userRepository.countByClinicIdAndState(clinic.getId(), UserAccount.State.ACTIVE);
 
 		return new ClinicListItem(
@@ -66,9 +57,7 @@ public class SystemAdministration {
 				clinic.getState());
 	}
 
-	/**
-	 * Creates a clinic together with its first clinic administrator
-	 */
+	/** Creates a clinic together with its first clinic administrator. */
 	@Transactional
 	public Clinic createClinic(
 			ClinicData data,
@@ -77,8 +66,6 @@ public class SystemAdministration {
 			String adminLastName,
 			String adminEmail,
 			String adminPassword) {
-
-		// Validating the data
 		Clinic.validateDetails(data.name(), data.address(), data.phone());
 		if (!Sanitize.sanitizeName(adminFirstName)
 				|| !Sanitize.sanitizeName(adminLastName)
@@ -90,10 +77,8 @@ public class SystemAdministration {
 			throw new IllegalStateException("Email address already in use");
 		}
 
-		// Saves the clinic
 		Clinic clinic = clinicRepository.save(new Clinic(data.name(), data.address(), data.phone(), retentionYears));
 
-		// Creates the admin account
 		userRepository.save(new UserAccount(
 				clinic.getId(),
 				UserAccount.Role.CLINIC_ADMIN,
@@ -111,33 +96,30 @@ public class SystemAdministration {
 		return clinic;
 	}
 
-	/** Changes a clinic's details. */
+	/** Updates a clinic's details and retention period. */
 	@Transactional
 	public void editClinic(Clinic clinic, ClinicData data, int retentionYears) {
 		clinic.update(data.name(), data.address(), data.phone(), retentionYears);
 		clinicRepository.save(clinic);
 	}
 
-	/** Deactivates a clinic. Its data is kept. */
+	/** Deactivates a clinic while keeping its stored data. */
 	@Transactional
 	public void deactivateClinic(Clinic clinic) {
 		clinic.deactivate();
 		clinicRepository.save(clinic);
 	}
 
-	/** Disse 3 giver som udgangspunkt ikke mening og er derfor ikke lavet. */
+	/** System administrator management is currently out of scope. */
 	public SystemAdministrator createSystemAdministrator(PersonData data) {
-		// TODO: #31 (systemadministratorindstillinger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void editSystemAdministrator(SystemAdministrator admin, PersonData data) {
-		// TODO: #31 (systemadministratorindstillinger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
 	public void deactivateSystemAdministrator(SystemAdministrator admin) {
-		// TODO: #31 (systemadministratorindstillinger)
 		throw new UnsupportedOperationException("Not implemented");
 	}
 }

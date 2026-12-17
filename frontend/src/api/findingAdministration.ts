@@ -1,61 +1,77 @@
 import type { Id, ImageFile, Point, View } from "../types/common";
-import type { Finding, FindingRegistration } from "../types/finding";
+import type {
+	Finding,
+	FindingRegistration,
+	SymbolType,
+} from "../types/finding";
 import type { CloseUpImage, Side } from "../types/foot";
-import { get, patch, post } from "./http";
+import { del, get, patch, post, postForm } from "./http";
+
+/**
+ * Fetches the kinds of findings, with the symbol that marks each on the foot.
+ *
+ * @returns The kinds of findings.
+ */
+export async function getSymbolTypes(): Promise<SymbolType[]> {
+	return get<SymbolType[]>("/symbol-types");
+}
 
 /**
  * Gets the patient's active findings on one picture of a foot.
  *
- * @param _patientId - The patient.
- * @param _side - Which foot.
- * @param _view - Which picture, e.g. the sole.
+ * @param patientId - The patient.
+ * @param side - Which foot.
+ * @param view - Which picture, e.g. the sole.
  * @returns The active findings.
- * @throws Error always, until #26 is implemented.
  */
 export async function getActiveFinding(
-	_patientId: Id,
-	_side: Side,
-	_view: View,
+	patientId: Id,
+	side: Side,
+	view: View,
 ): Promise<Finding[]> {
-	// TODO: #26 (annotering step 1+2)
-	throw new Error("Not implemented");
+	return get<Finding[]>(
+		`/patients/${patientId}/findings?side=${encodeURIComponent(side)}&view=${encodeURIComponent(view)}`,
+	);
 }
 
 /**
  * Creates a new finding where the symbol is placed on the picture.
  *
- * @param _imageId - The overview image.
- * @param _symbolTypeId - The kind of finding.
- * @param _position - Where on the picture, from 0 to 1.
+ * @param imageId - The overview image.
+ * @param symbolTypeId - The kind of finding.
+ * @param position - Where on the picture, from 0 to 1.
  * @returns The new finding.
- * @throws Error always, until #26 is implemented.
  */
 export async function registerFinding(
-	_imageId: Id,
-	_symbolTypeId: Id,
-	_position: Point,
+	imageId: Id,
+	symbolTypeId: Id,
+	position: Point,
 ): Promise<Finding> {
-	// TODO: #26 (annotering step 1+2)
-	throw new Error("Not implemented");
+	return post<Finding>("/findings", {
+		overviewImageId: imageId,
+		symbolTypeId,
+		position,
+	});
 }
 
 /**
  * Adds a finding from an earlier note to this note, where it is placed on the
  * picture.
  *
- * @param _findingId - The finding.
- * @param _imageId - The overview image.
- * @param _position - Where on the picture, from 0 to 1.
+ * @param findingId - The finding.
+ * @param imageId - The overview image.
+ * @param position - Where on the picture, from 0 to 1.
  * @returns The new registration.
- * @throws Error always, until #26 is implemented.
  */
 export async function reRegisterFinding(
-	_findingId: Id,
-	_imageId: Id,
-	_position: Point,
+	findingId: Id,
+	imageId: Id,
+	position: Point,
 ): Promise<FindingRegistration> {
-	// TODO: #26 (annotering step 1+2)
-	throw new Error("Not implemented");
+	return post<FindingRegistration>(`/findings/${findingId}/registrations`, {
+		overviewImageId: imageId,
+		position,
+	});
 }
 
 /**
@@ -92,48 +108,49 @@ export async function resolveFinding(findingId: Id, noteId: Id): Promise<void> {
 /**
  * Makes a resolved finding active again, where it is placed on the picture.
  *
- * @param _findingId - The finding.
- * @param _noteId - The note.
- * @param _imageId - The overview image.
- * @param _position - Where on the picture, from 0 to 1.
+ * @param findingId - The finding.
+ * @param noteId - The note.
+ * @param imageId - The overview image.
+ * @param position - Where on the picture, from 0 to 1.
  * @returns The new registration.
- * @throws Error always, until #26 is implemented.
  */
 export async function reopenFinding(
-	_findingId: Id,
-	_noteId: Id,
-	_imageId: Id,
-	_position: Point,
+	findingId: Id,
+	noteId: Id,
+	imageId: Id,
+	position: Point,
 ): Promise<FindingRegistration> {
-	// TODO: #26 (annotering step 1+2)
-	throw new Error("Not implemented");
+	return post<FindingRegistration>(`/findings/${findingId}/reopen`, {
+		noteId,
+		overviewImageId: imageId,
+		position,
+	});
 }
 
 /**
  * Removes a finding from the draft note.
  *
- * @param _registrationId - The finding's registration in the note.
- * @throws Error always, until #26 is implemented.
+ * @param registrationId - The finding's registration in the note.
  */
-export async function removeFinding(_registrationId: Id): Promise<void> {
-	// TODO: #26 (annotering step 1+2)
-	throw new Error("Not implemented");
+export async function removeFinding(registrationId: Id): Promise<void> {
+	return del(`/finding-registrations/${registrationId}`);
 }
 
 /**
  * Uploads a close-up photo of a finding.
  *
- * @param _registrationId - The finding's registration in the note.
- * @param _file - The photo.
+ * @param registrationId - The finding's registration in the note.
+ * @param file - The photo.
  * @returns The saved close-up.
- * @throws Error always, until #25 is implemented.
  */
 export async function uploadSubImage(
-	_registrationId: Id,
-	_file: ImageFile,
+	registrationId: Id,
+	file: ImageFile,
 ): Promise<CloseUpImage> {
-	// TODO: #25 (annotering step3+4+5)
-	throw new Error("Nærbilleder kan endnu ikke gemmes.");
+	return postForm<CloseUpImage>(
+		`/finding-registrations/${registrationId}/close-ups`,
+		{ file },
+	);
 }
 
 /**

@@ -1,25 +1,22 @@
 import { useState } from "react";
 import {
-	Image,
 	Pressable,
 	type StyleProp,
 	StyleSheet,
-	Text,
 	View,
 	type ViewStyle,
 } from "react-native";
-
 import { colors, styles } from "../../styles";
-import { fileUrl } from "../api/http";
-import { t } from "../i18n/index";
+import { t, tn } from "../i18n/index";
 import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
 import type { Finding } from "../types/finding";
 import type { JournalNote } from "../types/journal";
-
 import { formatDate } from "../utils/format";
 import { H2, H3 } from "./HTML";
 import Icon from "./Icon";
 import { RequireConsentCard } from "./RequireConsentCard";
+import SymbolIcon from "./SymbolIcon";
+import { Text } from "./Text";
 
 // --------------------------------------------------------------------------
 // Types
@@ -117,6 +114,8 @@ export function ActiveFindingsRegion({
 					<Pressable
 						style={styles.hlabel}
 						onPress={() => setResolvedOpen(!resolvedOpen)}
+						accessibilityRole="button"
+						accessibilityState={{ expanded: resolvedOpen }}
 					>
 						<Text style={[styles.xs, styles.muted]}>
 							{resolvedOpen ? "▼" : "▶"}
@@ -156,15 +155,17 @@ function FindingCard({
 	notes,
 	resolved,
 	width = 240,
+	height = 320,
 	onPress,
 }: {
 	finding: Finding;
 	notes: JournalNote[];
 	resolved?: boolean;
 	width?: number;
+	height?: number;
 	onPress?: (finding: Finding) => void;
 }) {
-	// Noter hvor fundet er registreret, nyeste først.
+	// Notes where the finding is registered, newest first.
 	const found = notes.filter((n) =>
 		n.registrations.some((r) => r.finding.id === finding.id),
 	);
@@ -173,77 +174,80 @@ function FindingCard({
 		(r) => r.finding.id === finding.id,
 	);
 	if (!latest) return null;
+	const since = formatDate(finding.firstRegistered);
+	const resolvedOn = formatDate(
+		latestNote.approvedDate ?? latestNote.createdDate,
+	);
 
 	return (
-		<View
-			style={[
-				styles.card,
-				styles.cardPad,
-				styles.stack,
-				css.card,
-				resolved && css.cardResolved,
-				{ width: width },
-			]}
+		<Pressable
+			accessibilityRole={onPress ? "button" : undefined}
+			onPress={() => onPress?.(finding)}
 		>
-			<View style={css.cardHead}>
-				{finding.symbolType.icon ? (
-					<Image
-						style={{
-							minWidth: "30%",
-							minHeight: "30%",
-							maxWidth: "30%",
-							maxHeight: "30%",
-						}}
-						source={{ uri: fileUrl(finding.symbolType.icon) }}
-					/>
-				) : (
-					<Icon name="alert" size={20} />
-				)}
+			<View
+				style={[
+					styles.card,
+					styles.cardPad,
+					styles.stack,
+					css.card,
+					resolved && css.cardResolved,
+					{ width: width, height: height },
+				]}
+			>
+				<View style={css.cardHead}>
+					{finding.symbolType.icon ? (
+						<SymbolIcon
+							icon={finding.symbolType.icon}
+							size={40}
+							resolved={resolved}
+						/>
+					) : (
+						<Icon name="alert" size={20} />
+					)}
 
-				<View style={css.cardHeadText}>
-					<H3>{finding.symbolType.name}</H3>
-					{resolved && (
-						<Text style={[styles.small, styles.hviewStrong, styles.muted]}>
-							{t("activeFindings.resolvedOnDate", {
-								date: formatDate(
-									latestNote.approvedDate ?? latestNote.createdDate,
-								),
-							})}
+					<View style={css.cardHeadText}>
+						<H3>{finding.symbolType.name}</H3>
+						{resolved && (
+							<Text style={[styles.small, styles.hviewStrong, styles.muted]}>
+								{t("activeFindings.resolvedOnDate", { date: resolvedOn })}
+							</Text>
+						)}
+						<Text style={[styles.small, styles.muted]}>
+							{finding.placement}
+						</Text>
+					</View>
+				</View>
+
+				<View>
+					{latest.objective !== "" && (
+						<Text style={styles.text}>
+							<Text style={styles.hviewStrong}>
+								{t("activeFindings.latest")}:{" "}
+							</Text>
+							{latest.objective}
 						</Text>
 					)}
-					<Text style={[styles.small, styles.muted]}>{finding.placement}</Text>
-				</View>
-			</View>
-
-			<View>
-				{latest.objective !== "" && (
-					<Text style={styles.text}>
-						<Text style={styles.hviewStrong}>
-							{t("activeFindings.latest")}:{" "}
+					{latest.treatmentPlan !== "" && (
+						<Text style={styles.text}>
+							<Text style={styles.hviewStrong}>
+								{t("activeFindings.plan")}:{" "}
+							</Text>
+							{latest.treatmentPlan}
 						</Text>
-						{latest.objective}
-					</Text>
-				)}
-				{latest.treatmentPlan !== "" && (
-					<Text style={styles.text}>
-						<Text style={styles.hviewStrong}>{t("activeFindings.plan")}: </Text>
-						{latest.treatmentPlan}
-					</Text>
-				)}
-			</View>
+					)}
+				</View>
 
-			<Text style={[styles.xs, styles.muted]}>
-				{t("activeFindings.activeSince", {
-					date: formatDate(finding.firstRegistered),
-				})}
-				{" · "}
-				{t("activeFindings.registrations", { count: found.length })}
-				{" · "}
-				<Text onPress={() => onPress?.(finding)}>
-					{t("activeFindings.seeProgress")} →
+				<Text style={[styles.xs, styles.muted]}>
+					{resolved
+						? t("activeFindings.activeFromTo", { from: since, to: resolvedOn })
+						: t("activeFindings.activeSince", { date: since })}
+					{" · "}
+					{tn("finding.registrations", found.length)}
+					{" · "}
+					<Text>{t("activeFindings.seeProgress")} →</Text>
 				</Text>
-			</Text>
-		</View>
+			</View>
+		</Pressable>
 	);
 }
 

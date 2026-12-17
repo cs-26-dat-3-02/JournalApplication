@@ -6,6 +6,7 @@ import journal.model.organisation.PatientData;
 import journal.model.organisation.PersonData;
 import journal.model.organisation.RegisterRequest;
 
+/** Validates patient and person input strings against allowed character patterns. */
 public class Sanitize {
 	private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?[0-9\\s-]{8,15}$");
 	private static final Pattern USERNAME_PATTERN = Pattern.compile("[\\p{L}\\p{M}\\p{Pd}'\\s]+$");
@@ -17,81 +18,41 @@ public class Sanitize {
 	private static final Pattern PASSWORD_PATTERN = Pattern.compile(
 			"^(?=.*[0-9])(?=.*[A-ZÆØÅ])(?=.*[^a-zA-Z0-9æøåÆØÅ]).{8,}$");
 
-	// if it complies with pattern then it return true.
-
-	/**
-	 * Purpose to check for volations with the given string against the pattern for
-	 * said string.
-	 *
-	 * @param name string
-	 * @return true if null, or 0 violations otherwise false
-	 */
+	/** Returns {@code true} if {@code name} is {@code null} or matches the allowed name pattern. */
 	public static boolean sanitizeName(String name) {
-		if (name == null)
-			return true;
-
-		var matcher = USERNAME_PATTERN.matcher(name);
-		return matcher.matches();
+		if (name == null) return true;
+		return USERNAME_PATTERN.matcher(name).matches();
 	}
 
 	/**
-	 * Purpose to check for volations with the given string against the pattern for
-	 * said string.
-	 *
-	 * @param phone string
-	 * @return true if null, or 0 violations otherwise false
+	 * Returns {@code true} if {@code phone} is {@code null} or matches the phone pattern after
+	 * ignoring spaces.
 	 */
 	public static boolean sanitizePhone(String phone) {
 		if (phone == null)
 			return true;
 
-		var matcher = PHONE_PATTERN.matcher(phone);
-		return matcher.matches();
+		// Numbers are written in groups, e.g. "+45 12 34 56 78", as the dev seed and the screens show
+		// them, so spaces are ignored when the digits are checked.
+		return PHONE_PATTERN.matcher(phone.replace(" ", "")).matches();
 	}
 
-	/**
-	 * Purpose to check for volations with the given string against the pattern for
-	 * said string.
-	 *
-	 * @param address string
-	 * @return true if null, or 0 violations otherwise false
-	 */
+	/** Returns {@code true} if {@code address} is {@code null} or matches the allowed address pattern. */
 	public static boolean sanitizeAddress(String address) {
-		if (address == null)
-			return true;
-
-		var matcher = ADDRESS_PATTERN.matcher(address);
-		return matcher.matches();
+		if (address == null) return true;
+		return ADDRESS_PATTERN.matcher(address).matches();
 	}
 
-	/**
-	 * Purpose to check for volations with the given string against the pattern for
-	 * said string.
-	 *
-	 * @param text string
-	 * @return true if null, or 0 violations otherwise false
-	 */
+	/** Returns {@code true} if {@code text} is {@code null} or matches the free-text pattern. */
 	public static boolean sanitizeBigtext(String text) {
-		if (text == null)
-			return true;
-
-		var matcher = BIGTEXT_PATTERN.matcher(text);
-		return matcher.matches();
+		if (text == null) return true;
+		return BIGTEXT_PATTERN.matcher(text).matches();
 	}
 
-	/**
-	 * Purpose to check for volations with the given string against the pattern for
-	 * said string.
-	 *
-	 * @param email string
-	 * @return true if null, or 0 violations otherwise false
-	 */
+	/** Returns {@code true} if {@code email} is {@code null} or matches the email pattern. */
 	public static boolean sanitizeEmail(String email) {
-		if (email == null)
-			return true;
-
-		var matcher = MAIL_PATTERN.matcher(email);
-		return matcher.matches();
+		if (email == null) return true;
+		return MAIL_PATTERN.matcher(email).matches();
 	}
 
 	/**
@@ -102,24 +63,17 @@ public class Sanitize {
 	 * @return true if null, or 0 violations otherwise false
 	 */
 	public static boolean sanitizePassword(String password) {
-		if (password == null)
-			return true;
-
-		var matcher = PASSWORD_PATTERN.matcher(password);
-		return matcher.matches();
+		if (password == null) return true;
+		return PASSWORD_PATTERN.matcher(password).matches();
 	}
 
 	public static boolean sanitizeLockAfterMinutes(Integer minutes) {
-		if (minutes == null)
-			return true;
-
+		if (minutes == null) return true;
 		return minutes >= 1 && minutes <= 120;
 	}
 
 	public static boolean sanitizeDateOfBirth(LocalDate dateOfBirth) {
-		if (dateOfBirth == null)
-			return true;
-
+		if (dateOfBirth == null) return true;
 		return !dateOfBirth.isAfter(LocalDate.now().minusYears(18));
 	}
 
@@ -131,6 +85,7 @@ public class Sanitize {
 	 * @return true if null, or 0 violations otherwise false
 	 */
 	public static boolean sanitizePersonData(PersonData data) {
+		if (data == null) return false;
 		return sanitizeName(data.firstName())
 				&& sanitizeName(data.lastName())
 				&& sanitizePhone(data.phone())
@@ -139,17 +94,11 @@ public class Sanitize {
 				&& sanitizeDateOfBirth(data.dateOfBirth());
 	}
 
-	/**
-	 * Purpose to check for volations with the given string against the pattern for
-	 * said string.
-	 *
-	 * @param static public boolean sanitizePatientData(PatientData data) {
-	 *               string
-	 * @return true if null, or 0 violations otherwise false
-	 */
+	/** Validates all fields of {@code data}, allowing a blank optional occupation field. */
 	public static boolean sanitizePatientData(PatientData data) {
+		if (data == null) return false;
 		return sanitizePersonData(data.person())
-				&& sanitizeName(data.occupation())
+				&& (isBlank(data.occupation()) || sanitizeName(data.occupation()))
 				&& sanitizeBigtext(data.naturalRemedies())
 				&& sanitizeBigtext(data.other());
 	}
@@ -219,5 +168,13 @@ public class Sanitize {
 				emptyToNull(data.phone()),
 				data.dateOfBirth(),
 				data.lockAfterMinutes());
+	}
+	
+	/*
+	 * The edit screen sends an empty string for an optional field the practitioner leaves empty, so
+	 * it counts as not filled in rather than as an invalid value.
+	 */
+	private static boolean isBlank(String value) {
+		return value == null || value.isBlank();
 	}
 }

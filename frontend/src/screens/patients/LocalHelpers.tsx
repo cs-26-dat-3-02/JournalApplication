@@ -1,14 +1,8 @@
 import { useState } from "react";
-import {
-	Pressable,
-	StyleSheet,
-	Text,
-	TextInput,
-	type TextInputProps,
-	View,
-} from "react-native";
+import { Pressable, StyleSheet, type TextInputProps, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import Icon from "../../components/Icon";
+import { Text, TextInput } from "../../components/Text";
 import { t } from "../../i18n";
 import type {
 	HealthCategory,
@@ -16,7 +10,11 @@ import type {
 	HealthEntryInput,
 	PatientData,
 } from "../../types/organisation";
-import { validateBigtext, validateName } from "../../utils/validation";
+import {
+	toIsoDate,
+	validateBigtext,
+	validateName,
+} from "../../utils/validation";
 
 // --------------------------------------------------------------------------
 // Types
@@ -51,6 +49,8 @@ export type ValidateFailFuncType = () => void;
 // Helpers
 // --------------------------------------------------------------------------
 
+export { toIsoDate };
+
 /**
  * Turns the form into patient data for the backend.
  *
@@ -74,23 +74,17 @@ export function toPatientData(f: MasterForm): PatientData {
 }
 
 /**
- * Turns a date like `24.12.2024` into `2024-12-24`. Anything else is returned unchanged.
+ * Lists the health categories with their label, placeholder and icon, in the
+ * language the app is shown in.
  *
- * @param input - The date as typed.
- * @returns The date as `yyyy-MM-dd`, or the input if it is not a date.
+ * @returns The categories.
  */
-export function toIsoDate(input: string): string {
-	const m = input.trim().match(/^(\d{1,2})[.\-/](\d{1,2})[.\-/](\d{4})$/);
-	if (!m) return input;
-	return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
-}
-
-export const CATEGORIES: {
+export const categories = (): {
 	category: HealthCategory;
 	label: string;
 	addPlaceholder: string;
 	icon: React.ReactNode;
-}[] = [
+}[] => [
 	{
 		category: "allergy",
 		label: t("editPatient.allergies"),
@@ -118,7 +112,7 @@ export const CATEGORIES: {
  * @returns The health entries.
  */
 export function collectEntries(drafts: Drafts): HealthEntryInput[] {
-	return CATEGORIES.flatMap(({ category }) =>
+	return categories().flatMap(({ category }) =>
 		drafts[category]
 			.filter((d) => d.name.trim() !== "")
 			.map((d) => ({

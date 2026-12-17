@@ -1,8 +1,11 @@
 package journal.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import jakarta.persistence.EntityManager;
@@ -10,12 +13,14 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.Map;
 import journal.TestImages;
 import journal.TestcontainersConfiguration;
 import journal.model.Language;
 import journal.model.organisation.Patient;
 import journal.repository.ClinicRepository;
 import journal.repository.PatientRepository;
+import journal.repository.UserRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,6 +32,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Registers and withdraws consent through MockMvc against the dev seed in a real Postgres. Each test
@@ -38,6 +44,31 @@ import org.springframework.transaction.annotation.Transactional;
 @Import(TestcontainersConfiguration.class)
 @Transactional
 class ConsentApiTest {
+
+	@Autowired
+	private MockMvc mvc;
+
+	@Autowired
+	private PatientRepository patients;
+
+	@Autowired
+	private ClinicRepository clinics;
+
+	@Autowired
+	private UserRepository users;
+
+	@Autowired
+	private EntityManager em;
+
+	@Autowired
+	private JsonMapper json;
+
+	@Value("${journal.storage-dir}")
+	private Path storageDir;
+
+	// ---------------------------------------------------------------------------
+	// Helpers
+	// ---------------------------------------------------------------------------
 
 	/** The JSON the create-patient screen sends with the signature, with the optional fields empty. */
 	private static final String CONSENT = """
@@ -51,25 +82,6 @@ class ConsentApiTest {
 			}
 			""";
 
-	@Autowired
-	private MockMvc mvc;
-
-	@Autowired
-	private PatientRepository patients;
-
-	@Autowired
-	private ClinicRepository clinics;
-
-	@Autowired
-	private EntityManager em;
-
-	@Value("${journal.storage-dir}")
-	private Path storageDir;
-
-	// ---------------------------------------------------------------------------
-	// Helpers
-	// ---------------------------------------------------------------------------
-
 	/** A patient created without consent, as "Gem uden samtykke" leaves it. */
 	private long pendingPatient() {
 		return patients.save(new Patient(clinics.getReferenceById(1L), "Anna", "Testesen", "12345678", ""))
@@ -80,7 +92,8 @@ class ConsentApiTest {
 	private ResultActions registerConsent(long patientId, byte[] signature, String consent) throws Exception {
 		return mvc.perform(multipart("/api/patients/" + patientId + "/consentRegistration")
 				.file(new MockMultipartFile("signature", "signature.png", "image/png", signature))
-				.param("consent", consent));
+				.param("consent", consent)
+				.session(TestSessions.clinicAdmin(users)));
 	}
 
 	/** The patient as stored in the database, not as cached in the session. */
@@ -122,6 +135,47 @@ class ConsentApiTest {
 	}
 
 	/**
+	 * Purpose: A signed consent keeps the exact text the patient signed, even if the clinic later
+	 * changes its name or retention period.
+	 *
+	 * <p>Signs the English text with the original clinic name and retention period, then updates
+	 * both and fetches the patient overview. The saved text must still show the original details
+	 * and line breaks.
+	 */
+	@Test
+	void signedWordingRemainsTheSameAfterClinicDetailsChange() throws Exception {
+		long id = pendingPatient();
+		String wording = "May we store your information?\n\n"
+				+ "Only the practitioners at Original Clinic can see your information.\n"
+				+ "It will be deleted 5 years after your last visit.";
+		String payload = json.writeValueAsString(Map.of("language", "en", "wording", wording));
+
+		registerConsent(id, TestImages.png(), payload).andExpect(status().isNoContent());
+
+		var clinic = clinics.findById(1L).orElseThrow();
+		clinic.update("New Clinic Name", clinic.getAddress(), clinic.getPhone(), 10);
+		assertThat(stored(id).getConsentWording()).isEqualTo(wording);
+		mvc.perform(get("/api/patients/{id}/overview", id).session(TestSessions.clinicAdmin(users)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.consentWording").value(wording));
+	}
+
+	/**
+	 * Purpose: Older signatures without stored wording still load normally, without pretending that
+	 * today's wording is what the patient signed back then.
+	 *
+	 * <p>The seeded patient already has a signature and no stored wording. The patient overview
+	 * returns the signature and leaves {@code consentWording} null.
+	 */
+	@Test
+	void legacySignatureHasNoStoredWording() throws Exception {
+		mvc.perform(get("/api/patients/1/overview").session(TestSessions.clinicAdmin(users)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.patient.consentSignature").value("consents/1.png"))
+				.andExpect(jsonPath("$.consentWording").value(nullValue()));
+	}
+
+	/**
 	 * Purpose: A file that is not an image is not accepted as a signature, since the signature must be
 	 * shown in the app and the export.
 	 *
@@ -142,8 +196,8 @@ class ConsentApiTest {
 	 * Purpose: Invalid consent JSON is answered with 400, not a server error, so the app can show that
 	 * the request was wrong.
 	 *
-	 * <p>Sends an unknown language ({@code fr}) and JSON that cannot be parsed. Both are answered with
-	 * 400 by {@code PatientController.consentRegistration}.
+	 * <p>Sends an unknown language ({@code fr}), malformed JSON and empty wording. All are answered
+	 * with 400 by {@code PatientController.consentRegistration}.
 	 */
 	@Test
 	void invalidConsentIsRejected() throws Exception {
@@ -152,6 +206,9 @@ class ConsentApiTest {
 		registerConsent(id, TestImages.png(), CONSENT.replace("\"en\"", "\"fr\""))
 				.andExpect(status().isBadRequest());
 		registerConsent(id, TestImages.png(), "{").andExpect(status().isBadRequest());
+		registerConsent(id, TestImages.png(), "{\"language\":\"da\",\"wording\":\" \"}")
+				.andExpect(status().isBadRequest());
+		assertThat(stored(id).getState()).isEqualTo(Patient.State.PENDING);
 	}
 
 	/**
@@ -164,7 +221,8 @@ class ConsentApiTest {
 	 */
 	@Test
 	void withdrawingConsentDeletesThePatient() throws Exception {
-		mvc.perform(post("/api/patients/1/consentWithdrawal")).andExpect(status().isNoContent());
+		mvc.perform(post("/api/patients/1/consentWithdrawal").session(TestSessions.clinicAdmin(users)))
+				.andExpect(status().isNoContent());
 
 		em.clear();
 		assertThat(patients.findById(1L)).isEmpty();

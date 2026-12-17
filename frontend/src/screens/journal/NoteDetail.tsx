@@ -5,23 +5,17 @@
 // Open: http://localhost:8081/ → Tidligere noteringer → a note in the list.
 // In the seed, 09.10.2026 has findings, close-ups and room for a correction.
 import { useState } from "react";
-import {
-	Pressable,
-	StyleSheet,
-	Text,
-	TextInput,
-	useWindowDimensions,
-	View,
-} from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { correctJournalNote } from "../../api/journalAdministration";
 import Chip from "../../components/Chip";
 import FootImage from "../../components/FootImage";
 import Icon from "../../components/Icon";
+import { Text, TextInput } from "../../components/Text";
 import { t } from "../../i18n";
 import type { Id, JournalField } from "../../types/common";
 import type { Foot } from "../../types/foot";
-import type { JournalNote } from "../../types/journal";
+import type { JournalNote, SavedJournalNote } from "../../types/journal";
 import {
 	formatDate,
 	formatDateTime,
@@ -38,7 +32,7 @@ import FindingRow from "./FindingRow";
 type Texts = Record<JournalField, string>;
 
 interface Props {
-	note: JournalNote;
+	note: SavedJournalNote;
 	feet: Foot[];
 	onOpenFinding: (findingId: Id) => void;
 	/** Called after a correction is saved, so the parent can reload the notes. */
@@ -128,6 +122,7 @@ export default function NoteDetail({
 					{approved && texts === null && (
 						<Pressable
 							onPress={() => setTexts(textsOf(note))}
+							accessibilityRole="button"
 							style={({ pressed }) => [
 								styles.btn,
 								styles.btnSecondary,
@@ -245,6 +240,7 @@ export default function NoteDetail({
 					<View style={css.actions}>
 						<Pressable
 							onPress={cancel}
+							accessibilityRole="button"
 							disabled={saving}
 							style={({ pressed }) => [
 								styles.btn,
@@ -260,6 +256,7 @@ export default function NoteDetail({
 						<View style={styles.spacer} />
 						<Pressable
 							onPress={save}
+							accessibilityRole="button"
 							disabled={saving || changed.length === 0}
 							style={({ pressed }) => [
 								styles.btn,

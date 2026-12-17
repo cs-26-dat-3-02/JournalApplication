@@ -1,8 +1,11 @@
 package journal.model.organisation;
 
 import jakarta.persistence.*;
+import java.io.Serializable;
 import java.time.LocalDate;
 import journal.model.Language;
+import util.Sanitize;
+
 import org.mindrot.jbcrypt.BCrypt;
 
 @Entity
@@ -31,15 +34,23 @@ public class UserAccount {
 		FORMER
 	}
 
-	public class UserData {
+	public static class UserData implements Serializable {
+		private static final long serialVersionUID = 1L;
+
 		String email;
 		Role role;
 		String orgAddress;
+		String firstName;
+		String lastName;
+		Long clinicId;
 
-		private UserData(String email, Role role) {
+		private UserData(String email, Role role, String firstName, String lastName, Long clinicId) {
 			this.email = email;
 			this.role = role;
 			this.orgAddress = OrgAddress.fromEmail(email);
+			this.firstName = firstName;
+			this.lastName = lastName;
+			this.clinicId = clinicId;
 		}
 
 		public String getEmail() {
@@ -53,10 +64,22 @@ public class UserAccount {
 		public String getAddress() {
 			return this.orgAddress;
 		}
+
+		public String getFirstName() {
+			return this.firstName;
+		}
+
+		public String getLastName() {
+			return this.lastName;
+		}
+
+		public Long getClinicId() {
+			return this.clinicId;
+		}
 	}
 
 	public UserData getUserData() {
-		return new UserData(this.email, this.role);
+		return new UserData(this.email, this.role, this.firstName, this.lastName, this.clinicId);
 	}
 
 	@Id
@@ -113,9 +136,7 @@ public class UserAccount {
 	@Column(name = "employment_end")
 	private LocalDate employmentEnd;
 
-	// Tom konstruktør påkrævet af Hibernate/JPA
-	protected UserAccount() {
-	}
+	protected UserAccount() {}
 
 	public UserAccount(
 			Long clinicId,
@@ -229,6 +250,8 @@ public class UserAccount {
 	}
 
 	public void activate(String password) {
+		Sanitize.sanitizePassword(password);
+		setPassword(password);
 		this.state = State.ACTIVE;
 	}
 

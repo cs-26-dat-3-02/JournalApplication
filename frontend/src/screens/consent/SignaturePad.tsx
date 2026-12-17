@@ -8,12 +8,12 @@ import {
 	PanResponder,
 	Platform,
 	StyleSheet,
-	Text,
 	View,
 	type ViewStyle,
 } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { colors } from "../../../styles";
+import { Text } from "../../components/Text";
 import type { ImageFile, Point } from "../../types/common";
 
 /** One continuous finger/mouse drag from press down to release. */

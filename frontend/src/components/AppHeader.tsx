@@ -11,14 +11,12 @@ import {
 	Plus,
 	Settings,
 	User,
-	Video,
 } from "lucide-react-native";
-import { Fragment, useRef, useState } from "react";
+import { type ComponentRef, Fragment, useRef, useState } from "react";
 import {
 	Modal,
 	Pressable,
 	StyleSheet,
-	Text,
 	useWindowDimensions,
 	View,
 } from "react-native";
@@ -33,6 +31,7 @@ import {
 import type { Role } from "../types/organisation";
 import { fullName, initials } from "../utils/format";
 import Logo from "./Logo";
+import { Text } from "./Text";
 
 export type HeaderTab = "patient" | "journal" | "newNote";
 
@@ -46,6 +45,8 @@ type AppHeaderProps = {
 	onMenuSelect: (item: ProfileMenuItem) => void;
 	activeTab?: HeaderTab;
 	onTabPress?: (tab: HeaderTab) => void;
+	/** Tabs shown but not pressable, e.g. "newNote" for a patient without consent. */
+	disabledTabs?: HeaderTab[];
 	settingsActive?: boolean;
 };
 
@@ -63,19 +64,13 @@ const tabs = [
 ] as const;
 
 /** Profile menu items. */
-export type ProfileMenuItem =
-	| "profile"
-	| "activity"
-	| "preferences"
-	| "help"
-	| "logOut";
+export type ProfileMenuItem = "profile" | "activity" | "preferences" | "logOut";
 
 /** Profile menu items above the divider with icons. */
 const menuItems = [
 	{ key: "profile", label: "header.menu.profile", icon: User },
 	{ key: "activity", label: "header.menu.activity", icon: History },
 	{ key: "preferences", label: "header.menu.preferences", icon: Eye },
-	{ key: "help", label: "header.menu.help", icon: Video },
 ] as const;
 
 const languages: { code: Language; label: string }[] = [
@@ -103,6 +98,7 @@ export default function AppHeader({
 	onMenuSelect,
 	activeTab,
 	onTabPress,
+	disabledTabs = [],
 	settingsActive,
 }: AppHeaderProps) {
 	const name = fullName({ firstName, lastName });
@@ -110,7 +106,7 @@ export default function AppHeader({
 	const [menuOpen, setMenuOpen] = useState(false);
 	/** Where the menu opens, measured from the profile button so it fits any screen. */
 	const [menuPosition, setMenuPosition] = useState({ top: 0, right: 0 });
-	const profileRef = useRef<View>(null);
+	const profileRef = useRef<ComponentRef<typeof View>>(null);
 	const { width } = useWindowDimensions();
 
 	const language = useLanguage();
@@ -144,7 +140,7 @@ export default function AppHeader({
 				style={styles.brand}
 				onPress={onHomePress}
 				accessibilityRole="link"
-				accessibilityLabel="Til forsiden"
+				accessibilityLabel={t("header.home")}
 			>
 				<Logo />
 				<View>
@@ -157,9 +153,13 @@ export default function AppHeader({
 				</View>
 			</Pressable>
 			{activeTab && (
-				<View style={[styles.seg, { alignSelf: "center" }]}>
+				<View
+					style={[styles.seg, { alignSelf: "center" }]}
+					accessibilityRole="tablist"
+				>
 					{tabs.map(({ key, label, icon: Icon }) => {
 						const isActive = key === activeTab;
+						const isDisabled = disabledTabs.includes(key);
 						const color = isActive
 							? palette.black
 							: key === "newNote"
@@ -169,10 +169,17 @@ export default function AppHeader({
 							<Pressable
 								style={({ hovered, pressed }) => [
 									styles.segItem,
-									(hovered || pressed) && styles.segItemPressed,
+									!isDisabled && (hovered || pressed) && styles.segItemPressed,
 									isActive && styles.segItemOn,
+									isDisabled && styles.btnDisabled,
 								]}
 								key={key}
+								disabled={isDisabled}
+								accessibilityRole="tab"
+								accessibilityState={{
+									selected: isActive,
+									disabled: isDisabled,
+								}}
 								onPress={() => onTabPress?.(key)}
 							>
 								<Icon size={18} color={color} />
@@ -198,6 +205,8 @@ export default function AppHeader({
 							hovered && styles.iconBtnPressed,
 						]}
 						onPress={onHomePress}
+						accessibilityRole="button"
+						accessibilityLabel={t("header.home")}
 					>
 						<House size={22} color={palette.ink} />
 					</Pressable>
@@ -209,6 +218,8 @@ export default function AppHeader({
 						settingsActive && styles.iconBtnCurrent,
 					]}
 					onPress={onSettingsPress}
+					accessibilityRole="button"
+					accessibilityLabel={t("app.settings.title")}
 				>
 					<Settings
 						size={22}
@@ -223,6 +234,9 @@ export default function AppHeader({
 							(hovered || menuOpen) && styles.iconBtnPressed,
 						]}
 						onPress={openMenu}
+						accessibilityRole="button"
+						accessibilityLabel={t("header.profileMenu", { name })}
+						accessibilityState={{ expanded: menuOpen }}
 					>
 						<View style={styles.avatar}>
 							<Text style={styles.avatarText}>{userInitials}</Text>
@@ -245,8 +259,10 @@ export default function AppHeader({
 						<Pressable
 							style={StyleSheet.absoluteFill}
 							onPress={() => setMenuOpen(false)}
+							accessibilityRole="button"
+							accessibilityLabel={t("header.closeMenu")}
 						/>
-						<View style={[styles.menu, menuPosition]}>
+						<View style={[styles.menu, menuPosition]} accessibilityRole="menu">
 							<View style={styles.menuHead}>
 								<View style={styles.avatar}>
 									<Text style={styles.avatarText}>{userInitials}</Text>
@@ -267,6 +283,7 @@ export default function AppHeader({
 											(hovered || pressed) && styles.menuItemPressed,
 										]}
 										onPress={() => selectItem(key)}
+										accessibilityRole="menuitem"
 									>
 										<Icon size={20} color={palette.ink} />
 										<Text style={styles.menuItemText}>{t(label)}</Text>
@@ -279,6 +296,8 @@ export default function AppHeader({
 													(hovered || pressed) && styles.menuItemPressed,
 												]}
 												onPress={() => setLanguageOpen(!languageOpen)}
+												accessibilityRole="menuitem"
+												accessibilityState={{ expanded: languageOpen }}
 											>
 												<Globe size={20} color={palette.ink} />
 												<Text style={[styles.menuItemText, { flex: 1 }]}>
@@ -306,6 +325,8 @@ export default function AppHeader({
 															setLanguage(code);
 															setLanguageOpen(false);
 														}}
+														accessibilityRole="menuitem"
+														accessibilityState={{ selected: code === language }}
 													>
 														<Text style={[styles.menuItemText, { flex: 1 }]}>
 															{name}
@@ -328,6 +349,7 @@ export default function AppHeader({
 									(hovered || pressed) && styles.menuItemPressed,
 								]}
 								onPress={() => selectItem("logOut")}
+								accessibilityRole="menuitem"
 							>
 								<LogOut size={20} color={palette.ink} />
 								<Text style={styles.menuItemText}>

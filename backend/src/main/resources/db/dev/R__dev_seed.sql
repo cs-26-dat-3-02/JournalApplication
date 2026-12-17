@@ -23,11 +23,12 @@ INSERT INTO users (id, clinic_id, role, state, email, password_hash, first_name,
         '$2a$10$cR.8GF6Ib7JRHgiyMKJKQ.2QqRRg4yP66/rIfPocxJJ9JvjYhkA1e', 'System', 'Systemsen');
 
 INSERT INTO patient (id, clinic_id, state, created_date, first_name, last_name, phone, email, address,
-    date_of_birth, occupation, natural_remedies, other, consent_date, consent_signature_path, consent_language)
+    date_of_birth, occupation, natural_remedies, other, consent_date, consent_signature_path, consent_language,
+    health_updated_date)
     OVERRIDING SYSTEM VALUE VALUES
     (1, 1, 'ACTIVE', '2026-08-02', 'Test', 'Testesen', '97 12 34 56', 'test@testesen.dk', 'Testvej 1, 1234 By',
         '1937-10-20', 'Pensionist', 'Ingen', 'Bruger indlægssåler i hverdagssko', '2026-08-02',
-        'consents/1.png', 'DA');
+        'consents/1.png', 'DA', '2026-08-02');
 
 INSERT INTO health_entry (patient_id, category, name, description, important) VALUES
     (1, 'ALLERGY', 'Bistik', 'Anafylaktisk reaktion. Har adrenalinpen med.', true),
@@ -75,7 +76,12 @@ INSERT INTO overview_image (id, journal_note_id, foot_id, view, created_at) OVER
     (21, 2, 1, 'TOP', '2026-09-12 13:50'),
     (22, 2, 1, 'SOLE', '2026-09-12 13:51'),
     (23, 2, 2, 'SOLE', '2026-09-12 13:52'),
-    (31, 3, 1, 'TOP', '2026-10-09 10:30');
+    (31, 3, 1, 'TOP', '2026-10-09 10:30'),
+    -- The draft gets an empty slot per foot and view, like a note started in the app.
+    (41, 4, 1, 'TOP', '2026-10-28 09:30'),
+    (42, 4, 1, 'SOLE', '2026-10-28 09:30'),
+    (43, 4, 2, 'TOP', '2026-10-28 09:30'),
+    (44, 4, 2, 'SOLE', '2026-10-28 09:30');
 
 INSERT INTO finding (id, foot_id, symbol_type_id, state, view, placement) OVERRIDING SYSTEM VALUE VALUES
     (1, 1, 1, 'ACTIVE', 'TOP', 'Højre storetå · medialt'),

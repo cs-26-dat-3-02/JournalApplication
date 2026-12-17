@@ -2,6 +2,7 @@ package journal.api;
 
 import java.io.IOException;
 import java.util.List;
+import journal.SecurityConfig.IsFcp;
 import journal.api.json.CorrectionJson;
 import journal.api.json.JournalNoteJson;
 import journal.api.json.Names;
@@ -17,10 +18,12 @@ import journal.model.foot.OverviewImage;
 import journal.model.journal.JournalNote;
 import journal.model.organisation.UserAccount;
 import journal.repository.JournalNoteRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.unit.DataSize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -34,30 +37,34 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Corrections of a journal note. */
+/** Editing, image uploads, text composition, approval, discarding, and corrections for a journal note. */
 @RestController
 @RequestMapping("/api/journal-notes/{noteId}")
 @Transactional(readOnly = true)
+@IsFcp
 public class JournalNoteController {
 
 	public record CorrectionRequest(String field, String text) {}
 
-	public record DraftTextrequest(String field, String text) {}
+	public record DraftTextRequest(String field, String text) {}
 
 	private final JournalNoteRepository notes;
 	private final JournalAdministration journalAdministration;
 	private final AccessControl accessControl;
 	private final FileStorage fileStorage;
+	private final DataSize maxImageSize;
 
 	public JournalNoteController(
 			JournalNoteRepository notes,
 			JournalAdministration journalAdministration,
 			AccessControl accessControl,
-			FileStorage fileStorage) {
+			FileStorage fileStorage,
+			@Value("${journal.max-image-size}") DataSize maxImageSize) {
 		this.notes = notes;
 		this.journalAdministration = journalAdministration;
 		this.accessControl = accessControl;
 		this.fileStorage = fileStorage;
+		this.maxImageSize = maxImageSize;
 	}
 
 	@PostMapping("/corrections")
@@ -87,7 +94,7 @@ public class JournalNoteController {
 	@PatchMapping("/text")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
-	public void editDraftText(@PathVariable long noteId, @RequestBody DraftTextrequest request) {
+	public void editDraftText(@PathVariable long noteId, @RequestBody DraftTextRequest request) {
 		if (request.text() == null) {
 			throw new IllegalArgumentException("text is required");
 		}
@@ -120,7 +127,7 @@ public class JournalNoteController {
 			if (file.isEmpty()) {
 				throw new IllegalArgumentException("Image file is required");
 			}
-			if (file.getSize() > 10L * 1024 * 1024) {
+			if (file.getSize() > maxImageSize.toBytes()) {
 				throw new IllegalArgumentException("Image file is too large");
 			}
 			reference = fileStorage.saveImage("overview-images", file.getBytes());
@@ -154,7 +161,9 @@ public class JournalNoteController {
 	}
 
 	private JournalNote find(long id) {
-		return notes.findById(id)
+		JournalNote note = notes.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Journal note not found"));
+		accessControl.checkAccess(note.getPatient().getClinic());
+		return note;
 	}
 }

@@ -1,7 +1,11 @@
 package journal.api;
 
+import java.util.List;
+import journal.SecurityConfig.IsFcp;
 import journal.api.json.ClinicOverviewJson;
+import journal.api.json.Names;
 import journal.api.json.PatientJson;
+import journal.function.AccessControl;
 import journal.function.ClinicAdministration;
 import journal.function.PatientAdministration;
 import journal.model.organisation.Clinic;
@@ -13,18 +17,19 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * A patient's overview and journal. Transactional because open-in-view is off:
- * lazy
+ * A clinic's overview and patient list. Transactional because open-in-view is off and lazy
  * associations are read while mapping to JSON.
  */
 @RestController
 @RequestMapping("/api/clinics/{clinicId}")
 @Transactional(readOnly = true)
+@IsFcp
 public class ClinicController {
 
 	/**
@@ -40,19 +45,35 @@ public class ClinicController {
 	private final ClinicRepository clinics;
 	private final ClinicAdministration clinicAdministration;
 	private final PatientAdministration patientAdministration;
+	private final AccessControl accessControl;
 
 	public ClinicController(
 			ClinicRepository clinics,
 			ClinicAdministration clinicAdministration,
-			PatientAdministration patientAdministration) {
+			PatientAdministration patientAdministration,
+			AccessControl accessControl) {
 		this.clinics = clinics;
 		this.clinicAdministration = clinicAdministration;
 		this.patientAdministration = patientAdministration;
+		this.accessControl = accessControl;
 	}
 
 	@GetMapping("/overview")
 	public ClinicOverviewJson overview(@PathVariable long clinicId) {
 		return ClinicOverviewJson.of(clinicAdministration.getClinicOverview(find(clinicId)));
+	}
+
+	@GetMapping("/patients")
+	public List<PatientJson> searchPatients(
+			@PathVariable long clinicId,
+			@RequestParam(defaultValue = "") String query,
+			@RequestParam(defaultValue = "all") String filter) {
+		return patientAdministration
+				.searchPatient(
+						find(clinicId), query, Names.parse(journal.model.organisation.PatientFilter.class, filter))
+				.stream()
+				.map(PatientJson::of)
+				.toList();
 	}
 
 	/**
@@ -76,7 +97,9 @@ public class ClinicController {
 	}
 
 	private Clinic find(long id) {
-		return clinics.findById(id)
+		Clinic clinic = clinics.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Clinic not found"));
+		accessControl.checkAccess(clinic);
+		return clinic;
 	}
 }

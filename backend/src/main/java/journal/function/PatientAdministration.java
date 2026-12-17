@@ -25,12 +25,9 @@ import util.Sanitize;
 public class PatientAdministration {
 
 	private final PatientRepository patientRepository;
-	private final AccessControl accessControl;
 	private final FileStorage fileStorage;
 
-	public PatientAdministration(
-			AccessControl accessControl, PatientRepository patientRepository, FileStorage fileStorage) {
-		this.accessControl = accessControl;
+	public PatientAdministration(PatientRepository patientRepository, FileStorage fileStorage) {
 		this.patientRepository = patientRepository;
 		this.fileStorage = fileStorage;
 	}
@@ -74,16 +71,22 @@ public class PatientAdministration {
 	 * @param patient the patient who consents
 	 * @param signature the signature drawn on the tablet, as a PNG or JPEG image
 	 * @param language the language the consent was shown in; the data export uses it too
+	 * @param wording the signed wording, or null for a client that did not send a copy
 	 * @param data optional master data from the consent form
 	 * @throws IllegalArgumentException if the language is missing, provided data lacks person details, or the signature is not an image
 	 */
 	@Transactional
-	public void registerConsent(Patient patient, byte[] signature, Language language, PatientData data) {
+	public void registerConsent(
+			Patient patient, byte[] signature, Language language, String wording, PatientData data) {
 		if (language == null || (data != null && data.person() == null)) {
 			throw new IllegalArgumentException("A consent needs a language and valid patient data when provided");
 		}
+		if (wording != null && wording.isBlank()) {
+			throw new IllegalArgumentException("The consent wording cannot be blank");
+		}
+		PatientData cleanData = data == null ? null : sanitizeAndTrim(data);
 		FileReference previous = patient.getConsentSignature();
-		patient.registerConsent(fileStorage.saveImage("consents", signature), language, data);
+		patient.registerConsent(fileStorage.saveImage("consents", signature), language, wording, cleanData);
 		if (previous != null) {
 			fileStorage.delete(previous);
 		}
@@ -91,20 +94,18 @@ public class PatientAdministration {
 
 	@Transactional
 	public void updateMasterData(Patient patient, PatientData data) {
-		if (!Sanitize.sanitizePatientData(data))
-			throw new IllegalArgumentException("PatientData does not comply with sanitization");
+		patient.updateMasterData(sanitizeAndTrim(data));
+	}
 
-		var trimmedData = new PatientData(
+	private static PatientData sanitizeAndTrim(PatientData data) {
+		if (!Sanitize.sanitizePatientData(data)) {
+			throw new IllegalArgumentException("PatientData does not comply with sanitization");
+		}
+		return new PatientData(
 				data.person(),
 				data.occupation() != null ? data.occupation().trim() : null,
 				data.naturalRemedies() != null ? data.naturalRemedies().trim() : null,
 				data.other() != null ? data.other().trim() : null);
-
-		patient.updateMasterData(trimmedData);
-
-		// Hibernate makes sure that the entry in the database gets updated
-
-		return;
 	}
 
 	@Transactional
@@ -117,9 +118,28 @@ public class PatientAdministration {
 		patient.updateHealthData(entries);
 	}
 
+	@Transactional(readOnly = true)
 	public List<Patient> searchPatient(Clinic clinic, String query, PatientFilter filter) {
-		// TODO: #23 (overview)
-		throw new UnsupportedOperationException("Not implemented");
+		String needle = query == null ? "" : query.trim().toLowerCase();
+		// Phone numbers are stored as typed, with or without spaces, so they are compared without.
+		String phoneNeedle = needle.replace(" ", "");
+		PatientFilter effectiveFilter = filter == null ? PatientFilter.ALL : filter;
+		return patientRepository.findByClinicIdOrderByIdDesc(clinic.getId()).stream()
+				.filter(p -> {
+					if (needle.isEmpty()) return true;
+					String fullName = ((p.getFirstName() != null ? p.getFirstName() : "")
+									+ " "
+									+ (p.getLastName() != null ? p.getLastName() : ""))
+							.toLowerCase();
+					String phone = p.getPhone() != null ? p.getPhone().replace(" ", "") : "";
+					String email = p.getEmail() != null ? p.getEmail().toLowerCase() : "";
+					return fullName.contains(needle) || phone.contains(phoneNeedle) || email.contains(needle);
+				})
+				.filter(p -> effectiveFilter != PatientFilter.WITH_ACTIVE_FINDINGS
+						|| p.getFeet().stream()
+								.flatMap(f -> f.getFindings().stream())
+								.anyMatch(finding -> finding.getState() == Finding.State.ACTIVE))
+				.toList();
 	}
 
 	@Transactional(readOnly = true)
@@ -161,8 +181,13 @@ public class PatientAdministration {
 		files.forEach(fileStorage::delete);
 	}
 
+	@Transactional
 	public void deletePatient(Patient patient, boolean requestedByPatient) {
-		// TODO: #28 (patient-rediger)
-		throw new UnsupportedOperationException("Not implemented");
+		// Before the retention period ends, data may only be erased at the patient's own request;
+		// otherwise the clinic is still obliged to keep the journal.
+		if (!requestedByPatient) {
+			throw new IllegalArgumentException("Deletion must be requested by the patient");
+		}
+		withdrawConsent(patient);
 	}
 }

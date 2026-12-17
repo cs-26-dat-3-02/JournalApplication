@@ -53,13 +53,14 @@ export async function createPatient(
  *
  * @remarks
  * Sent as `multipart/form-data` because the signature is a file. The language
- * and data go along as JSON in a text field. A signature from an earlier
+ * and wording go along with the optional master data as JSON. A signature from an earlier
  * consent is replaced.
  *
  * @param patientId - The patient who consents.
  * @param signature - The signature drawn on the tablet, as a PNG or JPEG.
  * @param language - The language the consent was shown in. The data export
  * is written in it too.
+ * @param wording - A copy of the consent text shown when the patient signed.
  * @param data - Optional master data from the consent form.
  * @returns Nothing; the backend answers 204.
  * @throws ApiError with status 400 if the signature is not a PNG or JPEG or
@@ -69,11 +70,12 @@ export async function registerConsent(
 	patientId: Id,
 	signature: ImageFile,
 	language: Language,
+	wording: string,
 	data?: PatientData,
 ): Promise<void> {
 	return postForm(`/patients/${patientId}/consentRegistration`, {
 		signature,
-		consent: JSON.stringify(data ? { language, data } : { language }),
+		consent: JSON.stringify({ language, wording, data }),
 	});
 }
 
@@ -87,7 +89,7 @@ export async function updateMasterData(
 	patientId: Id,
 	data: PatientData,
 ): Promise<void> {
-	return post(`/patients/${patientId}/master`, { data });
+	return post(`/patients/${patientId}/master`, data);
 }
 
 /**
@@ -106,19 +108,18 @@ export async function updatePatientHealthData(
 /**
  * Searches the clinic's patients.
  *
- * @param _clinicId - The clinic.
- * @param _query - The search text, e.g. a name.
- * @param _filter - All patients, or only those with active findings.
+ * @param clinicId - The clinic.
+ * @param query - The search text, e.g. a name.
+ * @param filter - All patients, or only those with active findings.
  * @returns The patients that match.
- * @throws Error always, until #23 is implemented.
  */
 export async function searchPatient(
-	_clinicId: Id,
-	_query: string,
-	_filter: PatientFilter,
+	clinicId: Id,
+	query: string,
+	filter: PatientFilter = "all",
 ): Promise<Patient[]> {
-	// TODO: #23 (overview)
-	throw new Error("Not implemented");
+	const params = new URLSearchParams({ query, filter });
+	return get(`/clinics/${clinicId}/patients?${params.toString()}`);
 }
 
 /**
@@ -186,5 +187,8 @@ export async function deletePatient(
 	patientId: Id,
 	requestedByPatient: boolean,
 ): Promise<void> {
-	return post(`/patients/${patientId}/deletion?rBP=${requestedByPatient}`, {});
+	return post(
+		`/patients/${patientId}/deletion?requestedByPatient=${requestedByPatient}`,
+		{},
+	);
 }

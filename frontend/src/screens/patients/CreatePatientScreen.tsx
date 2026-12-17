@@ -1,25 +1,26 @@
 import { useState } from "react";
-import {
-	Modal,
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	Text,
-	View,
-} from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { colors, styles } from "../../../styles";
-import { createPatient } from "../../api/patientAdministration";
-import AppHeader from "../../components/AppHeader";
+import {
+	createPatient,
+	registerConsent,
+	updatePatientHealthData,
+	withdrawConsent,
+} from "../../api/patientAdministration";
 import { Card, CardBody, CardHead } from "../../components/Card";
+import DateField from "../../components/DateField";
 import { H1, H3 } from "../../components/HTML";
 import Icon from "../../components/Icon";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { Id, Language } from "../../types/common";
 import type {
 	HealthCategory,
 	HealthEntry,
+	HealthEntryInput,
 	Patient,
 	PatientData,
+	RetentionPeriod,
 } from "../../types/organisation";
 import {
 	validateAddress,
@@ -29,24 +30,18 @@ import {
 	validateName,
 	validatePhone,
 } from "../../utils/validation";
+import ConsentScreen from "../consent/ConsentScreen";
 import {
-	CATEGORIES,
+	categories,
+	collectEntries,
 	type Draft,
 	type Drafts,
 	Field,
 	HealthRow,
 	Input,
 	type MasterForm,
-	toIsoDate,
+	toPatientData,
 } from "./LocalHelpers";
-
-// --------------------------------------------------------------------------
-// TODO
-// --------------------------------------------------------------------------
-
-// TODO: add insert app header
-
-// TODO: sanitze
 
 // --------------------------------------------------------------------------
 // Types
@@ -59,7 +54,16 @@ export interface ExtraPatientValues {
 
 interface CreatePatientScreenProps {
 	clinicId: Id;
+	clinicName?: string;
+	retentionYears?: RetentionPeriod;
 	onClose?: () => void;
+	onCreated?: (patientId: Id) => void;
+	onOpenConsent?: (
+		patient: Patient,
+		language: Language,
+		masterData: PatientData,
+		healthEntries: HealthEntryInput[],
+	) => void;
 }
 
 const LANGUAGES: { code: Language; label: string }[] = [
@@ -83,15 +87,6 @@ const EMPTY_FORM: MasterForm = {
 	naturalRemedies: "",
 	other: "",
 };
-
-/**
- * Checks the birth date field.
- *
- * @param input - The typed date.
- * @returns `true` if it is empty or a valid date.
- */
-const isValidBirthDate = (input: string) =>
-	input.trim() === "" || /^\d{4}-\d{2}-\d{2}$/.test(toIsoDate(input));
 
 let nextKey = 0;
 /**
@@ -132,7 +127,11 @@ const emptyDrafts = (): Drafts => ({
 /** Form for creating a new patient. */
 export default function CreatePatientScreen({
 	clinicId,
+	clinicName = "Kliniknavn",
+	retentionYears = 5,
 	onClose,
+	onCreated,
+	onOpenConsent,
 }: CreatePatientScreenProps) {
 	const [form, setForm] = useState<MasterForm>(EMPTY_FORM);
 	const [drafts, setDrafts] = useState<Drafts>(emptyDrafts);
@@ -147,9 +146,9 @@ export default function CreatePatientScreen({
 	const [saveFailed, setSaveFailed] = useState(false);
 
 	const [consentScreen, setConsentScreen] = useState(false);
-	const [_newPatient, setNewPatient] = useState<Patient | null>(null);
+	const [newPatient, setNewPatient] = useState<Patient | null>(null);
 
-	const dateInvalid = !isValidBirthDate(form.dateOfBirth);
+	const dateInvalid = validateDate(form.dateOfBirth) !== null;
 
 	const canSubmit =
 		form.firstName.trim() !== "" &&
@@ -212,30 +211,41 @@ export default function CreatePatientScreen({
 	}
 
 	/**
-	 * Creates the patient and goes to the consent screen. For now it only sends
-	 * name, phone and short description.
+	 * Creates the patient. With a language it then opens the consent screen,
+	 * without one it goes straight to the patient.
 	 *
-	 * @param _language - The consent language, or `null` without consent. Not used yet.
+	 * @param language - The consent language, or `null` without consent.
 	 */
-	async function submit(_language: Language | null) {
+	async function submit(language: Language | null) {
 		if (disabled) return;
 
 		setSaving(true);
 		setSaveFailed(false);
 
 		try {
-			setNewPatient(
-				await createPatient(
-					clinicId,
-					form.firstName.trim(),
-					form.lastName.trim(),
-					form.phone.trim(),
-					shortDescription.trim(),
-				),
+			const created = await createPatient(
+				clinicId,
+				form.firstName.trim(),
+				form.lastName.trim(),
+				form.phone.trim(),
+				shortDescription.trim(),
 			);
-
-			setConsentScreen(true);
+			setNewPatient(created);
 			setIsModalOpen(false);
+
+			if (language === null) {
+				if (onCreated) onCreated(created.id);
+				else onClose?.();
+				return;
+			}
+
+			const masterData = toPatientData(form);
+			const healthEntries = collectEntries(drafts);
+			if (onOpenConsent) {
+				onOpenConsent(created, language, masterData, healthEntries);
+			} else {
+				setConsentScreen(true);
+			}
 		} catch {
 			setSaveFailed(true);
 		} finally {
@@ -243,30 +253,48 @@ export default function CreatePatientScreen({
 		}
 	}
 
-	if (consentScreen) {
-		// TODO: insert consent screen
-		/* use setConsentScreen() to toggle screen. Given consentLanguage, newPatient and setConsentScreen() */
+	if (consentScreen && newPatient) {
+		const masterData = toPatientData(form);
+		const healthEntries = collectEntries(drafts);
+		return (
+			<ConsentScreen
+				patientId={newPatient.id}
+				patientFirstName={newPatient.firstName}
+				patientFullName={`${newPatient.firstName} ${newPatient.lastName}`.trim()}
+				clinicName={clinicName}
+				retentionYears={retentionYears}
+				initialLanguage={consentLanguage}
+				patientData={masterData}
+				onSubmitConsent={async (signature, lang, wording) => {
+					await registerConsent(
+						newPatient.id,
+						signature,
+						lang,
+						wording,
+						masterData,
+					);
+					if (healthEntries.length > 0) {
+						await updatePatientHealthData(newPatient.id, healthEntries);
+					}
+				}}
+				onDeclineConsent={async () => {
+					await withdrawConsent(newPatient.id);
+				}}
+				onComplete={(outcome) => {
+					setConsentScreen(false);
+					if (outcome === "accepted") {
+						if (onCreated) onCreated(newPatient.id);
+						else onClose?.();
+					} else {
+						onClose?.();
+					}
+				}}
+			/>
+		);
 	}
 
 	return (
 		<View style={styles.screen}>
-			{/* TODO: insert app header*/}
-			<AppHeader
-				clinicName="PlaceHodler"
-				firstName="So"
-				lastName="Young"
-				userRole="fcp"
-				onHomePress={() => {
-					/* Navigate to Home */
-				}}
-				onSettingsPress={() => {
-					/* Navigate to Settings */
-				}}
-				onMenuSelect={(_e) => {
-					/* Navigate to 'e'' */
-				}}
-			/>
-
 			<ScrollView contentContainerStyle={styles.page}>
 				<View style={[styles.stack, css.column]}>
 					<View>
@@ -356,12 +384,11 @@ export default function CreatePatientScreen({
 							{showMore ? (
 								<View style={styles.stack}>
 									<View style={styles.formGrid}>
-										<Field
+										<DateField
 											dashed
 											label={t("createPatient.birthDate")}
 											value={form.dateOfBirth}
 											onChangeText={set("dateOfBirth")}
-											placeholder={t("createPatient.optional")}
 											validateFunc={validateDate}
 										/>
 										<Field
@@ -392,7 +419,7 @@ export default function CreatePatientScreen({
 										/>
 									</View>
 
-									{CATEGORIES.map(
+									{categories().map(
 										({ category, label, addPlaceholder, icon }) => (
 											<View key={category} style={css.group}>
 												<View style={styles.hlabel}>

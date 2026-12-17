@@ -3,23 +3,18 @@
 // Allows the practioner to enter the patient's subjective description, which is automaticlly saved to the current draft.
 
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
-import {
-	ActivityIndicator,
-	ScrollView,
-	Text,
-	TextInput,
-	View,
-} from "react-native";
-
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { editDraftText } from "../../api/journalAdministration";
 import { getPatientOverview } from "../../api/patientAdministration";
 import FootImage from "../../components/FootImage";
+import { Text, TextInput } from "../../components/Text";
+import { t } from "../../i18n";
 import type { Finding, FindingRegistration } from "../../types/finding";
 import type { Foot, OverviewImage } from "../../types/foot";
-
 import type { HealthEntry, PatientOverview } from "../../types/organisation";
+import { formatDate, formatSavedAt } from "../../utils/format";
 import JournalFooter from "./components/JournalFooter";
 import JournalStepper from "./components/JournalStepper";
 
@@ -28,30 +23,12 @@ type Props = {
 	noteId: number;
 	/**The patient whose consultation history is displayed */
 	patientId: number;
+	onBack?: () => void;
+	onNext?: () => void;
+	onSkip?: () => void;
+	onStepPress?: (step: number) => void;
+	onOpenNote?: (noteId: number) => void;
 };
-
-/**
- * Formats a date the Danish way.
- *
- * @param date - The date.
- * @returns The date as text.
- */
-function formatDate(date: string) {
-	return new Date(date).toLocaleDateString("da-DK");
-}
-
-/**
- * Formats a time as hours and minutes, the Danish way.
- *
- * @param date - The timestamp.
- * @returns The time as text.
- */
-function formatTime(date: string) {
-	return new Date(date).toLocaleTimeString("da-DK", {
-		hour: "2-digit",
-		minute: "2-digit",
-	});
-}
 
 /** Reusable card with a title, content and optional header text. */
 
@@ -59,17 +36,26 @@ function Card({
 	title,
 	children,
 	rightText,
+	onRightPress,
 }: {
 	title: string;
 	children: React.ReactNode;
 	rightText?: string;
+	onRightPress?: () => void;
 }) {
 	return (
 		<View style={styles.card}>
 			<View style={styles.cardHead}>
 				<Text style={styles.h3}>{title}</Text>
 
-				{rightText && <Text style={styles.linkBtn}>{rightText}</Text>}
+				{rightText &&
+					(onRightPress ? (
+						<Pressable accessibilityRole="button" onPress={onRightPress}>
+							<Text style={styles.linkBtn}>{rightText}</Text>
+						</Pressable>
+					) : (
+						<Text style={styles.linkBtn}>{rightText}</Text>
+					))}
 			</View>
 
 			<View style={styles.cardBody}>{children}</View>
@@ -113,11 +99,11 @@ function FootPhoto({
 			/>
 
 			<Text style={[styles.text, styles.h3]}>
-				{foot.side === "right" ? "Højre fod" : "Venstre fod"}
+				{foot.side === "right" ? t("side.right") : t("side.left")}
 			</Text>
 
 			<Text style={[styles.text, styles.small, styles.muted]}>
-				{image.view === "top" ? "Overside" : "Underside"}
+				{image.view === "top" ? t("view.top") : t("view.sole")}
 			</Text>
 		</View>
 	);
@@ -140,19 +126,21 @@ function FindingItem({
 				<Text style={[styles.text, styles.muted]}>{finding.placement}</Text>
 
 				<Text style={[styles.text, styles.small, styles.muted]}>
-					Siden {formatDate(finding.firstRegistered)}
+					{t("newNote.findingSince", {
+						date: formatDate(finding.firstRegistered),
+					})}
 				</Text>
 
 				<View style={styles.divider} />
 
 				<Text style={styles.text}>
-					<Text style={{ fontWeight: "700" }}>Sidst: </Text>
-					{registration?.objective || "Ingen beskrivelse"}
+					<Text style={{ fontWeight: "700" }}>{t("newNote.lastFinding")} </Text>
+					{registration?.objective || t("newNote.noDescription")}
 				</Text>
 
 				<Text style={styles.text}>
-					<Text style={{ fontWeight: "700" }}>Plan: </Text>
-					{registration?.treatmentPlan || "Ingen plan"}
+					<Text style={{ fontWeight: "700" }}>{t("newNote.plan")} </Text>
+					{registration?.treatmentPlan || t("newNote.noPlan")}
 				</Text>
 			</View>
 		</View>
@@ -163,15 +151,15 @@ function FindingItem({
 
 function HealthDataItem({ item }: { item: HealthEntry }) {
 	const categoryLabels = {
-		allergy: "Allergi",
-		diagnosis: "Diagnose",
-		medication: "Medicin",
-	};
+		allergy: "newNote.allergy",
+		diagnosis: "newNote.diagnosis",
+		medication: "newNote.medication",
+	} as const;
 
 	return (
 		<View style={localStyles.healthItem}>
 			<Text style={[styles.text, styles.muted]}>
-				{categoryLabels[item.category]}
+				{t(categoryLabels[item.category])}
 			</Text>
 
 			<View style={localStyles.healthText}>
@@ -181,7 +169,9 @@ function HealthDataItem({ item }: { item: HealthEntry }) {
 
 				{item.important && (
 					<View style={[styles.chip, styles.chipDraft]}>
-						<Text style={[styles.chipText, styles.chipDraftText]}>Vigtigt</Text>
+						<Text style={[styles.chipText, styles.chipDraftText]}>
+							{t("newNote.important")}
+						</Text>
 					</View>
 				)}
 			</View>
@@ -191,7 +181,15 @@ function HealthDataItem({ item }: { item: HealthEntry }) {
 
 /** Reviews the patient's consultation history and edits the current draft. */
 
-export default function ReviewStepScreen({ noteId, patientId }: Props) {
+export default function ReviewStepScreen({
+	noteId,
+	patientId,
+	onBack,
+	onNext,
+	onSkip,
+	onStepPress,
+	onOpenNote,
+}: Props) {
 	const [overview, setOverview] = useState<PatientOverview | null>(null);
 
 	const [patientDescription, setPatientDescription] = useState("");
@@ -212,8 +210,8 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 	// Keep track of the lastest text entered by the user.
 	const latestText = useRef("");
 
-	// Prevents multiple save requests from running simultaneously.
-	const isSaving = useRef(false);
+	// The save that is running, so only one runs at a time and leaving the step can wait for it.
+	const pendingSave = useRef<Promise<boolean> | null>(null);
 
 	// Load the patient overview whenever the patient or journal note changes.
 
@@ -237,11 +235,11 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 				);
 
 				if (!currentNote) {
-					throw new Error("Journalnotatet blev ikke fundet");
+					throw new Error(t("newNote.noteNotFound"));
 				}
 				//Only draft journal notes can be edited in this screen.
 				if (currentNote.state !== "draft") {
-					throw new Error("Journalnotatet er ikke en kladde");
+					throw new Error(t("newNote.notADraft"));
 				}
 
 				if (cancelled) return;
@@ -256,7 +254,7 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 			} catch (err) {
 				if (!cancelled) {
 					setError(
-						err instanceof Error ? err.message : "Kunne ikke hente patientdata",
+						err instanceof Error ? err.message : t("newNote.patientLoadError"),
 					);
 				}
 			} finally {
@@ -274,55 +272,66 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 		};
 	}, [patientId, noteId]);
 
-	// Automatically save changes to the subjective text after a short typing pause.
+	/**
+	 * Saves the text, and keeps saving until the newest text is saved. A save that
+	 * is already running is reused.
+	 *
+	 * @returns `true` if the text is saved, `false` if it failed.
+	 */
+	const saveLatestText = useCallback((): Promise<boolean> => {
+		if (pendingSave.current) return pendingSave.current;
+		if (latestText.current === savedText.current) return Promise.resolve(true);
 
-	useEffect(() => {
-		// Wait until the journal note has been loaded.
-		if (loading || !overview) return;
-
-		// Avoid scheduling a save when the text is unchanges and no save request is currently running.
-		if (patientDescription === savedText.current && !isSaving.current) {
-			return;
-		}
-
-		/** Saves the text until the newest text is saved. */
-		async function saveLatestText() {
-			// Only allow one save request at a time.
-			if (isSaving.current) return;
-
-			// Avoid unnecessary API requests when the text has not changed.
-			if (latestText.current === savedText.current) return;
-
-			isSaving.current = true;
+		pendingSave.current = (async () => {
 			setSaving(true);
 			setSaveError(null);
-
 			try {
-				// Continue saving until the latest text matches the saved text.
 				while (latestText.current !== savedText.current) {
 					const textToSave = latestText.current;
-
 					await editDraftText(noteId, "subjective", textToSave);
-
-					// Only update the saved text and local save timestamp after a successful request.
 					savedText.current = textToSave;
 					setLastSaved(new Date().toISOString());
 				}
+				return true;
 			} catch {
-				setSaveError("Kunne ikke gemme journalteksten");
+				setSaveError(t("newNote.saveTextError"));
+				return false;
 			} finally {
-				isSaving.current = false;
+				pendingSave.current = null;
 				setSaving(false);
 			}
-		}
+		})();
+		return pendingSave.current;
+	}, [noteId]);
 
-		// Debounce the initial save request.
+	// Automatically save changes to the subjective text after a short typing pause.
+	useEffect(() => {
+		if (loading || !overview) return;
+		if (patientDescription === savedText.current) return;
+
 		const timeout = setTimeout(() => {
 			void saveLatestText();
 		}, 800);
 
 		return () => clearTimeout(timeout);
-	}, [patientDescription, noteId, loading, overview]);
+	}, [patientDescription, loading, overview, saveLatestText]);
+
+	// Saves text typed just before the step is left without the buttons below, e.g. from the header.
+	useEffect(() => {
+		return () => {
+			void saveLatestText();
+		};
+	}, [saveLatestText]);
+
+	/**
+	 * Leaves the step once the text is saved, so a quick tap after typing does not
+	 * lose it.
+	 *
+	 * @param go - The function that leaves the step.
+	 */
+	async function leave(go: () => void) {
+		if (await saveLatestText()) go();
+	}
 
 	// Loading state
 
@@ -330,7 +339,7 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 		return (
 			<View style={localStyles.center}>
 				<ActivityIndicator size="large" />
-				<Text style={styles.text}>Henter patientdata...</Text>
+				<Text style={styles.text}>{t("newNote.loadingPatient")}</Text>
 			</View>
 		);
 	}
@@ -340,7 +349,7 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 	if (error || !overview) {
 		return (
 			<View style={localStyles.center}>
-				<Text style={styles.h3}>Kunne ikke hente patientdata</Text>
+				<Text style={styles.h3}>{t("newNote.patientLoadError")}</Text>
 
 				<Text style={styles.text}>{error}</Text>
 			</View>
@@ -378,8 +387,7 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 		return undefined;
 	}
 
-	// Sort images by foot and view to ensure a consistent display order:
-	// right top, right sole, left top, left sole.
+	// Sort images consistently: right top, right sole, left top, left sole.
 	const sortedImages = [...(lastConsultation?.overviewImages ?? [])].sort(
 		(a, b) => {
 			/**
@@ -405,22 +413,27 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 
 	return (
 		<View style={{ flex: 1 }}>
-			<ScrollView style={styles.screen}>
+			<ScrollView
+				style={styles.screen}
+				contentContainerStyle={{ paddingBottom: 120 }}
+			>
 				<View style={styles.page}>
 					<JournalStepper
 						currentStep={1}
-						onStepPress={() => {
-							//TODO: Implement navigation betweeen journal steps.
-						}}
+						onStepPress={
+							onStepPress
+								? (step) => void leave(() => onStepPress(step))
+								: undefined
+						}
 					/>
 
 					<View style={styles.flowhead}>
-						<Text style={styles.h1}>Gennemgå sidste konsultation</Text>
+						<Text style={styles.h1}>{t("newNote.reviewLastVisit")}</Text>
 
 						<View style={styles.draftState}>
 							<View style={[styles.chip, styles.chipDraft]}>
 								<Text style={[styles.chipText, styles.chipDraftText]}>
-									Kladde
+									{t("noteState.draft")}
 								</Text>
 							</View>
 
@@ -428,12 +441,14 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 								{saveError
 									? saveError
 									: saving
-										? "Gemmer..."
+										? t("note.saving")
 										: patientDescription !== savedText.current
-											? "Ikke gemt endnu"
+											? t("newNote.notSaved")
 											: lastSaved
-												? `Gemt automatisk ${formatTime(lastSaved)}`
-												: "Ikke gemt endnu"}
+												? t("newNote.autosavedAt", {
+														date: formatSavedAt(lastSaved),
+													})
+												: t("newNote.notSaved")}
 							</Text>
 						</View>
 					</View>
@@ -445,12 +460,17 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 							<Card
 								title={
 									lastConsultation
-										? `Sidste konsultation · ${formatDate(
-												lastConsultation.createdDate,
-											)}`
-										: "Sidste konsultation"
+										? t("newNote.lastVisitDate", {
+												date: formatDate(lastConsultation.createdDate),
+											})
+										: t("newNote.lastVisit")
 								}
-								rightText={lastConsultation ? "Åbn notering ›" : undefined}
+								rightText={lastConsultation ? t("newNote.openNote") : undefined}
+								onRightPress={
+									lastConsultation && onOpenNote
+										? () => void leave(() => onOpenNote(lastConsultation.id))
+										: undefined
+								}
 							>
 								{lastConsultation ? (
 									<>
@@ -476,25 +496,25 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 										<View style={styles.notice}>
 											<Text style={styles.noticeText}>
 												<Text style={styles.noticeStrong}>
-													Plan fra sidst:{" "}
+													{t("newNote.previousPlan")}{" "}
 												</Text>
 
 												{lastConsultation.treatmentPlan ||
-													"Ingen behandlingsplan"}
+													t("newNote.noTreatmentPlan")}
 											</Text>
 										</View>
 									</>
 								) : (
 									<Text style={[styles.text, styles.muted]}>
-										Patienten har ingen tidligere godkendte konsultationer.
+										{t("newNote.noApprovedVisits")}
 									</Text>
 								)}
 							</Card>
 
-							<Card title="Subjektiv">
+							<Card title={t("journalField.subjective")}>
 								<View style={styles.field}>
 									<Text style={styles.fieldLabel}>
-										Patientens egen beskrivelse
+										{t("newNote.patientDescription")}
 									</Text>
 
 									<TextInput
@@ -505,12 +525,12 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 											latestText.current = text;
 											setPatientDescription(text);
 										}}
-										placeholder="Skriv patientens beskrivelse..."
+										placeholder={t("newNote.patientDescriptionPlaceholder")}
 										placeholderTextColor={colors.textPlaceholder}
 									/>
 
 									<Text style={styles.fieldHint}>
-										Teksten kan rettes igen i trin 5.
+										{t("newNote.editDescriptionLater")}
 									</Text>
 								</View>
 							</Card>
@@ -519,10 +539,10 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 						{/* Right column: Active findings and patient health information  */}
 
 						<View style={localStyles.rightColumn}>
-							<Card title="Aktive fund">
+							<Card title={t("newNote.activeFindings")}>
 								{overview.activeFindings.length === 0 ? (
 									<Text style={[styles.text, styles.muted]}>
-										Ingen aktive fund
+										{t("newNote.noActiveFindings")}
 									</Text>
 								) : (
 									overview.activeFindings.map((finding) => (
@@ -535,10 +555,10 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 								)}
 							</Card>
 
-							<Card title="Sundhedsdata">
+							<Card title={t("newNote.healthData")}>
 								{overview.patient.healthEntries.length === 0 ? (
 									<Text style={[styles.text, styles.muted]}>
-										Ingen registrerede sundhedsdata
+										{t("newNote.noHealthData")}
 									</Text>
 								) : (
 									overview.patient.healthEntries.map((item) => (
@@ -552,18 +572,12 @@ export default function ReviewStepScreen({ noteId, patientId }: Props) {
 			</ScrollView>
 
 			<JournalFooter
-				backLabel="Patient"
-				skipLabel="Spring til journaltekst"
-				nextLabel="Fortsæt til billeder"
-				onBack={() => {
-					// TODO: Navigation back to patient
-				}}
-				onSkip={() => {
-					// TODO: Navigation will be implemented later.
-				}}
-				onNext={() => {
-					// TODO: Navigation to overview image step
-				}}
+				backLabel={t("header.tab.patient")}
+				skipLabel={onSkip ? t("newNote.skipToText") : undefined}
+				nextLabel={t("newNote.continueToImages")}
+				onBack={() => void leave(() => onBack?.())}
+				onSkip={onSkip ? () => void leave(onSkip) : undefined}
+				onNext={() => void leave(() => onNext?.())}
 			/>
 		</View>
 	);

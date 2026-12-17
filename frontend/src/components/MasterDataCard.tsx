@@ -1,13 +1,14 @@
 import { useMemo } from "react";
-import { Pressable, type StyleProp, Text, type ViewStyle } from "react-native";
+import { Pressable, type StyleProp, type ViewStyle } from "react-native";
 import { styles } from "../../styles";
-import { t } from "../i18n/index";
+import { type TextKey, t } from "../i18n/index";
 import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
 import type { Patient } from "../types/organisation";
 import { formatDate } from "../utils/format";
 import { Card, CardBody, CardHead } from "./Card";
 import { Dl, DlDescription, DlLabel, DlRow, H3 } from "./HTML";
 import Icon from "./Icon";
+import { Text } from "./Text";
 
 // --------------------------------------------------------------------------
 // Types
@@ -23,7 +24,7 @@ export interface StamdataCardProps {
 type Row = {
 	key: string;
 	showNoConsent: boolean;
-	label: string;
+	label: TextKey;
 	value: string;
 };
 
@@ -63,37 +64,37 @@ export function MasterDataCard({
 			{
 				key: "name",
 				showNoConsent: true,
-				label: t("masterDataCard.name"),
+				label: "masterDataCard.name",
 				value: orDash(`${patient.firstName} ${patient.lastName}`),
 			},
 			{
 				key: "phone",
 				showNoConsent: true,
-				label: t("masterDataCard.phone"),
+				label: "masterDataCard.phone",
 				value: orDash(patient.phone),
 			},
 			{
 				key: "email",
 				showNoConsent: false,
-				label: t("masterDataCard.email"),
+				label: "masterDataCard.email",
 				value: orDash(patient.email),
 			},
 			{
 				key: "address",
 				showNoConsent: false,
-				label: t("masterDataCard.address"),
+				label: "masterDataCard.address",
 				value: orDash(patient.address),
 			},
 			{
 				key: "occupation",
 				showNoConsent: false,
-				label: t("masterDataCard.occupation"),
+				label: "masterDataCard.occupation",
 				value: orDash(patient.occupation),
 			},
 			{
 				key: "birthDate",
 				showNoConsent: false,
-				label: t("masterDataCard.birthDate"),
+				label: "masterDataCard.birthDate",
 				value: patient.dateOfBirth
 					? orDash(formatDate(patient.dateOfBirth))
 					: "",
@@ -132,11 +133,11 @@ export function MasterDataCard({
 						.map((row) => (
 							<DlRow key={row.key}>
 								<DlLabel>
-									<Text style={styles.dt}>{row.label}</Text>
+									<Text style={styles.dt}>{t(row.label)}</Text>
 								</DlLabel>
 
 								<DlDescription>
-									<Text style={styles.dd}>{row.value}</Text>
+									<Text style={styles.dd}>{orDash(row.value)}</Text>
 								</DlDescription>
 							</DlRow>
 						))}

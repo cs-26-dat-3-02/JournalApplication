@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { logOut } from "../../api/accessControl";
 import { getClinics } from "../../api/systemAdministration";
@@ -9,6 +9,7 @@ import Chip, { type ChipTone } from "../../components/Chip";
 import Icon from "../../components/Icon";
 import SearchBar from "../../components/SearchBar";
 import StatusMessage from "../../components/StatusMessage";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { ClinicListItem, ClinicState } from "../../types/organisation";
 import CreateClinicDialog from "./CreateClinicDialog";
@@ -23,7 +24,7 @@ const stateTones: Record<ClinicState, ChipTone> = {
 
 /** The system admin screen with the list of clinics. */
 export default function SystemAdministrationScreen() {
-	const { setMe } = useAuth();
+	const { me, setMe } = useAuth();
 	const [search, setSearch] = useState("");
 	const [clinics, setClinics] = useState<ClinicListItem[]>([]);
 	const [loadError, setLoadError] = useState(false);
@@ -36,26 +37,37 @@ export default function SystemAdministrationScreen() {
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: reload is a counter that is bumped to fetch the list again.
 	useEffect(() => {
+		let cancelled = false;
 		getClinics(search)
 			.then((rows) => {
+				if (cancelled) return;
 				setClinics(rows);
 				setLoadError(false);
 			})
-			.catch(() => setLoadError(true));
+			.catch(() => {
+				if (!cancelled) setLoadError(true);
+			});
+		return () => {
+			cancelled = true;
+		};
 	}, [search, reload]);
+
+	const displayFirstName = me?.firstName || me?.email.split("@")[0] || "System";
+	const displayLastName = me?.lastName || "";
 
 	return (
 		<View style={styles.screen}>
-			{/* TODO: navnet er testdata, indtil /user/me giver et navn */}
 			<AppHeader
 				clinicName={t("system.organisation")}
-				firstName="System"
-				lastName="Systemsen"
+				firstName={displayFirstName}
+				lastName={displayLastName}
 				userRole="systemAdmin"
 				settingsActive
 				onSettingsPress={() => {}}
 				onMenuSelect={(item) => {
-					if (item === "logOut") logOut().then(() => setMe(null));
+					if (item === "logOut") {
+						void logOut().finally(() => setMe(null));
+					}
 				}}
 			/>
 			<ScrollView style={styles.page}>
@@ -84,6 +96,7 @@ export default function SystemAdministrationScreen() {
 								(hovered || pressed) && styles.btnPrimaryPressed,
 							]}
 							onPress={() => setCreating(true)}
+							accessibilityRole="button"
 						>
 							<Icon name="plus" size={18} color={colors.textInverse} />
 							<Text
@@ -119,7 +132,7 @@ export default function SystemAdministrationScreen() {
 
 						{clinics.map((clinic) => (
 							<View key={clinic.id} style={styles.tableRow}>
-								{/* Klinik: navn og adresse under hinanden */}
+								{/* Clinic name and address stacked vertically */}
 								<View style={[styles.td, { flex: 2 }]}>
 									<Text style={styles.rowLink}>{clinic.name}</Text>
 									<Text style={[styles.small, styles.muted]}>
@@ -157,6 +170,10 @@ export default function SystemAdministrationScreen() {
 											(hovered || pressed) && styles.btnGhostPressed,
 										]}
 										onPress={() => setEditing(clinic)}
+										accessibilityRole="button"
+										accessibilityLabel={t("system.editNamed", {
+											name: clinic.name,
+										})}
 									>
 										<Icon name="edit" size={16} color={colors.text} />
 										<Text

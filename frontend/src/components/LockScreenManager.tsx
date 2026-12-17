@@ -1,11 +1,16 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, Text, TextInput, View } from "react-native";
+import { Modal, Pressable, View } from "react-native";
 import { colors, styles } from "../../styles";
-import { setOnLockScreen, unlock } from "../api/accessControl";
-import { t } from "../i18n";
+import { getMe, setOnLockScreen, unlock } from "../api/accessControl";
+import { ApiError } from "../api/http";
+import { useAuth } from "../auth/AuthContext";
+import { t, useLanguage } from "../i18n";
+import { Text, TextInput } from "./Text";
 
 /** Shows the lock screen when the session is locked and asks for the password. */
 export function LockScreenManager() {
+	useLanguage();
+	const { me, setMe } = useAuth();
 	const [locked, setLocked] = useState(false);
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
@@ -29,10 +34,21 @@ export function LockScreenManager() {
 		setError(null);
 		try {
 			await unlock(password);
+			if (!me) {
+				const user = await getMe().catch(() => null);
+				if (user) setMe(user);
+			}
 			setPassword("");
 			setLocked(false);
-		} catch {
-			setError(t("lock.wrongPassword"));
+		} catch (err) {
+			if (
+				err instanceof ApiError &&
+				(err.status === 400 || err.status === 401 || err.status === 403)
+			) {
+				setError(t("lock.wrongPassword"));
+			} else {
+				setError(t("lock.unlockFailed"));
+			}
 		} finally {
 			setSubmitting(false);
 		}
@@ -81,6 +97,7 @@ export function LockScreenManager() {
 								submitting && styles.btnDisabled,
 							]}
 							onPress={handleUnlock}
+							accessibilityRole="button"
 							disabled={submitting}
 						>
 							<Text style={[styles.btnText, styles.btnPrimaryText]}>

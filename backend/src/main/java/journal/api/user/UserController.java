@@ -95,7 +95,9 @@ public class UserController {
 
 		SecurityContext context = SecurityContextHolder.createEmptyContext();
 		context.setAuthentication(auth);
-		if (request.getSession(false) != null) {
+		HttpSession existingSession = request.getSession(false);
+		if (existingSession != null) {
+			existingSession.removeAttribute(AccessControl.SCREEN_LOCKED_ATTR);
 			request.changeSessionId();
 		}
 		contextRepository.saveContext(context, request, response);
@@ -126,6 +128,7 @@ public class UserController {
 		Cookie cookie = new Cookie("JSESSIONID", null);
 		cookie.setPath("/");
 		cookie.setHttpOnly(true);
+		cookie.setSecure(request.isSecure());
 		cookie.setMaxAge(0);
 		response.addCookie(cookie);
 		return ResponseEntity.noContent().build();

@@ -4,11 +4,12 @@
 //
 // Open: http://localhost:8081/ → Tidligere noteringer → a note → Fund i denne
 // notering.
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { colors, shadows } from "../../../styles";
 import Chip, { registrationTones } from "../../components/Chip";
 import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { FindingRegistration } from "../../types/finding";
 

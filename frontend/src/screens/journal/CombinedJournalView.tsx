@@ -1,15 +1,12 @@
 // The Samlet journal tab: one field's text from every approved note, oldest
-// first, so it reads as the course of treatment. The field and the period are
+// first, so it reads as the course of treatment. The field and period are
 // chosen at the top, and pressing a date opens that note in Tidligere
 // noteringer. Drafts are not shown.
-//
-// Open: http://localhost:8081/ shows it first, with Subjektiv and Alle datoer. // TODO: this comment might become outdated, when more merges.
 import { useEffect, useState } from "react";
 import {
 	ActivityIndicator,
 	Pressable,
 	StyleSheet,
-	Text,
 	useWindowDimensions,
 	View,
 } from "react-native";
@@ -17,6 +14,7 @@ import { colors, styles } from "../../../styles";
 import { getCombinedJournal } from "../../api/journalAdministration";
 import Chip from "../../components/Chip";
 import Seg from "../../components/Seg";
+import { Text } from "../../components/Text";
 import { t, tn } from "../../i18n";
 import type { Id, JournalField } from "../../types/common";
 import type { JournalNote, JournalPeriod } from "../../types/journal";
@@ -30,7 +28,6 @@ interface Props {
 	onOpenNote: (noteId: Id) => void;
 }
 
-// TODO: Missing topbar, needs to be implemented when it gets merged.
 /**
  * The combined journal tab: one field's text from every approved note in the
  * period, oldest first, so it reads as the course of treatment. Pressing an

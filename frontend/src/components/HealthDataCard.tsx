@@ -1,20 +1,15 @@
 import { useMemo } from "react";
-import {
-	Pressable,
-	type StyleProp,
-	Text,
-	View,
-	type ViewStyle,
-} from "react-native";
+import { Pressable, type StyleProp, View, type ViewStyle } from "react-native";
 import { colors, styles } from "../../styles";
 import type { IconName } from "../assets/icons";
-import { t } from "../i18n/index";
+import { type TextKey, t } from "../i18n/index";
 import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
 import type { Id } from "../types/common";
 import type { HealthCategory, Patient } from "../types/organisation";
 import { Card, CardBody, CardFooter, CardHead } from "./Card";
 import { Dl, DlDescription, DlLabel, DlRow, H3 } from "./HTML";
 import Icon from "./Icon";
+import { Text } from "./Text";
 
 // --------------------------------------------------------------------------
 // Types
@@ -45,33 +40,33 @@ export interface HealthEntryEx {
 
 type CategoryConfig = {
 	category: HealthCategoryEx;
-	label: string;
+	label: TextKey;
 	icon?: IconName;
 };
 
 const CATEGORY_CONFIG: CategoryConfig[] = [
 	{
 		category: "allergy",
-		label: t("patientHealthCard.allergies"),
+		label: "patientHealthCard.allergies",
 		icon: "alert",
 	},
 	{
 		category: "diagnosis",
-		label: t("patientHealthCard.diagnoses"),
+		label: "patientHealthCard.diagnoses",
 		icon: "dna",
 	},
 	{
 		category: "medication",
-		label: t("patientHealthCard.medicin"),
+		label: "patientHealthCard.medicin",
 		icon: "pill",
 	},
 	{
 		category: "natural",
-		label: t("patientHealthCard.naturalMedication"),
+		label: "patientHealthCard.naturalMedication",
 	},
 	{
 		category: "other",
-		label: t("patientHealthCard.other"),
+		label: "patientHealthCard.other",
 	},
 ];
 
@@ -177,7 +172,7 @@ export function HealthDataCard({
 				<H3>{t("patientHealthCard.title")}</H3>
 				<Pressable
 					accessibilityRole="button"
-					accessibilityLabel="Rediger sundhedsdata"
+					accessibilityLabel={t("patientHealthCard.editData")}
 					hitSlop={12}
 					onPress={onEditPress}
 					style={({ pressed }) => pressed && styles.btnSecondaryPressed}
@@ -193,7 +188,7 @@ export function HealthDataCard({
 							<DlLabel>
 								<View style={[styles.hlabel]}>
 									{group.icon && <Icon name={group.icon} size={20} />}
-									<Text style={styles.dt}>{group.label}</Text>
+									<Text style={styles.dt}>{t(group.label)}</Text>
 								</View>
 							</DlLabel>
 
@@ -205,14 +200,19 @@ export function HealthDataCard({
 						</DlRow>
 					))}
 				</Dl>
+				{groups.length === 0 && (
+					<Text style={styles.fieldHint}>{t("patientHealthCard.empty")}</Text>
+				)}
 			</CardBody>
 
 			<CardFooter>
 				{showFooter && (
 					<Text style={[styles.cardPad, styles.hviewSub]}>
-						Sidst opdateret
+						{t("patientHealthCard.latestActivity")}
 						{lastUpdatedAt ? ` ${lastUpdatedAt}` : ""}
-						{lastUpdatedBy ? ` af ${lastUpdatedBy}` : ""}
+						{lastUpdatedBy
+							? ` ${t("patientHealthCard.updatedBy", { name: lastUpdatedBy })}`
+							: ""}
 					</Text>
 				)}
 			</CardFooter>

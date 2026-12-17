@@ -21,20 +21,20 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class FindingAdministration {
 
-	private final AccessControl accessControl;
 	private final FindingRepository findings;
 	private final SymbolTypeRepository symbolTypes;
 	private final FindingRegistrationRepository registrations;
+	private final FileStorage fileStorage;
 
 	public FindingAdministration(
-			AccessControl accessControl,
 			FindingRepository findings,
 			SymbolTypeRepository symbolTypes,
-			FindingRegistrationRepository registrations) {
-		this.accessControl = accessControl;
+			FindingRegistrationRepository registrations,
+			FileStorage fileStorage) {
 		this.findings = findings;
 		this.symbolTypes = symbolTypes;
 		this.registrations = registrations;
+		this.fileStorage = fileStorage;
 	}
 
 	@Transactional(readOnly = true)
@@ -42,7 +42,7 @@ public class FindingAdministration {
 		return symbolTypes.findAll();
 	}
 
-	/* The Patient's active findings on one foot, seen from one view. */
+	/** The patient's active findings on one foot, seen from one view. */
 	@Transactional(readOnly = true)
 	public List<Finding> getActiveFinding(Patient patient, Foot.Side side, View view) {
 		return patient.getFeet().stream()
@@ -51,25 +51,27 @@ public class FindingAdministration {
 				.toList();
 	}
 
-	/* Marks a new finding on an image of the draft. */
+	/** Marks a new finding on an image of the draft. */
 	@Transactional
 	public Finding registerFinding(JournalNote note, OverviewImage image, SymbolType symbolType, Point position) {
-		return findings.save(Finding.register(note, image, symbolType, position));
+		return findings.saveAndFlush(Finding.register(note, image, symbolType, position));
 	}
 
 	@Transactional
 	public FindingRegistration reRegisterFinding(
 			Finding finding, JournalNote note, OverviewImage image, Point position) {
-		return finding.reRegister(note, image, position);
+		FindingRegistration registration = finding.reRegister(note, image, position);
+		findings.flush();
+		return registration;
 	}
 
-	/* Saves the placement, objective findings and treatment plan the FCP wrote for a registration. */
+	/** Saves the placement, objective findings, and treatment plan the FCP wrote for a registration. */
 	@Transactional
 	public void describeFinding(FindingRegistration registration, String placement, String objective, String plan) {
 		registration.describe(placement, objective, plan);
 	}
 
-	/* The finding is gone: a resolved registration is added to the draft. */
+	/** Marks the finding as gone by adding a resolved registration to the draft. */
 	@Transactional
 	public void resolveFinding(Finding finding, JournalNote note) {
 		finding.resolve(note);
@@ -77,12 +79,19 @@ public class FindingAdministration {
 
 	@Transactional
 	public FindingRegistration reopenFinding(Finding finding, JournalNote note, OverviewImage image, Point position) {
-		return finding.reopen(note, image, position);
+		FindingRegistration registration = finding.reopen(note, image, position);
+		findings.flush();
+		return registration;
 	}
 
-	/* Takes a registration back out of its draft. A finding that was first seen there is deleted with it. */
+	/**
+	 * Removes a registration from its draft and deletes its close-up files once the transaction
+	 * commits. If the finding was first seen in this draft, the finding itself is deleted too.
+	 */
 	@Transactional
 	public void removeFinding(FindingRegistration registration) {
+		List<FileReference> closeUpFiles =
+				registration.getCloseUps().stream().map(CloseUpImage::getFile).toList();
 		Finding finding = registration.getFinding();
 		boolean empty = finding.unregister(registration);
 		// The registration is deleted before the finding, so no row is left that refers to a deleted finding.
@@ -90,15 +99,18 @@ public class FindingAdministration {
 		if (empty) {
 			findings.delete(finding);
 		}
+		closeUpFiles.forEach(fileStorage::delete);
 	}
 
-	/* Adds a closeup photo to a registration */
+	/** Adds a close-up photo to a registration. */
 	@Transactional
 	public CloseUpImage uploadSubImage(FindingRegistration registration, FileReference file) {
-		return registration.addCloseUp(file);
+		CloseUpImage closeUp = registration.addCloseUp(file);
+		registrations.saveAndFlush(registration);
+		return closeUp;
 	}
 
-	/* All registrations of a finding, where oldest are first. This shows how the page has developed. */
+	/** All registrations of a finding, newest first, showing how the finding has developed. */
 	@Transactional(readOnly = true)
 	public List<FindingRegistration> getFindingHistory(Finding finding) {
 		return finding.getHistory();

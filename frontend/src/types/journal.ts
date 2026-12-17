@@ -19,9 +19,9 @@ export interface JournalNote {
 	approvedDate: string | null;
 	/**
 	 * When the draft was last saved. For a note approved without being saved as
-	 * a draft first, the approval time.
+	 * a draft first, the approval time. `null` for a draft that was never saved.
 	 */
-	lastSaved: string;
+	lastSaved: string | null;
 	subjective: string;
 	objective: string;
 	treatmentPlan: string;
@@ -31,6 +31,9 @@ export interface JournalNote {
 	/** Oldest first. */
 	corrections: Correction[];
 }
+
+/** A note that has been saved at least once, so it has a time to show. */
+export type SavedJournalNote = JournalNote & { lastSaved: string };
 
 export interface Correction {
 	id: Id;

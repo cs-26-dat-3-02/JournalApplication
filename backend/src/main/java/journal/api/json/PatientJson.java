@@ -22,6 +22,7 @@ public record PatientJson(
 		String consentSignature,
 		String consentLanguage,
 		LocalDate lastActivity,
+		LocalDate healthUpdatedDate,
 		List<HealthEntryJson> healthEntries,
 		List<FootJson> feet) {
 
@@ -44,6 +45,7 @@ public record PatientJson(
 				Names.path(p.getConsentSignature()),
 				Names.of(p.getConsentLanguage()),
 				p.lastActivity(),
+				p.getHealthUpdatedDate(),
 				p.getHealthEntries().stream().map(HealthEntryJson::of).toList(),
 				p.getFeet().stream().map(FootJson::of).toList());
 	}

@@ -1,17 +1,11 @@
 import { useState } from "react";
-import {
-	Modal,
-	Pressable,
-	ScrollView,
-	Text,
-	TextInput,
-	View,
-} from "react-native";
+import { Modal, Pressable, ScrollView, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { ApiError } from "../../api/http";
 import { createClinic } from "../../api/systemAdministration";
 import Dropdown from "../../components/Dropdown";
 import Icon from "../../components/Icon";
+import { Text, TextInput } from "../../components/Text";
 import { t } from "../../i18n";
 import type { RetentionPeriod } from "../../types/organisation";
 
@@ -52,10 +46,17 @@ export function Field(props: {
 	);
 }
 
-export const retentionOptions = (["5", "7", "10"] as const).map((years) => ({
-	value: years,
-	label: t("createClinic.retentionOption", { count: years }),
-}));
+/**
+ * Lists the retention periods a clinic can choose (5, 7 or 10 years) with their labels.
+ *
+ * @returns The options for the dropdown.
+ */
+export function getRetentionOptions() {
+	return (["5", "7", "10"] as const).map((years) => ({
+		value: years,
+		label: t("createClinic.retentionOption", { count: years }),
+	}));
+}
 
 /** Dialog for creating a clinic and its admin. */
 export default function CreateClinicDialog({ onClose, onCreated }: Props) {
@@ -104,6 +105,8 @@ export default function CreateClinicDialog({ onClose, onCreated }: Props) {
 					style={[styles.dialogPanel, styles.dialogPanelWide, { flexGrow: 0 }]}
 				>
 					<Pressable
+						accessibilityRole="button"
+						accessibilityLabel={t("createClinic.close")}
 						style={[styles.iconBtn, styles.dialogClose, { zIndex: 1 }]}
 						onPress={onClose}
 					>
@@ -142,7 +145,7 @@ export default function CreateClinicDialog({ onClose, onCreated }: Props) {
 								{t("createClinic.retention")}
 							</Text>
 							<Dropdown
-								options={retentionOptions}
+								options={getRetentionOptions()}
 								value={retention}
 								onChange={setRetention}
 							/>
@@ -181,6 +184,7 @@ export default function CreateClinicDialog({ onClose, onCreated }: Props) {
 
 					<View style={styles.dialogActions}>
 						<Pressable
+							accessibilityRole="button"
 							style={[styles.btn, styles.btnSecondary]}
 							onPress={onClose}
 						>
@@ -195,6 +199,7 @@ export default function CreateClinicDialog({ onClose, onCreated }: Props) {
 								saving && styles.btnDisabled,
 							]}
 							onPress={submit}
+							accessibilityRole="button"
 							disabled={saving}
 						>
 							<Text style={[styles.btnText, styles.btnPrimaryText]}>

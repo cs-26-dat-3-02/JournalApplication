@@ -1,8 +1,12 @@
 package journal.function;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import journal.api.export.Texts;
 import journal.model.FileReference;
 import journal.model.JournalField;
+import journal.model.Language;
 import journal.model.View;
 import journal.model.finding.Finding;
 import journal.model.finding.FindingRegistration;
@@ -24,25 +28,35 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class JournalAdministration {
 
-	private final AccessControl accessControl;
 	private final JournalNoteRepository journalNoteRepository;
 	private final FindingRepository findings;
 	private final FindingRegistrationRepository registrations;
+	private final Texts texts;
+	private final FileStorage fileStorage;
 
 	public JournalAdministration(
-			AccessControl accessControl,
 			JournalNoteRepository journalNoteRepository,
 			FindingRepository findings,
-			FindingRegistrationRepository registrations) {
-		this.accessControl = accessControl;
+			FindingRegistrationRepository registrations,
+			Texts texts,
+			FileStorage fileStorage) {
 		this.journalNoteRepository = journalNoteRepository;
 		this.findings = findings;
 		this.registrations = registrations;
+		this.texts = texts;
+		this.fileStorage = fileStorage;
 	}
 
+	/*
+	 * "Ny notering" continues the practitioner's draft for the patient if there is one, so leaving
+	 * the flow and starting again does not leave empty drafts behind in the journal.
+	 */
+	@Transactional
 	public JournalNote createJournalNote(Patient patient, FootCarePractitioner author) {
-		JournalNote note = patient.createJournalNote(author);
-		return journalNoteRepository.save(note);
+		return patient.getJournalHistory().stream()
+				.filter(note -> note.isDraft() && note.getAuthor().getId().equals(author.getId()))
+				.findFirst()
+				.orElseGet(() -> journalNoteRepository.save(patient.createJournalNote(author)));
 	}
 
 	/* Saved the text of one field (subjective, objective or treatment plan) in the draft. */
@@ -51,15 +65,36 @@ public class JournalAdministration {
 		note.editDraftText(field, text);
 	}
 
+	/**
+	 * Replaces or clears the photo for one foot and view in the draft, deleting any replaced file
+	 * from storage once the transaction commits.
+	 */
 	@Transactional
 	public OverviewImage uploadPrimaryImage(JournalNote note, Foot foot, View view, FileReference file) {
-		return note.addOverviewImage(foot, view, file);
+		FileReference previous = note.getOverviewImages().stream()
+				.filter(i -> (i.getFoot() == foot
+								|| (i.getFoot() != null
+										&& foot != null
+										&& foot.getId() != null
+										&& foot.getId().equals(i.getFoot().getId())))
+						&& i.getView() == view)
+				.map(OverviewImage::getPhoto)
+				.filter(Objects::nonNull)
+				.findFirst()
+				.orElse(null);
+		OverviewImage image = note.addOverviewImage(foot, view, file);
+		journalNoteRepository.saveAndFlush(note);
+		if (previous != null && !previous.equals(file)) {
+			fileStorage.delete(previous);
+		}
+		return image;
 	}
 
 	/* Write the findings' descriptions into the objective text and the treatment plan. */
 	@Transactional
 	public void composeJournalText(JournalNote note) {
-		note.composeText();
+		Language language = Objects.requireNonNullElse(note.getPatient().getConsentLanguage(), Language.DA);
+		note.composeText(texts.get(language, "journalText.resolved"));
 	}
 
 	/* Approves and locks note. */
@@ -74,7 +109,14 @@ public class JournalAdministration {
 		if (!note.isDraft()) {
 			throw new IllegalStateException("Only a draft can be discarded.");
 		}
-		for (FindingRegistration registration : new java.util.ArrayList<>(note.getRegistrations())) {
+		List<FileReference> files = new ArrayList<>();
+		for (OverviewImage image : note.getOverviewImages()) {
+			if (image.getPhoto() != null) {
+				files.add(image.getPhoto());
+			}
+		}
+		for (FindingRegistration registration : note.getRegistrations()) {
+			registration.getCloseUps().forEach(c -> files.add(c.getFile()));
 			Finding finding = registration.getFinding();
 			boolean empty = finding.unregister(registration);
 			registrations.delete(registration);
@@ -83,6 +125,7 @@ public class JournalAdministration {
 			}
 		}
 		journalNoteRepository.delete(note);
+		files.forEach(fileStorage::delete);
 	}
 
 	@Transactional

@@ -34,6 +34,8 @@ export interface Patient extends Person {
 	 * date and the dates of the patient's notes.
 	 */
 	lastActivity: string;
+	/** When the health entries, natural remedies or other last changed, or `null` if never. */
+	healthUpdatedDate: string | null;
 	healthEntries: HealthEntry[];
 	feet: Foot[];
 }
@@ -65,7 +67,6 @@ export type ClinicState = "setup" | "active" | "deactivated";
 /** Years a patient's data is kept after their last activity. */
 export type RetentionPeriod = 5 | 7 | 10;
 
-/** A foot care clinic using the system. */
 /** One row in the system administrator's list of clinics. */
 export interface ClinicListItem {
 	id: Id;
@@ -98,6 +99,7 @@ export interface UpdateClinicRequest {
 	retentionPeriod: RetentionPeriod;
 }
 
+/** A foot care clinic using the system. */
 export interface Clinic {
 	id: Id;
 	name: string;
@@ -127,6 +129,9 @@ export interface UserData {
 	email: string;
 	role: Role;
 	address: string;
+	firstName?: string;
+	lastName?: string;
+	clinicId?: Id | null;
 }
 
 export type HealthCategory = "allergy" | "diagnosis" | "medication";
@@ -202,6 +207,7 @@ export type PatientFilter = "all" | "withActiveFindings";
 /** Everything the journal screen shows about a patient, fetched in one call. */
 export interface PatientOverview {
 	patient: Patient;
+	consentWording: string | null;
 	/** The patient's health entries marked important. */
 	importantEntries: HealthEntry[];
 	activeFindings: Finding[];

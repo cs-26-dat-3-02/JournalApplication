@@ -40,12 +40,21 @@ class SystemControllerTest {
 	@Autowired
 	private ClinicRepository clinicRepository;
 
+	// ---------------------------------------------------------------------------
+	// Helpers
+	// ---------------------------------------------------------------------------
+
+	/** The request the "Opret klinik" dialog sends. */
+	private static final CreateClinicRequest NEW_CLINIC = new CreateClinicRequest(
+			"Fodklinikken Syd", "Søndergade 4, 6000 Kolding", null, 5, "Hans", "Hansen", "hans@syd.dk", "Hemmelig1!");
+
+	/** Clears the security context after each test so logins do not leak across tests. */
 	@AfterEach
 	void logOut() {
 		SecurityContextHolder.clearContext();
 	}
 
-	/** Logs in as a user with `role`, the same way UserController does after a successful login. */
+	/** Logs in as a user with {@code role}, the same way {@code UserController} does after a login. */
 	private void logInAs(UserAccount.Role role) {
 		SecurityContextHolder.getContext()
 				.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
@@ -57,8 +66,12 @@ class SystemControllerTest {
 	// ---------------------------------------------------------------------------
 
 	/**
-	 * Purpose: A system administrator gets the list, in the shape the frontend expects: the retention
-	 * period as retentionPeriod and the state as camelCase text.
+	 * Purpose: A system administrator gets the list in the shape the frontend expects, with the
+	 * retention period as {@code retentionPeriod} and the state as camelCase text.
+	 *
+	 * <p>Saves "Fodklinikken Testby" with 7 years retention and calls {@code list("testby")} as
+	 * {@code SYSTEM_ADMIN}. Expected is one row with phone, retention period 7 and state
+	 * {@code "setup"}.
 	 */
 	@Test
 	void systemAdminGetsTheList() {
@@ -74,7 +87,12 @@ class SystemControllerTest {
 		assertThat(rows.get(0).state()).isEqualTo("setup");
 	}
 
-	/** Purpose: A clinic administrator must not see other clinics, so the list is refused. */
+	/**
+	 * Purpose: A clinic administrator must not see other clinics, so the list is refused.
+	 *
+	 * <p>Logs in as {@code CLINIC_ADMIN} and calls {@code list(null)}. Spring Security must throw
+	 * {@code AccessDeniedException}.
+	 */
 	@Test
 	void clinicAdminIsRefused() {
 		logInAs(UserAccount.Role.CLINIC_ADMIN);
@@ -82,7 +100,12 @@ class SystemControllerTest {
 		assertThatThrownBy(() -> controller.list(null)).isInstanceOf(AccessDeniedException.class);
 	}
 
-	/** Purpose: A foot care practitioner is refused too. */
+	/**
+	 * Purpose: A foot care practitioner is refused access to the clinic list too.
+	 *
+	 * <p>Logs in as {@code FCP} and calls {@code list(null)}. Spring Security must throw
+	 * {@code AccessDeniedException}.
+	 */
 	@Test
 	void practitionerIsRefused() {
 		logInAs(UserAccount.Role.FCP);
@@ -90,17 +113,23 @@ class SystemControllerTest {
 		assertThatThrownBy(() -> controller.list(null)).isInstanceOf(AccessDeniedException.class);
 	}
 
-	/** Purpose: Without a login nothing is returned. */
+	/**
+	 * Purpose: Without a login nothing is returned from the system admin controller.
+	 *
+	 * <p>Calls {@code list(null)} with an empty security context. Spring Security must throw
+	 * {@code AuthenticationException}.
+	 */
 	@Test
 	void notLoggedInIsRefused() {
 		assertThatThrownBy(() -> controller.list(null)).isInstanceOf(AuthenticationException.class);
 	}
 
-	/** The request the "Opret klinik" dialog sends. */
-	private static final CreateClinicRequest NEW_CLINIC = new CreateClinicRequest(
-			"Fodklinikken Syd", "Søndergade 4, 6000 Kolding", null, 5, "Hans", "Hansen", "hans@syd.dk", "Hemmelig1!");
-
-	/** Purpose: A system administrator can create a clinic, which then shows up in the list. */
+	/**
+	 * Purpose: A system administrator can create a clinic, which then shows up in the list.
+	 *
+	 * <p>Calls {@code create(NEW_CLINIC)} as {@code SYSTEM_ADMIN} and searches for {@code "syd"}.
+	 * Expected is one row whose administrator name is "Hans Hansen".
+	 */
 	@Test
 	void systemAdminCreatesClinic() {
 		logInAs(UserAccount.Role.SYSTEM_ADMIN);
@@ -112,7 +141,12 @@ class SystemControllerTest {
 				.containsExactly("Hans Hansen");
 	}
 
-	/** Purpose: A clinic administrator cannot create clinics. */
+	/**
+	 * Purpose: A clinic administrator cannot create clinics.
+	 *
+	 * <p>Logs in as {@code CLINIC_ADMIN} and calls {@code create(NEW_CLINIC)}. Spring Security must
+	 * throw {@code AccessDeniedException}.
+	 */
 	@Test
 	void clinicAdminCannotCreateClinic() {
 		logInAs(UserAccount.Role.CLINIC_ADMIN);
@@ -120,7 +154,12 @@ class SystemControllerTest {
 		assertThatThrownBy(() -> controller.create(NEW_CLINIC)).isInstanceOf(AccessDeniedException.class);
 	}
 
-	/** Purpose: A system administrator can edit a clinic by its id. */
+	/**
+	 * Purpose: A system administrator can edit a clinic by its id.
+	 *
+	 * <p>Saves "Fodklinikken Gammel" with 5 years retention and updates it to "Fodklinikken Ny" with
+	 * 7 years. Listing "Fodklinikken Ny" must return the updated retention period.
+	 */
 	@Test
 	void systemAdminEditsClinic() {
 		Clinic clinic = clinicRepository.save(new Clinic("Fodklinikken Gammel", "Vej 1, 9000 Aalborg", null, 5));
@@ -133,7 +172,12 @@ class SystemControllerTest {
 				.containsExactly(7);
 	}
 
-	/** Purpose: An unknown clinic id is answered with 404 Not Found. */
+	/**
+	 * Purpose: An unknown clinic id is answered with 404 Not Found.
+	 *
+	 * <p>Calls {@code deactivate(-1)} as {@code SYSTEM_ADMIN}. The controller must throw
+	 * {@code ResponseStatusException} with status {@code 404 NOT_FOUND}.
+	 */
 	@Test
 	void unknownClinicIsNotFound() {
 		logInAs(UserAccount.Role.SYSTEM_ADMIN);
@@ -144,7 +188,12 @@ class SystemControllerTest {
 						e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
 	}
 
-	/** Purpose: A clinic administrator can neither edit nor deactivate clinics. */
+	/**
+	 * Purpose: A clinic administrator can neither edit nor deactivate clinics.
+	 *
+	 * <p>Saves a clinic and calls {@code edit} and {@code deactivate} as {@code CLINIC_ADMIN}. Both
+	 * calls must throw {@code AccessDeniedException}.
+	 */
 	@Test
 	void clinicAdminCannotEditOrDeactivate() {
 		Clinic clinic = clinicRepository.save(new Clinic("Fodklinikken Fremmed", "Vej 3", null, 5));

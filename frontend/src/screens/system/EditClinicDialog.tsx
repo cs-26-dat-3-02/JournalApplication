@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { Modal, Pressable, ScrollView, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { ApiError } from "../../api/http";
 import { deactivateClinic, editClinic } from "../../api/systemAdministration";
 import Dropdown from "../../components/Dropdown";
 import Icon from "../../components/Icon";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { ClinicListItem, RetentionPeriod } from "../../types/organisation";
-import { Field, retentionOptions } from "./CreateClinicDialog";
+import { Field, getRetentionOptions } from "./CreateClinicDialog";
 
 interface Props {
 	clinic: ClinicListItem;
@@ -82,6 +83,8 @@ export default function EditClinicDialog({
 					style={[styles.dialogPanel, styles.dialogPanelWide, { flexGrow: 0 }]}
 				>
 					<Pressable
+						accessibilityRole="button"
+						accessibilityLabel={t("createClinic.close")}
 						style={[styles.iconBtn, styles.dialogClose, { zIndex: 1 }]}
 						onPress={onClose}
 					>
@@ -114,7 +117,7 @@ export default function EditClinicDialog({
 								{t("createClinic.retention")}
 							</Text>
 							<Dropdown
-								options={retentionOptions}
+								options={getRetentionOptions()}
 								value={retention}
 								onChange={setRetention}
 							/>
@@ -128,6 +131,7 @@ export default function EditClinicDialog({
 							<Pressable
 								style={[styles.btn, styles.btnGhost, { marginRight: "auto" }]}
 								onPress={deactivate}
+								accessibilityRole="button"
 								disabled={saving}
 							>
 								<Text style={[styles.btnText, styles.btnGhostText]}>
@@ -138,6 +142,7 @@ export default function EditClinicDialog({
 							</Pressable>
 						)}
 						<Pressable
+							accessibilityRole="button"
 							style={[styles.btn, styles.btnSecondary]}
 							onPress={onClose}
 						>
@@ -152,6 +157,7 @@ export default function EditClinicDialog({
 								saving && styles.btnDisabled,
 							]}
 							onPress={save}
+							accessibilityRole="button"
 							disabled={saving}
 						>
 							<Text style={[styles.btnText, styles.btnPrimaryText]}>

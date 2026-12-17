@@ -8,12 +8,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.io.ByteArrayInputStream;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import journal.TestImages;
 import journal.TestcontainersConfiguration;
+import journal.repository.UserRepository;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
@@ -45,6 +48,9 @@ class ExportApiTest {
 	@Autowired
 	private MockMvc mvc;
 
+	@Autowired
+	private UserRepository users;
+
 	// ---------------------------------------------------------------------------
 	// Helpers
 	// ---------------------------------------------------------------------------
@@ -56,12 +62,14 @@ class ExportApiTest {
 				""";
 		mvc.perform(multipart("/api/patients/1/consentRegistration")
 						.file(new MockMultipartFile("signature", "signature.png", "image/png", TestImages.png()))
-						.param("consent", consent))
+						.param("consent", consent)
+						.session(TestSessions.clinicAdmin(users)))
 				.andExpect(status().isNoContent());
 	}
 
 	private ResultActions export(String json) throws Exception {
 		return mvc.perform(post("/api/patients/1/personalData")
+				.session(TestSessions.clinicAdmin(users))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content(json));
 	}
@@ -161,6 +169,24 @@ class ExportApiTest {
 				.getContentAsByteArray();
 
 		assertThat(text(pdf)).contains("Testesen", "Bistik", "Journalnotater", "Fund og billeder", "Samtykke");
+	}
+
+	/**
+	 * Purpose: Dates in the PDF are written as in the app, e.g. 02.08.2026, not as ISO dates.
+	 *
+	 * <p>Exports all parts as PDF. Expects today's date as the export date and no ISO date anywhere
+	 * in the extracted text.
+	 */
+	@Test
+	void pdfWritesDatesAsInTheApp() throws Exception {
+		byte[] pdf =
+				export("""
+						{"contents": ["masterAndHealthData", "journalNotes", "imagesAndFindings", "consent"],
+						"format": "pdf"}
+						""").andExpect(status().isOk()).andReturn().getResponse().getContentAsByteArray();
+
+		String today = LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+		assertThat(text(pdf)).contains("Udtrukket: " + today).doesNotContainPattern("\\d{4}-\\d{2}-\\d{2}");
 	}
 
 	/**

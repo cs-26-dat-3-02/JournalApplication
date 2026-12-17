@@ -4,18 +4,23 @@ import java.io.IOException;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import journal.SecurityConfig.IsFcp;
 import journal.api.export.PersonalDataExport;
 import journal.api.export.PersonalDataExport.ExportFile;
+import journal.api.json.FindingJson;
 import journal.api.json.JournalNoteJson;
 import journal.api.json.Names;
 import journal.api.json.PatientOverviewJson;
 import journal.function.AccessControl;
 import journal.function.ExportContent;
 import journal.function.ExportFormat;
+import journal.function.FindingAdministration;
 import journal.function.JournalAdministration;
 import journal.function.PatientAdministration;
 import journal.model.JournalField;
 import journal.model.Language;
+import journal.model.View;
+import journal.model.foot.Foot;
 import journal.model.journal.JournalPeriod;
 import journal.model.organisation.HealthEntry;
 import journal.model.organisation.HealthEntryData;
@@ -45,22 +50,23 @@ import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * A patient's overview and journal. Transactional because open-in-view is off:
- * lazy
- * associations are read while mapping to JSON.
+ * A patient's overview, consent, health data, export, and journal. Transactional because
+ * open-in-view is off and lazy associations are read while mapping to JSON.
  */
 @RestController
 @RequestMapping("/api/patients/{patientId}")
 @Transactional(readOnly = true)
+@IsFcp
 public class PatientController {
 
 	/**
 	 * The JSON part of a consent registration; the signature is sent as a file next to it.
 	 *
 	 * @param language the language the consent was shown in, e.g. {@code "da"}
+	 * @param wording the wording shown on the consent screen, if the client sends it
 	 * @param data the master data from the consent form
 	 */
-	public record ConsentRequest(String language, PatientData data) {}
+	public record ConsentRequest(String language, String wording, PatientData data) {}
 
 	/**
 	 * What the patient asked to get, e.g. {@code {"contents": ["consent"], "format": "pdf"}}.
@@ -82,6 +88,7 @@ public class PatientController {
 	private final PatientRepository patients;
 	private final PatientAdministration patientAdministration;
 	private final JournalAdministration journalAdministration;
+	private final FindingAdministration findingAdministration;
 	private final AccessControl accessControl;
 	private final PersonalDataExport personalDataExport;
 	private final JsonMapper json;
@@ -90,22 +97,32 @@ public class PatientController {
 			PatientRepository patients,
 			PatientAdministration patientAdministration,
 			JournalAdministration journalAdministration,
+			FindingAdministration findingAdministration,
 			AccessControl accessControl,
 			PersonalDataExport personalDataExport,
 			JsonMapper json) {
 		this.patients = patients;
 		this.patientAdministration = patientAdministration;
 		this.journalAdministration = journalAdministration;
+		this.findingAdministration = findingAdministration;
 		this.accessControl = accessControl;
 		this.personalDataExport = personalDataExport;
 		this.json = json;
 	}
 
-	// remember gets put on top requestmapping so full address is
-	// /api/patients/{patientId}/overview
 	@GetMapping("/overview")
 	public PatientOverviewJson overview(@PathVariable long patientId) {
 		return PatientOverviewJson.of(patientAdministration.getPatientOverview(find(patientId)));
+	}
+
+	@GetMapping("/findings")
+	public List<FindingJson> activeFindings(
+			@PathVariable long patientId, @RequestParam String side, @RequestParam String view) {
+		return findingAdministration
+				.getActiveFinding(find(patientId), Names.parse(Foot.Side.class, side), Names.parse(View.class, view))
+				.stream()
+				.map(FindingJson::of)
+				.toList();
 	}
 
 	@GetMapping("/journal-notes")
@@ -115,7 +132,7 @@ public class PatientController {
 				.toList();
 	}
 
-	// All approved notes in a certain period.
+	/** Returns all approved notes in the given period. */
 	@GetMapping("/combined-journal")
 	public List<JournalNoteJson> combinedJournal(
 			@PathVariable long patientId, @RequestParam String field, @RequestParam String period) {
@@ -158,7 +175,11 @@ public class PatientController {
 			throw new IllegalArgumentException("Invalid consent: " + e.getOriginalMessage());
 		}
 		patientAdministration.registerConsent(
-				patient, signature.getBytes(), Names.parse(Language.class, body.language()), body.data());
+				patient,
+				signature.getBytes(),
+				Names.parse(Language.class, body.language()),
+				body.wording(),
+				body.data());
 	}
 
 	/**
@@ -193,6 +214,8 @@ public class PatientController {
 	}
 
 	@PostMapping("/deletion")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Transactional
 	public void deletePatient(@PathVariable long patientId, @RequestParam boolean requestedByPatient) {
 		var patient = find(patientId);
 		patientAdministration.deletePatient(patient, requestedByPatient);
@@ -230,8 +253,10 @@ public class PatientController {
 	}
 
 	private Patient find(long id) {
-		return patients.findById(id)
+		Patient patient = patients.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+		accessControl.checkAccess(patient.getClinic());
+		return patient;
 	}
 
 	@PostMapping("/journal-notes")
@@ -239,7 +264,10 @@ public class PatientController {
 	@Transactional
 	public JournalNoteJson createJournalNote(
 			@PathVariable long patientId, @AuthenticationPrincipal UserAccount.UserData userData) {
-		return JournalNoteJson.of(
-				journalAdministration.createJournalNote(find(patientId), accessControl.currentPractitioner(userData)));
+		var practitioner = accessControl.currentPractitioner(userData);
+		Patient patient = patients.findForJournalNoteCreation(patientId)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+		accessControl.checkAccess(patient.getClinic());
+		return JournalNoteJson.of(journalAdministration.createJournalNote(patient, practitioner));
 	}
 }

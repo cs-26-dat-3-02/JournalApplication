@@ -1,30 +1,28 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import {
 	ActivityIndicator,
 	FlatList,
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import { colors, styles } from "../../../styles";
-import AppHeader from "../../components/AppHeader";
+import { searchPatient } from "../../api/patientAdministration";
 import { OrangePillButton } from "../../components/Buttons";
 import SearchBar from "../../components/SearchBar";
 import Seg from "../../components/Seg";
-import { type TextKey, t } from "../../i18n/index";
+import { Text } from "../../components/Text";
+import { t } from "../../i18n/index";
+import type { Id } from "../../types/common";
+import type { Patient, PatientFilter } from "../../types/organisation";
+import { age, formatDate, fullName } from "../../utils/format";
 
-// import { patientApi } from ???
-
-interface Patient {
-	id: string;
-	name: string;
-	phone: string;
-	birthDate: string;
-	age: number;
-	lastNote: string;
-	activeFindings: number;
+interface Props {
+	clinicId: Id;
+	clinicName?: string;
+	onOpenPatient?: (patientId: Id) => void;
+	onCreatePatient?: () => void;
 }
 
 interface PatientListProps {
@@ -49,38 +47,9 @@ const LIST_SPACING = StyleSheet.create({
 	birthDate: { flex: 1.5 },
 	lastNote: { flex: 1.5 },
 	findings: { flex: 2 },
-	openNote: { flex: 1, alignItems: "flex-end" },
+	// Wide enough for "Åbn journal ›" on one line in every language.
+	openNote: { flex: 1, minWidth: 160, alignItems: "flex-end" },
 });
-
-const samplePatients: Patient[] = [
-	{
-		id: "1",
-		name: "Test Testesen",
-		phone: "97 12 34 56",
-		birthDate: "20.10.1937",
-		age: 88,
-		lastNote: "12.09.2026",
-		activeFindings: 2,
-	},
-	{
-		id: "2",
-		name: "Anna Hansen",
-		phone: "12 34 56 78",
-		birthDate: "03.04.1971",
-		age: 55,
-		lastNote: "01.11.2026",
-		activeFindings: 0,
-	},
-	{
-		id: "3",
-		name: "Mikkel Jensen",
-		phone: "23 45 67 89",
-		birthDate: "15.08.1990",
-		age: 36,
-		lastNote: "20.11.2026",
-		activeFindings: 1,
-	},
-];
 
 /**
  * Sorts patients by name, birth date or latest note.
@@ -93,105 +62,66 @@ const sortPatients = (arr: Patient[], sorting: SortOption) => {
 	return [...arr].sort((a, b) => {
 		switch (sorting) {
 			case "patientsList.sorting.alphabetical":
-				return a.name.localeCompare(b.name);
+				return fullName(a).localeCompare(fullName(b), "da");
 			case "patientsList.sorting.birthday":
-				return a.birthDate.localeCompare(b.birthDate);
+				return (a.dateOfBirth || "").localeCompare(b.dateOfBirth || "");
 			default:
-				return a.lastNote.localeCompare(b.lastNote);
+				return (b.lastActivity || "").localeCompare(a.lastActivity || "");
 		}
 	});
 };
 
-/**
- * Placeholder for a patient's age.
- *
- * @param birthDate - The birth date.
- * @returns Always `10` for now.
- */
-const getAge = (birthDate: string) => {
-	// TODO: Complete function when correct patient data format is returned
-	void birthDate;
-	return 10;
-};
-
-/**
- * Placeholder for loading patients. Returns sample data for now.
- *
- * @param _search - The search text.
- * @param _filter - The filter.
- * @param _sort - The sort option.
- * @returns The sample patients.
- */
-const fetchPatientsData = async (
-	_search: string,
-	_filter: TextKey,
-	_sort: SortOption,
-): Promise<Patient[]> => {
-	return samplePatients;
-};
-
-/**
- * Placeholder for opening a patient's page. Does nothing yet.
- *
- * @param _p - The patient.
- */
-const goToPatientPage = (_p: Patient) => {
-	// TODO: Forward client to client page
-};
-
 /** List of patients with search and sorting. */
-export default function PatientListScreen() {
-	const ClinicName = "Kliniknavn";
-
-	const [filter] = useState<TextKey>("patientsList.filter.all");
+export default function PatientListScreen({
+	clinicId,
+	clinicName = "Kliniknavn",
+	onOpenPatient,
+	onCreatePatient,
+}: Props) {
+	const [filter] = useState<PatientFilter>("all");
 	const [sorting, setSorting] = useState<SortOption>(
 		"patientsList.sorting.latest",
 	);
 	const [search, setSearch] = useState<string>("");
-	const [patients, setPatients] = useState<Patient[]>([]);
+	const [rawPatients, setRawPatients] = useState<Patient[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [loadError, setLoadingError] = useState(false);
 
 	useEffect(() => {
 		let cancelled = false;
 
-		/** Loads and sorts the patients. */
+		/** Fetches the patients that match the search and filter. */
 		const loadPromise = async () => {
 			setLoading(true);
 			setLoadingError(false);
 			try {
-				const list = await fetchPatientsData(search, filter, sorting);
-				if (!cancelled) setPatients(sortPatients(list, sorting));
-			} catch (e) {
-				console.log(e);
+				const list = await searchPatient(clinicId, search, filter);
+				if (!cancelled) setRawPatients(list);
+			} catch {
 				if (!cancelled) setLoadingError(true);
 			} finally {
 				if (!cancelled) setLoading(false);
 			}
 		};
-		const timeout = setTimeout(loadPromise, 250);
+		const timeout = setTimeout(loadPromise, 200);
 
 		return () => {
 			cancelled = true;
 			clearTimeout(timeout);
 		};
-	}, [filter, search, sorting]);
+	}, [clinicId, filter, search]);
+
+	const patients = useMemo(
+		() => sortPatients(rawPatients, sorting),
+		[rawPatients, sorting],
+	);
 
 	return (
 		<View style={styles.screen}>
-			<AppHeader
-				clinicName={ClinicName}
-				firstName="Bruger"
-				lastName="Brugersen"
-				userRole="clinicAdmin"
-				onHomePress={() => console.log("hjem")}
-				onSettingsPress={() => console.log("indstillinger")}
-				onMenuSelect={(item) => console.log(item)}
-			/>
 			<ScrollView style={styles.page}>
 				<View style={styles.pageHead}>
 					<View>
-						<Text style={styles.label}> {ClinicName} </Text>
+						<Text style={styles.label}> {clinicName} </Text>
 						<Text style={styles.h1}> {t("general.patients")} </Text>
 						<Text style={[styles.text, styles.pageSub]}>
 							{" "}
@@ -201,6 +131,7 @@ export default function PatientListScreen() {
 					<OrangePillButton
 						text={t("patientsList.create_patient")}
 						iconName={"plus"}
+						onPress={onCreatePatient}
 					/>
 				</View>
 				<View style={styles.card}>
@@ -215,15 +146,14 @@ export default function PatientListScreen() {
 							value={sorting}
 							onChange={setSorting}
 						/>
-						{/*TODO: Dropdown menu here */}
 					</View>
 					<View style={styles.pageSub}>
 						<PatientList
 							data={patients}
-							onRowPress={goToPatientPage}
+							onRowPress={(p) => onOpenPatient?.(p.id)}
 							empty={
 								loading ? (
-									<ActivityIndicator />
+									<ActivityIndicator color={colors.accent} />
 								) : loadError ? (
 									<Text>{t("patientsList.loadingError")}</Text>
 								) : (
@@ -244,23 +174,31 @@ function PatientList({ data, onRowPress, empty }: PatientListProps) {
 		<View style={[styles.card, { overflow: "hidden" }]}>
 			<View style={[styles.patientsListHeader]}>
 				<View style={LIST_SPACING.name}>
-					<Text style={styles.mutedBold}>NAVN</Text>
+					<Text style={styles.mutedBold}>
+						{t("masterDataCard.name").toLocaleUpperCase()}
+					</Text>
 				</View>
 				<View style={LIST_SPACING.birthDate}>
-					<Text style={styles.mutedBold}>FØDSELSDATO</Text>
+					<Text style={styles.mutedBold}>
+						{t("patientsList.sorting.birthday").toLocaleUpperCase()}
+					</Text>
 				</View>
 				<View style={LIST_SPACING.lastNote}>
-					<Text style={styles.mutedBold}>SENESTE NOTERING</Text>
+					<Text style={styles.mutedBold}>
+						{t("patientsList.lastActivity").toLocaleUpperCase()}
+					</Text>
 				</View>
 				<View style={LIST_SPACING.findings}>
-					<Text style={styles.mutedBold}>AKTIVE FUND</Text>
+					<Text style={styles.mutedBold}>
+						{t("patientsList.status").toLocaleUpperCase()}
+					</Text>
 				</View>
 				<View style={LIST_SPACING.openNote} />
 			</View>
 
 			<FlatList
 				data={data}
-				keyExtractor={(p) => p.id}
+				keyExtractor={(p) => String(p.id)}
 				scrollEnabled={false}
 				ListEmptyComponent={
 					<View style={styles.patientsListEmpty}>{empty}</View>
@@ -268,38 +206,64 @@ function PatientList({ data, onRowPress, empty }: PatientListProps) {
 				renderItem={({ item: p }) => (
 					<Pressable
 						onPress={() => onRowPress?.(p)}
+						accessibilityRole="button"
 						style={({ hovered }) => [
 							styles.patientsListIndex,
 							hovered && { backgroundColor: colors.listIndexHover },
 						]}
 					>
 						<View style={[LIST_SPACING.name, { paddingStart: 10 }]}>
-							<Text style={styles.h3}>{p.name}</Text>
+							<Text style={styles.h3}>{fullName(p)}</Text>
 							<Text style={[styles.small, styles.muted]}>{p.phone}</Text>
 						</View>
 
 						<View style={LIST_SPACING.birthDate}>
-							<Text style={styles.text}>{p.birthDate}</Text>
-							<Text style={styles.muted}>
-								{getAge(p.birthDate)} {t("patientsList.years")}
-							</Text>
+							{p.dateOfBirth ? (
+								<>
+									<Text style={styles.text}>{formatDate(p.dateOfBirth)}</Text>
+									<Text style={styles.muted}>
+										{age(p.dateOfBirth)} {t("patientsList.years")}
+									</Text>
+								</>
+							) : (
+								<Text style={styles.muted}>–</Text>
+							)}
 						</View>
 
 						<View style={LIST_SPACING.lastNote}>
-							<Text style={styles.text}>{p.lastNote}</Text>
+							<Text style={styles.text}>
+								{p.lastActivity ? formatDate(p.lastActivity) : "–"}
+							</Text>
 						</View>
 
 						<View style={LIST_SPACING.findings}>
-							<Text style={styles.muted}>
-								{p.activeFindings} {t("patientsList.active")}
-							</Text>
+							<View
+								style={[
+									styles.chip,
+									p.state === "active" ? styles.chipApproved : styles.chipDraft,
+									{ alignSelf: "flex-start" },
+								]}
+							>
+								<Text
+									style={[
+										styles.chipText,
+										p.state === "active"
+											? styles.chipApprovedText
+											: styles.chipDraftText,
+									]}
+								>
+									{p.state === "active"
+										? t("patientsList.status.active")
+										: t("patientsList.status.pending")}
+								</Text>
+							</View>
 						</View>
 
 						<View style={LIST_SPACING.openNote}>
 							<Text
+								numberOfLines={1}
 								style={[styles.h3, { color: colors.focus, paddingEnd: 10 }]}
 							>
-								{" "}
 								{t("patientsList.openJournal")} ›
 							</Text>
 						</View>

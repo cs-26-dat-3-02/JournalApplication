@@ -1,9 +1,10 @@
-// Reuseable footer for the journalnote workflow.
-// Supports navigation, optional information and skip actions.
-// The final step also supports saving, deleting and approving the draft.
+// Reusable footer for the journal note workflow.
+// Supports navigation, optional info text, skip actions, and draft actions on the final step.
 
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { colors } from "../../../../styles";
+import { Text } from "../../../components/Text";
+import { t } from "../../../i18n";
 
 interface JournalFooterProps {
 	backLabel: string;
@@ -35,7 +36,11 @@ export default function JournalFooter({
 	return (
 		<View style={localStyles.fixedFooter}>
 			<View style={localStyles.footer}>
-				<Pressable onPress={onBack}>
+				<Pressable
+					onPress={onBack}
+					accessibilityRole="button"
+					accessibilityLabel={backLabel}
+				>
 					<Text style={localStyles.footerBack}>← {backLabel}</Text>
 				</Pressable>
 
@@ -44,25 +49,38 @@ export default function JournalFooter({
 
 				{/*Optional shortcut to a later step */}
 				{!isFinalStep && skipLabel && onSkip && (
-					<Pressable onPress={onSkip}>
+					<Pressable onPress={onSkip} accessibilityRole="button">
 						<Text style={localStyles.skipText}>{skipLabel}</Text>
 					</Pressable>
 				)}
 
 				{/* Draft actions available on the final step*/}
 				{isFinalStep && onDeleteDraft && (
-					<Pressable onPress={onDeleteDraft}>
-						<Text style={localStyles.deleteText}>Slet kladde</Text>
+					<Pressable onPress={onDeleteDraft} accessibilityRole="button">
+						<Text style={localStyles.deleteText}>
+							{t("newNote.deleteDraft")}
+						</Text>
 					</Pressable>
 				)}
 
 				{isFinalStep && onSaveDraft && (
-					<Pressable style={localStyles.saveDraftButton} onPress={onSaveDraft}>
-						<Text style={localStyles.saveDraftText}>Gem som kladde</Text>
+					<Pressable
+						style={localStyles.saveDraftButton}
+						onPress={onSaveDraft}
+						accessibilityRole="button"
+					>
+						<Text style={localStyles.saveDraftText}>
+							{t("newNote.saveDraft")}
+						</Text>
 					</Pressable>
 				)}
 				{/* Continue to the next step or approve the journal note.*/}
-				<Pressable style={localStyles.nextButton} onPress={onNext}>
+				<Pressable
+					style={localStyles.nextButton}
+					onPress={onNext}
+					accessibilityRole="button"
+					accessibilityLabel={nextLabel}
+				>
 					<Text style={localStyles.nextButtonText}>
 						{isFinalStep ? `✓ ${nextLabel}` : `${nextLabel} → `}
 					</Text>
