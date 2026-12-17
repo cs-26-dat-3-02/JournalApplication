@@ -263,6 +263,7 @@
 	"activeFindings.latest": "Seneste",
 	"activeFindings.plan": "Plan",
 	"activeFindings.activeSince": "Aktiv siden {date}",
+	"activeFindings.activeFromTo": "Aktiv {from}–{to}",
 	"activeFindings.seeProgress": "Se udvikling",
 	"sanitize.nameHint": "Kun bogstaver, mellemrum, bindestreger og apostroffer er tilladt.",
 	"sanitize.phoneHint": "Kun cifre, mellemrum og et valgfrit '+' foran nummeret er tilladt (7-15 cifre).",
