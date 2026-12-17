@@ -25,6 +25,7 @@ import { fileUrl } from "../../api/http";
 import { uploadPrimaryImage } from "../../api/journalAdministration";
 import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
+import { t } from "../../i18n";
 import type { View as FootView, Point } from "../../types/common";
 import type { Finding, SymbolCategory, SymbolType } from "../../types/finding";
 import type { Side } from "../../types/foot";
@@ -416,7 +417,7 @@ export default function AnnotationStepScreen({
 		? `Tryk på billedet for at placere ${nameOf(armed)}.`
 		: missingHere.length > 0
 			? `Træk tidligere fund fra "Mangler her" ind på billedet, eller træk et nyt symbol ind.`
-			: `Træk et symbol fra listeen ind på billedet, hvor fundet sidder.`;
+			: t("newNote.dragSymbol");
 
 	return (
 		<View ref={rootRef} style={styles.screen}>
@@ -464,7 +465,7 @@ export default function AnnotationStepScreen({
 										Mangler her · {missingHere.length}
 									</Text>
 									<Text style={[styles.xs, styles.muted]}>
-										Træk ind på det nye foto.
+										{t("newNote.dragOntoImage")}
 									</Text>
 									{missingHere.map((finding) => {
 										const item: Item = { kind: "finding", finding };
@@ -826,7 +827,7 @@ export default function AnnotationStepScreen({
 										fund.
 									</Text>
 									{[
-										"Træk et symbol fra listen ind på billedet, hvor fundet sidder.",
+										t("newNote.dragSymbol"),
 										"Skift billede øverst for at markere på den anden fod eller undersiden.",
 										"Beskriv hvert fund i næste trin.",
 									].map((tip, index) => (
