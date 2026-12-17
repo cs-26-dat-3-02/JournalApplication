@@ -1,14 +1,8 @@
 import { useState } from "react";
-import {
-	Pressable,
-	StyleSheet,
-	Text,
-	TextInput,
-	type TextInputProps,
-	View,
-} from "react-native";
+import { Pressable, StyleSheet, type TextInputProps, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import Icon from "../../components/Icon";
+import { Text, TextInput } from "../../components/Text";
 import { t } from "../../i18n";
 import type {
 	HealthCategory,

@@ -2,8 +2,9 @@
 // Samlet journal or Tidligere noteringer. Its look is the "seg" styles in
 // styles.ts. Used on the journal screen and to pick field and period in the
 // combined journal.
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { styles } from "../../styles";
+import { Text } from "./Text";
 
 interface Props<T extends string> {
 	options: readonly T[];

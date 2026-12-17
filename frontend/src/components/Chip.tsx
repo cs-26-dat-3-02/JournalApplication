@@ -3,9 +3,10 @@
 // fund on a registration. Its look is the "Chips" section in styles.ts; this
 // component puts the right styles together, so no screen has to. Used in the
 // combined journal, a note, its list of findings and a finding's development.
-import { Text, type TextStyle, View, type ViewStyle } from "react-native";
+import { type TextStyle, View, type ViewStyle } from "react-native";
 import { colors, styles } from "../../styles";
 import type { RegistrationType } from "../types/finding";
+import { Text } from "./Text";
 
 /** Colour of a chip. `plain` is neutral; the others match a state, e.g. `draft`. */
 export type ChipTone =

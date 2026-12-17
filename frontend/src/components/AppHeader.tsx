@@ -18,7 +18,6 @@ import {
 	Modal,
 	Pressable,
 	StyleSheet,
-	Text,
 	useWindowDimensions,
 	View,
 } from "react-native";
@@ -33,6 +32,7 @@ import {
 import type { Role } from "../types/organisation";
 import { fullName, initials } from "../utils/format";
 import Logo from "./Logo";
+import { Text } from "./Text";
 
 export type HeaderTab = "patient" | "journal" | "newNote";
 

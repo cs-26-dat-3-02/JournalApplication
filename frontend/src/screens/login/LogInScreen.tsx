@@ -1,15 +1,9 @@
 import { useState } from "react";
-import {
-	ScrollView,
-	StyleSheet,
-	Text,
-	TextInput,
-	TouchableOpacity,
-	View,
-} from "react-native";
+import { ScrollView, StyleSheet, TouchableOpacity, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { logIn } from "../../api/accessControl";
 import StatusMessage from "../../components/StatusMessage";
+import { Text, TextInput } from "../../components/Text";
 import { type Language, setLanguage, t, useLanguage } from "../../i18n";
 import type { UserData } from "../../types/organisation";
 

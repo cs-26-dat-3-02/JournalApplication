@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { Modal, Pressable, Text, TextInput, View } from "react-native";
+import { Modal, Pressable, View } from "react-native";
 import { colors, styles } from "../../styles";
 import { getMe, setOnLockScreen, unlock } from "../api/accessControl";
 import { ApiError } from "../api/http";
 import { useAuth } from "../auth/AuthContext";
 import { t, useLanguage } from "../i18n";
+import { Text, TextInput } from "./Text";
 
 /** Shows the lock screen when the session is locked and asks for the password. */
 export function LockScreenManager() {

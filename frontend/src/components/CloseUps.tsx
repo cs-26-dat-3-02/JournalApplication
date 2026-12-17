@@ -8,7 +8,6 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	useWindowDimensions,
 	View,
 } from "react-native";
@@ -19,6 +18,7 @@ import type { CloseUpImage } from "../types/foot";
 import { formatDateTime } from "../utils/format";
 import AuthImage from "./AuthImage";
 import Icon from "./Icon";
+import { Text } from "./Text";
 
 interface Props {
 	images: CloseUpImage[];

@@ -1,12 +1,12 @@
 import type React from "react";
 import {
 	type StyleProp,
-	Text,
 	type TextStyle,
 	View,
 	type ViewStyle,
 } from "react-native";
 import { styles } from "../../styles";
+import { Text } from "./Text";
 
 interface TableProps {
 	style?: StyleProp<ViewStyle>;

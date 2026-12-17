@@ -8,12 +8,12 @@ import {
 	Modal,
 	Pressable,
 	ScrollView,
-	Text,
 	useWindowDimensions,
 	View,
 } from "react-native";
 import { colors, styles } from "../../styles";
 import Icon from "./Icon";
+import { Text } from "./Text";
 
 /** One line in the menu: the value given to `onChange` and the text shown. */
 export interface DropdownOption<T extends string> {

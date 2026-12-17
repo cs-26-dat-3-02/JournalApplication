@@ -1,8 +1,9 @@
 // Reusable footer for the journal note workflow.
 // Supports navigation, optional info text, skip actions, and draft actions on the final step.
 
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { colors } from "../../../../styles";
+import { Text } from "../../../components/Text";
 import { t } from "../../../i18n";
 
 interface JournalFooterProps {

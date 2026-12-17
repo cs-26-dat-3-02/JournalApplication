@@ -1,11 +1,11 @@
-import { type StyleProp, Text, View, type ViewStyle } from "react-native";
-
+import { type StyleProp, View, type ViewStyle } from "react-native";
 import { styles } from "../../styles";
 import { t } from "../i18n/index";
 import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
 import { formatDate } from "../utils/format";
 import { Card } from "./Card";
 import { H2 } from "./HTML";
+import { Text } from "./Text";
 
 // --------------------------------------------------------------------------
 // Types

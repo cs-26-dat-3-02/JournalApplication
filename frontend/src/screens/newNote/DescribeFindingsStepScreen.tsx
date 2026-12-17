@@ -5,7 +5,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import {
 	describeFinding,
@@ -16,6 +16,7 @@ import { fileUrl } from "../../api/http";
 import AuthImage from "../../components/AuthImage";
 import Icon from "../../components/Icon";
 import SymbolIcon from "../../components/SymbolIcon";
+import { Text, TextInput } from "../../components/Text";
 import { t } from "../../i18n";
 import type { View as FootView, ImageFile } from "../../types/common";
 import type { FindingRegistration } from "../../types/finding";

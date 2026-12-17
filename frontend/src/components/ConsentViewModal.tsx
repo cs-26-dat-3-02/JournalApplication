@@ -1,12 +1,5 @@
 import { useEffect, useState } from "react";
-import {
-	Modal,
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	Text,
-	View,
-} from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { colors, styles } from "../../styles";
 import { fileUrl } from "../api/http";
 import { t, useLanguage } from "../i18n";
@@ -14,6 +7,7 @@ import type { Patient } from "../types/organisation";
 import { formatDate, fullName } from "../utils/format";
 import AuthImage from "./AuthImage";
 import Icon from "./Icon";
+import { Text } from "./Text";
 
 interface ConsentViewModalProps {
 	visible: boolean;

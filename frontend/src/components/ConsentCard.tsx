@@ -1,11 +1,4 @@
-import {
-	Pressable,
-	type StyleProp,
-	Text,
-	View,
-	type ViewStyle,
-} from "react-native";
-
+import { Pressable, type StyleProp, View, type ViewStyle } from "react-native";
 import { colors, styles } from "../../styles";
 import type { IconName } from "../assets/icons";
 import { t } from "../i18n/index";
@@ -13,6 +6,7 @@ import type { PatientConsent } from "../screens/patients/PatientOverviewScreen";
 import { Card, CardBody, CardHead } from "./Card";
 import { H3 } from "./HTML";
 import Icon from "./Icon";
+import { Text } from "./Text";
 
 // --------------------------------------------------------------------------
 // Types

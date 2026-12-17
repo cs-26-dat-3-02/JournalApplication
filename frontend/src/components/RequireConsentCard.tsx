@@ -1,15 +1,9 @@
-import {
-	type StyleProp,
-	StyleSheet,
-	Text,
-	View,
-	type ViewStyle,
-} from "react-native";
-
+import { type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import { styles } from "../../styles";
 import { t } from "../i18n/index";
 import { H2 } from "./HTML";
 import Icon from "./Icon";
+import { Text } from "./Text";
 
 // --------------------------------------------------------------------------
 // Types

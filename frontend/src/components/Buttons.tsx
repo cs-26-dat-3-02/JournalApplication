@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Pressable, Text } from "react-native";
+import { Pressable } from "react-native";
 import { colors, styles } from "../../styles";
 import type { IconName } from "../assets/icons";
 import Icon from "./Icon";
+import { Text } from "./Text";
 
 interface Props {
 	text: string;

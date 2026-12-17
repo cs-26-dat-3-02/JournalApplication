@@ -4,19 +4,12 @@
 
 import type React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-	ActivityIndicator,
-	Pressable,
-	ScrollView,
-	Text,
-	TextInput,
-	View,
-} from "react-native";
-
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { editDraftText } from "../../api/journalAdministration";
 import { getPatientOverview } from "../../api/patientAdministration";
 import FootImage from "../../components/FootImage";
+import { Text, TextInput } from "../../components/Text";
 import { t } from "../../i18n";
 import type { Finding, FindingRegistration } from "../../types/finding";
 import type { Foot, OverviewImage } from "../../types/foot";

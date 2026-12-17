@@ -1,12 +1,5 @@
 import { useState } from "react";
-import {
-	Modal,
-	Pressable,
-	ScrollView,
-	StyleSheet,
-	Text,
-	View,
-} from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import {
 	createPatient,
@@ -18,6 +11,7 @@ import { Card, CardBody, CardHead } from "../../components/Card";
 import DateField from "../../components/DateField";
 import { H1, H3 } from "../../components/HTML";
 import Icon from "../../components/Icon";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { Id, Language } from "../../types/common";
 import type {

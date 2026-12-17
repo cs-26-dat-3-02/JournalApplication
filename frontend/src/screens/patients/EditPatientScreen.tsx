@@ -5,7 +5,6 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	View,
 } from "react-native";
 import { colors, styles } from "../../../styles";
@@ -19,6 +18,7 @@ import { Card, CardBody, CardHead } from "../../components/Card";
 import DateField from "../../components/DateField";
 import { H1, H3 } from "../../components/HTML";
 import Icon from "../../components/Icon";
+import { Text } from "../../components/Text";
 import { t } from "../../i18n";
 import type { Id } from "../../types/common";
 import type { JournalNote } from "../../types/journal";

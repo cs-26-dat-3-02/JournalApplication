@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { styles } from "../../../../styles";
 import FootImage, { type Marker } from "../../../components/FootImage";
+import { Text } from "../../../components/Text";
 import { t } from "../../../i18n";
 import type { FileReference, View as FootView } from "../../../types/common";
 import type { Side } from "../../../types/foot";

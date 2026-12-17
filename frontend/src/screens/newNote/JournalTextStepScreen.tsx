@@ -5,14 +5,7 @@ import {
 	useRef,
 	useState,
 } from "react";
-import {
-	Image,
-	Pressable,
-	ScrollView,
-	Text,
-	TextInput,
-	View,
-} from "react-native";
+import { Image, Pressable, ScrollView, View } from "react-native";
 import { colors, styles } from "../../../styles";
 import { fileUrl } from "../../api/http";
 import {
@@ -22,6 +15,7 @@ import {
 import { footDrawing } from "../../assets/feet";
 import AuthImage from "../../components/AuthImage";
 import SymbolIcon from "../../components/SymbolIcon";
+import { Text, TextInput } from "../../components/Text";
 import { t, tn } from "../../i18n";
 import type { JournalField } from "../../types/common";
 import type { JournalNote } from "../../types/journal";
