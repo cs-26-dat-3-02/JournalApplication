@@ -290,17 +290,6 @@ export default function NewNoteStepsContainer({
 				onStepPress={(target) => void handleStepChange(target)}
 			/>
 
-			{error && (
-				<View style={{ paddingHorizontal: 24, paddingTop: 12 }}>
-					<StatusMessage
-						variant="error"
-						title={t("newNote.error")}
-						text={error}
-						onHide={() => setError(null)}
-					/>
-				</View>
-			)}
-
 			<View style={{ flex: 1, paddingBottom: 80 }}>
 				{step === 3 && (
 					<AnnotationStepScreen
@@ -356,6 +345,15 @@ export default function NewNoteStepsContainer({
 				onSaveDraft={step === 5 ? () => void handleSaveDraft() : undefined}
 				onDeleteDraft={step === 5 ? () => void handleDeleteDraft() : undefined}
 			/>
+
+			{error && (
+				<StatusMessage
+					variant="error"
+					title={t("newNote.error")}
+					text={error}
+					onHide={() => setError(null)}
+				/>
+			)}
 		</View>
 	);
 }

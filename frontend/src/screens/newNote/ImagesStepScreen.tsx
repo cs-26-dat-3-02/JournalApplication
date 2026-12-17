@@ -332,15 +332,6 @@ export default function ImagesStepScreen({
 						<Text style={styles.text}>{t("newNote.photoOrDrawingHint")}</Text>
 					</View>
 
-					{actionError && (
-						<StatusMessage
-							variant="error"
-							title={t("newNote.error")}
-							text={actionError}
-							onHide={() => setActionError(null)}
-						/>
-					)}
-
 					<View style={localStyles.feetRow}>
 						{renderFoot("right", t("side.right"))}
 						{renderFoot("left", t("side.left"))}
@@ -359,6 +350,15 @@ export default function ImagesStepScreen({
 				onSkip={onSkip}
 				onNext={() => onNext?.()}
 			/>
+
+			{actionError && (
+				<StatusMessage
+					variant="error"
+					title={t("newNote.error")}
+					text={actionError}
+					onHide={() => setActionError(null)}
+				/>
+			)}
 		</View>
 	);
 }
