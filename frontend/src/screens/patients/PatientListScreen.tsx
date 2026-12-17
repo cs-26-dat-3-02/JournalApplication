@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import {
 	ActivityIndicator,
 	FlatList,
@@ -83,22 +83,21 @@ export default function PatientListScreen({
 		"patientsList.sorting.latest",
 	);
 	const [search, setSearch] = useState<string>("");
-	const [patients, setPatients] = useState<Patient[]>([]);
+	const [rawPatients, setRawPatients] = useState<Patient[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [loadError, setLoadingError] = useState(false);
 
 	useEffect(() => {
 		let cancelled = false;
 
-		/** Loads and sorts the patients. */
+		/** Fetches the patients that match the search and filter. */
 		const loadPromise = async () => {
 			setLoading(true);
 			setLoadingError(false);
 			try {
 				const list = await searchPatient(clinicId, search, filter);
-				if (!cancelled) setPatients(sortPatients(list, sorting));
-			} catch (e) {
-				console.log(e);
+				if (!cancelled) setRawPatients(list);
+			} catch {
 				if (!cancelled) setLoadingError(true);
 			} finally {
 				if (!cancelled) setLoading(false);
@@ -110,7 +109,12 @@ export default function PatientListScreen({
 			cancelled = true;
 			clearTimeout(timeout);
 		};
-	}, [clinicId, filter, search, sorting]);
+	}, [clinicId, filter, search]);
+
+	const patients = useMemo(
+		() => sortPatients(rawPatients, sorting),
+		[rawPatients, sorting],
+	);
 
 	return (
 		<View style={styles.screen}>
