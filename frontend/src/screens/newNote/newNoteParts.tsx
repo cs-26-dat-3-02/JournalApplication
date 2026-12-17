@@ -86,6 +86,7 @@ export function UiIcon({
 	return <SvgXml xml={xml} width={size} height={size} color={color} />;
 }
 
+/* The top of every step. May be deleted later. */
 /** Shows the top of every step: date, title, draft chip and save time. May be deleted later. */
 export function PageHead({
 	note,
@@ -279,12 +280,40 @@ export function FootCanvas({
 			ref={canvasRef}
 			disabled={!onPress}
 			accessibilityLabel={`${sideNames[side]} - ${viewNames[view]}`}
-			onPress={(event) =>
-				onPress?.({
-					x: event.nativeEvent.locationX / width,
-					y: event.nativeEvent.locationY / height,
-				})
-			}
+			onPress={(event) => {
+				if (!onPress) return;
+				const native = event.nativeEvent as unknown as {
+					locationX?: number;
+					locationY?: number;
+					clientX?: number;
+					clientY?: number;
+					offsetX?: number;
+					offsetY?: number;
+				};
+				let px = native.locationX;
+				let py = native.locationY;
+				if (typeof px !== "number" || typeof py !== "number") {
+					const target = event.currentTarget as unknown as {
+						getBoundingClientRect?: () => { left: number; top: number };
+					} | null;
+					const rect = target?.getBoundingClientRect?.();
+					if (
+						rect &&
+						typeof native.clientX === "number" &&
+						typeof native.clientY === "number"
+					) {
+						px = native.clientX - rect.left;
+						py = native.clientY - rect.top;
+					} else {
+						px = native.offsetX ?? width / 2;
+						py = native.offsetY ?? height / 2;
+					}
+				}
+				onPress({
+					x: Math.min(1, Math.max(0, px / width)),
+					y: Math.min(1, Math.max(0, py / height)),
+				});
+			}}
 			style={{
 				width,
 				height,

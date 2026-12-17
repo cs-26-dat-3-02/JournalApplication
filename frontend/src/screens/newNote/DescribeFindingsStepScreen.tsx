@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type MutableRefObject, useEffect, useRef, useState } from "react";
 import {
 	Image,
 	Pressable,
@@ -32,6 +32,8 @@ import {
 } from "./newNoteParts";
 
 interface DescribeFindingsStepScreenProps {
+	// Filled with a function that saves unsaved text at once before advancing.
+	flushRef?: MutableRefObject<(() => Promise<void>) | null>;
 	// The draft being written.
 	note: JournalNote;
 	patient: Patient;
@@ -63,6 +65,7 @@ const isDescribed = (registration: FindingRegistration) =>
  **/
 
 export default function DescribeFindingsStepScreen({
+	flushRef,
 	note,
 	patient,
 	refreshNote,
@@ -197,9 +200,9 @@ export default function DescribeFindingsStepScreen({
 			}
 			sent.current = {
 				id: now.selected.id,
-				placement: now.selected.finding.placement,
-				objective: now.selected.objective,
-				plan: now.selected.treatmentPlan,
+				placement: now.placement,
+				objective: now.objective,
+				plan: now.plan,
 			};
 			try {
 				await describeFinding(
@@ -219,7 +222,11 @@ export default function DescribeFindingsStepScreen({
 		return run;
 	}
 
-	// biome-ignore lint/correctness/useExhaustiveDependencies: autosave restarts its timer only when a form field or the open finding changes.
+	if (flushRef) {
+		flushRef.current = save;
+	}
+
+	// biome-ignore lint/correctness/useExhaustiveDependencies: autosaves one second after the user stops typing in a field.
 	useEffect(() => {
 		if (!dirty) {
 			return;
