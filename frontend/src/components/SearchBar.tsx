@@ -21,7 +21,6 @@ export default function SearchBar({
 }: Props) {
 	const [focused, setFocused] = useState(false);
 
-	// TODO: Fix the highlight to highlight the correct element
 	return (
 		<View
 			style={[

@@ -1,10 +1,6 @@
-// The patient's journal: the patient bar, and two tabs, Samlet journal and
-// Tidligere noteringer. It fetches the patient and the notes, and reloads them
-// and shows a confirmation after a correction. The app's start screen, for the
-// seeded patient until patient search exists.
-//
-// Open: http://localhost:8081/ (npm run web). There are no URLs per screen
-// until a navigation library is added; App.tsx switches screens in state.
+// The patient's journal: patient bar and two tabs, Samlet journal and
+// Tidligere noteringer. Loads the patient and notes, and reloads with a
+// confirmation after a correction.
 import { useCallback, useEffect, useState } from "react";
 import {
 	ActivityIndicator,
