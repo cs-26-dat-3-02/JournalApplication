@@ -77,6 +77,10 @@ public class AccessControl {
 		if (!Sanitize.sanitizeRegistration(registerRequest)) {
 			throw new IllegalArgumentException("Invalid registration data");
 		}
+		// System administrators belong to no clinic, so a clinic administrator cannot create one.
+		if (registerRequest.role() == UserAccount.Role.SYSTEM_ADMIN) {
+			throw new IllegalArgumentException("A clinic user cannot be a system administrator");
+		}
 		UserAccount user = findUser(userData.getEmail(), "User not found");
 		if (userRepository.existsByEmailIgnoreCase(registerRequest.email())) {
 			throw new IllegalArgumentException("Email is already registered");

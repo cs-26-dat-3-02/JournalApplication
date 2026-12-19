@@ -113,6 +113,33 @@ class AccessControlTest {
 		}
 
 		/**
+		 * Purpose: A clinic administrator can only create users for the clinic. Without the check the
+		 * database rejected a system administrator with a clinic, and the API answered 500 instead of
+		 * 400.
+		 *
+		 * <p>Søren tries to register Anna Hansen as SYSTEM_ADMIN. Expected is an
+		 * IllegalArgumentException, and Anna must not have been saved.
+		 */
+		@Test
+		void clinicAdminCannotRegisterSystemAdmin() {
+			RegisterRequest request = new RegisterRequest(
+					UserAccount.Role.SYSTEM_ADMIN,
+					"anna@fodklinik.dk",
+					"SecurePass123!",
+					"Anna",
+					"Hansen",
+					"Testergade 1",
+					"12345678",
+					LocalDate.of(1996, 8, 21),
+					15);
+
+			assertThrows(
+					IllegalArgumentException.class, () -> accessControl.register(request, savedAdmin.getUserData()));
+
+			assertTrue(userRepository.findByEmail("anna@fodklinik.dk").isEmpty());
+		}
+
+		/**
 		 * Purpose: Only a caller who exists in the database can register users, because the new
 		 * user's clinic is read from the caller's row. A session for a deleted user must not be able
 		 * to create accounts.
