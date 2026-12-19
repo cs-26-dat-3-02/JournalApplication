@@ -143,6 +143,17 @@ public class UserSettingsController {
 	}
 
 	/**
+	 * Retrieves the authenticated user's preferences, so the app can apply them after login.
+	 *
+	 * @param userData the authenticated user's session information
+	 * @return the user's language, text size and lock time
+	 */
+	@GetMapping("/preferences")
+	public Preferences getPreferences(@AuthenticationPrincipal UserAccount.UserData userData) {
+		return profileAdministration.getPreferences(userData);
+	}
+
+	/**
 	 * Updates the authenticated user's preferences.
 	 *
 	 * @param preferences the user's new language, text size and lock timeout
