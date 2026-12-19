@@ -26,7 +26,7 @@ public class Sanitize {
 	 * name pattern.
 	 */
 	public static boolean sanitizeName(String name) {
-		if (name == null || name.isEmpty()) return true;
+		if (name == null) return true;
 		return USERNAME_PATTERN.matcher(name).matches();
 	}
 
@@ -97,7 +97,7 @@ public class Sanitize {
 	public static boolean sanitizeDateOfBirth(LocalDate dateOfBirth) {
 		if (dateOfBirth == null)
 			return true;
-		return dateOfBirth.isAfter(LocalDate.now().minusYears(18));
+		return !dateOfBirth.isAfter(LocalDate.now().minusYears(18));
 	}
 
 	/**

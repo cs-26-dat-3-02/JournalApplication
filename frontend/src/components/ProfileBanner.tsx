@@ -1,6 +1,6 @@
 import { View, Text, StyleSheet } from "react-native";
-import { colors, styles } from "../../styles";
-import { Avatar } from "./Avatar";
+import { palette, styles } from "../../styles";
+import { fullName, initials } from "../utils/format";
 import { Card, CardBody } from "./Card";
 
 type ProfileBannerProps = {
@@ -16,19 +16,22 @@ export default function ProfileBanner({
     email,
     role,
 }: ProfileBannerProps) {
+    const name = fullName({ firstName, lastName });
+    const userInitials = initials({ firstName, lastName });
+
     return (
         <Card style={localStyles.profileCard}>
             <CardBody>
                 <View style={localStyles.profileBanner}>
-                    <Avatar
-                        firstname={firstName}
-                        lastname={lastName}
-                        size={84}
-                    />
+                    <View style={localStyles.avatar}>
+                        <Text style={localStyles.avatarText}>
+                            {userInitials}
+                        </Text>
+                    </View>
 
                     <View style={localStyles.profileDetails}>
                         <Text style={styles.h2}>
-                            {firstName} {lastName}
+                            {name}
                         </Text>
 
                         <Text style={[styles.text, styles.muted]}>
@@ -61,6 +64,21 @@ const localStyles = StyleSheet.create({
         alignItems: "center",
         flexWrap: "wrap",
         gap: 20,
+    },
+
+    avatar: {
+        width: 84,
+        height: 84,
+        borderRadius: 42,
+        backgroundColor: palette.ink,
+        justifyContent: "center",
+        alignItems: "center",
+    },
+
+    avatarText: {
+        color: palette.white,
+        fontSize: 28,
+        fontWeight: "500",
     },
 
     profileDetails: {
