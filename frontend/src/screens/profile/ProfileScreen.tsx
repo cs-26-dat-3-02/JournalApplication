@@ -5,7 +5,6 @@ import {
 	Pressable,
 	ScrollView,
 	StyleSheet,
-	Text,
 	useWindowDimensions,
 	View,
 } from "react-native";
@@ -25,6 +24,7 @@ import ProfileSecurity from "../../components/ProfileSecurity";
 import ProfileSidebar, {
 	type SidebarItem,
 } from "../../components/ProfileSidebar";
+import { Text } from "../../components/Text";
 import { type TextKey, t, useLanguage } from "../../i18n";
 import type { PersonData, Role } from "../../types/organisation";
 

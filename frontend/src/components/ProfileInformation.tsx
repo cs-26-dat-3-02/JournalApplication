@@ -1,17 +1,11 @@
 import { useState } from "react";
-import {
-	ActivityIndicator,
-	Pressable,
-	StyleSheet,
-	Text,
-	TextInput,
-	View,
-} from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 
 import { colors, styles } from "../../styles";
 import { type TextKey, t } from "../i18n";
 import type { PersonData } from "../types/organisation";
 import { Card, CardBody, CardHead } from "./Card";
+import { Text, TextInput } from "./Text";
 
 export type ProfileForm = Omit<
 	PersonData,

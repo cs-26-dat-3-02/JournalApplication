@@ -1,9 +1,10 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { colors, styles } from "../../styles";
 import { type TextKey, t } from "../i18n";
 import { Card, CardBody, CardHead } from "./Card";
 import { ProfileField, SaveButton } from "./ProfileInformation";
+import { Text } from "./Text";
 
 type ProfileSecurityProps = {
 	currentPassword: string;

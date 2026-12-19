@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { colors, styles } from "../../styles";
+import { Text, TextInput } from "./Text";
 
 type ProfileFieldProps = {
 	label: string;

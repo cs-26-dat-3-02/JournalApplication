@@ -1,7 +1,8 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { palette, styles } from "../../styles";
 import { fullName, initials } from "../utils/format";
 import { Card, CardBody } from "./Card";
+import { Text } from "./Text";
 
 type ProfileBannerProps = {
 	firstName: string;

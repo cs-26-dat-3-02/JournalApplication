@@ -1,7 +1,8 @@
 import { LogOut } from "lucide-react-native";
 import type { ComponentType } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { colors, radius, styles } from "../../styles";
+import { Text } from "./Text";
 
 type SidebarIcon = ComponentType<{
 	size?: number;

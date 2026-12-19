@@ -1,7 +1,8 @@
-import { ActivityIndicator, Pressable, Text } from "react-native";
+import { ActivityIndicator, Pressable } from "react-native";
 
 import { colors, styles } from "../../styles";
 import { t } from "../i18n";
+import { Text } from "./Text";
 
 type SaveButtonProps = {
 	loading: boolean;
