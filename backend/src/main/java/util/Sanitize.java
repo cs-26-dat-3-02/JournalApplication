@@ -113,9 +113,8 @@ public class Sanitize {
 		return sanitizeName(data.firstName())
 				&& sanitizeName(data.lastName())
 				&& sanitizePhone(data.phone())
-				&& sanitizeEmail(data.email())
-				&& sanitizeAddress(data.address())
-				&& sanitizeDateOfBirth(data.dateOfBirth());
+				&& (isBlank(data.email()) || sanitizeEmail(data.email()))
+				&& (isBlank(data.address()) || sanitizeAddress(data.address()));
 	}
 
 	/**

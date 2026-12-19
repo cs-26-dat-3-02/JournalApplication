@@ -250,7 +250,9 @@ public class UserAccount {
 	}
 
 	public void activate(String password) {
-		Sanitize.sanitizePassword(password);
+		if (!Sanitize.sanitizePassword(password)) {
+			throw new IllegalArgumentException("Password does not meet the requirements");
+		}
 		setPassword(password);
 		this.state = State.ACTIVE;
 	}

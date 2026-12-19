@@ -1,4 +1,4 @@
-import { put, post, get } from "./http";
+import { post, get } from "./http";
 import type { Activity, PersonData, Preferences } from "../types/organisation";
 
 /**
@@ -54,7 +54,7 @@ export async function setPreferences(
 			.toUpperCase(),
 		lockAfterMinutes: preferences.lockAfterMinutes,
 	};
-	await put<void>("/user/settings/preferences", backendPreferences);
+	await post<void>("/user/settings/preferences", backendPreferences);
 }
 
 /**

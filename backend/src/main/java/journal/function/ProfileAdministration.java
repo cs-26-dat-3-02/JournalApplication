@@ -52,7 +52,7 @@ public class ProfileAdministration {
 	public UserAccount updateProfile(UserAccount.UserData userData, PersonData personData) {
 		UserAccount user = accessControl.findUser(userData.getEmail(), "User not found");
 		personData = Sanitize.trimPersonData(personData);
-		if (!Sanitize.sanitizePersonData(personData)) {
+		if (!Sanitize.sanitizePersonData(personData) || !Sanitize.sanitizeDateOfBirth(personData.dateOfBirth())) {
 			throw new IllegalArgumentException("Invalid personal information");
 		}
 		user.setFirstName(personData.firstName());
@@ -87,7 +87,7 @@ public class ProfileAdministration {
 			throw new IllegalArgumentException("Password is incorrect");
 		}
 		if (!Sanitize.sanitizePassword(newPassword)) {
-			throw new IllegalArgumentException("Password is incorrect");
+			throw new IllegalArgumentException("New password does not meet the requirements");
 		}
 		user.setPassword(newPassword);
 	}

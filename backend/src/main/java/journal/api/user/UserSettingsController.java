@@ -7,9 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 
 import java.util.List;
 
-import journal.SecurityConfig.IsClinicAdmin;
-import journal.SecurityConfig.IsFcp;
-import journal.SecurityConfig.IsSystemAdmin;
+import org.springframework.security.access.prepost.PreAuthorize;
 import journal.function.ProfileAdministration;
 import journal.model.organisation.PersonData;
 import journal.model.organisation.UserAccount;
@@ -35,9 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
  * account information, password and preferences.
  */
 @RestController
-@IsFcp
-@IsClinicAdmin
-@IsSystemAdmin
+@PreAuthorize("isAuthenticated()")
 @RequestMapping("/api/user/settings")
 public class UserSettingsController {
 	private final ProfileAdministration profileAdministration;

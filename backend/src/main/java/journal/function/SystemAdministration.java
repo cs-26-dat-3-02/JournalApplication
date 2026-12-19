@@ -67,7 +67,13 @@ public class SystemAdministration {
 			String adminEmail,
 			String adminPassword) {
 		Clinic.validateDetails(data.name(), data.address(), data.phone());
-		if (!Sanitize.sanitizeName(adminFirstName)
+		if (adminFirstName == null
+				|| adminLastName == null
+				|| adminEmail == null
+				|| adminEmail.isBlank()
+				|| adminPassword == null
+				|| adminPassword.isEmpty()
+				|| !Sanitize.sanitizeName(adminFirstName)
 				|| !Sanitize.sanitizeName(adminLastName)
 				|| !Sanitize.sanitizeEmail(adminEmail)
 				|| !Sanitize.sanitizePassword(adminPassword)) {
