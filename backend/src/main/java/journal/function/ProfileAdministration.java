@@ -87,7 +87,7 @@ public class ProfileAdministration {
 			throw new IllegalArgumentException("Password is incorrect");
 		}
 		if (!Sanitize.sanitizePassword(newPassword)) {
-			throw new IllegalArgumentException("Password is incorrect");
+			throw new IllegalArgumentException("New password does not meet the requirements");
 		}
 		user.setPassword(newPassword);
 	}

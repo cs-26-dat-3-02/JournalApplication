@@ -33,9 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
  * account information, password and preferences.
  */
 @RestController
-@IsFcp
-@IsClinicAdmin
-@IsSystemAdmin
+@PreAuthorize("isAuthenticated()")
 @RequestMapping("/api/user/settings")
 public class UserSettingsController {
 	private final ProfileAdministration profileAdministration;
