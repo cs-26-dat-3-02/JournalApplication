@@ -32,8 +32,19 @@ import journal.security.EncryptedStringConverter;
 
 /**
  * One consultation in a patient's journal, written as subjective, objective and treatment plan.
- * A note starts as a draft and is locked once approved; after that its text can only be changed
- * with {@link #correct}, which keeps the previous text.
+ *
+ * <pre>
+ * new note -&gt; DRAFT -- approve() --&gt; APPROVED
+ *             editDraftText()         correct()
+ *             add and remove findings
+ * </pre>
+ *
+ * <p>A draft can be edited freely and overwrites its old text. Once approved, the note is
+ * documentation and is locked: its text can only be changed with {@link #correct}, which keeps the
+ * previous text as a {@link Correction}. There is no way back to draft.
+ *
+ * <p>Every method that changes a draft starts with {@code requireDraft()}, so the lock applies no
+ * matter where the call comes from.
  */
 @Entity
 public class JournalNote {
@@ -96,6 +107,11 @@ public class JournalNote {
 
 	protected JournalNote() {}
 
+	/**
+	 * Starts a draft dated today, with an empty overview image for each foot and view.
+	 *
+	 * <p>Use {@link Patient#createJournalNote}, which also checks that the patient has given consent.
+	 */
 	public JournalNote(Patient patient, FootCarePractitioner author) {
 		this.patient = Objects.requireNonNull(patient);
 		this.author = Objects.requireNonNull(author);
@@ -193,6 +209,7 @@ public class JournalNote {
 		lastSaved = LocalDateTime.now();
 	}
 
+	/** Sets the photo for one foot and view. {@code file} may be {@code null} to remove the photo. */
 	public OverviewImage addOverviewImage(Foot foot, View view, FileReference file) {
 		requireDraft();
 		OverviewImage image = overviewImages.stream()
@@ -214,6 +231,12 @@ public class JournalNote {
 		return image;
 	}
 
+	/**
+	 * Adds a finding to the draft. A finding can only be registered once in each note.
+	 *
+	 * @throws IllegalArgumentException if the registration belongs to another note or the finding is
+	 *     already in this one
+	 */
 	public void addRegistration(FindingRegistration registration) {
 		requireDraft();
 		JournalNote regNote = registration.getNote();
@@ -235,6 +258,7 @@ public class JournalNote {
 		markSaved();
 	}
 
+	/** Removes a finding from the draft. Called by {@link journal.model.finding.Finding#unregister}. */
 	public void removeRegistration(FindingRegistration registration) {
 		requireDraft();
 		registrations.removeIf(
@@ -271,7 +295,11 @@ public class JournalNote {
 		markSaved();
 	}
 
-	/** Approves the draft and locks its text and registrations against further edits. */
+	/**
+	 * Approves the draft and locks its text and registrations against further edits.
+	 *
+	 * @throws IllegalStateException if it is already approved, or a finding has no placement
+	 */
 	public void approve() {
 		requireDraft();
 		// A finding is followed from note to note by where it is, so it needs a placement. Objective
@@ -287,6 +315,13 @@ public class JournalNote {
 		state = State.APPROVED;
 	}
 
+	/**
+	 * Corrects one field of an approved note. The previous text is saved as a {@link Correction} with
+	 * the time and author, so it can always be seen what the note said before. Nothing is saved if the
+	 * text is unchanged.
+	 *
+	 * @throws IllegalStateException if the note is still a draft
+	 */
 	public void correct(JournalField field, String text, FootCarePractitioner author) {
 		if (state != State.APPROVED) {
 			throw new IllegalStateException("Only approved journal notes can be corrected");
@@ -311,7 +346,7 @@ public class JournalNote {
 		return isOldest ? Title.FIRST_CONSULTATION : Title.FOLLOW_UP;
 	}
 
-	/* Adds a generated block unless the complete block is already in the text. */
+	/** Adds a generated block unless the complete block is already in the text. */
 	public static String appendLine(String text, String line) {
 		String normalizedText = "\n" + String.join("\n", text.lines().toList()) + "\n";
 		String normalizedBlock = "\n" + String.join("\n", line.lines().toList()) + "\n";

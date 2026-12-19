@@ -18,6 +18,12 @@ import journal.repository.SymbolTypeRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Findings in a journal note, step 4: marking, describing, resolving, reopening and removing them.
+ *
+ * <p>The rules, and which type of registration each action gives, are in {@link Finding}. This service
+ * saves the result and deletes files that are no longer used.
+ */
 @Service
 public class FindingAdministration {
 
@@ -57,6 +63,11 @@ public class FindingAdministration {
 		return findings.saveAndFlush(Finding.register(note, image, symbolType, position));
 	}
 
+	/**
+	 * Marks an existing finding in the draft, or moves its mark, see {@link Finding#reRegister}.
+	 *
+	 * <p>The flush writes to the database at once, so a new registration has an id to return.
+	 */
 	@Transactional
 	public FindingRegistration reRegisterFinding(
 			Finding finding, JournalNote note, OverviewImage image, Point position) {
@@ -77,6 +88,7 @@ public class FindingAdministration {
 		finding.resolve(note);
 	}
 
+	/** Makes a resolved finding active again, see {@link Finding#reopen}. */
 	@Transactional
 	public FindingRegistration reopenFinding(Finding finding, JournalNote note, OverviewImage image, Point position) {
 		FindingRegistration registration = finding.reopen(note, image, position);

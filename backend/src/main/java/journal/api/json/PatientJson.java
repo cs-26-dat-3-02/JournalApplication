@@ -4,6 +4,11 @@ import java.time.LocalDate;
 import java.util.List;
 import journal.model.organisation.Patient;
 
+/**
+ * A patient's master data, consent and health data, without the journal.
+ *
+ * <p>{@code lastActivity} is calculated, see {@link Patient#lastActivity}.
+ */
 public record PatientJson(
 		Long id,
 		String firstName,

@@ -39,6 +39,7 @@ public class UserSettingsController {
 	private final ProfileAdministration profileAdministration;
 	private final SecurityContextRepository contextRepository;
 
+	/** The current password, to prove who is asking, and the new one. */
 	public record UpdatePasswordRequest(
 			@NotBlank String currentPassword,
 			@NotBlank String newPassword) {
@@ -80,15 +81,12 @@ public class UserSettingsController {
 	 * stored password hash, and the new password must satisfy the system's
 	 * password requirements.
 	 *
-	 * @param request  contains the user's current password and the desired new
-	 *                 password
-	 * @param userData information about the authenticated user requesting the
-	 *                 password change
-	 * @return a {@code 204 No Content} response if the password was changed
-	 *         successfully
-	 * @throws IllegalArgumentException if the current password is incorrect or the
-	 *                                  new password does not satisfy validation
-	 *                                  requirements
+	 * @param updatePasswordRequest contains the user's current password and the
+	 *                              desired new password
+	 * @param userData              information about the authenticated user
+	 *                              requesting the password change
+	 * @return 204 No Content, or 400 Bad Request if the current password is
+	 *         incorrect or the new one does not meet the requirements
 	 */
 	@PostMapping("/password")
 	public ResponseEntity<Void> updatePassword(
@@ -114,14 +112,13 @@ public class UserSettingsController {
 	 * The date of birth may only be assigned when the user
 	 * does not already have a registered date of birth.
 	 *
-	 * The updated entity is persisted through the active
-	 * database transaction.
+	 * The session is updated too, since it holds a copy of the name and email
+	 * and the email is used to find the user on later requests.
 	 *
 	 * @param userData   the authenticated user's session information
 	 * @param personData the new personal information
-	 * @return the updated user account
-	 * @throws IllegalArgumentException if the supplied information is invalid
-	 *                                  or the email address is already registered
+	 * @return 204 No Content, or 400 Bad Request if the information is invalid or
+	 *         the email address is already registered
 	 */
 	@PostMapping("/profile")
 	public ResponseEntity<Void> updateProfile(

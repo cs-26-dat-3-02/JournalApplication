@@ -44,8 +44,10 @@ import org.springframework.web.server.ResponseStatusException;
 @IsFcp
 public class JournalNoteController {
 
+	/** A correction: {@code field} is e.g. {@code "treatmentPlan"} and {@code text} is the new text. */
 	public record CorrectionRequest(String field, String text) {}
 
+	/** The new text of one field in a draft. */
 	public record DraftTextRequest(String field, String text) {}
 
 	private final JournalNoteRepository notes;
@@ -67,6 +69,7 @@ public class JournalNoteController {
 		this.maxImageSize = maxImageSize;
 	}
 
+	/** Corrects an approved note. The previous text is kept. */
 	@PostMapping("/corrections")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
@@ -84,6 +87,7 @@ public class JournalNoteController {
 				accessControl.currentPractitioner(userData));
 	}
 
+	/** The note's corrections, oldest first. */
 	@GetMapping("/corrections")
 	public List<CorrectionJson> corrections(@PathVariable long noteId) {
 		return journalAdministration.getJournalNoteCorrections(find(noteId)).stream()
@@ -91,6 +95,7 @@ public class JournalNoteController {
 				.toList();
 	}
 
+	/** Saves the text of one field in a draft. */
 	@PatchMapping("/text")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
@@ -102,6 +107,12 @@ public class JournalNoteController {
 				find(noteId), Names.parse(JournalField.class, request.field()), request.text());
 	}
 
+	/**
+	 * Uploads the photo of one foot from one view, or removes it if no file is sent.
+	 *
+	 * @throws IllegalArgumentException if the file is empty, too large or not a PNG or JPEG, answered with 400
+	 * @throws ResponseStatusException with 409 if the note is approved, or 404 if the foot is not the patient's
+	 */
 	@PostMapping(value = "/images/{footId}/{view}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	@Transactional
 	public OverviewImageJson uploadPrimaryImage(
@@ -138,6 +149,7 @@ public class JournalNoteController {
 		return OverviewImageJson.of(image);
 	}
 
+	/** Writes the findings into the note's text, so the practitioner can edit it before approving. */
 	@PostMapping("/compose")
 	@Transactional
 	public JournalNoteJson compose(@PathVariable long noteId) {
@@ -146,6 +158,7 @@ public class JournalNoteController {
 		return JournalNoteJson.of(note);
 	}
 
+	/** Approves the note, which locks it. */
 	@PostMapping("/approve")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
@@ -153,6 +166,7 @@ public class JournalNoteController {
 		journalAdministration.approveJournalNote(find(noteId));
 	}
 
+	/** Deletes the draft. An approved note cannot be deleted this way and is answered with 409. */
 	@DeleteMapping
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
@@ -160,6 +174,7 @@ public class JournalNoteController {
 		journalAdministration.discardDraft(find(noteId));
 	}
 
+	/** Loads the note and checks that its patient belongs to the user's clinic. */
 	private JournalNote find(long id) {
 		JournalNote note = notes.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Journal note not found"));

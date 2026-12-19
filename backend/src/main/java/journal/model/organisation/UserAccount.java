@@ -8,6 +8,15 @@ import util.Sanitize;
 
 import org.mindrot.jbcrypt.BCrypt;
 
+/**
+ * A user who can log in: a foot care practitioner, clinic administrator or system administrator.
+ *
+ * <p>The password is never stored, only its BCrypt hash. The entity itself stays on the server; the
+ * session and the API use {@link UserData}, which has no hash.
+ *
+ * <p>{@link FootCarePractitioner} maps the same {@code users} table, but as the author of notes rather
+ * than as a login.
+ */
 @Entity
 @Table(name = "users")
 public class UserAccount {
@@ -34,6 +43,10 @@ public class UserAccount {
 		FORMER
 	}
 
+	/**
+	 * The part of the account that is kept in the session and returned to the app. It is a copy, so
+	 * changes to the account only show here once a new copy is put in the session.
+	 */
 	public static class UserData implements Serializable {
 		private static final long serialVersionUID = 1L;
 
@@ -262,10 +275,15 @@ public class UserAccount {
 	}
 
 	//Hashing functions for generating and verifying hash
+	/**
+	 * Hashes a password with BCrypt. The result contains a random salt, so two users with the same
+	 * password get different hashes. The cost of 10 makes each guess slow for an attacker.
+	 */
 	public static String hashPassword(String password) {
 		return BCrypt.hashpw(password, BCrypt.gensalt(10));
 	}
 
+	/** Checks a password by hashing it with the salt from the stored hash and comparing the two. */
 	public boolean verifyPassword(String password) {
 		return BCrypt.checkpw(password, this.passwordHash);
 	}

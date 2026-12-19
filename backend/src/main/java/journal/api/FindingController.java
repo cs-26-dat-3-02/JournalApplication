@@ -36,8 +36,10 @@ public class FindingController {
 	/** A mark on a draft image: optional note id (otherwise resolved from {@code overviewImageId}), image id, and position. */
 	public record MarkRequest(Long noteId, long overviewImageId, Point position) {}
 
+	/** A new finding: the image it is marked on, what kind it is, and where on the image. */
 	public record RegisterRequest(long overviewImageId, long symbolTypeId, Point position) {}
 
+	/** The draft the finding is resolved in. */
 	public record ResolveRequest(long noteId) {}
 
 	private final FindingRepository findings;
@@ -75,6 +77,7 @@ public class FindingController {
 				note, imageOf(note, request.overviewImageId()), symbolType, request.position()));
 	}
 
+	/** The finding's history, newest first. */
 	@GetMapping("/{findingId}/registrations")
 	public List<FindingRegistrationJson> history(@PathVariable long findingId) {
 		return findingAdministration.getFindingHistory(find(findingId)).stream()
@@ -92,6 +95,11 @@ public class FindingController {
 				find(findingId), note, imageOf(note, request.overviewImageId()), request.position()));
 	}
 
+	/**
+	 * Marks the finding as gone in the draft.
+	 *
+	 * @throws IllegalArgumentException if the finding and the note belong to different patients
+	 */
 	@PostMapping("/{findingId}/resolve")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
@@ -106,6 +114,7 @@ public class FindingController {
 		findingAdministration.resolveFinding(finding, note);
 	}
 
+	/** Makes a resolved finding active again, because it has come back. */
 	@PostMapping("/{findingId}/reopen")
 	@Transactional
 	public FindingRegistrationJson reopen(@PathVariable long findingId, @RequestBody MarkRequest request) {
@@ -115,6 +124,7 @@ public class FindingController {
 				find(findingId), note, imageOf(note, request.overviewImageId()), request.position()));
 	}
 
+	/** Loads the finding and checks that its patient belongs to the user's clinic. */
 	private Finding find(long id) {
 		Finding finding = findings.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Finding not found"));
@@ -133,11 +143,13 @@ public class FindingController {
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Image not found in any note")));
 	}
 
+	/** Returns the note if it belongs to the user's clinic. */
 	private JournalNote checked(JournalNote note) {
 		accessControl.checkAccess(note.getPatient().getClinic());
 		return note;
 	}
 
+	/** The image in this note, or 404 if the id belongs to another note. */
 	static OverviewImage imageOf(JournalNote note, long imageId) {
 		return note.getOverviewImages().stream()
 				.filter(i -> i.getId() == imageId)

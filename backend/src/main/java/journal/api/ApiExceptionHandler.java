@@ -13,16 +13,19 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+	/** 401 Unauthorized: the user has no practitioner account. */
 	@ExceptionHandler(NotLoggedInException.class)
 	public ProblemDetail notLoggedIn(NotLoggedInException e) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, e.getMessage());
 	}
 
+	/** 400 Bad Request: the input is wrong, so sending the same again will not help. */
 	@ExceptionHandler(IllegalArgumentException.class)
 	public ProblemDetail badRequest(IllegalArgumentException e) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
 	}
 
+	/** 409 Conflict: the input is fine, but the object's state does not allow it, e.g. editing an approved note. */
 	@ExceptionHandler(IllegalStateException.class)
 	public ProblemDetail conflict(IllegalStateException e) {
 		return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());

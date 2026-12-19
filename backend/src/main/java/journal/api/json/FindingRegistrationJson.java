@@ -4,6 +4,12 @@ import java.util.List;
 import journal.model.Point;
 import journal.model.finding.FindingRegistration;
 
+/**
+ * A finding as it was seen in one note.
+ *
+ * <p>{@code position} and {@code overviewImageId} are {@code null} when the finding was resolved, since a
+ * resolved finding is not marked on an image.
+ */
 public record FindingRegistrationJson(
 		Long id,
 		FindingJson finding,

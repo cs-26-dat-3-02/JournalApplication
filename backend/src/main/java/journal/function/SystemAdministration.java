@@ -15,6 +15,7 @@ import util.Sanitize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Use cases for the system administrator, who creates and manages clinics but has no access to patients. */
 @Service
 public class SystemAdministration {
 
@@ -57,7 +58,14 @@ public class SystemAdministration {
 				clinic.getState());
 	}
 
-	/** Creates a clinic together with its first clinic administrator. */
+	/**
+	 * Creates a clinic together with its first clinic administrator.
+	 *
+	 * <p>Both are saved in one transaction, so there is never a clinic that nobody can log in to.
+	 *
+	 * @throws IllegalArgumentException if the clinic's or administrator's details are not valid
+	 * @throws IllegalStateException if the email is already in use; the API answers 409
+	 */
 	@Transactional
 	public Clinic createClinic(
 			ClinicData data,

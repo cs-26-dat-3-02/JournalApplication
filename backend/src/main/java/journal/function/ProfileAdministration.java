@@ -10,6 +10,12 @@ import journal.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * The logged-in user's own profile, password and preferences.
+ *
+ * <p>The user is always found from the session and never from an id in the request, so nobody can change
+ * another user's profile.
+ */
 @Service
 public class ProfileAdministration {
 
@@ -40,7 +46,8 @@ public class ProfileAdministration {
 	}
 
 	/**
-	 * Updates the personal information of the authenticated user.
+	 * Updates the personal information of the authenticated user. The date of birth is
+	 * only set if the user does not have one yet.
 	 *
 	 * @param userData   the authenticated user's information
 	 * @param personData the new personal information to update
