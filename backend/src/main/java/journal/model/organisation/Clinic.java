@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import journal.model.FileReference;
+import util.Sanitize;
 
 @Entity
 public class Clinic {
@@ -53,7 +54,8 @@ public class Clinic {
 	@Transient
 	private List<FootCarePractitioner> employees = new ArrayList<>();
 
-	protected Clinic() {}
+	protected Clinic() {
+	}
 
 	public Clinic(String name, String address, String phone, int retentionYears) {
 		if (!RETENTION_YEARS.contains(retentionYears)) {
@@ -142,14 +144,22 @@ public class Clinic {
 		if (name == null || name.isBlank()) {
 			throw new IllegalArgumentException("Clinic name is required");
 		}
-		if (address == null || address.isBlank()) {
+		if (!Sanitize.sanitizeAddress(name)) {
+			throw new IllegalArgumentException("Clinic name contains invalid characters");
+		}
+		if (address == null || address.isBlank() || !Sanitize.sanitizeAddress(address)) {
 			throw new IllegalArgumentException("Clinic address is required");
 		}
-		UserAccount.validatePhone(phone);
+		if (!Sanitize.sanitizePhone(phone)) {
+			throw new IllegalArgumentException("Invalid phone number");
+		}
 	}
 
 	/** Validates and updates a clinic's details and retention period. */
 	public void update(String name, String address, String phone, int retentionYears) {
+		name = Sanitize.trim(name);
+		address = Sanitize.trim(address);
+		phone = Sanitize.trim(phone);
 		validateDetails(name, address, phone);
 		setRetentionYears(retentionYears);
 		this.name = name;

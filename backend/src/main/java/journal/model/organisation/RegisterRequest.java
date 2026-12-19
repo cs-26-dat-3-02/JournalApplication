@@ -1,5 +1,6 @@
 package journal.model.organisation;
 
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -14,4 +15,5 @@ public record RegisterRequest(
 		String address,
 		String phone,
 		LocalDate dateOfBirth,
-		@Min(0) int lockAfterMinutes) {}
+		@NotNull @Min(1) @Max(120) Integer lockAfterMinutes) {
+}

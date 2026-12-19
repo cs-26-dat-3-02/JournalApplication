@@ -10,6 +10,8 @@ import journal.model.organisation.SystemAdministrator;
 import journal.model.organisation.UserAccount;
 import journal.repository.ClinicRepository;
 import journal.repository.UserRepository;
+import util.Sanitize;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +26,10 @@ public class SystemAdministration {
 		this.userRepository = userRepository;
 	}
 
-	/** The clinics for the system administrator's list, filtered by name when search is given. */
+	/**
+	 * The clinics for the system administrator's list, filtered by name when search
+	 * is given.
+	 */
 	@Transactional(readOnly = true)
 	public List<ClinicListItem> getClinics(String search) {
 		List<Clinic> found = search == null || search.isBlank()
@@ -62,10 +67,18 @@ public class SystemAdministration {
 			String adminEmail,
 			String adminPassword) {
 		Clinic.validateDetails(data.name(), data.address(), data.phone());
-		UserAccount.validateName(adminFirstName, "First name");
-		UserAccount.validateName(adminLastName, "Last name");
-		UserAccount.validateEmail(adminEmail);
-		UserAccount.validatePassword(adminPassword);
+		if (adminFirstName == null
+				|| adminLastName == null
+				|| adminEmail == null
+				|| adminEmail.isBlank()
+				|| adminPassword == null
+				|| adminPassword.isEmpty()
+				|| !Sanitize.sanitizeName(adminFirstName)
+				|| !Sanitize.sanitizeName(adminLastName)
+				|| !Sanitize.sanitizeEmail(adminEmail)
+				|| !Sanitize.sanitizePassword(adminPassword)) {
+			throw new IllegalArgumentException("Invalid admin data");
+		}
 		if (userRepository.existsByEmailIgnoreCase(adminEmail)) {
 			throw new IllegalStateException("Email address already in use");
 		}

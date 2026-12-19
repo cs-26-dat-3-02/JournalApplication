@@ -164,10 +164,10 @@ export interface LogEntry {
 export interface PersonData {
 	firstName: string;
 	lastName: string;
-	phone: string;
+	phone: string | null;
 	email: string;
-	address: string;
-	dateOfBirth: string;
+	address: string | null;
+	dateOfBirth: string | null;
 }
 
 /** The editable master data of a patient. */

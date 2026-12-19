@@ -10,6 +10,15 @@ import journal.function.AccessControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+/**
+ * Filter responsible for enforcing the session lock mechanism.
+ *
+ * <p>
+ * When a user's session has been marked as locked, the filter blocks
+ * requests to protected API endpoints before they reach the application's
+ * controllers. Only endpoints required for authentication or unlocking
+ * the session remain accessible.
+ */
 public class ScreenLockFilter extends OncePerRequestFilter {
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
