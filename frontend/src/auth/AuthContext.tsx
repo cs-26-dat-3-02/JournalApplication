@@ -6,7 +6,10 @@ import {
 	useState,
 } from "react";
 import { getMe } from "../api/accessControl";
-import type { UserData } from "../types/organisation";
+import { getPreferences } from "../api/profileAdministration";
+import { setLanguage } from "../i18n";
+import type { Preferences, UserData } from "../types/organisation";
+import { setTextSize } from "../utils/textSize";
 
 type Auth = {
 	/** The logged-in user, or `null` when nobody is logged in. */
@@ -14,6 +17,10 @@ type Auth = {
 	/** True until the app has asked the backend whether a session exists. */
 	loading: boolean;
 	setMe: (me: UserData | null) => void;
+	/** The user's settings, or `null` until they are fetched. */
+	preferences: Preferences | null;
+	/** Applies new settings to the app. It does not save them. */
+	setPreferences: (preferences: Preferences) => void;
 };
 
 const AuthContext = createContext<Auth | null>(null);
@@ -26,6 +33,8 @@ const AuthContext = createContext<Auth | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
 	const [me, setMe] = useState<UserData | null>(null);
 	const [loading, setLoading] = useState(true);
+	const [preferences, setPreferences] = useState<Preferences | null>(null);
+	const loggedIn = me !== null;
 
 	useEffect(() => {
 		getMe()
@@ -34,8 +43,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			.finally(() => setLoading(false));
 	}, []);
 
+	useEffect(() => {
+		if (!loggedIn) return;
+		let cancelled = false;
+		getPreferences()
+			.then((saved) => {
+				if (!cancelled) setPreferences(saved);
+			})
+			.catch(() => {
+				// The app works without them, so the user keeps the normal look.
+			});
+		return () => {
+			cancelled = true;
+			setPreferences(null);
+		};
+	}, [loggedIn]);
+
+	useEffect(() => {
+		setTextSize(preferences?.textSize ?? "normal");
+		if (preferences) setLanguage(preferences.language);
+	}, [preferences]);
+
 	return (
-		<AuthContext.Provider value={{ me, loading, setMe }}>
+		<AuthContext.Provider
+			value={{ me, loading, setMe, preferences, setPreferences }}
+		>
 			{children}
 		</AuthContext.Provider>
 	);

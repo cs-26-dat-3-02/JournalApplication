@@ -633,5 +633,17 @@
 	"profile.passwordError": "Kunne ikke ændre adgangskoden.",
 	"profile.logoutError": "Kunne ikke logge ud. Prøv igen.",
 	"profile.dateFormatError": "Fødselsdato skal være YYYY-MM-DD.",
-	"profile.dateInvalid": "Indtast en gyldig fødselsdato."
+	"profile.dateInvalid": "Indtast en gyldig fødselsdato.",
+
+	"preferences.textSize": "Tekststørrelse",
+	"preferences.textSize.normal": "Normal",
+	"preferences.textSize.large": "Stor",
+	"preferences.textSize.extraLarge": "Ekstra stor",
+	"preferences.lockAfter": "Lås skærmen efter",
+	"preferences.lockHint": "Skærmen låser, når appen ikke har været i brug så længe. Du låser op med din adgangskode.",
+	"preferences.minutes_one": "{count} minut",
+	"preferences.minutes_other": "{count} minutter",
+	"preferences.saved": "Dine præferencer er gemt.",
+	"preferences.loadError": "Kunne ikke hente dine præferencer.",
+	"preferences.saveError": "Kunne ikke gemme dine præferencer."
 }

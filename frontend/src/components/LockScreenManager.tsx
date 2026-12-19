@@ -4,18 +4,25 @@ import { colors, styles } from "../../styles";
 import { getMe, setOnLockScreen, unlock } from "../api/accessControl";
 import { ApiError } from "../api/http";
 import { useAuth } from "../auth/AuthContext";
+import { useIdleLock } from "../auth/idleLock";
 import { t, useLanguage } from "../i18n";
 import { Text, TextInput } from "./Text";
 
-/** Shows the lock screen when the session is locked and asks for the password. */
+/**
+ * Shows the lock screen when the session is locked and asks for the password. It also locks the
+ * session when the user has been idle for the time in their preferences.
+ */
 export function LockScreenManager() {
 	useLanguage();
-	const { me, setMe } = useAuth();
+	const { me, setMe, preferences } = useAuth();
 	const [locked, setLocked] = useState(false);
 	const [password, setPassword] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const [submitting, setSubmitting] = useState(false);
 	const [focused, setFocused] = useState(false);
+	useIdleLock(
+		me && preferences && !locked ? preferences.lockAfterMinutes : null,
+	);
 
 	useEffect(() => {
 		setOnLockScreen(() => {

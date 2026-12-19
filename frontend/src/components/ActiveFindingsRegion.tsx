@@ -155,14 +155,14 @@ function FindingCard({
 	notes,
 	resolved,
 	width = 240,
-	height = 320,
+	minHeight = 320,
 	onPress,
 }: {
 	finding: Finding;
 	notes: JournalNote[];
 	resolved?: boolean;
 	width?: number;
-	height?: number;
+	minHeight?: number;
 	onPress?: (finding: Finding) => void;
 }) {
 	// Notes where the finding is registered, newest first.
@@ -191,7 +191,7 @@ function FindingCard({
 					styles.stack,
 					css.card,
 					resolved && css.cardResolved,
-					{ width: width, height: height },
+					{ width, minHeight },
 				]}
 			>
 				<View style={css.cardHead}>

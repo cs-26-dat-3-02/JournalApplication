@@ -633,5 +633,17 @@
 	"profile.passwordError": "Das Passwort konnte nicht geändert werden.",
 	"profile.logoutError": "Abmeldung fehlgeschlagen. Bitte versuchen Sie es erneut.",
 	"profile.dateFormatError": "Das Geburtsdatum muss das Format YYYY-MM-DD haben.",
-	"profile.dateInvalid": "Bitte geben Sie ein gültiges Geburtsdatum ein."
+	"profile.dateInvalid": "Bitte geben Sie ein gültiges Geburtsdatum ein.",
+
+	"preferences.textSize": "Textgröße",
+	"preferences.textSize.normal": "Normal",
+	"preferences.textSize.large": "Groß",
+	"preferences.textSize.extraLarge": "Sehr groß",
+	"preferences.lockAfter": "Bildschirm sperren nach",
+	"preferences.lockHint": "Der Bildschirm wird gesperrt, wenn die App so lange nicht benutzt wurde. Sie entsperren ihn mit Ihrem Passwort.",
+	"preferences.minutes_one": "{count} Minute",
+	"preferences.minutes_other": "{count} Minuten",
+	"preferences.saved": "Ihre Einstellungen wurden gespeichert.",
+	"preferences.loadError": "Ihre Einstellungen konnten nicht geladen werden.",
+	"preferences.saveError": "Ihre Einstellungen konnten nicht gespeichert werden."
 }
