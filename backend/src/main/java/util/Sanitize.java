@@ -6,10 +6,13 @@ import journal.model.organisation.PatientData;
 import journal.model.organisation.PersonData;
 import journal.model.organisation.RegisterRequest;
 
-/** Validates patient and person input strings against allowed character patterns. */
+/**
+ * Validates patient and person input strings against allowed character
+ * patterns.
+ */
 public class Sanitize {
-	private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?[0-9\\s-]{8,15}$");
-	private static final Pattern USERNAME_PATTERN = Pattern.compile("[\\p{L}\\p{M}\\p{Pd}'\\s]+$");
+	private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?(?=(?:\\D*\\d){7,15}\\D*$)[0-9\\s-]+$");
+	private static final Pattern USERNAME_PATTERN = Pattern.compile("^(?=.*\\p{L})[\\p{L}\\p{M}\\p{Pd}'\\s]+$");
 	private static final Pattern BIGTEXT_PATTERN = Pattern.compile("^[\\p{L}\\p{M}\\p{N}\\p{P}\\p{Z}\\r\\n]*$");
 	private static final Pattern ADDRESS_PATTERN = Pattern
 			.compile("^[\\p{L}\\p{M}\\d][\\p{L}\\p{M}\\d\\s.,'\\-#/()&]*$");
@@ -18,52 +21,83 @@ public class Sanitize {
 	private static final Pattern PASSWORD_PATTERN = Pattern.compile(
 			"^(?=.*[0-9])(?=.*[A-ZÆØÅ])(?=.*[^a-zA-Z0-9æøåÆØÅ]).{8,}$");
 
-	/** Returns {@code true} if {@code name} is {@code null} or matches the allowed name pattern. */
+	/**
+	 * Returns {@code true} if {@code name} matches the allowed
+	 * name pattern.
+	 */
 	public static boolean sanitizeName(String name) {
 		if (name == null || name.isEmpty()) return true;
 		return USERNAME_PATTERN.matcher(name).matches();
 	}
 
 	/**
-	 * Returns {@code true} if {@code phone} is {@code null} or matches the phone pattern.
+	 * Returns {@code true} if {@code phone} is {@code null} or matches the phone
+	 * pattern.
 	 */
 	public static boolean sanitizePhone(String phone) {
-		if (phone == null || phone.isEmpty()) return true;
+		if (phone == null || phone.isEmpty())
+			return true;
 		return PHONE_PATTERN.matcher(phone.replace(" ", "")).matches();
 	}
 
-	/** Returns {@code true} if {@code address} is {@code null} or matches the allowed address pattern. */
+	/**
+	 * Returns {@code true} if {@code address} is {@code null} or matches the
+	 * allowed address pattern.
+	 */
 	public static boolean sanitizeAddress(String address) {
-		if (address == null || address.isEmpty()) return true;
+		if (address == null || address.isEmpty())
+			return true;
 		return ADDRESS_PATTERN.matcher(address).matches();
 	}
 
-	/** Returns {@code true} if {@code text} is {@code null} or matches the free-text pattern. */
+	/**
+	 * Returns {@code true} if {@code text} is {@code null} or matches the free-text
+	 * pattern.
+	 */
 	public static boolean sanitizeBigtext(String text) {
-		if (text == null || text.isEmpty()) return true;
+		if (text == null || text.isEmpty())
+			return true;
 		return BIGTEXT_PATTERN.matcher(text).matches();
 	}
 
-	/** Returns {@code true} if {@code email} is {@code null} or matches the email pattern. */
+	/**
+	 * Returns {@code true} if {@code email} is {@code null} or matches the email
+	 * pattern.
+	 */
 	public static boolean sanitizeEmail(String email) {
-		if (email == null || email.isEmpty()) return true;
+		if (email == null || email.isEmpty())
+			return true;
 		return MAIL_PATTERN.matcher(email).matches();
 	}
 
-	/** Returns {@code true} if {@code password} is {@code null} or matches the password pattern. */
+	/**
+	 * Returns {@code true} if {@code password} is {@code null} or matches the
+	 * password pattern.
+	 */
 	public static boolean sanitizePassword(String password) {
-		if (password == null || password.isEmpty()) return true;
+		if (password == null || password.isEmpty())
+			return true;
 		return PASSWORD_PATTERN.matcher(password).matches();
 	}
 
+	/**
+	 * Returns {@code true} if {@code minutes} is {@code null} or if it's greater
+	 * than or equal to 1 but less than or equal to 120.
+	 */
 	public static boolean sanitizeLockAfterMinutes(Integer minutes) {
-		if (minutes == null) return true;
+		if (minutes == null)
+			return true;
 		return minutes >= 1 && minutes <= 120;
 	}
 
+	/**
+	 * Returns {@code true} if {@code minutes} is {@code null} or if it's greater
+	 * than or equal to 1 but less than or equal to 120.
+	 */
 	public static boolean sanitizeDateOfBirth(LocalDate dateOfBirth) {
-		if (dateOfBirth == null) return true;
-		return !dateOfBirth.isAfter(LocalDate.now().minusYears(18));
+		if (dateOfBirth == null)
+			return true;
+		return dateOfBirth.isAfter(LocalDate.now().minusYears(18));
 	}
 
 	/**
@@ -74,7 +108,8 @@ public class Sanitize {
 	 * @return true if null, or 0 violations otherwise false
 	 */
 	public static boolean sanitizePersonData(PersonData data) {
-		if (data == null) return false;
+		if (data == null)
+			return false;
 		return sanitizeName(data.firstName())
 				&& sanitizeName(data.lastName())
 				&& sanitizePhone(data.phone())
@@ -83,18 +118,26 @@ public class Sanitize {
 				&& sanitizeDateOfBirth(data.dateOfBirth());
 	}
 
-	/** Validates all fields of {@code data}, allowing a blank optional occupation field. */
+	/**
+	 * Validates all fields of {@code data}, allowing a blank optional occupation
+	 * field.
+	 */
 	public static boolean sanitizePatientData(PatientData data) {
-		if (data == null) return false;
+		if (data == null)
+			return false;
 		return sanitizePersonData(data.person())
 				&& (isBlank(data.occupation()) || sanitizeName(data.occupation()))
 				&& sanitizeBigtext(data.naturalRemedies())
 				&& sanitizeBigtext(data.other());
 	}
 
-	/** Validates all fields of {@code request}, allowing a blank optional occupation field. */
+	/**
+	 * Validates all fields of {@code request}, allowing a blank optional occupation
+	 * field.
+	 */
 	public static boolean sanitizeRegistration(RegisterRequest request) {
-		if (request == null) return false;
+		if (request == null)
+			return false;
 		return sanitizeName(request.firstName())
 				&& sanitizeName(request.lastName())
 				&& sanitizePhone(request.phone())
@@ -160,9 +203,10 @@ public class Sanitize {
 				data.dateOfBirth(),
 				data.lockAfterMinutes());
 	}
-	
+
 	/*
-	 * The edit screen sends an empty string for an optional field the practitioner leaves empty, so
+	 * The edit screen sends an empty string for an optional field the practitioner
+	 * leaves empty, so
 	 * it counts as not filled in rather than as an invalid value.
 	 */
 	private static boolean isBlank(String value) {

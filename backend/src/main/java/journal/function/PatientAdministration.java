@@ -48,17 +48,20 @@ public class PatientAdministration {
 	 */
 	@Transactional
 	public Patient createPatient(Clinic clinic, String firstName, String lastName, String phone, String description) {
+		firstName = Sanitize.emptyToNull(firstName);
+		lastName = Sanitize.emptyToNull(lastName);
+		phone = Sanitize.emptyToNull(phone);
 		if (firstName == null || lastName == null || phone == null) {
 			throw new IllegalArgumentException("A patient needs a first name, a last name and a phone number");
 		}
 		String text = description == null ? "" : description;
-		if (!Sanitize.sanitizeName(firstName.trim())
-				|| !Sanitize.sanitizeName(lastName.trim())
-				|| !Sanitize.sanitizePhone(phone.trim())
+		if (!Sanitize.sanitizeName(firstName)
+				|| !Sanitize.sanitizeName(lastName)
+				|| !Sanitize.sanitizePhone(phone)
 				|| !Sanitize.sanitizeBigtext(text)) {
 			throw new IllegalArgumentException("Name, phone or description does not comply with sanitization");
 		}
-		return patientRepository.save(new Patient(clinic, firstName.trim(), lastName.trim(), phone.trim(), text));
+		return patientRepository.save(new Patient(clinic, firstName, lastName, phone, text));
 	}
 
 	/**

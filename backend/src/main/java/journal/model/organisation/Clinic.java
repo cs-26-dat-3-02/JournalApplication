@@ -141,8 +141,11 @@ public class Clinic {
 
 	/** Validates a clinic's name, address, and phone number. */
 	public static void validateDetails(String name, String address, String phone) {
-		if (name == null || name.isBlank() || !Sanitize.sanitizeName(name)) {
+		if (name == null || name.isBlank()) {
 			throw new IllegalArgumentException("Clinic name is required");
+		}
+		if (!Sanitize.sanitizeAddress(name)) {
+			throw new IllegalArgumentException("Clinic name contains invalid characters");
 		}
 		if (address == null || address.isBlank() || !Sanitize.sanitizeAddress(address)) {
 			throw new IllegalArgumentException("Clinic address is required");

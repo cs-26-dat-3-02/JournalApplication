@@ -261,10 +261,7 @@ public class UserAccount {
 
 	//Hashing functions for generating and verifying hash
 	public static String hashPassword(String password) {
-		// Define a cost factor (work factor). Default is 10.
-		int logRounds = 14; // Increasing this value makes it more secure, but slower
-		String salt = BCrypt.gensalt(logRounds);
-		return BCrypt.hashpw(password, salt);
+		return BCrypt.hashpw(password, BCrypt.gensalt(10));
 	}
 
 	public boolean verifyPassword(String password) {
