@@ -10,10 +10,9 @@ import journal.model.organisation.SystemAdministrator;
 import journal.model.organisation.UserAccount;
 import journal.repository.ClinicRepository;
 import journal.repository.UserRepository;
-import util.Sanitize;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import util.Sanitize;
 
 /** Use cases for the system administrator, who creates and manages clinics but has no access to patients. */
 @Service

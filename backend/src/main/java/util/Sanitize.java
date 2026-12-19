@@ -34,12 +34,12 @@ public class Sanitize {
 	private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?(?=(?:\\D*\\d){7,15}\\D*$)[0-9\\s-]+$");
 	private static final Pattern USERNAME_PATTERN = Pattern.compile("^(?=.*\\p{L})[\\p{L}\\p{M}\\p{Pd}'\\s]+$");
 	private static final Pattern BIGTEXT_PATTERN = Pattern.compile("^[\\p{L}\\p{M}\\p{N}\\p{P}\\p{Z}\\r\\n]*$");
-	private static final Pattern ADDRESS_PATTERN = Pattern
-			.compile("^[\\p{L}\\p{M}\\d][\\p{L}\\p{M}\\d\\s.,'\\-#/()&]*$");
-	private static final Pattern MAIL_PATTERN = Pattern
-			.compile("^[\\p{L}\\p{N}._%+-]+@[\\p{L}\\p{N}.-]+\\.[\\p{L}]{2,}$");
-	private static final Pattern PASSWORD_PATTERN = Pattern.compile(
-			"^(?=.*[0-9])(?=.*[A-ZÆØÅ])(?=.*[^a-zA-Z0-9æøåÆØÅ]).{8,}$");
+	private static final Pattern ADDRESS_PATTERN =
+			Pattern.compile("^[\\p{L}\\p{M}\\d][\\p{L}\\p{M}\\d\\s.,'\\-#/()&]*$");
+	private static final Pattern MAIL_PATTERN =
+			Pattern.compile("^[\\p{L}\\p{N}._%+-]+@[\\p{L}\\p{N}.-]+\\.[\\p{L}]{2,}$");
+	private static final Pattern PASSWORD_PATTERN =
+			Pattern.compile("^(?=.*[0-9])(?=.*[A-ZÆØÅ])(?=.*[^a-zA-Z0-9æøåÆØÅ]).{8,}$");
 
 	/**
 	 * Returns {@code true} if {@code name} is {@code null} or a valid name. Also used for occupation.
@@ -63,8 +63,7 @@ public class Sanitize {
 	 * <p>Valid: {@code 20 11 22 33}, {@code +45 20112233}. Invalid: {@code 123456}, {@code (45) 20112233}.
 	 */
 	public static boolean sanitizePhone(String phone) {
-		if (phone == null || phone.isEmpty())
-			return true;
+		if (phone == null || phone.isEmpty()) return true;
 		return PHONE_PATTERN.matcher(phone.replace(" ", "")).matches();
 	}
 
@@ -79,8 +78,7 @@ public class Sanitize {
 	 * {@code <b>}.
 	 */
 	public static boolean sanitizeAddress(String address) {
-		if (address == null || address.isEmpty())
-			return true;
+		if (address == null || address.isEmpty()) return true;
 		return ADDRESS_PATTERN.matcher(address).matches();
 	}
 
@@ -94,8 +92,7 @@ public class Sanitize {
 	 * <p>Valid: {@code Ondt i hælen (50%), "værst om natten"}. Invalid: {@code <b>}, {@code 37°}.
 	 */
 	public static boolean sanitizeBigtext(String text) {
-		if (text == null || text.isEmpty())
-			return true;
+		if (text == null || text.isEmpty()) return true;
 		return BIGTEXT_PATTERN.matcher(text).matches();
 	}
 
@@ -109,8 +106,7 @@ public class Sanitize {
 	 * anna@klinik.d}.
 	 */
 	public static boolean sanitizeEmail(String email) {
-		if (email == null || email.isEmpty())
-			return true;
+		if (email == null || email.isEmpty()) return true;
 		return MAIL_PATTERN.matcher(email).matches();
 	}
 
@@ -125,8 +121,7 @@ public class Sanitize {
 	 * <p>An empty password passes, so the caller must check that there is one.
 	 */
 	public static boolean sanitizePassword(String password) {
-		if (password == null || password.isEmpty())
-			return true;
+		if (password == null || password.isEmpty()) return true;
 		return PASSWORD_PATTERN.matcher(password).matches();
 	}
 
@@ -135,8 +130,7 @@ public class Sanitize {
 	 * than or equal to 1 but less than or equal to 120.
 	 */
 	public static boolean sanitizeLockAfterMinutes(Integer minutes) {
-		if (minutes == null)
-			return true;
+		if (minutes == null) return true;
 		return minutes >= 1 && minutes <= 120;
 	}
 
@@ -145,8 +139,7 @@ public class Sanitize {
 	 * users, not for patients.
 	 */
 	public static boolean sanitizeDateOfBirth(LocalDate dateOfBirth) {
-		if (dateOfBirth == null)
-			return true;
+		if (dateOfBirth == null) return true;
 		return !dateOfBirth.isAfter(LocalDate.now().minusYears(18));
 	}
 
@@ -159,8 +152,7 @@ public class Sanitize {
 	 *     {@code null}
 	 */
 	public static boolean sanitizePersonData(PersonData data) {
-		if (data == null)
-			return false;
+		if (data == null) return false;
 		return sanitizeName(data.firstName())
 				&& sanitizeName(data.lastName())
 				&& sanitizePhone(data.phone())
@@ -173,8 +165,7 @@ public class Sanitize {
 	 * field.
 	 */
 	public static boolean sanitizePatientData(PatientData data) {
-		if (data == null)
-			return false;
+		if (data == null) return false;
 		return sanitizePersonData(data.person())
 				&& (isBlank(data.occupation()) || sanitizeName(data.occupation()))
 				&& sanitizeBigtext(data.naturalRemedies())
@@ -186,8 +177,7 @@ public class Sanitize {
 	 * strength of the password.
 	 */
 	public static boolean sanitizeRegistration(RegisterRequest request) {
-		if (request == null)
-			return false;
+		if (request == null) return false;
 		return sanitizeName(request.firstName())
 				&& sanitizeName(request.lastName())
 				&& sanitizePhone(request.phone())

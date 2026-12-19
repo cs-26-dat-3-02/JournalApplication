@@ -61,8 +61,7 @@ public class Clinic {
 	@Transient
 	private List<FootCarePractitioner> employees = new ArrayList<>();
 
-	protected Clinic() {
-	}
+	protected Clinic() {}
 
 	public Clinic(String name, String address, String phone, int retentionYears) {
 		if (!RETENTION_YEARS.contains(retentionYears)) {

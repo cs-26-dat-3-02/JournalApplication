@@ -24,10 +24,12 @@ import org.springframework.test.context.ActiveProfiles;
  * keeping {@code /actuator/health} reachable over plain HTTP for container
  * healthchecks.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-		"journal.security.require-https=true",
-		"server.servlet.session.cookie.secure=true",
-})
+@SpringBootTest(
+		webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+		properties = {
+			"journal.security.require-https=true",
+			"server.servlet.session.cookie.secure=true",
+		})
 @ActiveProfiles("dev")
 @Import(TestcontainersConfiguration.class)
 class TransportSecurityTest {
@@ -39,7 +41,8 @@ class TransportSecurityTest {
 	// Helpers
 	// ---------------------------------------------------------------------------
 
-	private final HttpClient client = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build();
+	private final HttpClient client =
+			HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NEVER).build();
 
 	private URI uri(String path) {
 		return URI.create("http://localhost:" + port + path);
@@ -161,7 +164,8 @@ class TransportSecurityTest {
 	 */
 	@Test
 	void healthEndpointAllowsPlainHttp() throws Exception {
-		HttpRequest request = HttpRequest.newBuilder(uri("/actuator/health")).GET().build();
+		HttpRequest request =
+				HttpRequest.newBuilder(uri("/actuator/health")).GET().build();
 
 		HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
 

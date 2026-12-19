@@ -4,37 +4,32 @@ import { colors, styles } from "../../styles";
 import { t } from "../i18n";
 
 type SaveButtonProps = {
-    loading: boolean;
-    onPress: () => void;
-    label: string;
+	loading: boolean;
+	onPress: () => void;
+	label: string;
 };
 
 export default function SaveButton({
-    loading,
-    onPress,
-    label,
+	loading,
+	onPress,
+	label,
 }: SaveButtonProps) {
-    return (
-        <Pressable
-            onPress={onPress}
-            disabled={loading}
-            style={({ pressed }) => [
-                styles.btn,
-                styles.btnPrimary,
-                pressed && styles.btnPrimaryPressed,
-                loading && styles.btnDisabled,
-            ]}
-        >
-            {loading && (
-                <ActivityIndicator
-                    size="small"
-                    color={colors.textInverse}
-                />
-            )}
+	return (
+		<Pressable
+			onPress={onPress}
+			disabled={loading}
+			style={({ pressed }) => [
+				styles.btn,
+				styles.btnPrimary,
+				pressed && styles.btnPrimaryPressed,
+				loading && styles.btnDisabled,
+			]}
+		>
+			{loading && <ActivityIndicator size="small" color={colors.textInverse} />}
 
-            <Text style={[styles.btnText, styles.btnPrimaryText]}>
-                {loading ? t("profile.saving") : label}
-            </Text>
-        </Pressable>
-    );
+			<Text style={[styles.btnText, styles.btnPrimaryText]}>
+				{loading ? t("profile.saving") : label}
+			</Text>
+		</Pressable>
+	);
 }

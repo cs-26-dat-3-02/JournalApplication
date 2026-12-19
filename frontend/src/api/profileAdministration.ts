@@ -1,5 +1,5 @@
-import { post, get } from "./http";
 import type { Activity, PersonData, Preferences } from "../types/organisation";
+import { get, post } from "./http";
 
 /**
  * Retrieves the authenticated user's personal information.
@@ -8,7 +8,7 @@ import type { Activity, PersonData, Preferences } from "../types/organisation";
  * @throws ApiError if the request fails
  */
 export async function getProfile(): Promise<PersonData> {
-    return get<PersonData>("/user/settings/profile");
+	return get<PersonData>("/user/settings/profile");
 }
 
 /**
@@ -44,14 +44,10 @@ export async function changePassword(
  * @param preferences - The new settings.
  * @throws ApiError if the update fails.
  */
-export async function setPreferences(
-	preferences: Preferences,
-): Promise<void> {
+export async function setPreferences(preferences: Preferences): Promise<void> {
 	const backendPreferences = {
 		language: preferences.language.toUpperCase(),
-		textSize: preferences.textSize
-			.replace(/([A-Z])/g, "_$1")
-			.toUpperCase(),
+		textSize: preferences.textSize.replace(/([A-Z])/g, "_$1").toUpperCase(),
 		lockAfterMinutes: preferences.lockAfterMinutes,
 	};
 	await post<void>("/user/settings/preferences", backendPreferences);

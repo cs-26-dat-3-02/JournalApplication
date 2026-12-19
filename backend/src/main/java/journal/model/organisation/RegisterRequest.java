@@ -21,5 +21,4 @@ public record RegisterRequest(
 		String address,
 		String phone,
 		LocalDate dateOfBirth,
-		@NotNull @Min(1) @Max(120) Integer lockAfterMinutes) {
-}
+		@NotNull @Min(1) @Max(120) Integer lockAfterMinutes) {}

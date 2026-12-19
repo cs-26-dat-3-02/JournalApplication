@@ -10,7 +10,6 @@ import journal.model.organisation.UserAccount;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-
 import org.springframework.security.web.context.SecurityContextRepository;
 
 class UserSettingsControllerTest {
@@ -34,8 +33,8 @@ class UserSettingsControllerTest {
 	void changePasswordReturnsNoContent() {
 		ProfileAdministration profileAdministration = mock(ProfileAdministration.class);
 		SecurityContextRepository securityContextRepository = mock(SecurityContextRepository.class);
-		UserSettingsController controller = new UserSettingsController(profileAdministration,
-				securityContextRepository);
+		UserSettingsController controller =
+				new UserSettingsController(profileAdministration, securityContextRepository);
 		UserAccount.UserData userData = mock(UserAccount.UserData.class);
 		var request = new UserSettingsController.UpdatePasswordRequest("OldPass1!", "NewPass1!");
 
@@ -57,8 +56,8 @@ class UserSettingsControllerTest {
 	void changePasswordReturnsBadRequestForInvalidPassword() {
 		ProfileAdministration profileAdministration = mock(ProfileAdministration.class);
 		SecurityContextRepository securityContextRepository = mock(SecurityContextRepository.class);
-		UserSettingsController controller = new UserSettingsController(profileAdministration,
-				securityContextRepository);
+		UserSettingsController controller =
+				new UserSettingsController(profileAdministration, securityContextRepository);
 		UserAccount.UserData userData = mock(UserAccount.UserData.class);
 		var request = new UserSettingsController.UpdatePasswordRequest("Wrong1!", "NewPass1!");
 		doThrow(new IllegalArgumentException("Password is incorrect"))

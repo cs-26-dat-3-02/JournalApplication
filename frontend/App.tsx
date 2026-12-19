@@ -7,27 +7,41 @@ import { logOut } from "./src/api/accessControl";
 import { getClinicOverview } from "./src/api/clinicAdministration";
 import { ApiError } from "./src/api/http";
 import { createJournalNote } from "./src/api/journalAdministration";
-import { getPatientOverview, registerConsent, updatePatientHealthData, withdrawConsent } from "./src/api/patientAdministration";
+import {
+	getPatientOverview,
+	registerConsent,
+	updatePatientHealthData,
+	withdrawConsent,
+} from "./src/api/patientAdministration";
 import { AuthProvider, useAuth } from "./src/auth/AuthContext";
-import AppHeader, { type HeaderTab, type ProfileMenuItem, } from "./src/components/AppHeader";
+import AppHeader, {
+	type HeaderTab,
+	type ProfileMenuItem,
+} from "./src/components/AppHeader";
 import { LockScreenManager } from "./src/components/LockScreenManager";
 import StatusMessage from "./src/components/StatusMessage";
 import { fonts } from "./src/components/Text";
 import { t, useLanguage } from "./src/i18n";
 import ConsentScreen from "./src/screens/consent/ConsentScreen";
 import FindingDevelopmentScreen from "./src/screens/journal/FindingDevelopmentScreen";
-import JournalScreen, { type JournalMode, } from "./src/screens/journal/JournalScreen";
+import JournalScreen, {
+	type JournalMode,
+} from "./src/screens/journal/JournalScreen";
 import LogInScreen from "./src/screens/login/LogInScreen";
-import ProfileScreen from "./src/screens/profile/ProfileScreen";
 import ImagesStepScreen from "./src/screens/newNote/ImagesStepScreen";
 import NewNoteStepsContainer from "./src/screens/newNote/NewNoteStepsContainer";
 import ReviewStepScreen from "./src/screens/newNote/ReviewStepScreen";
 import CreatePatientScreen from "./src/screens/patients/CreatePatientScreen";
 import PatientListScreen from "./src/screens/patients/PatientListScreen";
 import PatientOverviewScreen from "./src/screens/patients/PatientOverviewScreen";
+import ProfileScreen from "./src/screens/profile/ProfileScreen";
 import SystemAdministrationScreen from "./src/screens/system/SystemAdministrationScreen";
 import type { Id, Language } from "./src/types/common";
-import type { HealthEntryInput, PatientData, RetentionPeriod, } from "./src/types/organisation";
+import type {
+	HealthEntryInput,
+	PatientData,
+	RetentionPeriod,
+} from "./src/types/organisation";
 import { fullName } from "./src/utils/format";
 import { colors } from "./styles";
 
@@ -37,34 +51,34 @@ type Route =
 	| { screen: "createPatient" }
 	| { screen: "patient"; patientId: Id }
 	| {
-		screen: "consent";
-		patientId: Id;
-		patientFirstName: string;
-		patientFullName: string;
-		clinicName: string;
-		retentionYears: RetentionPeriod;
-		initialLanguage?: Language;
-		masterData?: PatientData;
-		healthEntries?: HealthEntryInput[];
-	}
+			screen: "consent";
+			patientId: Id;
+			patientFirstName: string;
+			patientFullName: string;
+			clinicName: string;
+			retentionYears: RetentionPeriod;
+			initialLanguage?: Language;
+			masterData?: PatientData;
+			healthEntries?: HealthEntryInput[];
+	  }
 	| {
-		screen: "journal";
-		patientId: Id;
-		mode: JournalMode;
-		noteId: Id | null;
-	}
+			screen: "journal";
+			patientId: Id;
+			mode: JournalMode;
+			noteId: Id | null;
+	  }
 	| {
-		screen: "finding";
-		patientId: Id;
-		findingId: Id;
-		fromNoteId: Id | null;
-	}
+			screen: "finding";
+			patientId: Id;
+			findingId: Id;
+			fromNoteId: Id | null;
+	  }
 	| {
-		screen: "newNote";
-		patientId: Id;
-		noteId: Id;
-		step: 1 | 2 | 3 | 4 | 5;
-	};
+			screen: "newNote";
+			patientId: Id;
+			noteId: Id;
+			step: 1 | 2 | 3 | 4 | 5;
+	  };
 
 /**
  * Checks if the web address asks for the consent screen on its own
@@ -114,8 +128,8 @@ export default function App() {
 					preview.patientId
 						? undefined
 						: async () => {
-							// Local UI preview mode when no ?patientId=<id> is given.
-						}
+								// Local UI preview mode when no ?patientId=<id> is given.
+							}
 				}
 				onUnlock={preview.patientId ? undefined : () => true}
 				onComplete={() => setPreviewKey((k) => k + 1)}

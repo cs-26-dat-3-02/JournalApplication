@@ -1,8 +1,33 @@
-import { Check, ChevronDown, ChevronRight, Eye, Globe, History, House, Layers, LogOut, Plus, Settings, User, } from "lucide-react-native";
+import {
+	Check,
+	ChevronDown,
+	ChevronRight,
+	Eye,
+	Globe,
+	History,
+	House,
+	Layers,
+	LogOut,
+	Plus,
+	Settings,
+	User,
+} from "lucide-react-native";
 import { type ComponentRef, Fragment, useRef, useState } from "react";
-import { Modal, Pressable, StyleSheet, useWindowDimensions, View, } from "react-native";
+import {
+	Modal,
+	Pressable,
+	StyleSheet,
+	useWindowDimensions,
+	View,
+} from "react-native";
 import { palette, styles } from "../../styles";
-import { type Language, setLanguage, type TextKey, t, useLanguage, } from "../i18n";
+import {
+	type Language,
+	setLanguage,
+	type TextKey,
+	t,
+	useLanguage,
+} from "../i18n";
 import type { Role } from "../types/organisation";
 import { fullName, initials } from "../utils/format";
 import Logo from "./Logo";
@@ -39,7 +64,10 @@ const tabs = [
 ] as const;
 
 /** Profile menu items. */
-export type ProfileMenuItem = "profile" | /**"activity"*/ "preferences" | "logOut";
+export type ProfileMenuItem =
+	| "profile"
+	| /**"activity"*/ "preferences"
+	| "logOut";
 
 /** Profile menu items above the divider with icons. */
 const menuItems = [

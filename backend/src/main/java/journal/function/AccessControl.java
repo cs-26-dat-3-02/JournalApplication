@@ -3,7 +3,6 @@ package journal.function;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import java.util.Objects;
-import util.Sanitize;
 import journal.model.organisation.Clinic;
 import journal.model.organisation.FootCarePractitioner;
 import journal.model.organisation.LoginRequest;
@@ -16,6 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import util.Sanitize;
 
 /**
  * Login, registration, screen lock, and the check that users only reach their own clinic's data.
@@ -97,33 +97,33 @@ public class AccessControl {
 		return userRepository.save(newUser);
 	}
 
-    /**
-     * Checks that the logged-in user belongs to {@code clinic}. Controllers call this with the clinic
-     * that owns the data they have loaded.
-     *
-     * @throws AccessDeniedException if the user belongs to another clinic; the API answers 403
-     */
-    @Transactional(readOnly = true)
-    public void checkAccess(Clinic clinic) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !(auth.getPrincipal() instanceof UserAccount.UserData userData)) {
-            throw new AccessDeniedException("Not logged in as a clinic user");
-        }
-        checkAccess(userData, clinic);
-    }
+	/**
+	 * Checks that the logged-in user belongs to {@code clinic}. Controllers call this with the clinic
+	 * that owns the data they have loaded.
+	 *
+	 * @throws AccessDeniedException if the user belongs to another clinic; the API answers 403
+	 */
+	@Transactional(readOnly = true)
+	public void checkAccess(Clinic clinic) {
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		if (auth == null || !(auth.getPrincipal() instanceof UserAccount.UserData userData)) {
+			throw new AccessDeniedException("Not logged in as a clinic user");
+		}
+		checkAccess(userData, clinic);
+	}
 
-    /**
-     * The same check as {@link #checkAccess(Clinic)}, for a given user.
-     *
-     * @throws AccessDeniedException if the user belongs to another clinic
-     */
-    @Transactional(readOnly = true)
-    public void checkAccess(UserAccount.UserData userData, Clinic clinic) {
-        UserAccount user = findUser(userData.getEmail(), "User not found");
-        if (!Objects.equals(user.getClinicId(), clinic.getId())) {
-            throw new AccessDeniedException("User is not permitted to access the clinic");
-        }
-    }
+	/**
+	 * The same check as {@link #checkAccess(Clinic)}, for a given user.
+	 *
+	 * @throws AccessDeniedException if the user belongs to another clinic
+	 */
+	@Transactional(readOnly = true)
+	public void checkAccess(UserAccount.UserData userData, Clinic clinic) {
+		UserAccount user = findUser(userData.getEmail(), "User not found");
+		if (!Objects.equals(user.getClinicId(), clinic.getId())) {
+			throw new AccessDeniedException("User is not permitted to access the clinic");
+		}
+	}
 
 	/**
 	 * Locks the current user's session screen.

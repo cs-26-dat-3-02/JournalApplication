@@ -16,7 +16,6 @@ import java.time.LocalDate;
 import java.util.Map;
 import journal.TestImages;
 import journal.TestcontainersConfiguration;
-import journal.api.PatientController.ConsentRequest;
 import journal.model.Language;
 import journal.model.organisation.Patient;
 import journal.repository.ClinicRepository;
@@ -135,8 +134,7 @@ class ConsentApiTest {
 
 		registerConsent(id, png, CONSENT)
 				.andDo(result -> {
-					System.out.println(
-							"Resolved exception: " + result.getResolvedException());
+					System.out.println("Resolved exception: " + result.getResolvedException());
 
 					if (result.getResolvedException() != null) {
 						result.getResolvedException().printStackTrace();
@@ -152,7 +150,7 @@ class ConsentApiTest {
 		assertThat(patient.getDateOfBirth()).isNull();
 		assertThat(patient.getConsentSignature().path()).startsWith("consents/").endsWith(".png");
 		assertThat(Files.readAllBytes(
-				storageDir.resolve(patient.getConsentSignature().path())))
+						storageDir.resolve(patient.getConsentSignature().path())))
 				.isEqualTo(png);
 	}
 
@@ -266,7 +264,7 @@ class ConsentApiTest {
 
 		em.clear();
 		assertThat(patients.findById(1L)).isEmpty();
-		for (String table : new String[] { "journal_note", "foot", "health_entry" }) {
+		for (String table : new String[] {"journal_note", "foot", "health_entry"}) {
 			Object rows = em.createNativeQuery("SELECT count(*) FROM " + table + " WHERE patient_id = 1")
 					.getSingleResult();
 			assertThat(((Number) rows).longValue()).as(table).isZero();
