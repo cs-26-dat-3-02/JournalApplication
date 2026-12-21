@@ -1,9 +1,9 @@
 package journal.api;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import journal.SecurityConfig.IsFcp;
 import journal.function.AccessControl;
+import journal.function.FileStorage;
+import journal.model.FileReference;
 import journal.model.organisation.Clinic;
 import journal.model.organisation.Patient;
 import journal.repository.ClinicRepository;
@@ -11,8 +11,7 @@ import journal.repository.FindingRegistrationRepository;
 import journal.repository.JournalNoteRepository;
 import journal.repository.PatientRepository;
 import journal.repository.SymbolTypeRepository;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -30,7 +29,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional(readOnly = true)
 public class FileController {
 
-	private final Path root;
+	private final FileStorage files;
 	private final AccessControl accessControl;
 	private final SymbolTypeRepository symbolTypes;
 	private final ClinicRepository clinics;
@@ -39,14 +38,14 @@ public class FileController {
 	private final FindingRegistrationRepository registrations;
 
 	public FileController(
-			@Value("${journal.storage-dir}") Path root,
+			FileStorage files,
 			AccessControl accessControl,
 			SymbolTypeRepository symbolTypes,
 			ClinicRepository clinics,
 			PatientRepository patients,
 			JournalNoteRepository notes,
 			FindingRegistrationRepository registrations) {
-		this.root = root.toAbsolutePath().normalize();
+		this.files = files;
 		this.accessControl = accessControl;
 		this.symbolTypes = symbolTypes;
 		this.clinics = clinics;
@@ -59,13 +58,10 @@ public class FileController {
 	public ResponseEntity<Resource> file(@PathVariable String path) {
 		String reference = path.substring(1);
 		checkAccess(reference);
-		Path file = root.resolve(reference).normalize();
-		if (!file.startsWith(root) || !Files.isRegularFile(file)) {
-			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found");
-		}
-		Resource resource = new FileSystemResource(file);
-		MediaType type = MediaTypeFactory.getMediaType(resource).orElse(MediaType.APPLICATION_OCTET_STREAM);
-		return ResponseEntity.ok().contentType(type).body(resource);
+		byte[] content = files.read(new FileReference(reference))
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "File not found"));
+		MediaType type = MediaTypeFactory.getMediaType(reference).orElse(MediaType.APPLICATION_OCTET_STREAM);
+		return ResponseEntity.ok().contentType(type).body(new ByteArrayResource(content));
 	}
 
 	/*
