@@ -4,17 +4,14 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
-
 import java.util.List;
-
-import org.springframework.security.access.prepost.PreAuthorize;
 import journal.function.ProfileAdministration;
 import journal.model.organisation.PersonData;
-import journal.model.organisation.UserAccount;
 import journal.model.organisation.Preferences;
-
+import journal.model.organisation.UserAccount;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -41,12 +38,10 @@ public class UserSettingsController {
 
 	/** The current password, to prove who is asking, and the new one. */
 	public record UpdatePasswordRequest(
-			@NotBlank String currentPassword,
-			@NotBlank String newPassword) {
-	}
+			@NotBlank String currentPassword, @NotBlank String newPassword) {}
 
-	public UserSettingsController(ProfileAdministration profileAdministration,
-			SecurityContextRepository contextRepository) {
+	public UserSettingsController(
+			ProfileAdministration profileAdministration, SecurityContextRepository contextRepository) {
 		this.profileAdministration = profileAdministration;
 		this.contextRepository = contextRepository;
 	}
@@ -59,8 +54,7 @@ public class UserSettingsController {
 	 *         or an error status if the request fails
 	 */
 	@GetMapping("/profile")
-	public ResponseEntity<PersonData> getProfile(
-			@AuthenticationPrincipal UserAccount.UserData userData) {
+	public ResponseEntity<PersonData> getProfile(@AuthenticationPrincipal UserAccount.UserData userData) {
 		if (userData == null)
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		PersonData personData;
@@ -90,11 +84,13 @@ public class UserSettingsController {
 	 */
 	@PostMapping("/password")
 	public ResponseEntity<Void> updatePassword(
-			@Valid @RequestBody UpdatePasswordRequest updatePasswordRequest, @AuthenticationPrincipal UserAccount.UserData userData) {
+			@Valid @RequestBody UpdatePasswordRequest updatePasswordRequest,
+			@AuthenticationPrincipal UserAccount.UserData userData) {
 		if (userData == null)
 			return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 		try {
-			profileAdministration.updatePassword(userData, updatePasswordRequest.currentPassword(), updatePasswordRequest.newPassword());
+			profileAdministration.updatePassword(
+					userData, updatePasswordRequest.currentPassword(), updatePasswordRequest.newPassword());
 		} catch (IllegalArgumentException e) {
 			return ResponseEntity.badRequest().build();
 		}
@@ -137,9 +133,8 @@ public class UserSettingsController {
 		Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
 				updatedUser.getUserData(),
 				null,
-				List.of(
-						new SimpleGrantedAuthority(
-								"ROLE_" + updatedUser.getRole().name())));
+				List.of(new SimpleGrantedAuthority(
+						"ROLE_" + updatedUser.getRole().name())));
 		SecurityContext context = SecurityContextHolder.createEmptyContext();
 		context.setAuthentication(authentication);
 		SecurityContextHolder.setContext(context);
@@ -156,8 +151,7 @@ public class UserSettingsController {
 	 */
 	@PostMapping("/preferences")
 	public ResponseEntity<Void> updatePreferences(
-			@Valid @RequestBody Preferences preferences,
-			@AuthenticationPrincipal UserAccount.UserData userData) {
+			@Valid @RequestBody Preferences preferences, @AuthenticationPrincipal UserAccount.UserData userData) {
 
 		profileAdministration.updatePreferences(userData, preferences);
 

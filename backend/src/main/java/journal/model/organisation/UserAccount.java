@@ -4,9 +4,8 @@ import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.LocalDate;
 import journal.model.Language;
-import util.Sanitize;
-
 import org.mindrot.jbcrypt.BCrypt;
+import util.Sanitize;
 
 /**
  * A user who can log in: a foot care practitioner, clinic administrator or system administrator.
@@ -178,7 +177,7 @@ public class UserAccount {
 		this.employmentState = employmentState;
 	}
 
-	//Getters for user fields
+	// Getters for user fields
 	public Long getId() {
 		return id;
 	}
@@ -223,7 +222,7 @@ public class UserAccount {
 		return employmentState;
 	}
 
-	//Setters for user fields
+	// Setters for user fields
 	public void setPassword(String newPassword) {
 		this.passwordHash = hashPassword(newPassword);
 	}
@@ -274,7 +273,7 @@ public class UserAccount {
 		this.state = State.INACTIVE;
 	}
 
-	//Hashing functions for generating and verifying hash
+	// Hashing functions for generating and verifying hash
 	/**
 	 * Hashes a password with BCrypt. The result contains a random salt, so two users with the same
 	 * password get different hashes. The cost of 10 makes each guess slow for an attacker.

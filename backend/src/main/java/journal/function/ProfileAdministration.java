@@ -1,14 +1,13 @@
 package journal.function;
 
-import util.Sanitize;
 import journal.model.organisation.Activity;
 import journal.model.organisation.PersonData;
 import journal.model.organisation.Preferences;
 import journal.model.organisation.UserAccount;
 import journal.repository.UserRepository;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import util.Sanitize;
 
 /**
  * The logged-in user's own profile, password and preferences.

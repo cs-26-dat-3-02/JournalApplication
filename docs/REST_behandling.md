@@ -20,10 +20,10 @@ Som generel sikkerhedsforanstaltning tillades API-requests kun, hvis en klient h
 ### Eksempel
 ```
 // login web siden
-"/users/login"
+"/user/login"
 
 // send login request med login detaljer
-"/api/users/login"
+"/api/user/login"
 ```
 
 

@@ -40,12 +40,12 @@ public class UserController {
 
 	/**
 	 * Returns information about the currently authenticated user.
-	*
-	* @param userData the authenticated user's session data injected by Spring
-	*                 Security
-	* @return a response containing the authenticated user's data, or
-	*         {@code 401 Unauthorized} if no user is authenticated
-	*/
+	 *
+	 * @param userData the authenticated user's session data injected by Spring
+	 *                 Security
+	 * @return a response containing the authenticated user's data, or
+	 *         {@code 401 Unauthorized} if no user is authenticated
+	 */
 	@GetMapping("/me")
 	ResponseEntity<UserAccount.UserData> me(@AuthenticationPrincipal UserAccount.UserData userData) {
 		if (userData == null)

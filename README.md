@@ -122,7 +122,7 @@ npm install
 npm start
 ```
 
-Log in as `bruger@kliniknavn.dk` with the password `not-a-real-hash`. The `dev` profile loads `db/dev/R__dev_seed.sql`, which contains a patient with notes, findings and close-ups. It also serves files from `backend/dev-storage/`, allows the Expo dev server as a CORS origin and turns off the HTTPS requirement. The seed empties all tables before it inserts, so anything you create by hand disappears when the seed file changes.
+Log in as the clinic administrator `bruger@kliniknavn.dk` with the password `not-a-real-hash`, or as the system administrator `system@innowell.dk` with the password `Test1234!`. The `dev` profile loads `db/dev/R__dev_seed.sql`, which contains a patient with notes, findings and close-ups. It also serves files from `backend/dev-storage/`, allows the Expo dev server as a CORS origin and turns off the HTTPS requirement. The seed empties all tables before it inserts, so anything you create by hand disappears when the seed file changes.
 
 The app calls the backend on port 8080 of the host it was loaded from, which also works from a tablet on the same network. Set `EXPO_PUBLIC_API_URL` to use another address.
 

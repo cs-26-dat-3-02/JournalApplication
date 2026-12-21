@@ -23,8 +23,7 @@ public class LockScreenController {
 		this.accessControl = accessControl;
 	}
 
-	public record UnlockRequest(@NotBlank String password) {
-	}
+	public record UnlockRequest(@NotBlank String password) {}
 
 	/**
 	 * Locks the current user's session.
