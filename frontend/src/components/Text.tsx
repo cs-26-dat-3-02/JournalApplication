@@ -11,6 +11,8 @@ import {
 	StyleSheet,
 	type TextStyle,
 } from "react-native";
+import { markActivity } from "../auth/idleLock";
+import { useTextScale } from "../utils/textSize";
 
 /** The Inter file for each weight the app uses, under the font name the text gets. */
 export const fonts = {
@@ -37,8 +39,12 @@ const named: Record<string, Weight> = {
 	black: 800,
 };
 
+/** The size React Native draws text with when the style has none. */
+const defaultSize = 14;
+
 // The weight of the text around a nested text, so a nested text without its own weight keeps it.
-const Surrounding = createContext<Weight>(400);
+// It is `null` outside a text.
+const Surrounding = createContext<Weight | null>(null);
 
 /**
  * Turns a `fontWeight` into the nearest weight the app has a font file for.
@@ -58,21 +64,36 @@ function toWeight(weight: TextStyle["fontWeight"], fallback: Weight): Weight {
 /**
  * Adds the Inter font that matches the weight in the style. Android draws the device's own font
  * too narrow on some tablets, which cut off the last letters, so all text uses Inter instead.
- * A style that picks its own `fontFamily` is left alone.
+ * A style that picks its own `fontFamily` keeps it. The text is also enlarged to the size the
+ * user has chosen.
  *
  * @param style - The style of the text.
- * @param fallback - The weight to use when the style has none.
+ * @param surrounding - The weight of the text around it, or `null` if it is not nested.
+ * @param scale - How much to enlarge the text, from `useTextScale`.
  * @returns The style with the font added, and the weight it ended up with.
  */
 function withFont(
 	style: StyleProp<TextStyle>,
-	fallback: Weight,
+	surrounding: Weight | null,
+	scale: number,
 ): { style: StyleProp<TextStyle>; weight: Weight } {
 	const flat = StyleSheet.flatten(style);
-	if (flat?.fontFamily) return { style, weight: fallback };
+	const fallback = surrounding ?? 400;
+	// A nested text without its own size already gets the enlarged size around it.
+	const fontSize =
+		flat?.fontSize ?? (surrounding === null ? defaultSize : undefined);
+	const size: TextStyle = {
+		...(fontSize && { fontSize: fontSize * scale }),
+		...(flat?.lineHeight && { lineHeight: flat.lineHeight * scale }),
+	};
+	if (flat?.fontFamily) return { style: [style, size], weight: fallback };
 	const weight = toWeight(flat?.fontWeight, fallback);
 	return {
-		style: [style, { fontFamily: `inter${weight}`, fontWeight: "normal" }],
+		style: [
+			style,
+			size,
+			{ fontFamily: `inter${weight}`, fontWeight: "normal" },
+		],
 		weight,
 	};
 }
@@ -85,7 +106,7 @@ function withFont(
  */
 export function Text(props: ComponentPropsWithRef<typeof NativeText>) {
 	const surrounding = useContext(Surrounding);
-	const { style, weight } = withFont(props.style, surrounding);
+	const { style, weight } = withFont(props.style, surrounding, useTextScale());
 	return (
 		<Surrounding.Provider value={weight}>
 			<NativeText {...props} style={style} />
@@ -101,6 +122,15 @@ export function Text(props: ComponentPropsWithRef<typeof NativeText>) {
 export function TextInput(
 	props: ComponentPropsWithRef<typeof NativeTextInput>,
 ) {
-	const { style } = withFont(props.style, 400);
-	return <NativeTextInput {...props} style={style} />;
+	const { style } = withFont(props.style, null, useTextScale());
+	return (
+		<NativeTextInput
+			{...props}
+			style={style}
+			onChangeText={(text) => {
+				markActivity();
+				props.onChangeText?.(text);
+			}}
+		/>
+	);
 }

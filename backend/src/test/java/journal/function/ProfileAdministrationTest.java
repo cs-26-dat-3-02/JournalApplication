@@ -5,7 +5,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import jakarta.persistence.EntityManager;
 import java.time.LocalDate;
 import journal.TestcontainersConfiguration;
+import journal.model.Language;
 import journal.model.organisation.Clinic;
+import journal.model.organisation.Preferences;
 import journal.model.organisation.UserAccount;
 import journal.repository.ClinicRepository;
 import journal.repository.UserRepository;
@@ -162,6 +164,58 @@ class ProfileAdministrationTest {
 							ghostUser.getUserData(), "AdminPass123!", "NewSecurePass123!"));
 
 			assertEquals("User not found", ex.getMessage());
+		}
+	}
+
+	@Nested
+	class PreferencesTests {
+
+		/**
+		 * Purpose: The preferences a user saves are the ones the app gets back at the next login.
+		 * Otherwise the user would have to choose language and text size again every time.
+		 *
+		 * <p>Søren saves English, extra large text and 30 minutes. After the persistence context is
+		 * cleared, the same three values must be read from his row.
+		 */
+		@Test
+		void returnsSavedPreferences() {
+			Preferences preferences = new Preferences(Language.EN, UserAccount.TextSize.EXTRA_LARGE, 30);
+
+			profileAdministration.updatePreferences(savedAdmin.getUserData(), preferences);
+			em.flush();
+			em.clear();
+
+			assertEquals(preferences, profileAdministration.getPreferences(savedAdmin.getUserData()));
+		}
+
+		/**
+		 * Purpose: The screen also locks for a user who has never chosen a lock time, so an unattended
+		 * tablet does not stay open.
+		 *
+		 * <p>The practitioner is saved with null as the lock time, which the database allows. The
+		 * preferences must be Danish, normal text and 15 minutes.
+		 */
+		@Test
+		void locksAfterFifteenMinutesByDefault() {
+			UserAccount practitioner = userRepository.save(new UserAccount(
+					savedClinic.getId(),
+					UserAccount.Role.FCP,
+					UserAccount.State.ACTIVE,
+					"fcp@fodklinik.dk",
+					UserAccount.hashPassword("AdminPass123!"),
+					"Karen",
+					"Blixen",
+					"Rungstedvej 1",
+					"11223344",
+					LocalDate.of(1985, 4, 17),
+					null,
+					UserAccount.EmploymentState.EMPLOYED));
+			em.flush();
+			em.clear();
+
+			assertEquals(
+					new Preferences(Language.DA, UserAccount.TextSize.NORMAL, 15),
+					profileAdministration.getPreferences(practitioner.getUserData()));
 		}
 	}
 }

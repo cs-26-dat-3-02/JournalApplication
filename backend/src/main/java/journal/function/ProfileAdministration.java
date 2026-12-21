@@ -99,6 +99,17 @@ public class ProfileAdministration {
 	}
 
 	/**
+	 * Retrieves the preferences of the authenticated user.
+	 *
+	 * @param userData the authenticated user's information
+	 * @return the user's language, text size and lock time
+	 */
+	@Transactional(readOnly = true)
+	public Preferences getPreferences(UserAccount.UserData userData) {
+		return accessControl.findUser(userData.getEmail(), "User not found").getPreferences();
+	}
+
+	/**
 	 * Updates the preferences of the authenticated user.
 	 *
 	 * @param userData    the authenticated user's information

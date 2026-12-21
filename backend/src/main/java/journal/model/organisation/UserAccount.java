@@ -42,6 +42,8 @@ public class UserAccount {
 		FORMER
 	}
 
+	private static final int DEFAULT_LOCK_AFTER_MINUTES = 15;
+
 	/**
 	 * The part of the account that is kept in the session and returned to the app. It is a copy, so
 	 * changes to the account only show here once a new copy is put in the session.
@@ -220,6 +222,15 @@ public class UserAccount {
 
 	public EmploymentState getEmploymentState() {
 		return employmentState;
+	}
+
+	/**
+	 * The user's choices for the app. A user without a lock time gets 15 minutes, so the screen of an
+	 * unattended tablet always locks.
+	 */
+	public Preferences getPreferences() {
+		return new Preferences(
+				language, textSize, lockAfterMinutes == null ? DEFAULT_LOCK_AFTER_MINUTES : lockAfterMinutes);
 	}
 
 	// Setters for user fields

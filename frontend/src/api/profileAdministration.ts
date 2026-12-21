@@ -1,4 +1,10 @@
-import type { Activity, PersonData, Preferences } from "../types/organisation";
+import type { Language } from "../types/common";
+import type {
+	Activity,
+	PersonData,
+	Preferences,
+	TextSize,
+} from "../types/organisation";
 import { get, post } from "./http";
 
 /**
@@ -38,6 +44,37 @@ export async function changePassword(
 	});
 }
 
+/** The settings as the backend writes them, e.g. `DA` and `EXTRA_LARGE`. */
+type BackendPreferences = {
+	language: string;
+	textSize: string;
+	lockAfterMinutes: number;
+};
+
+const textSizes: readonly TextSize[] = ["normal", "large", "extraLarge"];
+
+/** Writes a text size the way the backend does, e.g. `extraLarge` as `EXTRA_LARGE`. */
+function toBackendSize(size: TextSize): string {
+	return size.replace(/([A-Z])/g, "_$1").toUpperCase();
+}
+
+/**
+ * Gets the user's settings: language, text size and when the screen locks.
+ *
+ * @returns The saved settings.
+ * @throws ApiError if the request fails.
+ */
+export async function getPreferences(): Promise<Preferences> {
+	const saved = await get<BackendPreferences>("/user/settings/preferences");
+	return {
+		language: saved.language.toLowerCase() as Language,
+		textSize:
+			textSizes.find((size) => toBackendSize(size) === saved.textSize) ??
+			"normal",
+		lockAfterMinutes: saved.lockAfterMinutes,
+	};
+}
+
 /**
  * Saves the user's settings: language, text size and when the screen locks.
  *
@@ -47,7 +84,7 @@ export async function changePassword(
 export async function setPreferences(preferences: Preferences): Promise<void> {
 	const backendPreferences = {
 		language: preferences.language.toUpperCase(),
-		textSize: preferences.textSize.replace(/([A-Z])/g, "_$1").toUpperCase(),
+		textSize: toBackendSize(preferences.textSize),
 		lockAfterMinutes: preferences.lockAfterMinutes,
 	};
 	await post<void>("/user/settings/preferences", backendPreferences);

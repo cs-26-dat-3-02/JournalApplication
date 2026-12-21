@@ -633,5 +633,17 @@
 	"profile.passwordError": "Could not change the password.",
 	"profile.logoutError": "Could not log out. Please try again.",
 	"profile.dateFormatError": "Date of birth must use YYYY-MM-DD.",
-	"profile.dateInvalid": "Enter a valid date of birth."
+	"profile.dateInvalid": "Enter a valid date of birth.",
+
+	"preferences.textSize": "Text size",
+	"preferences.textSize.normal": "Normal",
+	"preferences.textSize.large": "Large",
+	"preferences.textSize.extraLarge": "Extra large",
+	"preferences.lockAfter": "Lock the screen after",
+	"preferences.lockHint": "The screen locks when the app has not been used for this long. You unlock it with your password.",
+	"preferences.minutes_one": "{count} minute",
+	"preferences.minutes_other": "{count} minutes",
+	"preferences.saved": "Your preferences have been saved.",
+	"preferences.loadError": "Could not load your preferences.",
+	"preferences.saveError": "Could not save your preferences."
 }

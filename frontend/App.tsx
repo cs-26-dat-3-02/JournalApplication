@@ -14,6 +14,7 @@ import {
 	withdrawConsent,
 } from "./src/api/patientAdministration";
 import { AuthProvider, useAuth } from "./src/auth/AuthContext";
+import { markActivity } from "./src/auth/idleLock";
 import AppHeader, {
 	type HeaderTab,
 	type ProfileMenuItem,
@@ -34,7 +35,9 @@ import ReviewStepScreen from "./src/screens/newNote/ReviewStepScreen";
 import CreatePatientScreen from "./src/screens/patients/CreatePatientScreen";
 import PatientListScreen from "./src/screens/patients/PatientListScreen";
 import PatientOverviewScreen from "./src/screens/patients/PatientOverviewScreen";
-import ProfileScreen from "./src/screens/profile/ProfileScreen";
+import ProfileScreen, {
+	type ProfileSection,
+} from "./src/screens/profile/ProfileScreen";
 import SystemAdministrationScreen from "./src/screens/system/SystemAdministrationScreen";
 import type { Id, Language } from "./src/types/common";
 import type {
@@ -47,7 +50,7 @@ import { colors } from "./styles";
 
 type Route =
 	| { screen: "patients" }
-	| { screen: "profile" }
+	| { screen: "profile"; section: ProfileSection }
 	| { screen: "createPatient" }
 	| { screen: "patient"; patientId: Id }
 	| {
@@ -140,7 +143,11 @@ export default function App() {
 	return (
 		<SafeAreaProvider>
 			<SafeAreaView edges={["top"]} style={safe.top}>
-				<SafeAreaView edges={["left", "right", "bottom"]} style={safe.rest}>
+				<SafeAreaView
+					edges={["left", "right", "bottom"]}
+					style={safe.rest}
+					onTouchStart={markActivity}
+				>
 					<AuthProvider>
 						<Screens />
 						<LockScreenManager />
@@ -301,9 +308,12 @@ function Screens() {
 			return;
 		}
 
-		if (item === "profile") {
+		if (item === "profile" || item === "preferences") {
 			setNotice(null);
-			setRoute({ screen: "profile" });
+			setRoute({
+				screen: "profile",
+				section: item === "profile" ? "information" : "preferences",
+			});
 			return;
 		}
 
@@ -414,6 +424,8 @@ function Screens() {
 			<View style={{ flex: 1 }}>
 				{route.screen === "profile" && (
 					<ProfileScreen
+						key={route.section}
+						initialSection={route.section}
 						onBack={() => {
 							setNotice(null);
 							setRoute({ screen: "patients" });

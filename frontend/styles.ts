@@ -223,12 +223,19 @@ export const styles = StyleSheet.create({
 
 	// App bar
 
-	/** White top bar with logo, navigation and profile. */
+	/**
+	 * White top bar with logo, navigation and profile. It wraps, so the profile menu stays on a
+	 * narrow screen or with large text.
+	 */
 	appbar: {
 		flexDirection: "row",
+		flexWrap: "wrap",
 		alignItems: "center",
-		gap: 24,
-		height: 72,
+		alignContent: "center",
+		columnGap: 24,
+		rowGap: 8,
+		minHeight: 72,
+		paddingVertical: 8,
 		paddingHorizontal: 24,
 		backgroundColor: colors.surface,
 		borderBottomWidth: 1,

@@ -17,6 +17,7 @@ import Svg, { Circle, Rect } from "react-native-svg";
 import { colors, radius, styles } from "../../../styles";
 import { lock, unlock } from "../../api/accessControl";
 import { registerConsent } from "../../api/patientAdministration";
+import { usePauseIdleLock } from "../../auth/idleLock";
 import Icon from "../../components/Icon";
 import { Text, TextInput } from "../../components/Text";
 import {
@@ -178,6 +179,8 @@ export default function ConsentScreen({
 	const lead = t("consent.lead", { firstName: patientFirstName });
 	const points = pointKeys.map((key) => t(key, { clinicName, retentionYears }));
 	const fullText = t("consent.fullText", { clinicName });
+
+	usePauseIdleLock();
 
 	useEffect(() => {
 		const previous = getLanguage();

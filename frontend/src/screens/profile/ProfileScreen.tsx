@@ -1,4 +1,4 @@
-import { LockKeyhole, UserRound } from "lucide-react-native";
+import { LockKeyhole, SlidersHorizontal, UserRound } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import {
 	ActivityIndicator,
@@ -20,6 +20,7 @@ import ProfileBanner from "../../components/ProfileBanner";
 import ProfileInformation, {
 	type ProfileForm,
 } from "../../components/ProfileInformation";
+import ProfilePreferences from "../../components/ProfilePreferences";
 import ProfileSecurity from "../../components/ProfileSecurity";
 import ProfileSidebar, {
 	type SidebarItem,
@@ -28,9 +29,10 @@ import { Text } from "../../components/Text";
 import { type TextKey, t, useLanguage } from "../../i18n";
 import type { PersonData, Role } from "../../types/organisation";
 
-type ProfileSection = "information" | "security";
+export type ProfileSection = "information" | "security" | "preferences";
 
 type ProfileScreenProps = {
+	initialSection: ProfileSection;
 	onBack: () => void;
 	onProfileUpdated?: () => void;
 };
@@ -52,6 +54,11 @@ const sidebarItems: SidebarItem<ProfileSection>[] = [
 		label: "profile.security",
 		icon: LockKeyhole,
 	},
+	{
+		key: "preferences",
+		label: "header.menu.preferences",
+		icon: SlidersHorizontal,
+	},
 ];
 
 function toForm(data: PersonData): ProfileForm {
@@ -66,6 +73,7 @@ function toForm(data: PersonData): ProfileForm {
 }
 
 export default function ProfileScreen({
+	initialSection,
 	onBack,
 	onProfileUpdated,
 }: ProfileScreenProps) {
@@ -76,7 +84,7 @@ export default function ProfileScreen({
 
 	const compact = width < 850;
 
-	const [section, setSection] = useState<ProfileSection>("information");
+	const [section, setSection] = useState(initialSection);
 
 	const [profile, setProfile] = useState<PersonData | null>(null);
 	const [form, setForm] = useState<ProfileForm | null>(null);
@@ -333,6 +341,8 @@ export default function ProfileScreen({
 								onChangeField={updateField}
 								onSave={handleSaveProfile}
 							/>
+						) : section === "preferences" ? (
+							<ProfilePreferences />
 						) : (
 							<ProfileSecurity
 								currentPassword={currentPassword}
