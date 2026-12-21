@@ -7,7 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.MappedSuperclass;
 import java.time.LocalDate;
 
-/** The name and contact details shared by patients and practitioners. */
+/** The name and contact details shared by patients and practitioners. Has no table of its own. */
 @MappedSuperclass
 public abstract class Person {
 
@@ -64,6 +64,7 @@ public abstract class Person {
 		return dateOfBirth;
 	}
 
+	/** Updates the fields that are given; a field that is {@code null} keeps its value. */
 	public void updatePersonData(PersonData data) {
 		this.firstName = data.firstName() != null ? data.firstName() : firstName;
 		this.lastName = data.lastName() != null ? data.lastName() : lastName;

@@ -23,8 +23,13 @@ import journal.repository.JournalNoteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** The journal note itself, step 3 and 5. Aka. creating a draft, saving its text
- * and images, composing the text from the findings, and approving or discarding it. **/
+/**
+ * The journal note itself, step 3 and 5: creating a draft, saving its text and images, composing the
+ * text from the findings, and approving, discarding or correcting it.
+ *
+ * <p>The rules for what is allowed in a draft and in an approved note are in {@link JournalNote}.
+ * Findings, step 4, are handled by {@link FindingAdministration}.
+ */
 @Service
 public class JournalAdministration {
 
@@ -47,7 +52,7 @@ public class JournalAdministration {
 		this.fileStorage = fileStorage;
 	}
 
-	/*
+	/**
 	 * "Ny notering" continues the practitioner's draft for the patient if there is one, so leaving
 	 * the flow and starting again does not leave empty drafts behind in the journal.
 	 */
@@ -59,7 +64,7 @@ public class JournalAdministration {
 				.orElseGet(() -> journalNoteRepository.save(patient.createJournalNote(author)));
 	}
 
-	/* Saved the text of one field (subjective, objective or treatment plan) in the draft. */
+	/** Saves the text of one field (subjective, objective or treatment plan) in the draft. */
 	@Transactional
 	public void editDraftText(JournalNote note, JournalField field, String text) {
 		note.editDraftText(field, text);
@@ -90,20 +95,28 @@ public class JournalAdministration {
 		return image;
 	}
 
-	/* Write the findings' descriptions into the objective text and the treatment plan. */
+	/**
+	 * Writes the findings' descriptions into the objective text and the treatment plan. The
+	 * word for a resolved finding is in the patient's consent language.
+	 */
 	@Transactional
 	public void composeJournalText(JournalNote note) {
 		Language language = Objects.requireNonNullElse(note.getPatient().getConsentLanguage(), Language.DA);
 		note.composeText(texts.get(language, "journalText.resolved"));
 	}
 
-	/* Approves and locks note. */
+	/** Approves the note and locks it, see {@link JournalNote#approve}. */
 	@Transactional
 	public void approveJournalNote(JournalNote note) {
 		note.approve();
 	}
 
-	/* Deletes the draft with its images and the findings first registered in it. Earlier findings are kept. */
+	/**
+	 * Deletes the draft with its images and the findings first registered in it. Earlier findings are
+	 * kept. The files are only deleted once the transaction commits.
+	 *
+	 * @throws IllegalStateException if the note is approved
+	 */
 	@Transactional
 	public void discardDraft(JournalNote note) {
 		if (!note.isDraft()) {
@@ -128,21 +141,25 @@ public class JournalAdministration {
 		files.forEach(fileStorage::delete);
 	}
 
+	/** Corrects an approved note and keeps the previous text, see {@link JournalNote#correct}. */
 	@Transactional
 	public void correctJournalNote(JournalNote note, JournalField field, String text, FootCarePractitioner author) {
 		note.correct(field, text, author);
 	}
 
+	/** All the patient's notes, newest first, drafts included. */
 	@Transactional(readOnly = true)
 	public List<JournalNote> getJournalHistory(Patient patient) {
 		return patient.getJournalHistory();
 	}
 
+	/** The approved notes that have text in one field, within a period, oldest first. */
 	@Transactional(readOnly = true)
 	public List<JournalNote> getCombinedJournal(Patient patient, JournalField field, JournalPeriod period) {
 		return patient.getCombinedJournal(field, period);
 	}
 
+	/** The note's corrections, each with the text it replaced. */
 	@Transactional(readOnly = true)
 	public List<Correction> getJournalNoteCorrections(JournalNote note) {
 		return note.getCorrections();

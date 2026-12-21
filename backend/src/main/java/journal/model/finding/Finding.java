@@ -26,9 +26,23 @@ import journal.model.journal.JournalNote;
 import journal.security.EncryptedStringConverter;
 
 /**
- * A condition on one foot that lives across several notes. Each time it is seen, resolved, or
- * recurs, a new {@link FindingRegistration} is added while earlier approved registrations stay
- * unchanged.
+ * A condition on one foot, e.g. a hard corn, that is followed across several notes.
+ *
+ * <p>The finding holds what stays the same: the type, the foot, the view and the placement. What was
+ * seen at each consultation is a {@link FindingRegistration}, so a new consultation adds a
+ * registration and leaves the approved ones unchanged. Together they form the finding's history.
+ *
+ * <table>
+ *   <caption>What each method does</caption>
+ *   <tr><th>Method</th><th>State before</th><th>State after</th><th>Registration type</th></tr>
+ *   <tr><td>{@link #register}</td><td>none</td><td>ACTIVE</td><td>FIRST</td></tr>
+ *   <tr><td>{@link #reRegister}</td><td>ACTIVE</td><td>ACTIVE</td><td>CONTINUED</td></tr>
+ *   <tr><td>{@link #resolve}</td><td>ACTIVE</td><td>RESOLVED</td><td>RESOLVED</td></tr>
+ *   <tr><td>{@link #reopen}</td><td>RESOLVED</td><td>ACTIVE</td><td>RECURRED</td></tr>
+ * </table>
+ *
+ * <p>All of them need a draft note. A note has at most one registration of each finding, so if the
+ * finding is already in the draft, that registration is changed instead of adding another.
  */
 @Entity
 public class Finding {
@@ -112,6 +126,13 @@ public class Finding {
 		return foot;
 	}
 
+	/**
+	 * Marks an active finding again at a later consultation. If it is already in the draft, only its
+	 * mark is moved.
+	 *
+	 * @throws IllegalStateException if the finding is resolved, the note is approved, or the image shows
+	 *     another foot or view
+	 */
 	public FindingRegistration reRegister(JournalNote note, OverviewImage image, Point position) {
 		if (state != State.ACTIVE) {
 			throw new IllegalStateException("Only an active finding can be marked again");
@@ -135,7 +156,12 @@ public class Finding {
 		this.placement = placement;
 	}
 
-	/** Marks the finding as gone. The resolved registration has no position of its own. */
+	/**
+	 * Marks the finding as gone. The resolved registration has no position of its own.
+	 *
+	 * @throws IllegalStateException if it is not active, the note is approved, or the finding was first
+	 *     seen in this note; then it should be removed instead
+	 */
 	public void resolve(JournalNote note) {
 		if (state != State.ACTIVE) {
 			throw new IllegalStateException("Only an active finding can be resolved");
@@ -158,6 +184,13 @@ public class Finding {
 		state = State.RESOLVED;
 	}
 
+	/**
+	 * Makes a resolved finding active again because it has come back. If it was resolved in the same
+	 * draft, that is undone instead, so the history does not show a recurrence that never happened.
+	 *
+	 * @throws IllegalStateException if the finding is not resolved, the note is approved, or the image
+	 *     shows another foot or view
+	 */
 	public FindingRegistration reopen(JournalNote note, OverviewImage image, Point position) {
 		if (state != State.RESOLVED) {
 			throw new IllegalStateException("Only a resolved finding can be reopened");
@@ -182,6 +215,13 @@ public class Finding {
 		return registration;
 	}
 
+	/**
+	 * Removes a registration from its draft. The finding goes back to the state given by its latest
+	 * remaining registration, e.g. it becomes active again when a resolution is removed.
+	 *
+	 * @return {@code true} if no registrations are left, so the caller should delete the finding
+	 * @throws IllegalStateException if the registration belongs to another finding or an approved note
+	 */
 	public boolean unregister(FindingRegistration registration) {
 		Finding owner = registration.getFinding();
 		boolean sameOwner = owner == this || (id != null && owner != null && id.equals(owner.getId()));

@@ -14,12 +14,31 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * Application-level authenticated encryption (AES-256-GCM) for sensitive patient text and uploaded
- * images before they are written to PostgreSQL or the filesystem.
+ * Encrypts and decrypts sensitive patient text and uploaded images with AES-256-GCM, so a stolen
+ * database or disk cannot be read without the key.
  *
- * <p>Controlled via {@code journal.security.encryption.enabled} and a Base64-encoded 256-bit key in
- * {@code journal.security.encryption.key}. Encrypted values carry a versioned prefix so legacy
- * plaintext rows and files remain readable while toggling encryption on or off.
+ * <p>Text comes from {@link EncryptedStringConverter} and files from {@link
+ * journal.function.FileStorage}. Both are stored in the same way, apart from the marker in front:
+ *
+ * <pre>
+ * text: "enc:v1:" + Base64(IV + ciphertext + tag)
+ * file: "JENC" 1  + IV + ciphertext + tag
+ * </pre>
+ *
+ * <ul>
+ *   <li><b>AES-256</b> is symmetric: the same 256-bit key encrypts and decrypts.
+ *   <li><b>GCM</b> is the mode AES runs in. It also produces the tag, a checksum that only the key
+ *       can produce, so decryption fails if the data was changed or the key is wrong.
+ *   <li><b>The IV</b> is a random start value, new for each encryption, so equal texts do not look
+ *       equal in the database. It is not secret, but is needed to decrypt and is stored with the data.
+ *   <li><b>Base64</b> is not encryption. It turns the bytes into text that fits in a text column.
+ *   <li><b>The marker</b> shows that a value is encrypted. Values without it are returned unchanged,
+ *       so data saved before encryption was enabled can still be read.
+ * </ul>
+ *
+ * <p>Encryption is off by default. It is enabled with {@code journal.security.encryption.enabled} and
+ * a Base64-encoded key in {@code journal.security.encryption.key}. The key must be kept outside the
+ * database, and encrypted data cannot be recovered if the key is lost.
  */
 @Component
 public class FieldEncryptor {
@@ -41,6 +60,11 @@ public class FieldEncryptor {
 
 	/**
 	 * Creates an encryptor from Spring configuration properties.
+	 *
+	 * <p>With Docker Compose the values travel from {@code .env} to an environment variable in the
+	 * container ({@code ENCRYPTION_ENABLED} and {@code ENCRYPTION_KEY}), then to {@code
+	 * application.properties}, and {@code @Value} reads them from there. Without Compose the environment
+	 * variables must be set by hand, since Spring does not read {@code .env} itself.
 	 *
 	 * @param enabled whether new writes should be encrypted
 	 * @param base64Key Base64-encoded 32-byte (256-bit) AES key; required when {@code enabled} is
@@ -136,8 +160,9 @@ public class FieldEncryptor {
 	}
 
 	/**
-	 * Encrypts {@code plaintext} with AES-256-GCM using a fresh random 96-bit IV so encrypting the
-	 * same value twice always yields different ciphertext, and prepends the IV to the output.
+	 * The encryption shared by text and files. Creates a new random IV, encrypts with the key and IV,
+	 * and returns {@code IV + ciphertext + tag}. An IV must never be reused with the same key, since
+	 * that breaks the security of GCM.
 	 */
 	private byte[] seal(byte[] plaintext) {
 		byte[] iv = new byte[IV_BYTES];
@@ -157,8 +182,9 @@ public class FieldEncryptor {
 	}
 
 	/**
-	 * Splits the leading 96-bit IV from the ciphertext+tag and decrypts with AES-256-GCM. GCM
-	 * automatically rejects any bit-flip or wrong key with an {@code AEADBadTagException}.
+	 * The reverse of {@link #seal}. Takes the IV from the first 12 bytes and decrypts the rest. GCM
+	 * checks the tag first and throws {@code AEADBadTagException} if the data was changed or the key
+	 * is wrong, so corrupted text is never returned.
 	 */
 	private byte[] open(byte[] sealed) {
 		if (key == null) {

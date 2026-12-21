@@ -36,6 +36,13 @@ import journal.security.EncryptedStringConverter;
 
 /**
  * A patient at a clinic, with master data, health data, feet and journal notes.
+ *
+ * <p>A patient is created with both feet and is PENDING. {@link #registerConsent} makes the patient
+ * ACTIVE, and only then can notes be written, since health data may not be recorded without consent.
+ *
+ * <p>The fields inherited from {@link Person} are encrypted with {@code @Converts} on the class, so they
+ * are only encrypted for patients and not for practitioners. The patient's own text fields have
+ * {@code @Convert} directly.
  */
 @Entity
 @Converts({
@@ -178,6 +185,12 @@ public class Patient extends Person {
 		return List.copyOf(feet);
 	}
 
+	/**
+	 * Stores the signed consent and makes the patient active.
+	 *
+	 * @param wording the text the patient signed, kept in case the app's wording changes later
+	 * @param data master data from the consent form, or {@code null}
+	 */
 	public void registerConsent(FileReference signature, Language language, String wording, PatientData data) {
 		this.consentSignature = signature;
 		this.consentLanguage = language;
@@ -189,6 +202,7 @@ public class Patient extends Person {
 		}
 	}
 
+	/** Updates the fields that are given; a field that is {@code null} keeps its value. */
 	public void updateMasterData(PatientData data) {
 
 		this.updatePersonData(data.person());
@@ -244,6 +258,11 @@ public class Patient extends Person {
 		return new PatientOverview(this, important, active, getJournalHistory());
 	}
 
+	/**
+	 * Starts a draft for the patient.
+	 *
+	 * @throws IllegalStateException if the patient has not given consent
+	 */
 	public JournalNote createJournalNote(FootCarePractitioner author) {
 
 		if (state != State.ACTIVE) {

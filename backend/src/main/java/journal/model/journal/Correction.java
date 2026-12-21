@@ -16,7 +16,12 @@ import journal.model.JournalField;
 import journal.model.organisation.FootCarePractitioner;
 import journal.security.EncryptedStringConverter;
 
-/** The text a field had before it was corrected. */
+/**
+ * The text a field had before it was corrected, with who corrected it and when.
+ *
+ * <p>The note itself always holds the newest text. The corrections are the history behind it, and they
+ * have no setters, since history must not be changed. Created by {@link JournalNote#correct}.
+ */
 @Entity
 public class Correction {
 

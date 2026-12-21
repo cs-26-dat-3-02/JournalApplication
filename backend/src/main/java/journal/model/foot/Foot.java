@@ -47,6 +47,7 @@ public class Foot {
 		return side;
 	}
 
+	/** All findings on the foot, also resolved ones. */
 	public List<Finding> getFindings() {
 		return List.copyOf(findings);
 	}

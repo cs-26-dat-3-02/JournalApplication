@@ -2,6 +2,7 @@ package journal.api.json;
 
 import journal.model.organisation.HealthEntry;
 
+/** An allergy, diagnosis or medication. Important ones are highlighted on the patient overview. */
 public record HealthEntryJson(Long id, String category, String name, String description, boolean important) {
 
 	public static HealthEntryJson of(HealthEntry e) {

@@ -27,12 +27,14 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+/** One finding in one draft note: its description, close-up photos and removal, step 4 of a consultation. */
 @RestController
 @RequestMapping("/api/finding-registrations/{registrationId}")
 @Transactional(readOnly = true)
 @IsFcp
 public class FindingRegistrationController {
 
+	/** What "Gem fund" sends. {@code placement} is saved on the finding, the rest on this registration. */
 	public record DescribeRequest(String placement, String objective, String plan) {}
 
 	private final FindingRegistrationRepository registrations;
@@ -54,6 +56,7 @@ public class FindingRegistrationController {
 		this.maxImageSize = maxImageSize;
 	}
 
+	/** Saves what the practitioner wrote about the finding. */
 	@PatchMapping
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
@@ -62,6 +65,11 @@ public class FindingRegistrationController {
 				find(registrationId), request.placement(), request.objective(), request.plan());
 	}
 
+	/**
+	 * Uploads a close-up photo.
+	 *
+	 * @throws IllegalArgumentException if the file is empty, too large or not a PNG or JPEG, answered with 400
+	 */
 	@PostMapping(value = "/close-ups", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
 	@ResponseStatus(HttpStatus.CREATED)
 	@Transactional
@@ -79,6 +87,7 @@ public class FindingRegistrationController {
 		return CloseUpImageJson.of(closeUp);
 	}
 
+	/** Removes the finding from the draft. A finding first seen in this draft is deleted completely. */
 	@DeleteMapping
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
@@ -86,6 +95,7 @@ public class FindingRegistrationController {
 		findingAdministration.removeFinding(find(registrationId));
 	}
 
+	/** Loads the registration and checks that it belongs to the user's clinic. */
 	private FindingRegistration find(long id) {
 		FindingRegistration registration = registrations
 				.findById(id)

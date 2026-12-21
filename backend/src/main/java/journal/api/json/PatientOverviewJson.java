@@ -3,6 +3,7 @@ package journal.api.json;
 import java.util.List;
 import journal.model.organisation.PatientOverview;
 
+/** Everything the patient overview shows, collected in one answer so the app only makes one request. */
 public record PatientOverviewJson(
 		PatientJson patient,
 		String consentWording,

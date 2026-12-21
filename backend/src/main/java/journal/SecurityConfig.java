@@ -22,27 +22,53 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 
+/**
+ * Decides who may call the API. A request is checked in this order before a controller method runs:
+ *
+ * <ol>
+ *   <li><b>HTTPS:</b> plain HTTP is redirected when {@code journal.security.require-https} is on.
+ *   <li><b>Login:</b> everything under {@code /api/} except login needs a session, otherwise 401.
+ *   <li><b>Screen lock:</b> {@link ScreenLockFilter} answers 423 while the screen is locked.
+ *   <li><b>Role:</b> {@link IsFcp}, {@link IsClinicAdmin} or {@link IsSystemAdmin} on the controller,
+ *       otherwise 403.
+ * </ol>
+ *
+ * <p>A role does not say which clinic the user works at. The controllers therefore also call {@link
+ * journal.function.AccessControl#checkAccess}, so a practitioner cannot open another clinic's patients
+ * by changing the id in the URL.
+ *
+ * <p>Paths outside {@code /api/} are open, since the web app must load before the user can log in.
+ */
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
 
+	/** Only system administrators may call the annotated controller or method. */
 	@Retention(RetentionPolicy.RUNTIME)
 	@Target({ElementType.METHOD, ElementType.TYPE})
 	@PreAuthorize("hasRole(T(journal.model.organisation.UserAccount$Role).SYSTEM_ADMIN.name())")
 	public @interface IsSystemAdmin {}
 
+	/** Only clinic administrators may call the annotated controller or method. */
 	@Retention(RetentionPolicy.RUNTIME)
 	@Target({ElementType.METHOD, ElementType.TYPE})
 	@PreAuthorize("hasRole(T(journal.model.organisation.UserAccount$Role).CLINIC_ADMIN.name())")
 	public @interface IsClinicAdmin {}
 
+	/** Only foot care practitioners may, and clinic administrators through {@link #roleHierarchy}. */
 	@Retention(RetentionPolicy.RUNTIME)
 	@Target({ElementType.METHOD, ElementType.TYPE})
 	@PreAuthorize("hasRole(T(journal.model.organisation.UserAccount$Role).FCP.name())")
 	public @interface IsFcp {}
 
-	@Bean // only allows api calls to selected endpoints without an active session
+	/**
+	 * Builds the chain of filters every request passes through.
+	 *
+	 * <p>CSRF tokens are turned off for the API. The session cookie is {@code SameSite=Strict} instead,
+	 * so the browser does not send it with requests that come from another site.
+	 */
+	@Bean
 	SecurityFilterChain filterChain(
 			HttpSecurity http, @Value("${journal.security.require-https:true}") boolean requireHttps) throws Exception {
 		if (requireHttps) {
@@ -67,7 +93,7 @@ public class SecurityConfig {
 		return http.build();
 	}
 
-	// A clinic admin also works as a foot care practitioner, so @IsFcp lets both in.
+	/** A clinic admin also works as a foot care practitioner, so {@link IsFcp} lets both in. */
 	@Bean
 	static RoleHierarchy roleHierarchy() {
 		return RoleHierarchyImpl.withDefaultRolePrefix()
@@ -76,6 +102,7 @@ public class SecurityConfig {
 				.build();
 	}
 
+	/** Keeps the logged-in user in the HTTP session, so the next request with the cookie is recognised. */
 	@Bean
 	public SecurityContextRepository securityContextRepository() {
 		return new HttpSessionSecurityContextRepository();

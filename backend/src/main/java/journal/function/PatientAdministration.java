@@ -20,7 +20,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import util.Sanitize;
 
-/** The application functions for patients. */
+/**
+ * Use cases for patients: creating, consent, master and health data, search and deletion.
+ *
+ * <p>Input is checked with {@link Sanitize} here, before it reaches the {@link Patient}.
+ */
 @Service
 public class PatientAdministration {
 
@@ -95,11 +99,17 @@ public class PatientAdministration {
 		}
 	}
 
+	/**
+	 * Updates the patient's master data. Fields that are {@code null} keep their value.
+	 *
+	 * @throws IllegalArgumentException if a field contains characters that are not allowed
+	 */
 	@Transactional
 	public void updateMasterData(Patient patient, PatientData data) {
 		patient.updateMasterData(sanitizeAndTrim(data));
 	}
 
+	/** Checks the data and trims the occupation, natural remedies and other. The person details are only checked. */
 	private static PatientData sanitizeAndTrim(PatientData data) {
 		if (!Sanitize.sanitizePatientData(data)) {
 			throw new IllegalArgumentException("PatientData does not comply with sanitization");
@@ -111,6 +121,11 @@ public class PatientAdministration {
 				data.other() != null ? data.other().trim() : null);
 	}
 
+	/**
+	 * Replaces the patient's health data, see {@link Patient#updateHealthData}.
+	 *
+	 * @throws IllegalArgumentException if an entry has no category or name
+	 */
 	@Transactional
 	public void updatePatientHealthData(Patient patient, List<HealthEntryData> entries) {
 		for (HealthEntryData entry : entries) {
@@ -121,6 +136,13 @@ public class PatientAdministration {
 		patient.updateHealthData(entries);
 	}
 
+	/**
+	 * Finds the clinic's patients by name, phone or email, newest first.
+	 *
+	 * <p>The search runs in Java on all the clinic's patients, not in SQL. Names and contact details can be
+	 * encrypted in the database, so PostgreSQL cannot compare them. The cost is that every patient in the
+	 * clinic is loaded for each search.
+	 */
 	@Transactional(readOnly = true)
 	public List<Patient> searchPatient(Clinic clinic, String query, PatientFilter filter) {
 		String needle = query == null ? "" : query.trim().toLowerCase();
@@ -145,6 +167,7 @@ public class PatientAdministration {
 				.toList();
 	}
 
+	/** Everything the patient overview shows. */
 	@Transactional(readOnly = true)
 	public PatientOverview getPatientOverview(Patient patient) {
 		return patient.getOverview();
@@ -184,6 +207,12 @@ public class PatientAdministration {
 		files.forEach(fileStorage::delete);
 	}
 
+	/**
+	 * Deletes the patient in the same way as {@link #withdrawConsent}.
+	 *
+	 * @param requestedByPatient must be {@code true}, since the clinic must otherwise keep the journal
+	 * @throws IllegalArgumentException if the patient did not ask for it
+	 */
 	@Transactional
 	public void deletePatient(Patient patient, boolean requestedByPatient) {
 		// Before the retention period ends, data may only be erased at the patient's own request;

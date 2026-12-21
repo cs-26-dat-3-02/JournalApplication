@@ -11,6 +11,12 @@ import journal.model.organisation.UserAccount;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Use cases for a clinic's own administration.
+ *
+ * <p>Only {@link #getClinicOverview} is implemented. The other methods show the planned design for the
+ * clinic administrator (#29) and throw {@code UnsupportedOperationException}.
+ */
 @Service
 public class ClinicAdministration {
 
@@ -20,6 +26,7 @@ public class ClinicAdministration {
 		this.accessControl = accessControl;
 	}
 
+	/** The clinic's name, contact details and retention period. */
 	@Transactional(readOnly = true)
 	public ClinicOverview getClinicOverview(Clinic clinic) {
 		return clinic.getClinicOverview();

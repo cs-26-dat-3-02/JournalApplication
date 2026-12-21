@@ -29,8 +29,12 @@ import journal.security.EncryptedStringConverter;
 
 /**
  * One occurrence of a finding in a journal note: where it was marked and what the practitioner
- * wrote about it. Position, type, text, and close-up photos can only be changed while the note is a
- * draft.
+ * wrote about it.
+ *
+ * <p>It connects {@link Finding} and {@link JournalNote}. A finding appears in many notes and a note
+ * has many findings, and the text and position belong to the combination of the two.
+ *
+ * <p>Position, type, text, and close-up photos can only be changed while the note is a draft.
  */
 @Entity
 public class FindingRegistration {
@@ -162,6 +166,7 @@ public class FindingRegistration {
 		return closeUp;
 	}
 
+	/** Moves the mark. Called by {@link Finding#reRegister}. */
 	void moveTo(OverviewImage image, Point position) {
 		requireDraft();
 		this.markedOn = image;
@@ -169,6 +174,7 @@ public class FindingRegistration {
 		note.markSaved();
 	}
 
+	/** Turns this registration into a resolution and clears its mark. Called by {@link Finding#resolve}. */
 	void markResolved() {
 		requireDraft();
 		this.type = Type.RESOLVED;
@@ -177,6 +183,7 @@ public class FindingRegistration {
 		note.markSaved();
 	}
 
+	/** Undoes a resolution made in the same draft. Called by {@link Finding#reopen}. */
 	void resumeAt(Type type, OverviewImage image, Point position) {
 		requireDraft();
 		this.type = type;
@@ -185,7 +192,7 @@ public class FindingRegistration {
 		note.markSaved();
 	}
 
-	// Approved notes are locked; a registration without a note cannot be changed either.
+	/** Approved notes are locked; a registration without a note cannot be changed either. */
 	private void requireDraft() {
 		if (note == null || !note.isDraft()) {
 			throw new IllegalStateException("Only registrations in a draft note can be changed");

@@ -93,10 +93,12 @@ public class PersonalDataExport {
 		}
 	}
 
+	/** The findings on both feet. */
 	private static List<Finding> findings(Patient patient) {
 		return patient.getFeet().stream().flatMap(f -> f.getFindings().stream()).toList();
 	}
 
+	/** The overview images that have a photo. */
 	private static List<OverviewImage> overviewImages(Patient patient) {
 		return patient.getJournalHistory().stream()
 				.flatMap(n -> n.getOverviewImages().stream())
@@ -118,6 +120,7 @@ public class PersonalDataExport {
 			this.language = language;
 		}
 
+		/** Writes the chosen sections in a fixed order, no matter the order they were chosen in. */
 		byte[] write(Set<ExportContent> contents) throws IOException {
 			try (PdfWriter pdf = new PdfWriter()) {
 				pdf.title(t("export.title", Map.of("name", name(p.getFirstName(), p.getLastName()))));
@@ -237,6 +240,7 @@ public class PersonalDataExport {
 			}
 		}
 
+		/** Draws an image, or writes a line saying that it is missing or cannot be read. */
 		private void image(PdfWriter pdf, FileReference file) throws IOException {
 			Optional<byte[]> content = files.read(file);
 			if (content.isEmpty()) {
@@ -263,7 +267,7 @@ public class PersonalDataExport {
 		return firstName + (text(lastName).isBlank() ? "" : " " + lastName);
 	}
 
-	// The app shows dates as 02.08.2026 in every language, so the export does the same.
+	/** The app shows dates as 02.08.2026 in every language, so the export does the same. */
 	private static String date(LocalDate date) {
 		return date == null ? null : date.format(DATE);
 	}

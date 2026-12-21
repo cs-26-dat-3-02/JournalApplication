@@ -14,7 +14,11 @@ import java.util.Objects;
 import journal.model.FileReference;
 import journal.model.View;
 
-/** A photo of a whole foot from one view. Findings are marked on it. */
+/**
+ * A whole foot from one view. Findings are marked on it.
+ *
+ * <p>Every note has four from the start, one for each foot and view, also before any photo is taken.
+ */
 @Entity
 public class OverviewImage extends Image {
 
@@ -50,6 +54,7 @@ public class OverviewImage extends Image {
 		return view;
 	}
 
+	/** The photo, or {@code null} if none has been taken. */
 	public FileReference getPhoto() {
 		return photo;
 	}
@@ -58,6 +63,7 @@ public class OverviewImage extends Image {
 		return foot;
 	}
 
+	/** Sets the photo, or removes it if {@code file} is {@code null}. */
 	public void usePhoto(FileReference file, LocalDateTime takenAt) {
 		if (file == null) {
 			clearPhoto();

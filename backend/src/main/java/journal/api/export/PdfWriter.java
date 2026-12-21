@@ -16,6 +16,10 @@ import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 /**
  * Writes a simple A4 document from top to bottom: headings, text and images, with line wrapping
  * and new pages as needed.
+ *
+ * <p>A PDF has no concept of lines or flowing text; everything is drawn at a coordinate. This class
+ * keeps track of {@code y}, the height it has reached. PDF coordinates start at the bottom of the page,
+ * so {@code y} gets smaller as the page fills up.
  */
 final class PdfWriter implements AutoCloseable {
 
@@ -139,6 +143,7 @@ final class PdfWriter implements AutoCloseable {
 		document.close();
 	}
 
+	/** Draws text line by line and moves {@code y} down, with {@code after} points of space at the end. */
 	private void write(String text, PDFont font, float size, float after) throws IOException {
 		// Line height at 1.3x the font size (30% spacing between baselines).
 		float leading = size * 1.3f;
@@ -154,12 +159,14 @@ final class PdfWriter implements AutoCloseable {
 		y -= after;
 	}
 
+	/** Starts a new page if there is less than {@code height} left on this one. */
 	private void ensure(float height) throws IOException {
 		if (y - height < MARGIN) {
 			newPage();
 		}
 	}
 
+	/** Ends the current page and continues at the top of a new one. */
 	private void newPage() throws IOException {
 		if (content != null) {
 			content.close();
@@ -199,6 +206,7 @@ final class PdfWriter implements AutoCloseable {
 		return lines;
 	}
 
+	/** The width of the text in points, used to decide where a line must break. */
 	private static float width(String text, PDFont font, float size) throws IOException {
 		// PDFBox reports string width in 1/1000ths of a font unit (1000 = 1 em).
 		return font.getStringWidth(text) / 1000 * size;

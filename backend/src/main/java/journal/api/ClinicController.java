@@ -58,11 +58,18 @@ public class ClinicController {
 		this.accessControl = accessControl;
 	}
 
+	/** The clinic's name, contact details and retention period. */
 	@GetMapping("/overview")
 	public ClinicOverviewJson overview(@PathVariable long clinicId) {
 		return ClinicOverviewJson.of(clinicAdministration.getClinicOverview(find(clinicId)));
 	}
 
+	/**
+	 * The clinic's patients, newest first.
+	 *
+	 * @param query matches name, phone or email; empty gives all
+	 * @param filter {@code "all"} or {@code "withActiveFindings"}
+	 */
 	@GetMapping("/patients")
 	public List<PatientJson> searchPatients(
 			@PathVariable long clinicId,
@@ -96,6 +103,7 @@ public class ClinicController {
 				find(clinicId), body.firstName(), body.lastName(), body.phone(), body.description()));
 	}
 
+	/** Loads the clinic and checks that the user belongs to it. */
 	private Clinic find(long id) {
 		Clinic clinic = clinics.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Clinic not found"));

@@ -3,6 +3,7 @@ package journal.api.json;
 import java.time.LocalDate;
 import journal.model.finding.Finding;
 
+/** A finding without its history, which is fetched separately from {@code /api/findings/{id}/registrations}. */
 public record FindingJson(
 		Long id,
 		String state,

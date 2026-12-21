@@ -11,13 +11,14 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * Filter responsible for enforcing the session lock mechanism.
+ * Blocks the API while the user's screen is locked, so an unattended tablet does not give access to
+ * patient data.
  *
- * <p>
- * When a user's session has been marked as locked, the filter blocks
- * requests to protected API endpoints before they reach the application's
- * controllers. Only endpoints required for authentication or unlocking
- * the session remain accessible.
+ * <p>The user is still logged in, but every API request except login, logout and unlock is answered
+ * with 423 Locked. The lock is stored in the session on the server by {@link
+ * AccessControl#lockScreen}, so it cannot be avoided by reloading the app or calling the API directly.
+ *
+ * <p>The filter runs before the controllers, which therefore do not need to know about the lock.
  */
 public class ScreenLockFilter extends OncePerRequestFilter {
 	@Override

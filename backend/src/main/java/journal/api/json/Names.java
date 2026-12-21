@@ -8,6 +8,7 @@ public final class Names {
 
 	private Names() {}
 
+	/** The name the frontend uses, e.g. {@code "firstConsultation"}, or {@code null} if there is no value. */
 	public static String of(Enum<?> value) {
 		if (value == null) {
 			return null;
@@ -34,6 +35,7 @@ public final class Names {
 		throw new IllegalArgumentException("Unknown " + type.getSimpleName() + ": " + name);
 	}
 
+	/** The file's path, or {@code null} if there is no file. */
 	static String path(FileReference file) {
 		return file == null ? null : file.path();
 	}

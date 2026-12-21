@@ -43,6 +43,7 @@ public class HealthEntry {
 		update(data);
 	}
 
+	/** Overwrites the entry with what was submitted. */
 	public void update(HealthEntryData data) {
 		this.category = data.category();
 		this.name = data.name();

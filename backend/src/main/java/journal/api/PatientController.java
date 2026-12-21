@@ -110,11 +110,13 @@ public class PatientController {
 		this.json = json;
 	}
 
+	/** Everything the patient overview shows. */
 	@GetMapping("/overview")
 	public PatientOverviewJson overview(@PathVariable long patientId) {
 		return PatientOverviewJson.of(patientAdministration.getPatientOverview(find(patientId)));
 	}
 
+	/** The active findings on one foot from one view, so they can be shown as marks on the image. */
 	@GetMapping("/findings")
 	public List<FindingJson> activeFindings(
 			@PathVariable long patientId, @RequestParam String side, @RequestParam String view) {
@@ -125,6 +127,7 @@ public class PatientController {
 				.toList();
 	}
 
+	/** All the patient's notes, newest first, drafts included. */
 	@GetMapping("/journal-notes")
 	public List<JournalNoteJson> journalHistory(@PathVariable long patientId) {
 		return journalAdministration.getJournalHistory(find(patientId)).stream()
@@ -132,7 +135,12 @@ public class PatientController {
 				.toList();
 	}
 
-	/** Returns all approved notes in the given period. */
+	/**
+	 * The combined journal: the approved notes with text in one field, oldest first.
+	 *
+	 * @param field e.g. {@code "treatmentPlan"}
+	 * @param period e.g. {@code "lastThreeMonths"}, see {@link JournalPeriod}
+	 */
 	@GetMapping("/combined-journal")
 	public List<JournalNoteJson> combinedJournal(
 			@PathVariable long patientId, @RequestParam String field, @RequestParam String period) {
@@ -205,6 +213,7 @@ public class PatientController {
 				find(patientId), body.stream().map(HealthEntryRequest::toData).toList());
 	}
 
+	/** Updates the patient's master data. Fields left out keep their value. */
 	@PostMapping("/master")
 	@Transactional
 	public void updateMasterData(@PathVariable long patientId, @RequestBody PatientData body) {
@@ -213,6 +222,7 @@ public class PatientController {
 		patientAdministration.updateMasterData(patient, body);
 	}
 
+	/** Deletes the patient permanently, which is only allowed at the patient's own request. */
 	@PostMapping("/deletion")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
 	@Transactional
@@ -252,6 +262,7 @@ public class PatientController {
 				.body(file.content());
 	}
 
+	/** Loads the patient and checks that they belong to the user's clinic. */
 	private Patient find(long id) {
 		Patient patient = patients.findById(id)
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
@@ -259,6 +270,12 @@ public class PatientController {
 		return patient;
 	}
 
+	/**
+	 * Starts a note, or continues the practitioner's existing draft for the patient.
+	 *
+	 * <p>The patient's row is locked while this runs. Two requests at the same time, e.g. a double tap, then
+	 * wait for each other, so the second finds the first one's draft instead of creating another.
+	 */
 	@PostMapping("/journal-notes")
 	@ResponseStatus(HttpStatus.CREATED)
 	@Transactional

@@ -10,12 +10,16 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/** Patients, with two queries that cannot be expressed as a method name. */
 public interface PatientRepository extends JpaRepository<Patient, Long> {
 
+	/** The clinic's patients, newest first. */
 	List<Patient> findByClinicIdOrderByIdDesc(long clinicId);
 
+	/** The patient a foot belongs to, since {@code Foot} has no reference back to its patient. */
 	Optional<Patient> findByFeetId(long footId);
 
+	/** The patient who signed, used to decide who may see the signature file. */
 	Optional<Patient> findByConsentSignaturePath(String path);
 
 	/** Locks the patient before checking for an existing draft in the same transaction. */

@@ -7,6 +7,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * The kinds of findings to choose between. They are shared by all clinics, so any logged-in user may read
+ * them and there is no clinic to check.
+ */
 @RestController
 @RequestMapping("/api/symbol-types")
 public class SymbolTypeController {

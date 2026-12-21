@@ -2,6 +2,7 @@ package journal.model.organisation;
 
 import java.time.LocalDateTime;
 
+/** An event in a patient's log. Planned, not stored yet. */
 public class LogEntry {
 
 	public enum Action {

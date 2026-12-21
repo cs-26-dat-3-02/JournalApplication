@@ -10,6 +10,11 @@ import journal.model.organisation.Patient;
 /**
  * Strategy for packaging a patient's rendered personal-data PDF into a downloadable
  * {@link ExportFile} (such as a standalone PDF or a ZIP archive with original images).
+ *
+ * <p>This is the Strategy pattern. Spring gives {@link PersonalDataExport} every implementation that
+ * is a {@code @Component}, and it picks the one whose {@link #format()} was asked for. A new format
+ * needs a constant in {@link ExportFormat} and a class here, but no change to {@code
+ * PersonalDataExport}.
  */
 public interface ExportFormatStrategy {
 

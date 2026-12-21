@@ -17,6 +17,12 @@ import java.util.Set;
 import journal.model.FileReference;
 import util.Sanitize;
 
+/**
+ * A clinic, which owns its patients and employs its practitioners. Users only see their own clinic's data.
+ *
+ * <p>The clinic decides how long journals are kept after a patient's last activity. The methods that throw
+ * {@code UnsupportedOperationException} belong to the planned design and are not in use.
+ */
 @Entity
 public class Clinic {
 
@@ -26,6 +32,7 @@ public class Clinic {
 		DEACTIVATED
 	}
 
+	/** The retention periods a clinic can choose between. */
 	public static final Set<Integer> RETENTION_YEARS = Set.of(5, 7, 10);
 
 	@Id
@@ -96,10 +103,12 @@ public class Clinic {
 		return new ClinicOverview(name, address, phone, retentionYears);
 	}
 
+	/** The date a patient's data should be deleted: the retention period after their last activity. */
 	public LocalDate deletionDate(LocalDate lastActivity) {
 		return lastActivity.plusYears(retentionYears);
 	}
 
+	/** Whether the retention period has ended. True from the deletion date itself. */
 	public boolean isExpired(LocalDate lastActivity, LocalDate today) {
 		return !today.isBefore(deletionDate(lastActivity));
 	}
@@ -132,6 +141,11 @@ public class Clinic {
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
+	/**
+	 * Changes the retention period.
+	 *
+	 * @throws IllegalArgumentException if it is not one of {@link #RETENTION_YEARS}
+	 */
 	public void setRetentionYears(int years) {
 		if (!RETENTION_YEARS.contains(years)) {
 			throw new IllegalArgumentException("Retention must be one of " + RETENTION_YEARS + " years");
@@ -171,6 +185,11 @@ public class Clinic {
 		throw new UnsupportedOperationException("Not implemented");
 	}
 
+	/**
+	 * Closes the clinic but keeps its data.
+	 *
+	 * @throws IllegalStateException if it is already deactivated
+	 */
 	public void deactivate() {
 		if (state == State.DEACTIVATED) {
 			throw new IllegalStateException("Clinic is already deactivated");

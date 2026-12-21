@@ -17,6 +17,16 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Login, registration, screen lock, and the check that users only reach their own clinic's data.
+ *
+ * <p>{@link #logIn} only verifies the email and password. {@link journal.api.user.UserController} then
+ * checks that the account is active and stores a {@link UserAccount.UserData} in the session. On later
+ * requests Spring passes that object to the controllers as {@code @AuthenticationPrincipal}.
+ *
+ * <p>Roles are checked with annotations in {@link journal.SecurityConfig}. {@link #checkAccess} covers
+ * what a role cannot express: which clinic the data belongs to.
+ */
 @Service
 public class AccessControl {
 
@@ -31,6 +41,9 @@ public class AccessControl {
 
 	/**
 	 * Authenticates a user using their email and password.
+	 *
+	 * <p>The error is the same whether the email or the password is wrong, so the message does not
+	 * reveal which emails have an account.
 	 *
 	 * @param loginRequest the user's login credentials
 	 * @return the authenticated UserAccount
@@ -84,7 +97,12 @@ public class AccessControl {
 		return userRepository.save(newUser);
 	}
 
-    // Role annotations handle role checks; this verifies that the signed-in user belongs to the clinic.
+    /**
+     * Checks that the logged-in user belongs to {@code clinic}. Controllers call this with the clinic
+     * that owns the data they have loaded.
+     *
+     * @throws AccessDeniedException if the user belongs to another clinic; the API answers 403
+     */
     @Transactional(readOnly = true)
     public void checkAccess(Clinic clinic) {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
@@ -94,6 +112,11 @@ public class AccessControl {
         checkAccess(userData, clinic);
     }
 
+    /**
+     * The same check as {@link #checkAccess(Clinic)}, for a given user.
+     *
+     * @throws AccessDeniedException if the user belongs to another clinic
+     */
     @Transactional(readOnly = true)
     public void checkAccess(UserAccount.UserData userData, Clinic clinic) {
         UserAccount user = findUser(userData.getEmail(), "User not found");
