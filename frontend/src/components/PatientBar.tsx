@@ -7,6 +7,7 @@ import { colors, styles } from "../../styles";
 import { t } from "../i18n";
 import type { PatientOverview } from "../types/organisation";
 import { age, formatDate, fullName, initials } from "../utils/format";
+import { healthIcons } from "./healthIcons";
 import Icon from "./Icon";
 import { Text } from "./Text";
 
@@ -16,8 +17,8 @@ interface Props {
 
 /**
  * Bar at the top of the journal with the patient's name, birth date and age,
- * and the important health entries: allergies as a Cave warning, the rest as
- * plain labels.
+ * and the important health entries: allergies as a Cave warning, the rest with
+ * the icon of their category, so a diagnosis can be told from a medicine.
  */
 export default function PatientBar({ overview }: Props) {
 	const { patient, importantEntries } = overview;
@@ -49,7 +50,11 @@ export default function PatientBar({ overview }: Props) {
 			<View style={[styles.row, css.flags]}>
 				{caves.map((e) => (
 					<View key={e.id} style={styles.cave}>
-						<Icon name="alert" size={16} color={colors.textWarning} />
+						<Icon
+							name={healthIcons[e.category]}
+							size={16}
+							color={colors.textWarning}
+						/>
 						<Text style={styles.caveText}>
 							{t("patient.cave", { name: e.name })}
 						</Text>
@@ -57,6 +62,11 @@ export default function PatientBar({ overview }: Props) {
 				))}
 				{others.map((e) => (
 					<View key={e.id} style={css.important}>
+						<Icon
+							name={healthIcons[e.category]}
+							size={16}
+							color={colors.textAccent}
+						/>
 						<Text style={css.importantText}>{e.name}</Text>
 					</View>
 				))}
@@ -74,7 +84,9 @@ const css = StyleSheet.create({
 		lineHeight: 28,
 	},
 	important: {
-		justifyContent: "center",
+		flexDirection: "row",
+		alignItems: "center",
+		gap: 6,
 		height: 32,
 		paddingHorizontal: 12,
 		borderRadius: 999,

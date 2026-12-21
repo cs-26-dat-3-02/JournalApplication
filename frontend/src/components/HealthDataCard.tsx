@@ -8,6 +8,7 @@ import type { Id } from "../types/common";
 import type { HealthCategory, Patient } from "../types/organisation";
 import { Card, CardBody, CardFooter, CardHead } from "./Card";
 import { Dl, DlDescription, DlLabel, DlRow, H3 } from "./HTML";
+import { healthIcons } from "./healthIcons";
 import Icon from "./Icon";
 import { Text } from "./Text";
 
@@ -48,17 +49,17 @@ const CATEGORY_CONFIG: CategoryConfig[] = [
 	{
 		category: "allergy",
 		label: "patientHealthCard.allergies",
-		icon: "alert",
+		icon: healthIcons.allergy,
 	},
 	{
 		category: "diagnosis",
 		label: "patientHealthCard.diagnoses",
-		icon: "dna",
+		icon: healthIcons.diagnosis,
 	},
 	{
 		category: "medication",
 		label: "patientHealthCard.medicin",
-		icon: "pill",
+		icon: healthIcons.medication,
 	},
 	{
 		category: "natural",
